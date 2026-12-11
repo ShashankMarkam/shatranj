@@ -34,40 +34,53 @@
   --step-3: 30px;
 }
 
-/* Dark palette: follows the device unless the user picked a theme (data-theme on <html>). */
+/* Dark palette: blue only, in different shades (green and red stay for right and wrong answers).
+   Follows the device unless the user picked a theme (data-theme on <html>). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --sq-light: #E6E1D2;
-    --sq-dark: #6D86B4;
-    --bg: #172233;
-    --surface: #1E2D42;
-    --mist: #1E2D42;
-    --text: #EDEBE4;
-    --text-2: #A9B4C4;
-    --border: #2A3B52;
-    --brand: #8FB1E6;
-    --brand-2: #F2B04C;
-    --xp: #F59A5B;
-    --streak: #F2B04C;
-    --on-brand: #13202F;
+    --sq-light: #DCE6F5;
+    --sq-dark: #5A7FB8;
+    --hl-selected: rgba(142, 197, 255, 0.5);
+    --hl-target: rgba(10, 21, 38, 0.3);
+    --hl-last: rgba(142, 197, 255, 0.35);
+    --bg: #0A1526;
+    --surface: #12233D;
+    --mist: #1A3354;
+    --text: #E8F0FC;
+    --text-2: #9FB5D6;
+    --border: #2B4770;
+    --brand: #5FA0F5;
+    --brand-2: #8EC5FF;
+    --pink: #2F5E9E;
+    --sage: #254C82;
+    --xp: #7FB8FF;
+    --streak: #A9D2FF;
+    --on-brand: #06101F;
     --hl-right: #7FD1A4;
     --hl-wrong: #F08A72;
+    --icon-ink: #F4F8FF;
   }
 }
 :root[data-theme='dark'] {
-    --sq-light: #E6E1D2;
-    --sq-dark: #6D86B4;
-    --bg: #172233;
-    --surface: #1E2D42;
-    --mist: #1E2D42;
-    --text: #EDEBE4;
-    --text-2: #A9B4C4;
-    --border: #2A3B52;
-    --brand: #8FB1E6;
-    --brand-2: #F2B04C;
-    --xp: #F59A5B;
-    --streak: #F2B04C;
-    --on-brand: #13202F;
+    --sq-light: #DCE6F5;
+    --sq-dark: #5A7FB8;
+    --hl-selected: rgba(142, 197, 255, 0.5);
+    --hl-target: rgba(10, 21, 38, 0.3);
+    --hl-last: rgba(142, 197, 255, 0.35);
+    --bg: #0A1526;
+    --surface: #12233D;
+    --mist: #1A3354;
+    --text: #E8F0FC;
+    --text-2: #9FB5D6;
+    --border: #2B4770;
+    --brand: #5FA0F5;
+    --brand-2: #8EC5FF;
+    --pink: #2F5E9E;
+    --sage: #254C82;
+    --xp: #7FB8FF;
+    --streak: #A9D2FF;
+    --on-brand: #06101F;
     --hl-right: #7FD1A4;
     --hl-wrong: #F08A72;
+    --icon-ink: #F4F8FF;
 }
