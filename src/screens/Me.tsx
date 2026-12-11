@@ -18,6 +18,8 @@ import { useStats } from '../progress/useStats';
 import { updateSettings } from '../progress/settings';
 import { RESET_WORD, resetAll, resetConfirmed } from '../progress/reset';
 import { SOURCE_URL } from '../app/about';
+import { AccountPanel } from './AccountPanel';
+import { signOut } from '../sync/account';
 
 /** Me: profile, stamps, badges, settings. Stats are placeholders; language and rating are real. */
 export default function Me() {
@@ -98,6 +100,7 @@ export default function Me() {
         </div>
 
         <div className="cell r1c2">
+          <AccountPanel />
           <h2>{t('me.rating')}</h2>
           <div className="panel">
             <div className="panel-row">
@@ -206,7 +209,7 @@ export default function Me() {
           <p>{t('reset.warn')}</p>
           <label className="field-label" htmlFor="reset-word">{t('reset.type', { word: RESET_WORD })}</label>
           <input id="reset-word" className="text-input" value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="characters" autoCorrect="off" autoComplete="off" spellCheck={false} />
-          <button type="button" className="btn danger" disabled={!resetConfirmed(typed) || resetting} onClick={() => { setResetting(true); void resetAll().then(() => { window.location.assign('/welcome'); }); }}>{t('reset.confirm')}</button>
+          <button type="button" className="btn danger" disabled={!resetConfirmed(typed) || resetting} onClick={() => { setResetting(true); void signOut().then(resetAll).then(() => { window.location.assign('/welcome'); }); }}>{t('reset.confirm')}</button>
           <button type="button" className="btn secondary" disabled={resetting} onClick={() => setShowReset(false)}>{t('common.cancel')}</button>
         </Sheet>
       )}

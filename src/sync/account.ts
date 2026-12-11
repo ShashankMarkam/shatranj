@@ -1,0 +1,130 @@
+import Dexie from 'dexie';
+import { useSyncExternalStore } from 'react';
+import { GOOGLE_CLIENT_ID } from '../app/about';
+import { EMPTY, merge, stable, type Snapshot } from './merge';
+import { applySnapshot, readSnapshot } from './snapshot';
+
+export const accountsEnabled = GOOGLE_CLIENT_ID !== '';
+
+export type SyncStatus = 'idle' | 'syncing' | 'ok' | 'error' | 'expired';
+interface State { name: string | null; signedIn: boolean; status: SyncStatus }
+
+const KEY = 'shatranj-account';
+let state: State = load();
+const listeners = new Set<() => void>();
+
+function load(): State {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return { name: (JSON.parse(raw) as { name?: string }).name ?? null, signedIn: true, status: 'idle' };
+  } catch { /* storage blocked: stay signed out */ }
+  return { name: null, signedIn: false, status: 'idle' };
+}
+function set(next: Partial<State>): void {
+  state = { ...state, ...next };
+  listeners.forEach((l) => l());
+}
+export const useAccount = (): State => useSyncExternalStore((l) => (listeners.add(l), () => listeners.delete(l)), () => state);
+
+const api = async (path: string, method: string, body?: unknown): Promise<Response> =>
+  fetch(path, { method, headers: body === undefined ? undefined : { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+
+/** The cloud copy, made safe to merge: anything that is not a snapshot becomes empty. */
+function normalise(x: unknown): Snapshot {
+  const o = x as Partial<Snapshot> | null;
+  if (!o || o.v !== 1) return EMPTY;
+  const arr = <T,>(v: T[] | undefined): T[] => (Array.isArray(v) ? v : []);
+  return { ...EMPTY, ...o, progress: arr(o.progress), units: arr(o.units), daily: arr(o.daily), badges: arr(o.badges), puzzleLog: arr(o.puzzleLog), openingRep: arr(o.openingRep), openingCards: arr(o.openingCards) };
+}
+
+let running = false;
+/** Pull the cloud copy, merge it with this device, save the result on both sides. Merging only ever adds. */
+export async function syncNow(): Promise<void> {
+  if (!state.signedIn || running) return;
+  running = true;
+  set({ status: 'syncing' });
+  try {
+    const res = await api('/api/sync', 'GET');
+    if (res.status === 401) return set({ status: 'expired' });
+    if (!res.ok) return set({ status: 'error' });
+    const remote = normalise(((await res.json()) as { data: unknown }).data);
+    const merged = merge(await readSnapshot(), remote);
+    await applySnapshot(merged);
+    if (stable(merged) !== stable(remote)) {
+      const put = await api('/api/sync', 'PUT', merged);
+      if (put.status === 401) return set({ status: 'expired' });
+      if (!put.ok) return set({ status: 'error' });
+    }
+    set({ status: 'ok' });
+  } catch {
+    set({ status: 'error' });
+  } finally {
+    running = false;
+  }
+}
+
+interface Gis {
+  accounts: { id: { initialize(o: object): void; renderButton(el: HTMLElement, o: object): void } };
+}
+let gisLoad: Promise<Gis> | null = null;
+/** Google's sign-in script is fetched only when someone opens sign-in, so a normal visit never contacts Google. */
+function loadGis(): Promise<Gis> {
+  gisLoad ??= new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true;
+    s.onload = () => resolve((window as unknown as { google: Gis }).google);
+    s.onerror = () => { gisLoad = null; reject(new Error('gis')); };
+    document.head.append(s);
+  });
+  return gisLoad;
+}
+
+function nameFrom(credential: string): string | null {
+  try {
+    const p = JSON.parse(atob(credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))) as { given_name?: string; name?: string };
+    return p.given_name ?? p.name ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function onCredential(r: { credential?: string }): Promise<void> {
+  if (!r.credential) return;
+  const res = await api('/api/session', 'POST', { credential: r.credential }).catch(() => null);
+  if (!res?.ok) return set({ status: 'error' });
+  const name = nameFrom(r.credential);
+  try { localStorage.setItem(KEY, JSON.stringify({ name })); } catch { /* storage blocked: signed in for this visit only */ }
+  set({ signedIn: true, name, status: 'idle' });
+  await syncNow();
+}
+
+export async function showSignIn(el: HTMLElement): Promise<void> {
+  const g = await loadGis();
+  g.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onCredential, ux_mode: 'popup' });
+  g.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: 260 });
+}
+
+export async function signOut(): Promise<void> {
+  await api('/api/session', 'DELETE').catch(() => null);
+  try { localStorage.removeItem(KEY); } catch { /* nothing to clear */ }
+  set({ signedIn: false, name: null, status: 'idle' });
+}
+
+/** Erase the cloud copy only; progress on this device stays. */
+export async function deleteCloudCopy(): Promise<boolean> {
+  const res = await api('/api/sync', 'DELETE').catch(() => null);
+  return Boolean(res?.ok);
+}
+
+let timer: ReturnType<typeof setTimeout> | undefined;
+/** Sync at start, a few seconds after any local change, and when the tab is hidden. */
+export function startAutoSync(): void {
+  if (!accountsEnabled) return;
+  void syncNow();
+  Dexie.on('storagemutated', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => void syncNow(), 4000);
+  });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void syncNow(); });
+}

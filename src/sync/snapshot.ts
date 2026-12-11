@@ -1,0 +1,42 @@
+import { db } from '../progress/db';
+import { updateSettings } from '../progress/settings';
+import { stable, type Snapshot } from './merge';
+
+export async function readSnapshot(): Promise<Snapshot> {
+  const [progress, units, daily, streak, badges, log, openingRep, openingCards, rating, settings] = await Promise.all([
+    db.progress.toArray(), db.units.toArray(), db.daily.toArray(), db.streak.get('main'), db.badges.toArray(), db.puzzleLog.toArray(),
+    db.openingRep.toArray(), db.openingCards.toArray(), db.rating.get('main'), db.settings.get('main'),
+  ]);
+  return {
+    v: 1, progress, units, daily, streak: streak ?? null, badges,
+    puzzleLog: log.map((r) => ({ puzzleId: r.puzzleId, at: r.at, correct: r.correct })),
+    openingRep, openingCards, rating: rating ?? null,
+    profile: settings ? { onboarded: settings.onboarded, startLevel: settings.startLevel, dailyGoal: settings.dailyGoal } : null,
+  };
+}
+
+/** Rows from the cloud that are missing or different on this device. Nothing is ever deleted. */
+async function putChanged<T>(table: { toArray(): Promise<T[]>; bulkPut(rows: T[]): Promise<unknown> }, rows: T[], key: (r: T) => unknown): Promise<void> {
+  const have = new Map((await table.toArray()).map((r) => [String(key(r)), stable(r)]));
+  const changed = rows.filter((r) => have.get(String(key(r))) !== stable(r));
+  if (changed.length) await table.bulkPut(changed);
+}
+
+export async function applySnapshot(s: Snapshot): Promise<void> {
+  await db.transaction('rw', db.tables, async () => {
+    await putChanged(db.progress, s.progress, (r) => r.lessonId);
+    await putChanged(db.units, s.units, (r) => r.unitId);
+    await putChanged(db.daily, s.daily, (r) => r.date);
+    await putChanged(db.badges, s.badges, (r) => r.id);
+    await putChanged(db.openingRep, s.openingRep, (r) => r.famId);
+    await putChanged(db.openingCards, s.openingCards, (r) => r.id);
+    if (s.streak) await putChanged(db.streak, [s.streak], (r) => r.key);
+    if (s.rating) await putChanged(db.rating, [s.rating], (r) => r.key);
+    const seen = new Set((await db.puzzleLog.toArray()).map((r) => `${r.at}|${r.puzzleId}`));
+    const missing = s.puzzleLog.filter((r) => !seen.has(`${r.at}|${r.puzzleId}`));
+    if (missing.length) await db.puzzleLog.bulkAdd(missing);
+    const local = await db.settings.get('main');
+    // a brand-new device skips onboarding because the cloud already knows the level and goal
+    if (s.profile?.onboarded && !local?.onboarded) await updateSettings(s.profile);
+  });
+}

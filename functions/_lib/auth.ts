@@ -1,0 +1,86 @@
+// Shared by /api/session and /api/sync. Everything here sits on a trust boundary: a Google ID token comes in, and
+// we answer with our own signed session cookie, so no other code ever has to look at a Google token.
+export interface D1Like {
+  prepare(sql: string): { bind(...values: unknown[]): { first<T>(): Promise<T | null>; run(): Promise<unknown> } };
+}
+export interface AuthEnv {
+  DB: D1Like;
+  /** Secret (set with `wrangler pages secret put`); signs the session cookie. */
+  SESSION_SECRET?: string;
+  /** The public Google OAuth client id; the only audience we accept. */
+  GOOGLE_CLIENT_ID?: string;
+}
+
+export const COOKIE = 'sh_session';
+export const SESSION_SECONDS = 60 * 60 * 24 * 30;
+const GOOGLE_CERTS = 'https://www.googleapis.com/oauth2/v3/certs';
+
+const enc = new TextEncoder();
+const b64u = (bytes: ArrayBuffer | Uint8Array): string => {
+  let s = '';
+  for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+const unb64u = (s: string): Uint8Array<ArrayBuffer> => {
+  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '='));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+};
+const json = <T>(s: string): T => JSON.parse(new TextDecoder().decode(unb64u(s))) as T;
+
+/** Verify a Google ID token (RS256, Google's published keys) and return the stable user id (`sub`), or null. */
+export async function verifyGoogleIdToken(token: string, clientId: string, nowSeconds = Math.floor(Date.now() / 1000)): Promise<string | null> {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const header = json<{ alg?: string; kid?: string }>(parts[0]);
+    if (header.alg !== 'RS256' || !header.kid) return null;
+    const certs = (await (await fetch(GOOGLE_CERTS)).json()) as { keys?: (JsonWebKey & { kid?: string })[] };
+    const jwk = certs.keys?.find((k) => k.kid === header.kid);
+    if (!jwk) return null;
+    const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+    const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, unb64u(parts[2]), enc.encode(`${parts[0]}.${parts[1]}`));
+    if (!ok) return null;
+    const p = json<{ iss?: string; aud?: string; exp?: number; sub?: string }>(parts[1]);
+    if (p.iss !== 'accounts.google.com' && p.iss !== 'https://accounts.google.com') return null;
+    if (p.aud !== clientId || !p.sub || typeof p.exp !== 'number' || p.exp <= nowSeconds) return null;
+    return p.sub;
+  } catch {
+    return null;
+  }
+}
+
+async function hmac(secret: string, data: string): Promise<string> {
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return b64u(await crypto.subtle.sign('HMAC', key, enc.encode(data)));
+}
+
+export async function makeSession(secret: string, sub: string, nowSeconds = Math.floor(Date.now() / 1000)): Promise<string> {
+  const body = `${sub}.${nowSeconds + SESSION_SECONDS}`;
+  return `${body}.${await hmac(secret, body)}`;
+}
+
+/** The user id inside a valid, unexpired session cookie, or null. */
+export async function readSession(request: Request, secret: string | undefined, nowSeconds = Math.floor(Date.now() / 1000)): Promise<string | null> {
+  if (!secret) return null;
+  const raw = request.headers.get('Cookie')?.split(/;\s*/).find((c) => c.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
+  const m = raw?.match(/^([\w-]+)\.(\d+)\.([\w-]+)$/);
+  if (!m) return null;
+  const [, sub, exp, sig] = m;
+  if (Number(exp) <= nowSeconds) return null;
+  const want = await hmac(secret, `${sub}.${exp}`);
+  // constant-time-ish compare: equal length, then accumulate differences
+  if (want.length !== sig.length) return null;
+  let diff = 0;
+  for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ sig.charCodeAt(i);
+  return diff === 0 ? sub : null;
+}
+
+export const cookieHeader = (value: string, maxAge: number): string =>
+  `${COOKIE}=${value}; HttpOnly; Secure; SameSite=Lax; Path=/api; Max-Age=${maxAge}`;
+
+export function reply(body: unknown, status = 200, extra: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extra } });
+}
+
+/** Writes must come from our own pages (cookie auth, so this is the CSRF guard). */
+export const sameOrigin = (request: Request): boolean => request.headers.get('Origin') === new URL(request.url).origin;

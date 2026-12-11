@@ -1,5 +1,13 @@
-# Config for `wrangler pages dev` (npm run fn:dev). No account needed locally.
-# Set CONTACT_EMAIL in the Cloudflare dashboard when deploying, never here.
-name = "shatranj-shala"
+# Config for the Cloudflare Pages project `shatranj-app` (the Git integration reads this file too).
+# Secrets (SESSION_SECRET, CONTACT_EMAIL) live in Cloudflare, never here. GOOGLE_CLIENT_ID is public.
+name = "shatranj-app"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-12-07"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "shatranj-sync"
+database_id = "cb24e8a0-2223-4798-bba1-e066534760ac"
+
+[vars]
+GOOGLE_CLIENT_ID = "356203717891-t5e3qjv3fq1dnpmgv297g53tepoc726i.apps.googleusercontent.com"

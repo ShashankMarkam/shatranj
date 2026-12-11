@@ -12,8 +12,10 @@ import { SketchDefs } from './app/Icon';
 import { applyTheme } from './app/theme';
 import { Splash } from './ui/Splash';
 import { StampToast } from './stamps/StampToast';
+import { startAutoSync } from './sync/account';
 
 applyTheme();
+startAutoSync();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

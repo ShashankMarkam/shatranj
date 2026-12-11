@@ -1,0 +1,121 @@
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { makeSession, readSession, verifyGoogleIdToken, type D1Like } from '../../functions/_lib/auth';
+import { onRequestDelete as sessionDelete, onRequestPost as sessionPost } from '../../functions/api/session';
+import { onRequestDelete as syncDelete, onRequestGet as syncGet, onRequestPut as syncPut } from '../../functions/api/sync';
+
+const CLIENT = 'client-123.apps.googleusercontent.com';
+const SECRET = 'test-secret';
+const NOW = Math.floor(Date.now() / 1000);
+const b64u = (b: ArrayBuffer | string) => {
+  const bytes = typeof b === 'string' ? new TextEncoder().encode(b) : new Uint8Array(b);
+  let s = '';
+  for (const x of bytes) s += String.fromCharCode(x);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+
+let pair: CryptoKeyPair;
+let jwk: JsonWebKey;
+beforeAll(async () => {
+  pair = (await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify'])) as CryptoKeyPair;
+  jwk = await crypto.subtle.exportKey('jwk', pair.publicKey);
+});
+afterEach(() => vi.unstubAllGlobals());
+
+async function token(over: Record<string, unknown> = {}, kid = 'k1', signWith?: CryptoKey): Promise<string> {
+  const head = b64u(JSON.stringify({ alg: 'RS256', kid }));
+  const body = b64u(JSON.stringify({ iss: 'https://accounts.google.com', aud: CLIENT, sub: 'user-1', exp: NOW + 3600, ...over }));
+  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', signWith ?? pair.privateKey, new TextEncoder().encode(`${head}.${body}`));
+  return `${head}.${body}.${b64u(sig)}`;
+}
+const stubCerts = () => vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ keys: [{ ...jwk, kid: 'k1' }] }))));
+
+describe('verifyGoogleIdToken', () => {
+  it('accepts a good token and returns the user id', async () => {
+    stubCerts();
+    expect(await verifyGoogleIdToken(await token(), CLIENT)).toBe('user-1');
+  });
+  it('rejects a wrong audience, wrong issuer, expired token, unknown key and bad signature', async () => {
+    stubCerts();
+    expect(await verifyGoogleIdToken(await token({ aud: 'someone-else' }), CLIENT)).toBeNull();
+    expect(await verifyGoogleIdToken(await token({ iss: 'https://evil.test' }), CLIENT)).toBeNull();
+    expect(await verifyGoogleIdToken(await token({ exp: NOW - 5 }), CLIENT)).toBeNull();
+    expect(await verifyGoogleIdToken(await token({}, 'other-kid'), CLIENT)).toBeNull();
+    const other = (await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify'])) as CryptoKeyPair;
+    expect(await verifyGoogleIdToken(await token({}, 'k1', other.privateKey), CLIENT)).toBeNull();
+    expect(await verifyGoogleIdToken('not.a.jwt', CLIENT)).toBeNull();
+  });
+});
+
+describe('session cookie', () => {
+  it('round-trips, and rejects tampering and expiry', async () => {
+    const c = await makeSession(SECRET, 'user-1', NOW);
+    const req = (cookie: string) => post('/api/sync', 'GET', undefined, { Cookie: `sh_session=${cookie}` });
+    expect(await readSession(req(c), SECRET, NOW)).toBe('user-1');
+    expect(await readSession(req(c.replace('user-1', 'user-2')), SECRET, NOW)).toBeNull();
+    expect(await readSession(req(c), 'other-secret', NOW)).toBeNull();
+    expect(await readSession(req(c), SECRET, NOW + 60 * 60 * 24 * 31)).toBeNull();
+    expect(await readSession(post('/api/sync', 'GET'), SECRET, NOW)).toBeNull();
+  });
+});
+
+function fakeDb(): D1Like & { rows: Map<string, string> } {
+  const rows = new Map<string, string>();
+  return {
+    rows,
+    prepare: (sql: string) => ({
+      bind: (...v: unknown[]) => ({
+        first: async <T,>() => (sql.startsWith('SELECT') && rows.has(String(v[0])) ? ({ data: rows.get(String(v[0])), updated_at: 1 } as T) : null),
+        run: async () => {
+          if (sql.startsWith('INSERT')) rows.set(String(v[0]), String(v[1]));
+          if (sql.startsWith('DELETE')) rows.delete(String(v[0]));
+        },
+      }),
+    }),
+  };
+}
+
+const origin = 'https://shatranj.test';
+// A plain object stands in for Request: browsers (and jsdom) refuse to let code set a Cookie header, a Worker does not.
+const post = (path: string, method: string, body?: unknown, headers: Record<string, string> = {}): Request => {
+  const h = new Map(Object.entries({ Origin: origin, ...headers }).map(([k, v]) => [k.toLowerCase(), v]));
+  const text = body === undefined ? '' : JSON.stringify(body);
+  return { url: `${origin}${path}`, method, headers: { get: (k: string) => h.get(k.toLowerCase()) ?? null }, text: async () => text, json: async () => JSON.parse(text) } as unknown as Request;
+};
+
+describe('/api/session and /api/sync', () => {
+  it('signs in with a Google token, then saves, reads and erases a snapshot for that user only', async () => {
+    stubCerts();
+    const DB = fakeDb();
+    const env = { DB, SESSION_SECRET: SECRET, GOOGLE_CLIENT_ID: CLIENT };
+    const res = await sessionPost({ request: post('/api/session', 'POST', { credential: await token() }), env });
+    expect(res.status).toBe(200);
+    const set = res.headers.get('Set-Cookie') ?? '';
+    expect(set).toMatch(/HttpOnly; Secure; SameSite=Lax; Path=\/api/);
+    const cookie = set.split(';')[0];
+
+    expect(await (await syncGet({ request: post('/api/sync', 'GET', undefined, { Cookie: cookie }), env })).json()).toEqual({ data: null });
+    const snap = { v: 1, progress: [{ lessonId: 'a' }] };
+    expect((await syncPut({ request: post('/api/sync', 'PUT', snap, { Cookie: cookie }), env })).status).toBe(200);
+    expect(await (await syncGet({ request: post('/api/sync', 'GET', undefined, { Cookie: cookie }), env })).json()).toMatchObject({ data: snap });
+
+    const bobCookie = `sh_session=${await makeSession(SECRET, 'bob')}`;
+    expect(await (await syncGet({ request: post('/api/sync', 'GET', undefined, { Cookie: bobCookie }), env })).json()).toEqual({ data: null });
+
+    expect((await syncDelete({ request: post('/api/sync', 'DELETE', undefined, { Cookie: cookie }), env })).status).toBe(200);
+    expect(DB.rows.size).toBe(0);
+  });
+
+  it('refuses callers with no session, foreign origins, junk and oversized bodies', async () => {
+    const DB = fakeDb();
+    const env = { DB, SESSION_SECRET: SECRET, GOOGLE_CLIENT_ID: CLIENT };
+    const cookie = `sh_session=${await makeSession(SECRET, 'user-1')}`;
+    expect((await syncGet({ request: post('/api/sync', 'GET'), env })).status).toBe(401);
+    expect((await syncPut({ request: post('/api/sync', 'PUT', { v: 1 }, { Cookie: cookie, Origin: 'https://evil.test' }), env })).status).toBe(403);
+    expect((await syncPut({ request: post('/api/sync', 'PUT', { nope: 1 }, { Cookie: cookie }), env })).status).toBe(400);
+    expect((await syncPut({ request: post('/api/sync', 'PUT', { v: 1, pad: 'x'.repeat(950_000) }, { Cookie: cookie }), env })).status).toBe(413);
+    expect((await sessionPost({ request: post('/api/session', 'POST', { credential: 5 }), env })).status).toBe(400);
+    expect((await sessionPost({ request: post('/api/session', 'POST', { credential: 'x' }), env: { DB, GOOGLE_CLIENT_ID: CLIENT } })).status).toBe(503);
+    expect(DB.rows.size).toBe(0);
+    expect((await sessionDelete({ request: post('/api/session', 'DELETE'), env })).headers.get('Set-Cookie')).toContain('Max-Age=0');
+  });
+});

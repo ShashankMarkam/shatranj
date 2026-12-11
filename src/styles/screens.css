@@ -582,3 +582,7 @@ a.tile:hover { background: var(--mist); }
   .column.narrow { max-width: 600px; }
   .op-detail-grid { grid-template-columns: minmax(0, 420px) 1fr; align-items: start; gap: calc(var(--space) * 3); }
 }
+
+/* Account panel on Me */
+.account-actions { flex-wrap: wrap; gap: var(--space); }
+.account-row .small { display: inline-block; margin-top: 4px; }
