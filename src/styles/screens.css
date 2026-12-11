@@ -54,14 +54,15 @@ a.card, .card.teaser { text-decoration: none; color: var(--text); }
 .chip { flex: none; min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 99px; font: inherit; font-family: var(--font-label); font-weight: 500; cursor: pointer; background: var(--surface); color: var(--text); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
 .chip[aria-pressed='true'] { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
 .chip:disabled { opacity: 0.5; cursor: default; }
-.path { list-style: none; margin: 0; padding: 8px 0 16px; display: grid; gap: 18px; justify-items: center; }
-.path li { display: grid; justify-items: center; gap: 6px; transform: translateX(calc(var(--dx, 0px) * var(--dx-scale, 1))); }
-.node { width: 68px; height: 68px; border-radius: 50%; cursor: pointer; display: grid; place-items: center; border: 2px solid var(--text); background: var(--surface); color: var(--text); box-shadow: 4px 4px 0 var(--pink); }
+.path { --row: 152px; --node: 68px; list-style: none; margin: 0; padding: 0; display: grid; gap: 0; justify-items: center; position: relative; z-index: 1; }
+.path li { display: grid; grid-template-rows: var(--node) auto; justify-items: center; align-content: start; gap: 6px; height: var(--row); position: relative; transform: translateX(calc(var(--dx, 0px) * var(--dx-scale, 1))); }
+.node { position: relative; z-index: 2; width: 68px; height: 68px; border-radius: 50%; cursor: pointer; display: grid; place-items: center; border: 2px solid var(--text); background: var(--surface); color: var(--text); box-shadow: 4px 4px 0 var(--pink); }
 .node.done { background: color-mix(in srgb, var(--sage) 45%, var(--surface)); box-shadow: 4px 4px 0 var(--sage); }
 .node.current { background: color-mix(in srgb, var(--brand-2) 40%, var(--surface)); box-shadow: 4px 4px 0 var(--brand-2); }
 .node.locked { background: var(--mist); border-color: var(--border); box-shadow: none; color: var(--text-2); }
 .node:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 3px; }
-.node-label { font-size: 13px; max-width: 150px; text-align: center; color: var(--text-2); }
+.node-label { position: relative; z-index: 2; display: grid; gap: 1px; font-size: 13px; max-width: 132px; line-height: 1.25; text-align: center; color: var(--text); font-weight: 500; padding: 4px 10px 5px; background: var(--surface); border: 1.5px solid var(--text); border-radius: 10px; box-shadow: 2px 2px 0 #F2B04C; overflow-wrap: break-word; hyphens: auto; }
+.node-label small { font-family: var(--font-label); font-size: 9.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-2); font-weight: 500; }
 .lesson-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .lesson-list li { display: flex; align-items: center; gap: var(--space); }
 .lesson-list li.done { color: var(--text-2); }
@@ -141,9 +142,9 @@ a.card, .card.teaser { text-decoration: none; color: var(--text); }
 .scribble path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ink-draw 0.9s 0.25s cubic-bezier(0.55, 0.05, 0.25, 1) forwards; }
 
 /* Screens ease in; list items and nodes pop in one after another. */
-.app-main .column > section, .column > section.stack, .lesson, .fit-screen { animation: page-in 0.38s cubic-bezier(0.2, 0.7, 0.25, 1) both; }
+.app-main .column > section, .column > section.stack, .lesson, .fit-screen { animation: page-in 0.38s cubic-bezier(0.2, 0.7, 0.25, 1) backwards; }
 @keyframes page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.path .node { animation: node-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; animation-delay: calc(var(--n, 0) * 80ms + 120ms); }
+.path .node { animation: node-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards; animation-delay: calc(var(--n, 0) * 80ms + 120ms); }
 @keyframes node-pop { from { opacity: 0; transform: scale(0.6) rotate(-8deg); } to { opacity: 1; transform: none; } }
 .plan li, .week li { animation: page-in 0.4s cubic-bezier(0.2, 0.7, 0.25, 1) both; }
 .plan li:nth-child(2), .week li:nth-child(2) { animation-delay: 70ms; }
@@ -222,9 +223,10 @@ body { transition: background-color 0.3s ease, color 0.3s ease; }
   .learn { grid-template-columns: 380px 1fr; gap: calc(var(--space) * 6); align-items: start; }
   .learn-side { position: sticky; top: calc(var(--space) * 11); }
   .chips { flex-wrap: wrap; overflow: visible; }
-  .path { gap: 26px; padding-top: 0; }
+  .path { --row: 180px; --node: 84px; }
   .node { width: 84px; height: 84px; }
-  .node-label { font-size: 15px; max-width: 220px; }
+  .node-label { font-size: 15px; max-width: 210px; padding: 5px 14px 6px; }
+  .node-label small { font-size: 10.5px; }
   .path li { --dx-scale: 1.6; }
 }
 
@@ -428,3 +430,81 @@ a.tile:hover { background: var(--mist); }
 .progress-news { list-style: none; margin: 0; display: grid; gap: 6px; text-align: center; }
 .debug-clock { margin-top: calc(var(--space) * 2); border-style: dashed; }
 .debug-clock h2, .debug-clock p { margin: 0; }
+
+/* Phase 5: text field in the reset sheet, plain document pages */
+.text-input { width: 100%; font: inherit; font-family: var(--font-label); padding: calc(var(--space) * 1.5); border: 1.5px solid var(--text); border-radius: var(--radius); background: var(--surface); color: var(--text); letter-spacing: 0.14em; text-transform: uppercase; }
+.text-input:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.sheet .btn.danger { background: var(--hl-wrong); border-color: var(--hl-wrong); color: #fff; }
+.doc { max-width: 640px; margin-inline: auto; }
+.doc h2 { margin: 0; font-size: 1.05rem; }
+.credits-list { list-style: none; padding: 0; margin: 0; }
+
+
+/* ---------- Learn: the festive path (diyas, sweets, rangoli) ---------- */
+.w-sage { fill: var(--sage); fill-opacity: 0.55; }
+.w-pink { fill: var(--pink); fill-opacity: 0.7; }
+.w-gold { fill: #F2B04C; fill-opacity: 0.8; }
+.w-teal { fill: #5FA29A; fill-opacity: 0.6; }
+.w-blue { fill: var(--brand); fill-opacity: 0.28; }
+.w-stone { fill: #AEB7C6; fill-opacity: 0.6; }
+.w-red { fill: #D9604A; fill-opacity: 0.8; }
+.w-clay { fill: #D9804A; fill-opacity: 0.7; }
+.w-brown { fill: #A8552B; fill-opacity: 0.75; }
+.w-cream { fill: #F6E7C8; fill-opacity: 0.95; }
+.w-white { fill: var(--surface); fill-opacity: 0.92; }
+.w-ink { fill: currentColor; fill-opacity: 0.78; }
+.festive-art { display: block; width: 100%; height: auto; color: var(--text); overflow: visible; }
+
+.festive { position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--border); border-radius: calc(var(--radius) * 3);
+  background:
+    radial-gradient(120% 40% at 50% 0%, color-mix(in srgb, #F2B04C 22%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--pink) 20%, var(--bg)) 0%, color-mix(in srgb, #F2B04C 9%, var(--bg)) 50%, color-mix(in srgb, var(--pink) 22%, var(--bg)) 100%); }
+.festive::before { content: ''; position: absolute; inset: 0; z-index: 0; background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22 viewBox=%220 0 120 120%22%3E%3Cg fill=%22%23EDA9B9%22 fill-opacity=%22.2%22 stroke=%22%23B9728A%22 stroke-opacity=%22.32%22 stroke-width=%221.3%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M30 20C16 20 12 38 24 46C34 52 46 44 42 32C40 26 36 26 36 30C36 34 40 34 40 34%22/%3E%3Cpath transform=%22translate(60 58) rotate(180 30 30)%22 d=%22M30 20C16 20 12 38 24 46C34 52 46 44 42 32C40 26 36 26 36 30C36 34 40 34 40 34%22/%3E%3C/g%3E%3Cg fill=%22%23F2B04C%22 fill-opacity=%22.4%22%3E%3Ccircle cx=%2290%22 cy=%2226%22 r=%222.6%22/%3E%3Ccircle cx=%2220%22 cy=%2292%22 r=%222.6%22/%3E%3Ccircle cx=%2262%22 cy=%2214%22 r=%221.8%22/%3E%3C/g%3E%3Cg fill=%22%235FA29A%22 fill-opacity=%22.4%22%3E%3Ccircle cx=%22100%22 cy=%2286%22 r=%222.2%22/%3E%3Ccircle cx=%2212%22 cy=%2256%22 r=%222%22/%3E%3C/g%3E%3C/svg%3E") 0 0 / 120px 120px; pointer-events: none; }
+.festive::after { content: ''; position: absolute; inset: 56px 0 44px; z-index: 0; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2230%22 height=%22120%22 viewBox=%220 0 30 120%22%3E%3Cpath d=%22M15 0C6 20 24 40 15 60C6 80 24 100 15 120%22 fill=%22none%22 stroke=%22%23B9728A%22 stroke-opacity=%22.5%22 stroke-width=%221.6%22/%3E%3Cg stroke=%22%238A5A2B%22 stroke-opacity=%22.55%22 stroke-width=%221.2%22%3E%3Ccircle cx=%229%22 cy=%2214%22 r=%226%22 fill=%22%23F2B04C%22 fill-opacity=%22.85%22/%3E%3Ccircle cx=%2220%22 cy=%2240%22 r=%226%22 fill=%22%23D9604A%22 fill-opacity=%22.8%22/%3E%3Ccircle cx=%229%22 cy=%2266%22 r=%226%22 fill=%22%23F2B04C%22 fill-opacity=%22.85%22/%3E%3Ccircle cx=%2220%22 cy=%2292%22 r=%226%22 fill=%22%23D9604A%22 fill-opacity=%22.8%22/%3E%3C/g%3E%3Cg fill=%22%239DB596%22 fill-opacity=%22.7%22 stroke=%22%236E8C68%22 stroke-opacity=%22.6%22 stroke-width=%221%22%3E%3Cpath d=%22M15 28C6 26 6 20 9 18C14 20 16 24 15 28Z%22/%3E%3Cpath d=%22M15 80C24 78 24 72 21 70C16 72 14 76 15 80Z%22/%3E%3C/g%3E%3C/svg%3E") left top / 30px 120px repeat-y, url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2230%22 height=%22120%22 viewBox=%220 0 30 120%22%3E%3Cpath d=%22M15 0C6 20 24 40 15 60C6 80 24 100 15 120%22 fill=%22none%22 stroke=%22%23B9728A%22 stroke-opacity=%22.5%22 stroke-width=%221.6%22/%3E%3Cg stroke=%22%238A5A2B%22 stroke-opacity=%22.55%22 stroke-width=%221.2%22%3E%3Ccircle cx=%229%22 cy=%2214%22 r=%226%22 fill=%22%23F2B04C%22 fill-opacity=%22.85%22/%3E%3Ccircle cx=%2220%22 cy=%2240%22 r=%226%22 fill=%22%23D9604A%22 fill-opacity=%22.8%22/%3E%3Ccircle cx=%229%22 cy=%2266%22 r=%226%22 fill=%22%23F2B04C%22 fill-opacity=%22.85%22/%3E%3Ccircle cx=%2220%22 cy=%2292%22 r=%226%22 fill=%22%23D9604A%22 fill-opacity=%22.8%22/%3E%3C/g%3E%3Cg fill=%22%239DB596%22 fill-opacity=%22.7%22 stroke=%22%236E8C68%22 stroke-opacity=%22.6%22 stroke-width=%221%22%3E%3Cpath d=%22M15 28C6 26 6 20 9 18C14 20 16 24 15 28Z%22/%3E%3Cpath d=%22M15 80C24 78 24 72 21 70C16 72 14 76 15 80Z%22/%3E%3C/g%3E%3C/svg%3E") right top / 30px 120px repeat-y; }
+.toran { display: block; width: 100%; height: 56px; position: relative; z-index: 3; margin-bottom: 8px; pointer-events: none; }
+.diya-row { display: block; width: 100%; height: 48px; position: relative; z-index: 3; margin-top: 4px; pointer-events: none; }
+.festive-decor { --row: 152px; position: absolute; inset: 64px 0 0; z-index: 0; pointer-events: none; }
+.festive .path { --row: 152px; }
+.decor { position: absolute; top: calc(var(--n) * var(--row, 152px) + 6px); width: 54px; opacity: 0.97; }
+.decor.left { left: 14px; }
+.decor.right { right: 14px; }
+.decor.d-rangoli, .decor.d-thali, .decor.d-dhol, .decor.d-garland { width: 62px; }
+.trail { position: absolute; z-index: 1; left: 50%; top: calc(var(--node) / 2); width: calc(240px * var(--dx-scale, 1)); margin-left: calc(-120px * var(--dx-scale, 1)); height: var(--row); overflow: visible; pointer-events: none; }
+.trail path { fill: none; stroke: #B9728A; stroke-width: 3px; stroke-linecap: round; stroke-dasharray: 1 9; opacity: 0.8; }
+.trail.walked path { stroke: #F2B04C; stroke-width: 5px; stroke-dasharray: none; opacity: 1; }
+.node.current { animation: node-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards, you-are-here 2.4s ease-in-out 0.8s infinite; }
+@keyframes you-are-here { 0%, 100% { box-shadow: 4px 4px 0 var(--brand-2), 0 0 0 0 color-mix(in srgb, var(--brand-2) 55%, transparent); } 50% { box-shadow: 4px 4px 0 var(--brand-2), 0 0 0 12px transparent; } }
+.spark { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #F2B04C; box-shadow: 0 0 8px 3px rgba(242, 176, 76, 0.7); left: calc(8% + var(--f) * 10%); top: calc(10% + var(--f) * 9%); opacity: 0; animation: twinkle 3.6s ease-in-out calc(var(--f) * 0.7s) infinite; }
+.spark:nth-child(2n) { top: calc(30% + var(--f) * 6%); }
+.spark:nth-child(3n) { top: calc(60% + var(--f) * 3%); }
+@keyframes twinkle { 0%, 100% { opacity: 0; transform: translate(0, 0) scale(0.6); } 40%, 60% { opacity: 0.95; transform: translate(4px, -8px) scale(1); } }
+@media (min-width: 900px) {
+  .decor { width: 124px; top: calc(var(--n) * var(--row) + 4px); }
+  .decor.d-rangoli, .decor.d-thali, .decor.d-dhol, .decor.d-garland { width: 140px; }
+  .decor.left { left: 44px; }
+  .decor.right { right: 44px; }
+  .festive .path, .festive-decor { --row: 180px; }
+  .toran { height: 72px; }
+  .diya-row { height: 60px; }
+  .festive-decor { inset-block-start: 80px; }
+}
+
+
+/* Learn header banner and level picker: same banner language as Train, big tappable level tiles */
+.level-banner { align-items: flex-start; }
+.level-emblem { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--text); background: var(--surface); box-shadow: 3px 3px 0 #F2B04C; }
+.level-banner .level-head { flex: 1; min-width: 0; }
+.level-banner h1 { font-size: 1.5rem; line-height: 1.15; margin: 0; }
+.level-banner .meter { margin-top: 6px; }
+.side-h { margin: var(--space) 0 0; font-size: 1.05rem; }
+.level-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.level-btn { display: grid; place-items: center; gap: 0; min-height: 56px; padding: 6px 0 4px; font: inherit; cursor: pointer; background: var(--surface); color: var(--text); border: 1.5px solid var(--text); border-radius: 12px; box-shadow: 3px 3px 0 var(--pink); }
+.level-btn b { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; line-height: 1; }
+.level-mark { font-size: 10px; line-height: 1; color: var(--text-2); display: inline-flex; min-height: 14px; align-items: center; }
+.level-btn[aria-pressed='true'] { background: var(--brand); color: var(--on-brand); box-shadow: 3px 3px 0 #F2B04C; }
+.level-btn[aria-pressed='true'] .level-mark { color: var(--on-brand); }
+.level-btn.finished .level-mark { color: var(--hl-right); font-weight: 700; font-size: 13px; }
+.level-btn.soon { background: var(--mist); border-style: dashed; border-color: var(--border); box-shadow: none; color: var(--text-2); }
+.level-btn:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 2px; }
+@media (min-width: 900px) { .level-btn { min-height: 62px; } .level-banner h1 { font-size: 1.75rem; } }

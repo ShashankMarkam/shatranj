@@ -11,6 +11,8 @@ import { loadPath, type PathState } from '../progress/facts';
 import { currentUnitId } from '../progress/unlocks';
 import { canStartLesson } from '../progress/hearts';
 import type { Unit } from '../chess/exercise/types';
+import { DiyaRow, FESTIVE, Toran } from '../ui/FestiveArt';
+import { LEVEL_ICON } from '../puzzles/themes';
 
 type NodeState = 'done' | 'current' | 'open' | 'locked';
 
@@ -40,31 +42,33 @@ export default function Learn() {
   return (
     <section className="learn" aria-labelledby="screen-title">
       <div className="learn-side stack">
-      <div className="level-head card">
-        <p className="eyebrow">{t('learn.level', { n: level.id })}</p>
-        <h1 id="screen-title">{t(level.nameKey)}</h1>
-        <p className="muted">{t(level.goalKey)}</p>
-        {level.units.length > 0 && (
-          <div className="meter" role="img" aria-label={t('learn.unitsDone', { done: doneCount, total: level.units.length })}>
-            <i style={{ width: `${(doneCount / level.units.length) * 100}%` }} />
-          </div>
-        )}
+      <div className="cat-banner level-banner" style={{ ['--wash' as string]: '#F2B04C' }}>
+        <span className="level-emblem" aria-hidden="true"><Icon name={LEVEL_ICON[level.id - 1] ?? 'pawn'} size={48} /></span>
+        <div className="level-head">
+          <p className="eyebrow">{t('learn.level', { n: level.id })}</p>
+          <h1 id="screen-title" className="display">{t(level.nameKey)}</h1>
+          <p className="muted small">{t(level.goalKey)}</p>
+          {level.units.length > 0 && (
+            <div className="meter" role="img" aria-label={t('learn.unitsDone', { done: doneCount, total: level.units.length })}>
+              <i style={{ width: `${(doneCount / level.units.length) * 100}%` }} />
+            </div>
+          )}
+        </div>
       </div>
 
-      <div className="chips" role="group" aria-label={t('learn.switch')}>
-        {LEVELS.map((l) => (
-          <button
-            key={l.id}
-            type="button"
-            className="chip"
-            aria-pressed={l.id === levelId}
-            disabled={l.units.length === 0}
-            aria-label={t('learn.level', { n: l.id })}
-            onClick={() => setLevelId(l.id)}
-          >
-            {l.units.length === 0 && <Icon name="lock" size={14} width={4} />}{l.id}
-          </button>
-        ))}
+      <h2 className="side-h">{t('learn.switch')}</h2>
+      <div className="level-grid" role="group" aria-label={t('learn.switch')}>
+        {LEVELS.map((l) => {
+          const empty = l.units.length === 0;
+          const finished = !empty && l.units.every((u) => ['done', 'testedOut'].includes(path?.statuses.get(u.id) ?? ''));
+          return (
+            <button key={l.id} type="button" className={`level-btn${empty ? ' soon' : ''}${finished ? ' finished' : ''}`} aria-pressed={l.id === levelId}
+              aria-label={`${t('learn.level', { n: l.id })}, ${t(l.nameKey)}`} onClick={() => setLevelId(l.id)}>
+              <b>{l.id}</b>
+              <span className="level-mark" aria-hidden="true">{empty ? <Icon name="lock" size={14} width={4} /> : finished ? '✓' : '●'}</span>
+            </button>
+          );
+        })}
       </div>
 
       </div>
@@ -78,19 +82,41 @@ export default function Learn() {
           <button type="button" className="btn secondary" onClick={() => setLevelId(1)}>{t('learn.reviewLow')}</button>
         </div>
       ) : (
-        <ol className="path" aria-label={t(level.nameKey)}>
-          {level.units.map((u, i) => {
-            const st = stateOf(u, path);
-            return (
-              <li key={u.id} style={{ ['--dx' as string]: `${OFFSETS[i % OFFSETS.length]}px`, ['--n' as string]: i }}>
-                <button type="button" className={`node ${st}`} onClick={() => setOpen(u)} aria-label={`${t(u.titleKey)}, ${t(`learn.state.${st}`)}`}>
-                  <Icon name={ICON[st]} size={34} width={3.2} draw />
-                </button>
-                <span className="node-label">{t(u.titleKey)}</span>
-              </li>
-            );
-          })}
-        </ol>
+        <div className="festive">
+          <Toran />
+          <div className="festive-decor" aria-hidden="true">
+            {level.units.map((u, i) => {
+              const { id, Art } = FESTIVE[(i + level.id * 3) % FESTIVE.length];
+              return (
+                <span key={u.id} className={`decor ${i % 2 === 0 ? 'left' : 'right'} d-${id}`} style={{ ['--n' as string]: i }}>
+                  <Art />
+                </span>
+              );
+            })}
+            {Array.from({ length: 9 }, (_, i) => <i key={i} className="spark" style={{ ['--f' as string]: i }} />)}
+          </div>
+          <ol className="path" aria-label={t(level.nameKey)}>
+            {level.units.map((u, i) => {
+              const st = stateOf(u, path);
+              const dx = OFFSETS[i % OFFSETS.length];
+              const next = i + 1 < level.units.length ? OFFSETS[(i + 1) % OFFSETS.length] : null;
+              return (
+                <li key={u.id} style={{ ['--dx' as string]: `${dx}px`, ['--n' as string]: i }}>
+                  {next !== null && (
+                    <svg className={`trail ${st === 'done' ? 'walked' : ''}`} viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                      <path d={`M120 0C120 48 ${120 + next - dx} 52 ${120 + next - dx} 100`} vectorEffect="non-scaling-stroke" />
+                    </svg>
+                  )}
+                  <button type="button" className={`node ${st}`} onClick={() => setOpen(u)} aria-label={`${t(u.titleKey)}, ${t(`learn.state.${st}`)}`}>
+                    <Icon name={ICON[st]} size={34} width={3.2} draw />
+                  </button>
+                  <span className="node-label"><small>{t('learn.unitN', { n: i + 1 })}</small>{t(u.titleKey)}</span>
+                </li>
+              );
+            })}
+          </ol>
+          <DiyaRow />
+        </div>
       )}
 
       </div>

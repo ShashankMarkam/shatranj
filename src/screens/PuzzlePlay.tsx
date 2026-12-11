@@ -49,7 +49,7 @@ export default function PuzzlePlay() {
   return <Session key={`${theme}-${level}-${round}`} backTo={`/train/${theme}`} title={t(`ptheme.${theme}`)} set={set} onMore={() => { setSet(null); setRound((r) => r + 1); }} />;
 }
 
-export function Session({ backTo, title, set, onMore }: { backTo: string; title: string; set: PuzzleItem[]; onMore: () => void }) {
+export function Session({ backTo, title, set, onMore, backLabel }: { backTo: string; title: string; set: PuzzleItem[]; onMore?: () => void; backLabel?: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [index, setIndex] = useState(0);
@@ -81,8 +81,8 @@ export function Session({ backTo, title, set, onMore }: { backTo: string; title:
           <p>{t('puzzle.doneScore', { ok: firstTry, total: set.length })}</p>
         </div>
         <div className="lesson-foot">
-          <button type="button" className="btn" onClick={onMore}>{t('puzzle.again')}</button>
-          <Link className="btn secondary" to={backTo}>{t('puzzle.backTheme')}</Link>
+          {onMore && <button type="button" className="btn" onClick={onMore}>{t('puzzle.again')}</button>}
+          <Link className={`btn${onMore ? ' secondary' : ''}`} to={backTo}>{backLabel ?? t('puzzle.backTheme')}</Link>
         </div>
       </div>
     );
@@ -113,7 +113,7 @@ export function Session({ backTo, title, set, onMore }: { backTo: string; title:
     setTries(n);
     setShake((s) => s + 1);
     if (n === 1) { setFeedback('tryAgain'); return; }
-    void logPuzzle(p.id, false);
+    void logPuzzle(p.id, false, p);
     resolve('revealed', 'answer');
   }
   function next() {

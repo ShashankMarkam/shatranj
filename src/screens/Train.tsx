@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Icon, type IconName } from '../app/Icon';
-import { PreviewTag } from '../ui/PreviewTag';
 import { Scribble } from '../ui/Scribble';
-import { loadIndex, type PuzzleIndex } from '../puzzles/store';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../progress/db';
+import { loadIndex, type PuzzleIndex, type PuzzleItem } from '../puzzles/store';
+import { missedCount } from '../puzzles/missed';
+import { loadDaily } from './DailyPuzzle';
 import { CATEGORY_ICON, CATEGORY_WASH, THEME_CATEGORIES, THEME_ICON } from '../puzzles/themes';
 
 const SOON: { id: string; icon: IconName }[] = [
@@ -24,6 +27,14 @@ export default function Train() {
     loadIndex().then((i) => live && setIndex(i)).catch(() => live && setFailed(true));
     return () => { live = false; };
   }, [attempt]);
+  const [daily, setDaily] = useState<PuzzleItem | null>(null);
+  useEffect(() => {
+    let live = true;
+    loadDaily().then((p) => live && setDaily(p)).catch(() => undefined);
+    return () => { live = false; };
+  }, []);
+  const missed = useLiveQuery(missedCount, []) ?? 0;
+  const dailySolved = useLiveQuery(async () => (daily ? (await db.puzzleLog.where('puzzleId').equals(daily.id).toArray()).some((r) => r.correct) : false), [daily?.id]) ?? false;
   const counts = new Map((index?.themes ?? []).map((th) => [th.id, th.count]));
 
   return (
@@ -42,19 +53,19 @@ export default function Train() {
           <div className="panel">
             <Link className="panel-row hero-row" to="/train/puzzle">
               <span className="grow">
-                <span className="eyebrow block">{t('train.daily')} <PreviewTag /></span>
+                <span className="eyebrow block">{t('train.daily')}</span>
                 <strong className="hero-title block">{t('train.daily.title')}</strong>
-                <span className="muted small">{t('train.daily.sub')}</span>
+                <span className="muted small">{daily ? t('train.daily.sub', { n: daily.rating }) : t('train.loading')}</span>
               </span>
-              <span className="btn compact">{t('train.solve')}</span>
+              <span className={dailySolved ? 'count-chip' : 'btn compact'}>{dailySolved ? `✓ ${t('train.daily.done')}` : t('train.solve')}</span>
             </Link>
-            <Link className="panel-row" to="/train/puzzle">
+            <Link className="panel-row" to="/train/missed">
               <Icon name="goti" size={36} />
               <span className="grow">
-                <strong>{t('train.missed')} <PreviewTag /></strong>
-                <span className="muted small block">{t('train.missed.sub', { count: 12 })}</span>
+                <strong>{t('train.missed')}</strong>
+                <span className="muted small block">{missed ? t('train.missed.sub', { count: missed }) : t('train.missed.none')}</span>
               </span>
-              <span className="count-chip">12</span>
+              <span className="count-chip">{missed}</span>
             </Link>
           </div>
         </div>

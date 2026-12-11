@@ -73,7 +73,7 @@ p { margin: 0 0 calc(var(--space) * 2); }
 }
 .tab .hicon { display: block; }
 .tab.active { color: var(--text); }
-.tab.active::after { content: ''; position: absolute; bottom: 3px; width: 18px; height: 2px; background: var(--brand); }
+.tab.active::after { content: ''; position: absolute; bottom: 3px; left: 50%; width: 18px; height: 2px; margin-left: -9px; background: var(--brand); }
 
 .logo { width: 88px; height: 88px; display: block; margin: calc(var(--space) * 4) auto calc(var(--space) * 2); }
 .center { text-align: center; }

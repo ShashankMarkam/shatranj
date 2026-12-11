@@ -16,6 +16,8 @@ import { StampArt } from '../stamps/StampArt';
 import { DebugClock } from '../ui/DebugClock';
 import { useStats } from '../progress/useStats';
 import { updateSettings } from '../progress/settings';
+import { RESET_WORD, resetAll, resetConfirmed } from '../progress/reset';
+import { SOURCE_URL } from '../app/about';
 
 /** Me: profile, stamps, badges, settings. Stats are placeholders; language and rating are real. */
 export default function Me() {
@@ -25,7 +27,12 @@ export default function Me() {
   const settings = useLiveQuery(() => db.settings.get('main'), []);
   const goal = settings?.dailyGoal ?? 1;
   const setGoal = (g: 1 | 3 | 5) => void updateSettings({ dailyGoal: g });
-  const [sound, setSound] = useState(true);
+  const sound = settings?.soundOn ?? true;
+  const setSound = (on: boolean) => void updateSettings({ soundOn: on });
+  const [showInstall, setShowInstall] = useState(false);
+  const [showReset, setShowReset] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [resetting, setResetting] = useState(false);
   const theme = useThemeChoice();
   const earned = useLiveQuery(() => db.badges.toArray(), []);
   const earnedMap = new Map((earned ?? []).map((b) => [b.id, b.earnedAt]));
@@ -116,20 +123,34 @@ export default function Me() {
         <div className="cell r2c2">
           <h2>{t('me.about')}</h2>
           <div className="panel">
-            <div className="panel-row">
+            <button type="button" className="panel-row panel-button" onClick={() => setShowInstall(true)}>
               <Icon name="stamp" size={36} />
               <span className="grow">
                 <strong>{t('me.install')}</strong>
                 <span className="muted small block">{t('me.install.sub')}</span>
               </span>
-            </div>
-            <div className="panel-row">
+              <span className="go" aria-hidden="true">›</span>
+            </button>
+            <Link className="panel-row" to="/credits">
               <Icon name="kitaab" size={36} />
               <span className="grow">
                 <strong>{t('me.credits')}</strong>
                 <span className="muted small block">{t('me.credits.sub')}</span>
               </span>
-            </div>
+              <span className="go" aria-hidden="true">›</span>
+            </Link>
+            <Link className="panel-row" to="/privacy">
+              <Icon name="lock" size={36} />
+              <span className="grow"><strong>{t('me.privacy')}</strong><span className="muted small block">{t('me.privacy.sub')}</span></span>
+              <span className="go" aria-hidden="true">›</span>
+            </Link>
+            {SOURCE_URL && (
+              <a className="panel-row" href={SOURCE_URL} target="_blank" rel="noreferrer">
+                <Icon name="tick" size={36} />
+                <span className="grow"><strong>{t('me.source')}</strong></span>
+                <span className="go" aria-hidden="true">›</span>
+              </a>
+            )}
             <button type="button" className="panel-row panel-button" onClick={replayIntro}>
               <Icon name="kamal" size={36} />
               <span className="grow"><strong>{t('me.replayIntro')}</strong></span>
@@ -155,7 +176,7 @@ export default function Me() {
             </div>
             <div className="panel-row">
               <span className="grow">{t('me.sound')}</span>
-              <button type="button" className="switch" role="switch" aria-checked={sound} aria-label={t('me.sound')} onClick={() => setSound((s) => !s)}><i /></button>
+              <button type="button" className="switch" role="switch" aria-checked={sound} aria-label={t('me.sound')} onClick={() => setSound(!sound)}><i /></button>
             </div>
           </div>
         </div>
@@ -173,10 +194,26 @@ export default function Me() {
         </Sheet>
       )}
 
+      {showInstall && (
+        <Sheet title={t('me.install')} onClose={() => setShowInstall(false)}>
+          <p><strong>{t('install.android')}</strong> {t('install.android.p')}</p>
+          <p><strong>{t('install.ios')}</strong> {t('install.ios.p')}</p>
+          <button type="button" className="btn" onClick={() => setShowInstall(false)}>{t('common.close')}</button>
+        </Sheet>
+      )}
+      {showReset && (
+        <Sheet title={t('me.reset')} onClose={() => !resetting && setShowReset(false)}>
+          <p>{t('reset.warn')}</p>
+          <label className="field-label" htmlFor="reset-word">{t('reset.type', { word: RESET_WORD })}</label>
+          <input id="reset-word" className="text-input" value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="characters" autoCorrect="off" autoComplete="off" spellCheck={false} />
+          <button type="button" className="btn danger" disabled={!resetConfirmed(typed) || resetting} onClick={() => { setResetting(true); void resetAll().then(() => { window.location.assign('/welcome'); }); }}>{t('reset.confirm')}</button>
+          <button type="button" className="btn secondary" disabled={resetting} onClick={() => setShowReset(false)}>{t('common.cancel')}</button>
+        </Sheet>
+      )}
       {settings?.persisted === false && <p className="muted small center" role="note">{t('me.persistNote')}</p>}
       <DebugClock />
       <div className="foot-row">
-        <button type="button" className="btn secondary danger" disabled>{t('me.reset')}</button>
+        <button type="button" className="btn secondary danger" onClick={() => { setTyped(''); setShowReset(true); }}>{t('me.reset')}</button>
         <p className="muted small center">{t('me.version', { v: '0.1.0' })}</p>
       </div>
     </section>

@@ -11,7 +11,10 @@ import Play from '../screens/Play';
 import Me from '../screens/Me';
 import Lesson from '../screens/Lesson';
 import LessonComplete from '../screens/LessonComplete';
-import PuzzlePreview from '../screens/PuzzlePreview';
+import DailyPuzzle from '../screens/DailyPuzzle';
+import MissedPuzzles from '../screens/MissedPuzzles';
+import Privacy from '../screens/Privacy';
+import Credits from '../screens/Credits';
 import ThemeLevels from '../screens/ThemeLevels';
 import PuzzlePlay from '../screens/PuzzlePlay';
 import LevelPractice from '../screens/LevelPractice';
@@ -40,7 +43,10 @@ export const router = createBrowserRouter([
       { path: 'lesson/:lessonId', Component: Lesson },
       { path: 'lesson/:lessonId/done', Component: LessonComplete },
       { path: 'unit/:unitId/test', Component: UnitTest },
-      { path: 'train/puzzle', Component: PuzzlePreview },
+      { path: 'train/puzzle', Component: DailyPuzzle },
+      { path: 'train/missed', Component: MissedPuzzles },
+      { path: 'privacy', Component: Privacy },
+      { path: 'credits', Component: Credits },
       { path: 'train/level/:level', Component: LevelPractice },
       { path: 'train/:theme', Component: ThemeLevels },
       { path: 'train/:theme/:level', Component: PuzzlePlay },
