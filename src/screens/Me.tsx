@@ -51,6 +51,7 @@ export default function Me() {
         </div>
       </div>
       </div>
+      <AccountPanel />
       <div className="rows">
         <div className="cell r1c1">
           <h2>{t('me.progress')}</h2>
@@ -100,7 +101,6 @@ export default function Me() {
         </div>
 
         <div className="cell r1c2">
-          <AccountPanel />
           <h2>{t('me.rating')}</h2>
           <div className="panel">
             <div className="panel-row">
