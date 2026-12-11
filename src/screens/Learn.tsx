@@ -7,19 +7,19 @@ import { db } from '../progress/db';
 import { availableLessons } from '../content/loadLesson';
 import { Icon, type IconName } from '../app/Icon';
 import { Sheet } from '../ui/Sheet';
-import { PreviewTag } from '../ui/PreviewTag';
-import { MOCK } from '../preview/mock';
+import { loadPath, type PathState } from '../progress/facts';
+import { currentUnitId } from '../progress/unlocks';
+import { canStartLesson } from '../progress/hearts';
 import type { Unit } from '../chess/exercise/types';
 
 type NodeState = 'done' | 'current' | 'open' | 'locked';
 
-/** The unit path for the levels that have content. Placeholder progress until Phase 4. */
-function stateOf(unit: Unit): NodeState {
-  if (unit.level < MOCK.level) return 'done';
-  if (unit.level > MOCK.level) return 'locked';
-  if ((MOCK.doneUnits as readonly string[]).includes(unit.id)) return 'done';
-  if (unit.id === MOCK.currentUnit) return 'current';
-  return 'locked';
+/** Node look: finished, the unit to continue, open for practice or review, or locked. */
+function stateOf(unit: Unit, path: PathState | undefined): NodeState {
+  const st = path?.statuses.get(unit.id) ?? 'locked';
+  if (st === 'done' || st === 'testedOut') return 'done';
+  if (st === 'locked') return 'locked';
+  return unit.id === currentUnitId(LEVELS.flatMap((l) => l.units), path!.statuses, path!.startLevel) ? 'current' : 'open';
 }
 
 const ICON: Record<NodeState, IconName> = { done: 'tick', current: 'kitaab', open: 'kitaab', locked: 'lock' };
@@ -29,18 +29,19 @@ export default function Learn() {
   const { t } = useTranslation();
   const settings = useLiveQuery(() => db.settings.get('main'), []);
   const [picked, setPicked] = useState<number | null>(null);
-  const levelId = picked ?? settings?.startLevel ?? MOCK.level;
+  const path = useLiveQuery(loadPath, []);
+  const levelId = picked ?? settings?.startLevel ?? 1;
   const setLevelId = setPicked;
   const [open, setOpen] = useState<Unit | null>(null);
   const level = LEVELS.find((l) => l.id === levelId) ?? LEVELS[2];
   const real = new Set(availableLessons().map((l) => l.id));
-  const doneCount = level.units.filter((u) => stateOf(u) === 'done').length;
+  const doneCount = level.units.filter((u) => stateOf(u, path) === 'done').length;
 
   return (
     <section className="learn" aria-labelledby="screen-title">
       <div className="learn-side stack">
       <div className="level-head card">
-        <p className="eyebrow">{t('learn.level', { n: level.id })} <PreviewTag /></p>
+        <p className="eyebrow">{t('learn.level', { n: level.id })}</p>
         <h1 id="screen-title">{t(level.nameKey)}</h1>
         <p className="muted">{t(level.goalKey)}</p>
         {level.units.length > 0 && (
@@ -79,7 +80,7 @@ export default function Learn() {
       ) : (
         <ol className="path" aria-label={t(level.nameKey)}>
           {level.units.map((u, i) => {
-            const st = stateOf(u);
+            const st = stateOf(u, path);
             return (
               <li key={u.id} style={{ ['--dx' as string]: `${OFFSETS[i % OFFSETS.length]}px`, ['--n' as string]: i }}>
                 <button type="button" className={`node ${st}`} onClick={() => setOpen(u)} aria-label={`${t(u.titleKey)}, ${t(`learn.state.${st}`)}`}>
@@ -94,31 +95,34 @@ export default function Learn() {
 
       </div>
 
-      {open && <UnitSheet unit={open} real={real} onClose={() => setOpen(null)} />}
+      {open && <UnitSheet unit={open} real={real} path={path} onClose={() => setOpen(null)} />}
     </section>
   );
 }
 
-function UnitSheet({ unit, real, onClose }: { unit: Unit; real: Set<string>; onClose: () => void }) {
+function UnitSheet({ unit, real, path, onClose }: { unit: Unit; real: Set<string>; path: PathState | undefined; onClose: () => void }) {
   const { t } = useTranslation();
-  const st = stateOf(unit);
-  const first = unit.lessonIds.find((id) => real.has(id)) ?? unit.lessonIds[0];
-  const ready = real.has(first);
-  const doneLessons = st === 'done' ? 5 : st === 'current' ? 1 : 0;
+  const st = stateOf(unit, path);
+  const doneIds = path?.completedLessons ?? new Set<string>();
+  const doneLessons = unit.lessonIds.filter((id) => doneIds.has(id)).length;
+  // The next lesson to do: the first unfinished one, or the first of all when everything is finished (to replay).
+  const next = unit.lessonIds.find((id) => !doneIds.has(id)) ?? unit.lessonIds[0];
+  const ready = real.has(next) && canStartLesson();
+  const started = doneLessons > 0 && doneLessons < unit.lessonIds.length;
   return (
     <Sheet title={t(unit.titleKey)} onClose={onClose}>
       <p className="muted">{t(`learn.state.${st}`)} · {t('learn.lessonsDone', { done: doneLessons })}</p>
       <ol className="lesson-list">
         {unit.lessonIds.map((id, i) => (
-          <li key={id} className={i < doneLessons ? 'done' : ''}>
-            <span className="plan-no">{i < doneLessons ? '✓' : i + 1}</span>
+          <li key={id} className={doneIds.has(id) ? 'done' : ''}>
+            <span className="plan-no">{doneIds.has(id) ? '✓' : i + 1}</span>
             <span>{t('learn.lesson', { n: i + 1 })}</span>
           </li>
         ))}
       </ol>
       {st !== 'locked' ? (
         ready ? (
-          <Link className="btn" to={`/lesson/${first}`}>{st === 'current' ? t('learn.continue') : t('learn.start')}</Link>
+          <Link className="btn" to={`/lesson/${next}`}>{started ? t('learn.continue') : t('learn.start')}</Link>
         ) : (
           <button type="button" className="btn" disabled>{t('learn.lessonsSoon')}</button>
         )

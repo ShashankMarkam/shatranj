@@ -6,6 +6,7 @@ import type { ExerciseStatus } from '../chess/exercise/shared';
 import type { PuzzleExercise } from '../chess/exercise/types';
 import { TopBack } from '../ui/TopBack';
 import { inLevel, loadTheme, logPuzzle, pickSession, solvedIds, type PuzzleItem } from '../puzzles/store';
+import { recordPuzzleSolved } from '../progress/recordPuzzle';
 
 type Feedback = 'none' | 'tryAgain' | 'right' | 'answer' | 'illegal';
 
@@ -104,6 +105,7 @@ export function Session({ backTo, title, set, onMore }: { backTo: string; title:
   function onRight() {
     if (tries === 0) setFirstTry((n) => n + 1);
     void logPuzzle(p.id, tries === 0);
+    if (tries === 0) void recordPuzzleSolved();
     resolve('solved', 'right');
   }
   function onWrong() {

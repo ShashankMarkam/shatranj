@@ -4,6 +4,7 @@ import { nextLessonId } from '../content/loadLesson';
 import type { LessonResult } from './Lesson';
 import { Icon } from '../app/Icon';
 import { StampArt } from '../stamps/StampArt';
+import { findUnit } from '../content/levels';
 
 export default function LessonComplete() {
   const { t } = useTranslation();
@@ -23,6 +24,14 @@ export default function LessonComplete() {
         </div>
       )}
       {result?.replay && <p className="muted small center">{t('screen.lessonComplete.replay')}</p>}
+      {result && (result.goalJustMet || result.unitDone || result.unlocked || result.levelBadge) && (
+        <ul className="card progress-news" role="status">
+          {result.goalJustMet && <li>🎯 {t('screen.lessonComplete.goalMet')}</li>}
+          {result.unitDone && <li>✓ {t('screen.lessonComplete.unitDone', { name: t(findUnit(result.unitDone)?.titleKey ?? '') })}</li>}
+          {result.unlocked && <li>🔓 {t('screen.lessonComplete.unlocked', { name: t(findUnit(result.unlocked)?.titleKey ?? '') })}</li>}
+          {result.levelBadge && <li>★ {t('screen.lessonComplete.levelBadge', { n: result.levelBadge })}</li>}
+        </ul>
+      )}
       {result?.newStamps && result.newStamps.length > 0 && (
         <div className="card stack center new-stamps" role="status">
           <p className="eyebrow">{t('stamp.new')}</p>

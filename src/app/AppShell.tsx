@@ -1,8 +1,10 @@
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
-import { localDate } from '../progress/dates';
+import { CLOCK_EVENT, today } from '../progress/clock';
+import { displayStreak } from '../progress/streak';
 import { Icon, type IconName } from './Icon';
 
 function GoalRing({ done, goal }: { done: number; goal: number }) {
@@ -23,20 +25,27 @@ function GoalRing({ done, goal }: { done: number; goal: number }) {
 
 function TopBar() {
   const { t } = useTranslation();
+  // The dev date panel moves "today"; re-read the numbers when it does.
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const on = () => setTick((n) => n + 1);
+    window.addEventListener(CLOCK_EVENT, on);
+    return () => window.removeEventListener(CLOCK_EVENT, on);
+  }, []);
   const stats = useLiveQuery(async () => {
     const [streak, settings, daily] = await Promise.all([
       db.streak.get('main'),
       db.settings.get('main'),
       db.daily.toArray(),
     ]);
-    const today = localDate();
+    const day = today();
     return {
-      streak: streak?.current ?? 0,
+      streak: displayStreak(streak, day),
       xp: daily.reduce((sum, d) => sum + d.xp, 0),
-      done: daily.find((d) => d.date === today)?.lessons ?? 0,
+      done: (daily.find((d) => d.date === day)?.lessons ?? 0) + Math.floor((daily.find((d) => d.date === day)?.puzzles ?? 0) / 10),
       goal: settings?.dailyGoal ?? 1,
     };
-  }, []);
+  }, [tick]);
   const s = stats ?? { streak: 0, xp: 0, done: 0, goal: 1 };
 
   return (

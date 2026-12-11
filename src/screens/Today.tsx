@@ -6,6 +6,7 @@ import { Icon } from '../app/Icon';
 import { PreviewTag } from '../ui/PreviewTag';
 import { Scribble } from '../ui/Scribble';
 import { MOCK } from '../preview/mock';
+import { useStats } from '../progress/useStats';
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
@@ -13,6 +14,7 @@ const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 export default function Today() {
   const { t } = useTranslation();
   const rating = useLiveQuery(() => db.rating.get('main'), []);
+  const stats = useStats();
   const next = MOCK.plan.find((p) => !p.done);
   const doneMin = MOCK.plan.filter((p) => p.done).reduce((n, p) => n + p.min, 0);
   const totalMin = MOCK.plan.reduce((n, p) => n + p.min, 0);
@@ -33,11 +35,11 @@ export default function Today() {
         <div className="cell cell-week">
           <h2>{t('today.thisWeek')}</h2>
           <div className="card postcard">
-            <span className="streak-line"><Icon name="diya" size={30} width={3.4} draw /> <b>{t('today.streak', { count: MOCK.streak })}</b></span>
+            <span className="streak-line"><Icon name="diya" size={30} width={3.4} draw /> <b>{t('today.streak', { count: stats.streak })}</b></span>
             <ol className="week" aria-label={t('today.thisWeek')}>
               {DAYS.map((d, i) => (
-                <li key={d} className={`${MOCK.week[i] ? 'done' : ''}${i === MOCK.todayIndex ? ' today' : ''}`}>
-                  <span className="dot" aria-hidden="true">{MOCK.week[i] ? '✓' : ''}</span>
+                <li key={d} className={`${stats.week[i] ? 'done' : ''}${i === stats.todayIndex ? ' today' : ''}`}>
+                  <span className="dot" aria-hidden="true">{stats.week[i] ? '✓' : ''}</span>
                   <span className="eyebrow">{t(`day.${d}`)}</span>
                 </li>
               ))}

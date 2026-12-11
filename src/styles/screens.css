@@ -423,3 +423,8 @@ a.tile:hover { background: var(--mist); }
 }
 .movelist .mv { text-align: left; }
 @media (min-width: 900px) { .game-board > .board-wrap { max-width: none; width: 100%; margin-inline: 0; } }
+
+/* Phase 4: progress news on the lesson-complete screen, developer date panel */
+.progress-news { list-style: none; margin: 0; display: grid; gap: 6px; text-align: center; }
+.debug-clock { margin-top: calc(var(--space) * 2); border-style: dashed; }
+.debug-clock h2, .debug-clock p { margin: 0; }

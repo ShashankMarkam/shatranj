@@ -24,6 +24,10 @@ export interface LessonResult {
   perfect: boolean;
   replay?: boolean;
   newStamps?: string[];
+  goalJustMet?: boolean;
+  unitDone?: string;
+  unlocked?: string;
+  levelBadge?: number;
 }
 
 export default function Lesson() {
@@ -99,7 +103,7 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
       const mistakes = missed.size;
       const base: LessonResult = { lessonId, mistakes, perfect: mistakes === 0, xp: lessonXp(mistakes === 0) };
       void recordLesson(lessonId, mistakes).then((rec) => {
-        const result: LessonResult = { ...base, xp: rec.xp > 0 ? rec.xp : base.xp, replay: rec.replay, newStamps: rec.newStamps };
+        const result: LessonResult = { ...base, xp: rec.xp > 0 ? rec.xp : base.xp, replay: rec.replay, newStamps: rec.newStamps, goalJustMet: rec.goalJustMet, unitDone: rec.unitDone, unlocked: rec.unlocked, levelBadge: rec.levelBadge };
         navigate(`/lesson/${lessonId}/done`, { replace: true, state: result });
       });
       return;

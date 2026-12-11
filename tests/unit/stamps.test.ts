@@ -7,16 +7,16 @@ const earnedWith = (s: Partial<StampSnapshot>) =>
   STAMPS.filter((d) => d.earned?.({ ...none, ...s })).map((d) => d.id);
 
 describe('nextStreak', () => {
-  it('starts at 1', () => expect(nextStreak(undefined, '2026-12-10')).toEqual({ current: 1, best: 1, lastActiveDate: '2026-12-10' }));
+  it('starts at 1', () => expect(nextStreak(undefined, '2026-12-10')).toEqual({ current: 1, best: 1, lastActiveDate: '2026-12-10', freezes: 0, freezeUsedDates: [] }));
   it('does not count a second lesson on the same day', () => {
-    const prev = { current: 4, best: 4, lastActiveDate: '2026-12-10' };
+    const prev = { current: 4, best: 4, lastActiveDate: '2026-12-10', freezes: 0, freezeUsedDates: [] };
     expect(nextStreak(prev, '2026-12-10').current).toBe(4);
   });
   it('adds one for the next day, across a month end', () => {
-    expect(nextStreak({ current: 2, best: 5, lastActiveDate: '2026-11-30' }, '2026-12-01')).toEqual({ current: 3, best: 5, lastActiveDate: '2026-12-01' });
+    expect(nextStreak({ current: 2, best: 5, lastActiveDate: '2026-11-30' }, '2026-12-01')).toEqual({ current: 3, best: 5, lastActiveDate: '2026-12-01', freezes: 0, freezeUsedDates: [] });
   });
   it('restarts after a missed day but keeps the best', () => {
-    expect(nextStreak({ current: 9, best: 9, lastActiveDate: '2026-12-01' }, '2026-12-05')).toEqual({ current: 1, best: 9, lastActiveDate: '2026-12-05' });
+    expect(nextStreak({ current: 9, best: 9, lastActiveDate: '2026-12-01' }, '2026-12-05')).toEqual({ current: 1, best: 9, lastActiveDate: '2026-12-05', freezes: 0, freezeUsedDates: [] });
   });
 });
 

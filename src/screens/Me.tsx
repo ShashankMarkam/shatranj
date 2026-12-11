@@ -13,12 +13,18 @@ import { replayIntro } from '../ui/Splash';
 import { Sheet } from '../ui/Sheet';
 import { STAMPS, findStamp } from '../stamps/catalog';
 import { StampArt } from '../stamps/StampArt';
+import { DebugClock } from '../ui/DebugClock';
+import { useStats } from '../progress/useStats';
+import { updateSettings } from '../progress/settings';
 
 /** Me: profile, stamps, badges, settings. Stats are placeholders; language and rating are real. */
 export default function Me() {
   const { t } = useTranslation();
   const rating = useLiveQuery(() => db.rating.get('main'), []);
-  const [goal, setGoal] = useState<1 | 3 | 5>(1);
+  const stats = useStats();
+  const settings = useLiveQuery(() => db.settings.get('main'), []);
+  const goal = settings?.dailyGoal ?? 1;
+  const setGoal = (g: 1 | 3 | 5) => void updateSettings({ dailyGoal: g });
   const [sound, setSound] = useState(true);
   const theme = useThemeChoice();
   const earned = useLiveQuery(() => db.badges.toArray(), []);
@@ -40,10 +46,10 @@ export default function Me() {
         <div className="cell r1c1">
           <h2>{t('me.progress')}</h2>
           <div className="panel tiles">
-            <div className="tile"><b>{MOCK.streak}</b><span className="eyebrow">{t('me.streak')}</span></div>
-            <div className="tile"><b>{MOCK.xp}</b><span className="eyebrow">{t('me.xp')}</span></div>
-            <div className="tile"><b>{MOCK.lessonsDone}</b><span className="eyebrow">{t('me.lessons')}</span></div>
-            <div className="tile"><b>{MOCK.accuracy}%</b><span className="eyebrow">{t('me.accuracy')}</span></div>
+            <div className="tile"><b>{stats.streak}</b><span className="eyebrow">{t('me.streak')}</span></div>
+            <div className="tile"><b>{stats.xp}</b><span className="eyebrow">{t('me.xp')}</span></div>
+            <div className="tile"><b>{stats.lessons}</b><span className="eyebrow">{t('me.lessons')}</span></div>
+            <div className="tile"><b>{stats.best}</b><span className="eyebrow">{t('me.bestStreak')}</span></div>
           </div>
         </div>
 
@@ -67,7 +73,7 @@ export default function Me() {
         <div className="cell r3c1">
           <h2>{t('stamp.album')}</h2>
           <div className="card stack">
-            <p className="muted small">{t('stamp.count', { earned: earnedMap.size, total: STAMPS.length })}</p>
+            <p className="muted small">{t('stamp.count', { earned: STAMPS.filter((st) => earnedMap.has(st.id)).length, total: STAMPS.length })}</p>
             <ul className="album">
               {STAMPS.map((st) => {
                 const got = earnedMap.has(st.id);
@@ -167,6 +173,8 @@ export default function Me() {
         </Sheet>
       )}
 
+      {settings?.persisted === false && <p className="muted small center" role="note">{t('me.persistNote')}</p>}
+      <DebugClock />
       <div className="foot-row">
         <button type="button" className="btn secondary danger" disabled>{t('me.reset')}</button>
         <p className="muted small center">{t('me.version', { v: '0.1.0' })}</p>
