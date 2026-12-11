@@ -9,9 +9,9 @@ const listeners = new Set<() => void>();
 export function getThemeChoice(): ThemeChoice {
   try {
     const v = localStorage.getItem(KEY);
-    return v === 'light' || v === 'dark' ? v : 'system';
+    return v === 'dark' || v === 'system' ? v : 'light';
   } catch {
-    return 'system';
+    return 'light';
   }
 }
 
@@ -31,8 +31,7 @@ export function applyTheme(choice: ThemeChoice = getThemeChoice()): void {
 
 export function setThemeChoice(choice: ThemeChoice): void {
   try {
-    if (choice === 'system') localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, choice);
+    localStorage.setItem(KEY, choice);
   } catch {
     /* private mode: the choice just lasts until reload */
   }
@@ -48,7 +47,7 @@ function subscribe(cb: () => void) {
 
 /** Current choice, re-rendering when it changes. */
 export function useThemeChoice(): ThemeChoice {
-  return useSyncExternalStore(subscribe, getThemeChoice, () => 'system');
+  return useSyncExternalStore(subscribe, getThemeChoice, () => 'light');
 }
 
 /** Flip between light and dark based on what is showing now. */

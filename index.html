@@ -10,7 +10,7 @@
       /* Apply the saved theme before first paint so there is no light flash. */
       try {
         var t = localStorage.getItem('shala-theme');
-        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+        if (t !== 'system') document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) {}
     </script>
   </head>

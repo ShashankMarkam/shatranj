@@ -7,9 +7,11 @@ describe('theme', () => {
     document.documentElement.removeAttribute('data-theme');
     document.head.innerHTML = '<meta name="theme-color" content="#F8F6F1">';
   });
-  it('defaults to the device setting', () => {
-    expect(getThemeChoice()).toBe('system');
+  it('defaults to light', () => {
+    expect(getThemeChoice()).toBe('light');
     expect(isDarkNow()).toBe(false);
+    applyTheme();
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
   });
   it('remembers light and puts it on the page', () => {
     setThemeChoice('light');
@@ -22,7 +24,7 @@ describe('theme', () => {
     expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#17233A');
     setThemeChoice('system');
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
-    expect(localStorage.getItem('shala-theme')).toBeNull();
+    expect(getThemeChoice()).toBe('system');
   });
   it('applyTheme reads the saved choice', () => {
     localStorage.setItem('shala-theme', 'dark');
