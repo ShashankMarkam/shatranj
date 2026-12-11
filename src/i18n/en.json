@@ -1705,5 +1705,7 @@
   "welcome.keep.h": "Keep your streak",
   "welcome.keep.p": "Earn stamps, build a daily streak and watch your rank grow.",
   "welcome.later": "Continue without an account",
-  "welcome.note": "Signing in is optional. It only saves your progress so it follows you between devices."
+  "welcome.note": "Signing in is optional. It only saves your progress so it follows you between devices.",
+  "me.tabs": "Profile sections",
+  "me.tab.stats": "Stats"
 }

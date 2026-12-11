@@ -41,6 +41,7 @@ export default function Me() {
   const earned = useLiveQuery(() => db.badges.toArray(), []);
   const earnedMap = new Map((earned ?? []).map((b) => [b.id, b.earnedAt]));
   const [openStamp, setOpenStamp] = useState<string | null>(null);
+  const [tab, setTab] = useState<'stats' | 'settings'>('stats');
 
   return (
     <section className="page" aria-labelledby="screen-title">
@@ -54,7 +55,8 @@ export default function Me() {
           <Link className="btn secondary compact" to="/me/profile">{t('me.editProfile')}</Link>
         </div>
       </div>
-      <AccountPanel />
+      <Segmented label={t('me.tabs')} value={tab} options={[{ value: 'stats', label: t('me.tab.stats') }, { value: 'settings', label: t('me.settings') }]} onChange={setTab} />
+      {tab === 'stats' ? (
       <div className="rows">
         <div className="cell r1c1">
           <h2>{t('me.progress')}</h2>
@@ -63,43 +65,6 @@ export default function Me() {
             <div className="tile"><b>{stats.xp}</b><span className="eyebrow">{t('me.xp')}</span></div>
             <div className="tile"><b>{stats.lessons}</b><span className="eyebrow">{t('me.lessons')}</span></div>
             <div className="tile"><b>{stats.best}</b><span className="eyebrow">{t('me.bestStreak')}</span></div>
-          </div>
-        </div>
-
-        <div className="cell r2c1">
-          <h2>{t('me.stamps')}</h2>
-          <div className="card stack">
-            <div className="meter" role="img" aria-label={t('me.rankProgress', { pct: MOCK.rankProgress })}><i style={{ width: `${MOCK.rankProgress}%` }} /></div>
-            <ul className="stamps">
-              {RANKS.map((r, i) => (
-                <li key={r} className={i <= MOCK.rankIndex ? 'earned' : 'locked'}>
-                  <span className="stamp-card" aria-hidden="true">
-                    <Icon name={i <= MOCK.rankIndex ? 'ghoda' : 'lock'} size={34} width={2.6} />
-                  </span>
-                  <span className="eyebrow">{t(`rank.${r}`)}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <div className="cell r3c1">
-          <h2>{t('stamp.album')}</h2>
-          <div className="card stack">
-            <p className="muted small">{t('stamp.count', { earned: STAMPS.filter((st) => earnedMap.has(st.id)).length, total: STAMPS.length })}</p>
-            <ul className="album">
-              {STAMPS.map((st) => {
-                const got = earnedMap.has(st.id);
-                return (
-                  <li key={st.id}>
-                    <button type="button" className="album-item" onClick={() => setOpenStamp(st.id)} aria-label={`${t(`stamp.${st.id}.name`)}, ${got ? t('me.earned') : t('me.locked')}`}>
-                      <StampArt id={st.id} earned={got} size={92} />
-                      <span className="small">{t(`stamp.${st.id}.name`)}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
           </div>
         </div>
 
@@ -126,7 +91,70 @@ export default function Me() {
           </div>
         </div>
 
+        <div className="cell r2c1">
+          <h2>{t('me.stamps')}</h2>
+          <div className="card stack">
+            <div className="meter" role="img" aria-label={t('me.rankProgress', { pct: MOCK.rankProgress })}><i style={{ width: `${MOCK.rankProgress}%` }} /></div>
+            <ul className="stamps">
+              {RANKS.map((r, i) => (
+                <li key={r} className={i <= MOCK.rankIndex ? 'earned' : 'locked'}>
+                  <span className="stamp-card" aria-hidden="true">
+                    <Icon name={i <= MOCK.rankIndex ? 'ghoda' : 'lock'} size={34} width={2.6} />
+                  </span>
+                  <span className="eyebrow">{t(`rank.${r}`)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
         <div className="cell r2c2">
+          <h2>{t('stamp.album')}</h2>
+          <div className="card stack">
+            <p className="muted small">{t('stamp.count', { earned: STAMPS.filter((st) => earnedMap.has(st.id)).length, total: STAMPS.length })}</p>
+            <ul className="album">
+              {STAMPS.map((st) => {
+                const got = earnedMap.has(st.id);
+                return (
+                  <li key={st.id}>
+                    <button type="button" className="album-item" onClick={() => setOpenStamp(st.id)} aria-label={`${t(`stamp.${st.id}.name`)}, ${got ? t('me.earned') : t('me.locked')}`}>
+                      <StampArt id={st.id} earned={got} size={92} />
+                      <span className="small">{t(`stamp.${st.id}.name`)}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      </div>
+      ) : (
+      <>
+      <AccountPanel />
+      <div className="rows">
+        <div className="cell r1c1">
+          <h2>{t('me.settings')}</h2>
+          <div className="panel auto-rows">
+            <div className="panel-row stacked">
+              <p className="field-label">{t('screen.profile.language')}</p>
+              <LanguagePicker />
+            </div>
+            <div className="panel-row stacked">
+              <p className="field-label">{t('theme.title')}</p>
+              <Segmented<ThemeChoice> label={t('theme.title')} value={theme} onChange={setThemeChoice} options={[{ value: 'system', label: t('theme.system') }, { value: 'light', label: t('theme.light') }, { value: 'dark', label: t('theme.dark') }]} />
+            </div>
+            <div className="panel-row stacked">
+              <p className="field-label">{t('me.goal')}</p>
+              <Segmented label={t('me.goal')} value={goal} onChange={setGoal} options={([1, 3, 5] as const).map((n) => ({ value: n, label: t('me.goalN', { n }) }))} />
+            </div>
+            <div className="panel-row">
+              <span className="grow">{t('me.sound')}</span>
+              <button type="button" className="switch" role="switch" aria-checked={sound} aria-label={t('me.sound')} onClick={() => setSound(!sound)}><i /></button>
+            </div>
+          </div>
+        </div>
+
+        <div className="cell r1c2">
           <h2>{t('me.about')}</h2>
           <div className="panel">
             <button type="button" className="panel-row panel-button" onClick={() => setShowInstall(true)}>
@@ -164,29 +192,9 @@ export default function Me() {
             </button>
           </div>
         </div>
-
-        <div className="cell r3c2">
-          <h2>{t('me.settings')}</h2>
-          <div className="panel auto-rows">
-            <div className="panel-row stacked">
-              <p className="field-label">{t('screen.profile.language')}</p>
-              <LanguagePicker />
-            </div>
-            <div className="panel-row stacked">
-              <p className="field-label">{t('theme.title')}</p>
-              <Segmented<ThemeChoice> label={t('theme.title')} value={theme} onChange={setThemeChoice} options={[{ value: 'system', label: t('theme.system') }, { value: 'light', label: t('theme.light') }, { value: 'dark', label: t('theme.dark') }]} />
-            </div>
-            <div className="panel-row stacked">
-              <p className="field-label">{t('me.goal')}</p>
-              <Segmented label={t('me.goal')} value={goal} onChange={setGoal} options={([1, 3, 5] as const).map((n) => ({ value: n, label: t('me.goalN', { n }) }))} />
-            </div>
-            <div className="panel-row">
-              <span className="grow">{t('me.sound')}</span>
-              <button type="button" className="switch" role="switch" aria-checked={sound} aria-label={t('me.sound')} onClick={() => setSound(!sound)}><i /></button>
-            </div>
-          </div>
-        </div>
       </div>
+      </>
+      )}
 
       {openStamp && (
         <Sheet title={t(`stamp.${openStamp}.name`)} onClose={() => setOpenStamp(null)}>
