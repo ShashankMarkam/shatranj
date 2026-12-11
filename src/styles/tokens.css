@@ -34,28 +34,28 @@
   --step-3: 30px;
 }
 
-/* Dark palette: orange accent, steel blue, deep navy and black (green and red stay for right and wrong answers).
-   Follows the device unless the user picked a theme (data-theme on <html>). */
+/* Dark palette (Chess.com-style): one flat blue-dark surface, bright text, blue accent, icons in their original colours.
+   Green and red stay for right and wrong answers. Follows the device unless the user picked a theme (data-theme on <html>). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --sq-light: #E6ECF5;
     --sq-dark: #4A76AB;
-    --hl-selected: rgba(255, 102, 0, 0.5);
-    --hl-target: rgba(0, 0, 0, 0.35);
-    --hl-last: rgba(255, 102, 0, 0.32);
-    --bg: #0C1A2B;
-    --surface: #12263D;
-    --mist: #1F4063;
-    --text: #EAF1FA;
-    --text-2: #9DB2CC;
-    --border: #284C74;
-    --brand: #FF6600;
-    --brand-2: #3F73AC;
-    --pink: #1F4063;
-    --sage: #183454;
-    --xp: #FF8A3D;
-    --streak: #FFA24D;
-    --on-brand: #0C1A2B;
+    --hl-selected: rgba(255, 220, 90, 0.55);
+    --hl-target: rgba(0, 0, 0, 0.3);
+    --hl-last: rgba(255, 220, 90, 0.35);
+    --bg: #17233A;
+    --surface: #1F3050;
+    --mist: #283D63;
+    --text: #F4F8FF;
+    --text-2: #B6C6E0;
+    --border: #38507A;
+    --brand: #2F7DE1;
+    --brand-2: #6FB1FF;
+    --pink: #283D63;
+    --sage: #223557;
+    --xp: #9CCBFF;
+    --streak: #9CCBFF;
+    --on-brand: #FFFFFF;
     --hl-right: #5FD39A;
     --hl-wrong: #F26B6B;
     --icon-ink: #F4F8FF;
@@ -64,22 +64,22 @@
 :root[data-theme='dark'] {
     --sq-light: #E6ECF5;
     --sq-dark: #4A76AB;
-    --hl-selected: rgba(255, 102, 0, 0.5);
-    --hl-target: rgba(0, 0, 0, 0.35);
-    --hl-last: rgba(255, 102, 0, 0.32);
-    --bg: #0C1A2B;
-    --surface: #12263D;
-    --mist: #1F4063;
-    --text: #EAF1FA;
-    --text-2: #9DB2CC;
-    --border: #284C74;
-    --brand: #FF6600;
-    --brand-2: #3F73AC;
-    --pink: #1F4063;
-    --sage: #183454;
-    --xp: #FF8A3D;
-    --streak: #FFA24D;
-    --on-brand: #0C1A2B;
+    --hl-selected: rgba(255, 220, 90, 0.55);
+    --hl-target: rgba(0, 0, 0, 0.3);
+    --hl-last: rgba(255, 220, 90, 0.35);
+    --bg: #17233A;
+    --surface: #1F3050;
+    --mist: #283D63;
+    --text: #F4F8FF;
+    --text-2: #B6C6E0;
+    --border: #38507A;
+    --brand: #2F7DE1;
+    --brand-2: #6FB1FF;
+    --pink: #283D63;
+    --sage: #223557;
+    --xp: #9CCBFF;
+    --streak: #9CCBFF;
+    --on-brand: #FFFFFF;
     --hl-right: #5FD39A;
     --hl-wrong: #F26B6B;
     --icon-ink: #F4F8FF;

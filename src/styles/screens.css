@@ -68,7 +68,7 @@ a.card, .card.teaser { text-decoration: none; color: var(--text); }
 .lesson-list li.done { color: var(--text-2); }
 
 /* Bottom sheet: always fully visible, scrolls inside itself if tall */
-.sheet-backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, 0.65); display: flex; align-items: flex-end; justify-content: center; }
+.sheet-backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(8, 14, 28, 0.6); display: flex; align-items: flex-end; justify-content: center; }
 .sheet { position: relative; width: 100%; max-width: 560px; max-height: 85dvh; overflow-y: auto; display: grid; gap: calc(var(--space) * 1.5); padding: calc(var(--space) * 2) calc(var(--space) * 2) calc(var(--space) * 2 + env(safe-area-inset-bottom)); background: var(--bg); border-radius: 12px 12px 0 0; border-top: 3px solid var(--brand-2); }
 .sheet h2 { margin: 0; padding-right: 44px; }
 .sheet > p { margin: 0; }
@@ -618,17 +618,12 @@ a.tile:hover { background: var(--mist); }
 .btn.secondary.danger { color: var(--hl-wrong); border-color: var(--hl-wrong); }
 .btn.secondary.danger.armed { background: var(--hl-wrong); color: var(--bg); }
 
-/* Dark mode: black and blue. Icons keep their light-mode colours, boosted and drawn with a near-white ink line,
-   and every container that holds icons (lists, cards, banners, tiles, nodes, bars) is pure black so they pop. */
-:root[data-theme='dark'] .panel:has(.hicon), :root[data-theme='dark'] .card:has(.hicon), :root[data-theme='dark'] .teaser, :root[data-theme='dark'] .cat-banner, :root[data-theme='dark'] .tile:has(.hicon), :root[data-theme='dark'] .level-tile, :root[data-theme='dark'] .node, :root[data-theme='dark'] .level-emblem, :root[data-theme='dark'] .avatar, :root[data-theme='dark'] .slide-art, :root[data-theme='dark'] .tabbar, :root[data-theme='dark'] .topbar, :root[data-theme='dark'] .stat-chip { background: #000; }
-:root[data-theme='dark'] .cat-banner { box-shadow: 4px 4px 0 var(--brand-2); }
-:root[data-theme='dark'] .hicon { filter: saturate(1.9) brightness(1.18) drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.4)); }
+/* Dark mode: icons keep their light-mode colours at full strength, drawn with a light ink line so they read on the blue surface. */
+:root[data-theme='dark'] .cat-banner { background: color-mix(in srgb, var(--brand) 22%, var(--surface)); box-shadow: 4px 4px 0 var(--brand-2); }
 :root[data-theme='dark'] .hicon .wash { fill-opacity: 1; }
 :root[data-theme='dark'] .hicon .ink { stroke: var(--icon-ink); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .panel:has(.hicon), :root:not([data-theme='light']) .card:has(.hicon), :root:not([data-theme='light']) .teaser, :root:not([data-theme='light']) .cat-banner, :root:not([data-theme='light']) .tile:has(.hicon), :root:not([data-theme='light']) .level-tile, :root:not([data-theme='light']) .node, :root:not([data-theme='light']) .level-emblem, :root:not([data-theme='light']) .avatar, :root:not([data-theme='light']) .slide-art, :root:not([data-theme='light']) .tabbar, :root:not([data-theme='light']) .topbar, :root:not([data-theme='light']) .stat-chip { background: #000; }
-  :root:not([data-theme='light']) .cat-banner { box-shadow: 4px 4px 0 var(--brand-2); }
-  :root:not([data-theme='light']) .hicon { filter: saturate(1.9) brightness(1.18) drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.4)); }
+  :root:not([data-theme='light']) .cat-banner { background: color-mix(in srgb, var(--brand) 22%, var(--surface)); box-shadow: 4px 4px 0 var(--brand-2); }
   :root:not([data-theme='light']) .hicon .wash { fill-opacity: 1; }
   :root:not([data-theme='light']) .hicon .ink { stroke: var(--icon-ink); }
 }

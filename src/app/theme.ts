@@ -26,7 +26,7 @@ export function applyTheme(choice: ThemeChoice = getThemeChoice()): void {
   const root = document.documentElement;
   if (choice === 'system') root.removeAttribute('data-theme');
   else root.setAttribute('data-theme', choice);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDarkNow(choice) ? '#0C1A2B' : '#F8F6F1');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDarkNow(choice) ? '#17233A' : '#F8F6F1');
 }
 
 export function setThemeChoice(choice: ThemeChoice): void {
