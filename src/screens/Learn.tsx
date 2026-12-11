@@ -11,7 +11,6 @@ import { loadPath, type PathState } from '../progress/facts';
 import { currentUnitId } from '../progress/unlocks';
 import { canStartLesson } from '../progress/hearts';
 import type { Unit } from '../chess/exercise/types';
-import { DiyaRow, FESTIVE, Toran } from '../ui/FestiveArt';
 import { LEVEL_ICON } from '../puzzles/themes';
 
 type NodeState = 'done' | 'current' | 'open' | 'locked';
@@ -25,7 +24,7 @@ function stateOf(unit: Unit, path: PathState | undefined): NodeState {
 }
 
 const ICON: Record<NodeState, IconName> = { done: 'tick', current: 'kitaab', open: 'kitaab', locked: 'lock' };
-const OFFSETS = [0, 38, 58, 38, 0, -38, -58, -38];
+const OFFSETS = [0, 30, 44, 30, 0, -30, -44, -30];
 
 export default function Learn() {
   const { t } = useTranslation();
@@ -83,18 +82,6 @@ export default function Learn() {
         </div>
       ) : (
         <div className="festive">
-          <Toran />
-          <div className="festive-decor" aria-hidden="true">
-            {level.units.map((u, i) => {
-              const { id, Art } = FESTIVE[(i + level.id * 3) % FESTIVE.length];
-              return (
-                <span key={u.id} className={`decor ${i % 2 === 0 ? 'left' : 'right'} d-${id}`} style={{ ['--n' as string]: i }}>
-                  <Art />
-                </span>
-              );
-            })}
-            {Array.from({ length: 9 }, (_, i) => <i key={i} className="spark" style={{ ['--f' as string]: i }} />)}
-          </div>
           <ol className="path" aria-label={t(level.nameKey)}>
             {level.units.map((u, i) => {
               const st = stateOf(u, path);
@@ -115,7 +102,6 @@ export default function Learn() {
               );
             })}
           </ol>
-          <DiyaRow />
         </div>
       )}
 

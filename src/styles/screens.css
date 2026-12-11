@@ -440,7 +440,7 @@ a.tile:hover { background: var(--mist); }
 .credits-list { list-style: none; padding: 0; margin: 0; }
 
 
-/* ---------- Learn: the festive path (diyas, sweets, rangoli) ---------- */
+/* ---------- Learn path; the .w-* classes are the pale washes shared by the icons ---------- */
 .w-sage { fill: var(--sage); fill-opacity: 0.55; }
 .w-pink { fill: var(--pink); fill-opacity: 0.7; }
 .w-gold { fill: #F2B04C; fill-opacity: 0.8; }
@@ -453,41 +453,15 @@ a.tile:hover { background: var(--mist); }
 .w-cream { fill: #F6E7C8; fill-opacity: 0.95; }
 .w-white { fill: var(--surface); fill-opacity: 0.92; }
 .w-ink { fill: currentColor; fill-opacity: 0.78; }
-.festive-art { display: block; width: 100%; height: auto; color: var(--text); overflow: visible; }
 
-.festive { position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--border); border-radius: calc(var(--radius) * 3);
-  background:
-    radial-gradient(120% 40% at 50% 0%, color-mix(in srgb, #F2B04C 22%, transparent), transparent 70%),
-    linear-gradient(180deg, color-mix(in srgb, var(--pink) 20%, var(--bg)) 0%, color-mix(in srgb, #F2B04C 9%, var(--bg)) 50%, color-mix(in srgb, var(--pink) 22%, var(--bg)) 100%); }
-.festive::before { content: ''; position: absolute; inset: 0; z-index: 0; background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22 viewBox=%220 0 120 120%22%3E%3Cg fill=%22%23EDA9B9%22 fill-opacity=%22.2%22 stroke=%22%23B9728A%22 stroke-opacity=%22.32%22 stroke-width=%221.3%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M30 20C16 20 12 38 24 46C34 52 46 44 42 32C40 26 36 26 36 30C36 34 40 34 40 34%22/%3E%3Cpath transform=%22translate(60 58) rotate(180 30 30)%22 d=%22M30 20C16 20 12 38 24 46C34 52 46 44 42 32C40 26 36 26 36 30C36 34 40 34 40 34%22/%3E%3C/g%3E%3Cg fill=%22%23F2B04C%22 fill-opacity=%22.4%22%3E%3Ccircle cx=%2290%22 cy=%2226%22 r=%222.6%22/%3E%3Ccircle cx=%2220%22 cy=%2292%22 r=%222.6%22/%3E%3Ccircle cx=%2262%22 cy=%2214%22 r=%221.8%22/%3E%3C/g%3E%3Cg fill=%22%235FA29A%22 fill-opacity=%22.4%22%3E%3Ccircle cx=%22100%22 cy=%2286%22 r=%222.2%22/%3E%3Ccircle cx=%2212%22 cy=%2256%22 r=%222%22/%3E%3C/g%3E%3C/svg%3E") 0 0 / 120px 120px; pointer-events: none; }
-.festive::after { content: ''; position: absolute; inset: 56px 0 44px; z-index: 0; pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2230%22 height=%22120%22 viewBox=%220 0 30 120%22%3E%3Cpath d=%22M15 0C6 20 24 40 15 60C6 80 24 100 15 120%22 fill=%22none%22 stroke=%22%23B9728A%22 stroke-opacity=%22.5%22 stroke-width=%221.6%22/%3E%3Cg stroke=%22%238A5A2B%22 stroke-opacity=%22.55%22 stroke-width=%221.2%22%3E%3Ccircle cx=%229%22 cy=%2214%22 r=%226%22 fill=%22%23F2B04C%22 fill-opacity=%22.85%22/%3E%3Ccircle cx=%2220%22 cy=%2240%22 r=%226%22 fill=%22%23D9604A%22 fill-opacity=%22.8%22/%3E%3Ccircle cx=%229%22 cy=%2266%22 r=%226%22 fill=%22%23F2B04C%22 fill-opacity=%22.85%22/%3E%3Ccircle cx=%2220%22 cy=%2292%22 r=%226%22 fill=%22%23D9604A%22 fill-opacity=%22.8%22/%3E%3C/g%3E%3Cg fill=%22%239DB596%22 fill-opacity=%22.7%22 stroke=%22%236E8C68%22 stroke-opacity=%22.6%22 stroke-width=%221%22%3E%3Cpath d=%22M15 28C6 26 6 20 9 18C14 20 16 24 15 28Z%22/%3E%3Cpath d=%22M15 80C24 78 24 72 21 70C16 72 14 76 15 80Z%22/%3E%3C/g%3E%3C/svg%3E") left top / 30px 120px repeat-y, url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2230%22 height=%22120%22 viewBox=%220 0 30 120%22%3E%3Cpath d=%22M15 0C6 20 24 40 15 60C6 80 24 100 15 120%22 fill=%22none%22 stroke=%22%23B9728A%22 stroke-opacity=%22.5%22 stroke-width=%221.6%22/%3E%3Cg stroke=%22%238A5A2B%22 stroke-opacity=%22.55%22 stroke-width=%221.2%22%3E%3Ccircle cx=%229%22 cy=%2214%22 r=%226%22 fill=%22%23F2B04C%22 fill-opacity=%22.85%22/%3E%3Ccircle cx=%2220%22 cy=%2240%22 r=%226%22 fill=%22%23D9604A%22 fill-opacity=%22.8%22/%3E%3Ccircle cx=%229%22 cy=%2266%22 r=%226%22 fill=%22%23F2B04C%22 fill-opacity=%22.85%22/%3E%3Ccircle cx=%2220%22 cy=%2292%22 r=%226%22 fill=%22%23D9604A%22 fill-opacity=%22.8%22/%3E%3C/g%3E%3Cg fill=%22%239DB596%22 fill-opacity=%22.7%22 stroke=%22%236E8C68%22 stroke-opacity=%22.6%22 stroke-width=%221%22%3E%3Cpath d=%22M15 28C6 26 6 20 9 18C14 20 16 24 15 28Z%22/%3E%3Cpath d=%22M15 80C24 78 24 72 21 70C16 72 14 76 15 80Z%22/%3E%3C/g%3E%3C/svg%3E") right top / 30px 120px repeat-y; }
-.toran { display: block; width: 100%; height: 56px; position: relative; z-index: 3; margin-bottom: 8px; pointer-events: none; }
-.diya-row { display: block; width: 100%; height: 48px; position: relative; z-index: 3; margin-top: 4px; pointer-events: none; }
-.festive-decor { --row: 152px; position: absolute; inset: 64px 0 0; z-index: 0; pointer-events: none; }
 .festive .path { --row: 152px; }
-.decor { position: absolute; top: calc(var(--n) * var(--row, 152px) + 6px); width: 54px; opacity: 0.97; }
-.decor.left { left: 14px; }
-.decor.right { right: 14px; }
-.decor.d-rangoli, .decor.d-thali, .decor.d-dhol, .decor.d-garland { width: 62px; }
 .trail { position: absolute; z-index: 1; left: 50%; top: calc(var(--node) / 2); width: calc(240px * var(--dx-scale, 1)); margin-left: calc(-120px * var(--dx-scale, 1)); height: var(--row); overflow: visible; pointer-events: none; }
-.trail path { fill: none; stroke: #B9728A; stroke-width: 3px; stroke-linecap: round; stroke-dasharray: 1 9; opacity: 0.8; }
-.trail.walked path { stroke: #F2B04C; stroke-width: 5px; stroke-dasharray: none; opacity: 1; }
+.trail path { fill: none; stroke: var(--border); stroke-width: 4px; stroke-linecap: round; }
+.trail.walked path { stroke: #F2B04C; }
 .node.current { animation: node-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards, you-are-here 2.4s ease-in-out 0.8s infinite; }
 @keyframes you-are-here { 0%, 100% { box-shadow: 4px 4px 0 var(--brand-2), 0 0 0 0 color-mix(in srgb, var(--brand-2) 55%, transparent); } 50% { box-shadow: 4px 4px 0 var(--brand-2), 0 0 0 12px transparent; } }
-.spark { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #F2B04C; box-shadow: 0 0 8px 3px rgba(242, 176, 76, 0.7); left: calc(8% + var(--f) * 10%); top: calc(10% + var(--f) * 9%); opacity: 0; animation: twinkle 3.6s ease-in-out calc(var(--f) * 0.7s) infinite; }
-.spark:nth-child(2n) { top: calc(30% + var(--f) * 6%); }
-.spark:nth-child(3n) { top: calc(60% + var(--f) * 3%); }
-@keyframes twinkle { 0%, 100% { opacity: 0; transform: translate(0, 0) scale(0.6); } 40%, 60% { opacity: 0.95; transform: translate(4px, -8px) scale(1); } }
 @media (min-width: 900px) {
-  .decor { width: 124px; top: calc(var(--n) * var(--row) + 4px); }
-  .decor.d-rangoli, .decor.d-thali, .decor.d-dhol, .decor.d-garland { width: 140px; }
-  .decor.left { left: 44px; }
-  .decor.right { right: 44px; }
-  .festive .path, .festive-decor { --row: 180px; }
-  .toran { height: 72px; }
-  .diya-row { height: 60px; }
-  .festive-decor { inset-block-start: 80px; }
+  .festive .path { --row: 180px; }
 }
 
 
