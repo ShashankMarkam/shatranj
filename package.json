@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "lessons": "node scripts/gen-lessons.mjs",
     "validate": "node scripts/validate-lessons.mjs && node scripts/check-i18n.mjs",
     "puzzles": "node scripts/import-puzzles.mjs --in D:/shatranj-shala-data/lichess_db_puzzle.csv.zst && node scripts/build-placement.mjs",
     "fn:dev": "npm run build && wrangler pages dev dist",

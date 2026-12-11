@@ -1,0 +1,153 @@
+{
+  "id": "L1-U01-02",
+  "level": 1,
+  "unitId": "L1-U01",
+  "order": 2,
+  "titleKey": "lesson.L1-U01-02.title",
+  "exercises": [
+    {
+      "id": "e1",
+      "type": "tapSquare",
+      "kind": "custom",
+      "fen": "k7/8/8/8/8/8/8/4K3 w - - 0 1",
+      "targets": [
+        "d1",
+        "d2",
+        "d3",
+        "d4",
+        "d5",
+        "d6",
+        "d7",
+        "d8"
+      ],
+      "promptKey": "lesson.L1-U01-02.e1.prompt",
+      "hintKey": "lesson.L1-U01-02.e1.hint",
+      "explainKey": "lesson.L1-U01-02.e1.explain"
+    },
+    {
+      "id": "e2",
+      "type": "tapSquare",
+      "kind": "custom",
+      "fen": "4k3/8/8/8/8/8/8/4K3 w - - 0 1",
+      "targets": [
+        "a3",
+        "b3",
+        "c3",
+        "d3",
+        "e3",
+        "f3",
+        "g3",
+        "h3"
+      ],
+      "promptKey": "lesson.L1-U01-02.e2.prompt",
+      "hintKey": "lesson.L1-U01-02.e2.hint",
+      "explainKey": "lesson.L1-U01-02.e2.explain"
+    },
+    {
+      "id": "e3",
+      "type": "tapSquare",
+      "kind": "custom",
+      "fen": "k7/8/8/8/8/8/8/4K3 w - - 0 1",
+      "targets": [
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "h7",
+        "h8"
+      ],
+      "promptKey": "lesson.L1-U01-02.e3.prompt",
+      "hintKey": "lesson.L1-U01-02.e3.hint",
+      "explainKey": "lesson.L1-U01-02.e3.explain"
+    },
+    {
+      "id": "e4",
+      "type": "tapSquare",
+      "kind": "custom",
+      "fen": "8/4k3/8/8/8/8/8/4K3 w - - 0 1",
+      "targets": [
+        "a8",
+        "b8",
+        "c8",
+        "d8",
+        "e8",
+        "f8",
+        "g8",
+        "h8"
+      ],
+      "promptKey": "lesson.L1-U01-02.e4.prompt",
+      "hintKey": "lesson.L1-U01-02.e4.hint",
+      "explainKey": "lesson.L1-U01-02.e4.explain"
+    },
+    {
+      "id": "e5",
+      "type": "tapSquare",
+      "kind": "custom",
+      "fen": "k7/8/8/8/8/8/8/7K w - - 0 1",
+      "targets": [
+        "a1",
+        "b2",
+        "c3",
+        "d4",
+        "e5",
+        "f6",
+        "g7",
+        "h8"
+      ],
+      "promptKey": "lesson.L1-U01-02.e5.prompt",
+      "hintKey": "lesson.L1-U01-02.e5.hint",
+      "explainKey": "lesson.L1-U01-02.e5.explain"
+    },
+    {
+      "id": "e6",
+      "type": "tapSquare",
+      "kind": "custom",
+      "fen": "7k/8/8/8/8/8/8/K7 w - - 0 1",
+      "targets": [
+        "a8",
+        "b7",
+        "c6",
+        "d5",
+        "e4",
+        "f3",
+        "g2",
+        "h1"
+      ],
+      "promptKey": "lesson.L1-U01-02.e6.prompt",
+      "hintKey": "lesson.L1-U01-02.e6.hint",
+      "explainKey": "lesson.L1-U01-02.e6.explain"
+    },
+    {
+      "id": "e7",
+      "type": "tapSquare",
+      "kind": "custom",
+      "fen": "7k/8/8/8/8/8/8/K7 w - - 0 1",
+      "targets": [
+        "d4",
+        "d5",
+        "e4",
+        "e5"
+      ],
+      "promptKey": "lesson.L1-U01-02.e7.prompt",
+      "hintKey": "lesson.L1-U01-02.e7.hint",
+      "explainKey": "lesson.L1-U01-02.e7.explain"
+    },
+    {
+      "id": "e8",
+      "type": "tapSquare",
+      "kind": "custom",
+      "fen": "8/8/5k2/8/8/3K4/8/8 w - - 0 1",
+      "targets": [
+        "a1",
+        "a8",
+        "h1",
+        "h8"
+      ],
+      "promptKey": "lesson.L1-U01-02.e8.prompt",
+      "hintKey": "lesson.L1-U01-02.e8.hint",
+      "explainKey": "lesson.L1-U01-02.e8.explain"
+    }
+  ]
+}

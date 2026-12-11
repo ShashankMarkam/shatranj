@@ -1,88 +1,53 @@
 # Lessons not written yet
 
 The validator accepts a planned lesson id only if it has a file in `lessons/` or is listed here.
-Remove an id from this list when you add its lesson file.
+This file is rewritten by `npm run lessons` (scripts/gen-lessons.mjs); remove nothing by hand.
 
 ## L1-U01
-- L1-U01-01
-- L1-U01-02
-- L1-U01-03
 - L1-U01-04
 - L1-U01-05
 
 ## L1-U02
-- L1-U02-01
-- L1-U02-02
-- L1-U02-03
 - L1-U02-04
 - L1-U02-05
 
 ## L1-U03
-- L1-U03-01
-- L1-U03-02
-- L1-U03-03
 - L1-U03-04
 - L1-U03-05
 
 ## L1-U04
-- L1-U04-01
-- L1-U04-02
-- L1-U04-03
 - L1-U04-04
 - L1-U04-05
 
 ## L1-U05
-- L1-U05-02
-- L1-U05-03
 - L1-U05-04
 - L1-U05-05
 
 ## L1-U06
-- L1-U06-01
-- L1-U06-02
-- L1-U06-03
 - L1-U06-04
 - L1-U06-05
 
 ## L1-U07
-- L1-U07-01
-- L1-U07-02
-- L1-U07-03
 - L1-U07-04
 - L1-U07-05
 
 ## L1-U08
-- L1-U08-01
-- L1-U08-02
-- L1-U08-03
 - L1-U08-04
 - L1-U08-05
 
 ## L1-U09
-- L1-U09-01
-- L1-U09-02
-- L1-U09-03
 - L1-U09-04
 - L1-U09-05
 
 ## L1-U10
-- L1-U10-01
-- L1-U10-02
-- L1-U10-03
 - L1-U10-04
 - L1-U10-05
 
 ## L1-U11
-- L1-U11-01
-- L1-U11-02
-- L1-U11-03
 - L1-U11-04
 - L1-U11-05
 
 ## L1-U12
-- L1-U12-01
-- L1-U12-02
-- L1-U12-03
 - L1-U12-04
 - L1-U12-05
 
@@ -181,4 +146,3 @@ Remove an id from this list when you add its lesson file.
 - L3-U07-03
 - L3-U07-04
 - L3-U07-05
-

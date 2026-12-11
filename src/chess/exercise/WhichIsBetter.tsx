@@ -60,7 +60,7 @@ export function WhichIsBetter({ exercise: ex, status, shake, onRight, onWrong }:
               <span className="option-move">
                 {isRight && <span aria-hidden="true">✓ </span>}
                 {isWrong && done && <span aria-hidden="true">✗ </span>}
-                {sanOf(ex.fen, o.move)}
+                {sanOf(ex.fen, o.move).replace(/[+#]/g, "")}
               </span>
               {done && <span className="option-reason">{t(o.reasonKey)}</span>}
             </button>
