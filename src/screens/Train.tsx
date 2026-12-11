@@ -11,7 +11,6 @@ import { loadDaily } from './DailyPuzzle';
 import { CATEGORY_ICON, CATEGORY_WASH, THEME_CATEGORIES, THEME_ICON } from '../puzzles/themes';
 
 const SOON: { id: string; icon: IconName }[] = [
-  { id: 'openings', icon: 'kitaab' },
   { id: 'endgames', icon: 'ghoda' },
   { id: 'rush', icon: 'patang' },
 ];
@@ -73,6 +72,14 @@ export default function Train() {
         <div className="cell r1c2">
           <h2>{t('train.more')}</h2>
           <div className="panel">
+            <Link className="panel-row" to="/train/openings">
+              <Icon name="kitaab" size={36} />
+              <span className="grow">
+                <strong>{t('train.openings')}</strong>
+                <span className="muted small block">{t('train.openings.sub')}</span>
+              </span>
+              <span className="count-chip">{t('openings.new')}</span>
+            </Link>
             {SOON.map((s) => (
               <div key={s.id} className="panel-row is-soon" aria-disabled="true">
                 <Icon name={s.icon} size={36} />

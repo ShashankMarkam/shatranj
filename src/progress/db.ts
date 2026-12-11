@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
+import type { Card as OpeningCard } from '../openings/srs';
 
 export interface SettingsRow {
   key: 'main';
@@ -81,6 +82,12 @@ export interface PuzzleLogRow {
   correct: boolean;
 }
 
+export interface OpeningRepRow {
+  famId: string;
+  side: 'w' | 'b';
+  addedAt: string;
+}
+
 export interface MetaRow {
   key: string;
   value: string;
@@ -97,6 +104,8 @@ export class ShalaDB extends Dexie {
   puzzles!: EntityTable<PuzzleRow, 'id'>;
   puzzleLog!: EntityTable<PuzzleLogRow, 'seq'>;
   meta!: EntityTable<MetaRow, 'key'>;
+  openingRep!: EntityTable<OpeningRepRow, 'famId'>;
+  openingCards!: EntityTable<OpeningCard, 'id'>;
 
   constructor(name = 'shatranj-shala') {
     super(name);
@@ -112,6 +121,11 @@ export class ShalaDB extends Dexie {
       puzzles: 'id, rating, *themes, bucket',
       puzzleLog: '++seq, puzzleId, at, correct',
       meta: 'key',
+    });
+    // Opening trainer: the openings you chose and how well you know each line.
+    this.version(2).stores({
+      openingRep: 'famId',
+      openingCards: 'id, famId, due',
     });
   }
 }

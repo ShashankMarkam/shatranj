@@ -21,6 +21,9 @@ import LevelPractice from '../screens/LevelPractice';
 import BotGame from '../screens/BotGame';
 import GameReview from '../screens/GameReview';
 import UnitTest from '../screens/UnitTest';
+import Openings from '../screens/Openings';
+import OpeningDetail from '../screens/OpeningDetail';
+import OpeningTrainer from '../screens/OpeningTrainer';
 
 export const router = createBrowserRouter([
   {
@@ -48,6 +51,7 @@ export const router = createBrowserRouter([
       { path: 'privacy', Component: Privacy },
       { path: 'credits', Component: Credits },
       { path: 'train/level/:level', Component: LevelPractice },
+      { path: 'train/openings/drill', Component: OpeningTrainer },
       { path: 'train/:theme', Component: ThemeLevels },
       { path: 'train/:theme/:level', Component: PuzzlePlay },
     ],
@@ -55,6 +59,8 @@ export const router = createBrowserRouter([
   {
     Component: FullScreenWide,
     children: [
+      { path: 'train/openings', Component: Openings },
+      { path: 'train/openings/:famId', Component: OpeningDetail },
       { path: 'play/game', Component: BotGame },
       { path: 'play/review', Component: GameReview },
     ],
