@@ -6,6 +6,7 @@ import { Icon } from '../app/Icon';
 import { PreviewTag } from '../ui/PreviewTag';
 import { Scribble } from '../ui/Scribble';
 import { MOCK } from '../preview/mock';
+import { useProfile } from '../profile/profile';
 import { useStats } from '../progress/useStats';
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
@@ -13,6 +14,7 @@ const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 /** Today: the daily plan. Placeholder data until progress and the planner are built. */
 export default function Today() {
   const { t } = useTranslation();
+  const profile = useProfile();
   const rating = useLiveQuery(() => db.rating.get('main'), []);
   const stats = useStats();
   const next = MOCK.plan.find((p) => !p.done);
@@ -23,7 +25,7 @@ export default function Today() {
     <section className="page today" aria-labelledby="screen-title">
       <div className="page-head">
         <div>
-          <p className="eyebrow">{t('today.greeting', { name: MOCK.name })} <PreviewTag /></p>
+          <p className="eyebrow">{(profile.name ? t('today.greeting', { name: profile.name }) : t('today.hello'))} <PreviewTag /></p>
           <h1 id="screen-title" className="display">{t('today.title')}</h1>
           <Scribble />
           <p className="muted">{t('today.minutes', { done: doneMin, total: totalMin })}</p>

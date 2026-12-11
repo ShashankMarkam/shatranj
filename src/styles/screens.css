@@ -588,3 +588,30 @@ a.tile:hover { background: var(--mist); }
 .account-row .small { display: inline-block; margin-top: 4px; }
 
 .page > .cell { margin-bottom: calc(var(--space) * 2); }
+
+/* Profile */
+.avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.me-head .grow { flex: 1; min-width: 0; }
+.me-head h1 { overflow-wrap: anywhere; }
+.icon-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: var(--space); }
+.icon-pick { width: 100%; aspect-ratio: 1; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); cursor: pointer; color: var(--text); }
+.icon-pick.on { border: 2px solid var(--brand); background: color-mix(in srgb, var(--pink) 30%, var(--surface)); box-shadow: 2px 2px 0 var(--brand-2); }
+.row-gap { display: flex; flex-wrap: wrap; gap: var(--space); margin-top: var(--space); }
+.edit-profile .error { color: var(--danger, #b3261e); margin: 0; }
+.sticky-actions { position: sticky; bottom: 0; background: var(--bg); padding-block: var(--space); }
+
+/* Signed-out intro: swipeable slides, sign-in pinned underneath */
+.welcome { display: flex; flex-direction: column; min-height: calc(100dvh - var(--space) * 4); }
+.slides { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.slides::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100%; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--space) * 1.5); padding: calc(var(--space) * 2); text-align: center; }
+.slide h1, .slide h2, .slide p { margin: 0; }
+.slide .logo { margin: 0; }
+.slide-art { display: grid; place-items: center; width: 160px; height: 160px; border-radius: 50%; background: color-mix(in srgb, var(--pink) 28%, var(--surface)); box-shadow: 4px 4px 0 var(--brand-2); }
+.slide-lang { width: 100%; max-width: 320px; }
+.welcome-foot { display: grid; gap: var(--space); justify-items: stretch; padding-block: var(--space) calc(var(--space) * 2 + env(safe-area-inset-bottom)); }
+.signin-slot { display: flex; justify-content: center; min-height: 44px; }
+.dots { display: flex; justify-content: center; gap: 10px; }
+.dots button { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 1px solid var(--text); background: transparent; cursor: pointer; }
+.dots button.on { background: var(--brand); border-color: var(--brand); width: 24px; border-radius: 6px; }
+@media (min-width: 640px) { .welcome { min-height: calc(100dvh - var(--space) * 8); } }

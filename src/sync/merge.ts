@@ -14,7 +14,7 @@ export interface Snapshot {
   openingCards: Card[];
   rating: RatingRow | null;
   /** Only used to skip onboarding on a new device. */
-  profile: { onboarded: boolean; startLevel: number | null; dailyGoal: 1 | 3 | 5 } | null;
+  profile: { onboarded: boolean; startLevel: number | null; dailyGoal: 1 | 3 | 5; displayName?: string; username?: string; avatar?: string; profileAt?: string } | null;
 }
 
 export const EMPTY: Snapshot = { v: 1, progress: [], units: [], daily: [], streak: null, badges: [], puzzleLog: [], openingRep: [], openingCards: [], rating: null, profile: null };
@@ -52,8 +52,16 @@ export function merge(a: Snapshot, b: Snapshot): Snapshot {
     openingRep: byKey(a.openingRep, b.openingRep, (r) => r.famId, (x, y) => (later(x.addedAt, y.addedAt) ? x : y)),
     openingCards: byKey(a.openingCards, b.openingCards, (r) => r.id, (x, y) => (x.reps >= y.reps ? x : y)),
     rating: !a.rating || !b.rating ? (a.rating ?? b.rating) : later(a.rating.readAt, b.rating.readAt) ? a.rating : b.rating,
-    profile: a.profile?.onboarded ? a.profile : (b.profile ?? a.profile),
+    profile: mergeProfile(a.profile, b.profile),
   };
+}
+
+/** Level and goal: this device wins once it is set up. Name, username and picture: the newest edit wins. */
+function mergeProfile(a: Snapshot['profile'], b: Snapshot['profile']): Snapshot['profile'] {
+  if (!a || !b) return a ?? b;
+  const setup = a.onboarded ? a : b.onboarded ? b : a;
+  const edit = later(a.profileAt, b.profileAt) ? a : b;
+  return { onboarded: setup.onboarded, startLevel: setup.startLevel, dailyGoal: setup.dailyGoal, displayName: edit.displayName, username: edit.username, avatar: edit.avatar, profileAt: edit.profileAt };
 }
 
 function mergeStreak(x: StreakRow, y: StreakRow): StreakRow {

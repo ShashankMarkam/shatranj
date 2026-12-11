@@ -19,6 +19,7 @@ import { updateSettings } from '../progress/settings';
 import { RESET_WORD, resetAll, resetConfirmed } from '../progress/reset';
 import { SOURCE_URL } from '../app/about';
 import { AccountPanel } from './AccountPanel';
+import { Avatar, useProfile } from '../profile/profile';
 import { signOut } from '../sync/account';
 
 /** Me: profile, stamps, badges, settings. Stats are placeholders; language and rating are real. */
@@ -36,6 +37,7 @@ export default function Me() {
   const [typed, setTyped] = useState('');
   const [resetting, setResetting] = useState(false);
   const theme = useThemeChoice();
+  const profile = useProfile();
   const earned = useLiveQuery(() => db.badges.toArray(), []);
   const earnedMap = new Map((earned ?? []).map((b) => [b.id, b.earnedAt]));
   const [openStamp, setOpenStamp] = useState<string | null>(null);
@@ -44,12 +46,13 @@ export default function Me() {
     <section className="page" aria-labelledby="screen-title">
       <div className="page-head">
         <div className="me-head">
-        <span className="avatar big" aria-hidden="true"><Icon name="kamal" size={44} /></span>
-        <div>
-          <h1 id="screen-title">{MOCK.name}</h1>
-          <p className="muted">{t('me.rank', { rank: t(`rank.${RANKS[MOCK.rankIndex]}`) })} <PreviewTag /></p>
+          <Avatar avatar={profile.avatar} />
+          <div className="grow">
+            <h1 id="screen-title">{profile.name || t('me.guest')}</h1>
+            <p className="muted">{profile.username ? `@${profile.username} · ` : ''}{t('me.rank', { rank: t(`rank.${RANKS[MOCK.rankIndex]}`) })} <PreviewTag /></p>
+          </div>
+          <Link className="btn secondary compact" to="/me/profile">{t('me.editProfile')}</Link>
         </div>
-      </div>
       </div>
       <AccountPanel />
       <div className="rows">

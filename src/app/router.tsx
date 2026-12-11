@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import { AppShell, FullScreen, FullScreenWide } from './AppShell';
 import Welcome from '../screens/Welcome';
+import EditProfile from '../screens/EditProfile';
 import YourLevel from '../screens/YourLevel';
 import RatingImport from '../screens/RatingImport';
 import PlacementCheck from '../screens/PlacementCheck';
@@ -40,6 +41,7 @@ export const router = createBrowserRouter([
     Component: FullScreen,
     children: [
       { path: 'welcome', Component: Welcome },
+      { path: 'me/profile', Component: EditProfile },
       { path: 'start', Component: YourLevel },
       { path: 'start/import/:site', Component: RatingImport },
       { path: 'start/check', Component: PlacementCheck },

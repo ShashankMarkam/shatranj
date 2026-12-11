@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet } from 'react-router';
+import { Navigate, NavLink, Outlet, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { CLOCK_EVENT, today } from '../progress/clock';
 import { displayStreak } from '../progress/streak';
 import { Icon, type IconName } from './Icon';
+import { useAccount } from '../sync/account';
+import { INTRO_KEY } from '../screens/Welcome';
 
 function GoalRing({ done, goal }: { done: number; goal: number }) {
   const r = 14;
@@ -101,6 +103,13 @@ function TabBar() {
 
 /** Frame for Home, Practice and Profile: top bar, content column, bottom tabs. */
 export function AppShell() {
+  const { pathname } = useLocation();
+  const { signedIn } = useAccount();
+  const settings = useLiveQuery(async () => (await db.settings.get('main')) ?? null, []);
+  let seen = '1';
+  try { seen = localStorage.getItem(INTRO_KEY) ?? ''; } catch { /* storage blocked: skip the intro */ }
+  // a first-time visitor who has not signed in or set up a level meets the swipeable intro once
+  if (pathname === '/' && !signedIn && !seen && settings !== undefined && !settings?.onboarded) return <Navigate to="/welcome" replace />;
   return (
     <div className="app-frame">
       <TopBar />

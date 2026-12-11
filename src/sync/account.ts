@@ -3,6 +3,8 @@ import { useSyncExternalStore } from 'react';
 import { GOOGLE_CLIENT_ID } from '../app/about';
 import { EMPTY, merge, stable, type Snapshot } from './merge';
 import { applySnapshot, readSnapshot } from './snapshot';
+import { db } from '../progress/db';
+import { saveProfile } from '../profile/profile';
 
 export const accountsEnabled = GOOGLE_CLIENT_ID !== '';
 
@@ -97,6 +99,8 @@ async function onCredential(r: { credential?: string }): Promise<void> {
   try { localStorage.setItem(KEY, JSON.stringify({ name })); } catch { /* storage blocked: signed in for this visit only */ }
   set({ signedIn: true, name, status: 'idle' });
   await syncNow();
+  // the name starts as Google's first name (kept on this device and in your synced profile), and is editable
+  if (name && !(await db.settings.get('main'))?.displayName) await saveProfile({ name });
 }
 
 export async function showSignIn(el: HTMLElement): Promise<void> {

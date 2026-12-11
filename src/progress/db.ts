@@ -10,6 +10,11 @@ export interface SettingsRow {
   installTipShown: boolean;
   analyticsOptIn: boolean;
   soundOn?: boolean;
+  /** Profile the player edits; `avatar` is an icon name or a small data: image. */
+  displayName?: string;
+  username?: string;
+  avatar?: string;
+  profileAt?: string;
   persisted?: boolean;
 }
 

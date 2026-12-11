@@ -58,4 +58,12 @@ describe('sync merge', () => {
     expect(stable(merge(merge(a, b), b))).toBe(stable(merge(a, b)));
     expect(merge(snap({ profile: { onboarded: false, startLevel: null, dailyGoal: 1 } }), a).profile).toEqual(a.profile);
   });
+
+  it('profile: the newest edit of name, username and picture wins; level and goal stay with the set-up device', () => {
+    const a = snap({ profile: { onboarded: true, startLevel: 3, dailyGoal: 3, displayName: 'Old', avatar: 'kamal', profileAt: '2026-12-01' } });
+    const b = snap({ profile: { onboarded: false, startLevel: null, dailyGoal: 1, displayName: 'New', username: 'new_me', avatar: 'ghoda', profileAt: '2026-12-09' } });
+    const m = merge(a, b).profile!;
+    expect(m).toMatchObject({ onboarded: true, startLevel: 3, dailyGoal: 3, displayName: 'New', username: 'new_me', avatar: 'ghoda' });
+    expect(stable(merge(a, b))).toBe(stable(merge(b, a)));
+  });
 });
