@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shatranj Shala identity: Hawa, a little louder</title>
+<meta name="claude:search" content="Hawa (breeze): a calm visual identity for Shatranj Shala, a chess learning app in English and Hindi, mixing pale editorial layouts, watercolour and ink sketches, Jaipur pink, pastel Indian patchwork panels, thin hand-drawn icons and quiet stamps. Includes logo, palette, type, illustration style, panel library, icon set, piece set, four phone screens, rules and a decision.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@300;400;600&family=Kalam:wght@300;400&family=Poppins:wght@300;400;500;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<style>
+/* VOICE a quiet gallery wall label: short, precise, never shouting
+   IDEA the Hawa Mahal, palace of winds: pink walls full of small windows with air moving through, so the page is mostly air
+   PICTURE a pink watercolour jharokha facade with kites and marigold, thin ink icons washed with one pastel, pale patchwork panels
+   COLOUR paper #F8F6F1, mist #E4ECF4, ink #23242C, blue #3E6FB5, gulabi pink #EDA9B9, marigold #F2B04C, sage #9DB596, orange #E4793A (a sliver)
+   TYPE Tiro Devanagari Hindi display, Poppins tracked labels and numbers, Hind body, Kalam light for the coach
+   LAYOUT wide margins, hairline rules, big thin numbers, one rotated label per section, 60 percent empty */
+:root{color-scheme:light;--paper:#F8F6F1;--mist:#E4ECF4;--ink:#23242C;--ink2:#6A6E7A;--line:#DAD8D2;--blue:#3E6FB5;--pink:#EDA9B9;--gold:#F2B04C;--sage:#9DB596;--orange:#E4793A;--terra:#D99478;--ok:#3F8A63;--bad:#C8442C;--sqL:#F4EFE3;--sqD:#AEC0DE}
+*{box-sizing:border-box;min-width:0}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.toran{height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='22'%3E%3Cpath d='M0 0h44' stroke='%2323242C' stroke-width='1.2'/%3E%3Cpath d='M3 1l16 0-8 19z' fill='%23EDA9B9'/%3E%3Cpath d='M25 1h16l-8 19z' fill='%23F2B04C'/%3E%3Cpath d='M3 1h16l-8 19zM25 1h16l-8 19z' fill='none' stroke='%2323242C' stroke-width='.9'/%3E%3Ccircle cx='11' cy='6' r='1.5' fill='%23fff'/%3E%3Ccircle cx='33' cy='6' r='1.5' fill='%233E6FB5'/%3E%3C/svg%3E") repeat-x}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--paper);color:var(--ink);font:300 17px/1.7 "Hind",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(44px,7vw,110px);padding-inline:max(6vw,18px)}.wrap{max-width:1160px;margin:0 auto}
+h1,h2,h3{margin:0;font-family:"Tiro Devanagari Hindi","Hind",serif;font-weight:400;line-height:1.15;text-wrap:balance}
+h2{font-size:clamp(32px,4vw,52px);margin-bottom:18px}h3{font-size:22px;margin-bottom:6px}
+p{margin:0 0 14px;max-width:62ch}.muted{color:var(--ink2)}
+.lab{font:500 11.5px/1.2 "Poppins","Hind",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--ink2)}
+.num{font:300 clamp(48px,7vw,84px)/1 "Poppins",sans-serif;color:var(--ink);letter-spacing:-.02em;display:inline-block;border-bottom:6px solid var(--gold);padding-bottom:4px}
+.bar{display:inline-block;width:46px;height:14px;background:var(--blue)}
+.hair{border:0;border-top:1px solid var(--line);margin:0}
+.toc{display:flex;gap:22px;flex-wrap:wrap;padding:14px max(6vw,18px);background:rgba(248,246,241,.94);border-bottom:1px solid var(--line)}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:50;backdrop-filter:blur(6px)}}
+.toc a{font:500 11.5px "Poppins",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--ink2);text-decoration:none;padding:6px 0;border-bottom:1px solid transparent}
+.toc a:hover,.toc a:focus-visible{color:var(--ink);border-color:var(--blue);outline:none}
+.hero{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,5vw,72px);align-items:center;position:relative}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(56px,10vw,128px);line-height:1.02;margin:18px 0 6px;text-shadow:4px 4px 0 rgba(237,169,185,.75),8px 8px 0 rgba(242,176,76,.35)}
+.hero .en{font:500 13px "Poppins",sans-serif;letter-spacing:.42em;text-transform:uppercase;margin:0 0 28px}
+.hero .lede{font-size:19px;color:var(--ink2);max-width:40ch}
+.vert{position:absolute;right:0;top:0;writing-mode:vertical-rl;font:500 11.5px "Poppins",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--ink)}
+@media(max-width:860px){.vert{display:none}}
+.illus svg{display:block;width:100%;height:auto}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin-top:36px}@media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}}
+.col{border-top:1px solid var(--ink);padding-top:14px}.col p{font-size:16px;color:var(--ink2);margin:6px 0 0}
+.col b{font:500 12px "Poppins",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);display:block}
+.col ul{margin:8px 0 0;padding-left:1.1em;color:var(--ink2);font-size:16px}.col li{margin:3px 0}
+.mist{background:var(--mist)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px)}@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+.lbox{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:30px;background:#fff}
+.lbox.n{background:#172233;color:#EDEBE4}
+.wm b{display:block;font:400 42px/1.05 "Tiro Devanagari Hindi","Hind",serif;font-weight:400}.wm span{display:block;font:500 11.5px "Poppins",sans-serif;letter-spacing:.32em;text-transform:uppercase;margin-top:8px;opacity:.75}.wm i{display:block;width:34px;height:10px;background:var(--blue);margin-top:10px}
+.icons{display:flex;gap:10px;align-items:flex-end;margin-left:auto}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:0;margin:28px 0;border:1px solid var(--line)}
+.sw div{padding:58px 10px 10px;font:500 11.5px/1.3 "Poppins",sans-serif;letter-spacing:.1em;text-transform:uppercase}.sw em{display:block;font:300 13px "Hind",sans-serif;letter-spacing:0;text-transform:none;opacity:.75}
+.specimen .big{font:400 clamp(34px,4.5vw,56px)/1.15 "Tiro Devanagari Hindi","Hind",serif;margin:0}.specimen .hi{font:400 clamp(26px,3.5vw,40px)/1.4 "Tiro Devanagari Hindi","Hind",serif;color:var(--blue);margin:0 0 12px}
+.specimen .row{display:grid;grid-template-columns:90px 1fr;gap:6px 14px;align-items:baseline;border-top:1px solid var(--line);padding:10px 0}
+.wsh{height:160px;background:#fff;position:relative}.wsh svg{position:absolute;inset:0;width:100%;height:100%}
+.panels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}@media(max-width:800px){.panels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.panel{aspect-ratio:3/4;display:block;width:100%}.panelwrap .lab{margin-top:8px}
+.icgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);background:#fff}@media(max-width:800px){.icgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.icc{text-align:center;padding:22px 4px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.icc svg{width:64px;height:64px;display:block;margin:0 auto 10px}.icc .lab{color:var(--ink)}.icc small{display:block;font-size:12.5px;color:var(--ink2);line-height:1.2;margin-top:3px}
+.ic .sp{fill:var(--spot);fill-opacity:.9;stroke:none;transform:translate(3px,3px)}.ic .ik{fill:none;stroke:var(--inkc,#23242C);stroke-width:var(--sw,2.7);stroke-linecap:round;stroke-linejoin:round}
+.pieces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:22px 14px 14px}@media(max-width:600px){.pieces{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pc{text-align:center}.pc svg{width:100%;max-width:80px;height:auto;display:block;margin:0 auto 6px;filter:url(#sketch)}
+.w{color:#fff;stroke:#23242C;--orn:#EDA9B9}.k{color:#2A2B35;stroke:#2A2B35;--orn:#F2B04C}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(264px,1fr));gap:32px 24px;margin-top:34px}
+.phone .tabs{background:none}.phone{--bg:#FBFAF6;--sf:#F1F4F8;--tx:#23242C;--tx2:#6A6E7A;--ln:#E3E1DB;--cta:#3E6FB5;--ctx:#fff;--ok:#3F8A63;--inkc:#23242C;
+ background:var(--bg);color:var(--tx);border:7px solid #15151a;border-radius:32px;padding:14px 16px 10px;max-width:318px;width:100%;margin:0 auto;position:relative;overflow:hidden;font-size:13px;line-height:1.45;box-shadow:0 20px 50px rgba(35,36,44,.14)}
+.phone.night{--bg:#172233;--sf:#1E2D42;--tx:#EDEBE4;--tx2:#9BA7B8;--ln:#2A3B52;--cta:#8FB1E6;--ctx:#13202F;--ok:#7FD1A4;--inkc:#EDEBE4}
+.phone.mist2{--bg:#E4ECF4}
+.status{display:flex;justify-content:space-between;font:500 11px "Poppins",sans-serif;color:var(--tx2);margin-bottom:14px}
+.row2{display:flex;justify-content:space-between;align-items:center}
+.hindi{text-shadow:3px 3px 0 rgba(237,169,185,.8);font:400 54px/1.15 "Tiro Devanagari Hindi","Hind",serif;margin:8px 0 2px}.sub{color:var(--tx2);font-size:13px}
+.dots{display:flex;gap:8px;margin:16px 0 14px}.dots span{width:14px;height:14px;border-radius:50%;border:1px solid var(--tx);display:block}.dots span.d{background:var(--blue);border-color:var(--blue)}.dots span.t{border-color:var(--pink);background:var(--pink)}
+.plan{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:baseline;padding:11px 0;border-top:1px solid var(--ln)}
+.plan .no{font:300 28px/1 "Poppins",sans-serif;color:var(--blue)}.plan:nth-of-type(2) .no{color:var(--orange)}.plan:nth-of-type(3) .no{color:#D9708A}.plan:nth-of-type(4) .no{color:var(--ok)}.plan strong{font-weight:600;font-size:13.5px;display:block}.plan small{color:var(--tx2);font-size:12px}.plan .t{font:500 10.5px "Poppins",sans-serif;letter-spacing:.12em;color:var(--tx2)}
+.cbtn{box-shadow:4px 4px 0 var(--gold);display:block;text-align:center;font:500 12px/1 "Poppins",sans-serif;letter-spacing:.22em;text-transform:uppercase;background:var(--cta);color:var(--ctx);padding:15px 10px;margin-top:14px;border-radius:2px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);margin-top:14px;border-top:1px solid var(--ln);padding-top:8px;font:500 9.5px "Poppins",sans-serif;letter-spacing:.12em;text-transform:uppercase;text-align:center;color:var(--tx2)}.tabs div{display:grid;justify-items:center;gap:2px}.tabs .on{color:var(--tx)}.tabs .on::after{content:"";width:16px;height:2px;background:var(--blue);margin-top:2px}.phone.night .tabs .on::after{background:var(--cta)}
+.prog{height:2px;background:var(--ln);margin:0 0 4px}.prog i{display:block;width:58%;height:100%;background:var(--blue)}.phone.night .prog i{background:var(--cta)}
+.prompt{font:400 22px/1.25 "Tiro Devanagari Hindi","Hind",serif;margin:12px 0 12px}
+.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;position:relative}
+.board b{display:grid;place-items:center;position:relative}.board b.l{background:var(--sqL)}.board b.d{background:var(--sqD)}
+.board b svg{width:90%;height:90%;stroke-width:1.1;stroke-linejoin:round;filter:url(#sketch)}
+.board b.hl::after{content:"";position:absolute;inset:0;background:rgba(242,176,76,.5)}.board b.ok::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--ok);background:rgba(63,138,99,.22)}
+.board>svg.arr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fb{font:500 11px "Poppins",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--ok);margin:14px 0 6px}
+.coach{background:var(--sf);padding:10px 12px;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start}
+.coach .hand{font:300 15px/1.35 "Kalam","Hind",cursive}
+.hint{display:inline-flex;align-items:center;gap:6px;font:500 10.5px "Poppins",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--tx2);border-bottom:1px solid var(--ln);margin-top:6px;padding-bottom:2px}
+.center{text-align:center}.center h3{font-size:26px;margin:14px 0 2px;color:var(--tx)}.center p{font-size:13px;color:var(--tx2);margin:0 auto 6px}
+.xpl{display:flex;justify-content:center;gap:22px;margin:10px 0 4px;font:500 11px "Poppins",sans-serif;letter-spacing:.16em;text-transform:uppercase}.xpl span{display:flex;align-items:center;gap:6px}
+.rulecols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin-top:26px}@media(max-width:800px){.rulecols{grid-template-columns:minmax(0,1fr)}}
+.rulecols ul{margin:8px 0 0;padding-left:1.1em;color:var(--ink2)}.rulecols li{margin:6px 0}
+.rulecols .col h3{margin:0}
+.pick{border-top:1px solid var(--ink);padding-top:34px}
+.pickgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin-top:24px}@media(max-width:800px){.pickgrid{grid-template-columns:minmax(0,1fr)}}
+.pickgrid p{font-size:16px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<filter id="sketch" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="wash" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="2" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="7" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="2" seed="5" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.3 1.45" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
+<symbol id="pp" viewBox="0 0 45 45"><circle cx="22.5" cy="12.5" r="5.8" fill="currentColor"/><path d="M16.5 35c0-8 2.2-11.5 6-14 3.8 2.5 6 6 6 14z" fill="currentColor"/><rect x="15.5" y="20.5" width="14" height="3.4" rx="1.7" fill="currentColor"/><circle cx="22.5" cy="29.5" r="1.7" style="fill:var(--orn);stroke:none"/><path d="M9 41h27v-2.8c0-2.2-1.8-3.2-4-3.2H13c-2.2 0-4 1-4 3.2z" fill="currentColor"/></symbol>
+<symbol id="pr" viewBox="0 0 45 45"><path d="M11 18V10h4.5v3.5H19V10h7v3.5h3.5V10H34v8z" fill="currentColor"/><path d="M13.5 35l1.5-17h15l1.5 17z" fill="currentColor"/><path d="M15 25h15" style="stroke:var(--orn);stroke-width:2.4"/><path d="M9 41h27v-2.8c0-2.2-1.8-3.2-4-3.2H13c-2.2 0-4 1-4 3.2z" fill="currentColor"/></symbol>
+<symbol id="pb" viewBox="0 0 45 45"><path d="M22.5 4.5c5.2 5 8.2 9.2 8.2 14.2 0 3-1.8 5.3-3.6 6.8H17.9c-1.8-1.5-3.6-3.8-3.6-6.8 0-5 3-9.2 8.2-14.2z" fill="currentColor"/><circle cx="22.5" cy="4.2" r="2" fill="currentColor"/><path d="M26 11.5c1.8 2.5 2.4 4.5 2 6.8" style="stroke:var(--orn);stroke-width:1.8;fill:none"/><path d="M17 25.5h11l2 9.5H15z" fill="currentColor"/><path d="M9 41h27v-2.8c0-2.2-1.8-3.2-4-3.2H13c-2.2 0-4 1-4 3.2z" fill="currentColor"/></symbol>
+<symbol id="pn" viewBox="0 0 45 45"><path d="M14 35C14 28 16.5 24.5 21 21.5C18 21.5 15 23 12.5 24.5C10 22.5 10 19.5 12.5 16.5C15.5 12.5 18.5 9.5 21.5 8.5L22.5 5L26 8C31 10 34 17 33 25C32.5 29 32 32 32 35Z" fill="currentColor"/><circle cx="22" cy="14.5" r="1.5" style="fill:var(--orn);stroke:none"/><path d="M27 10c3 3 4 8 3 14" style="stroke:var(--orn);stroke-width:1.8;fill:none"/><path d="M9 41h27v-2.8c0-2.2-1.8-3.2-4-3.2H13c-2.2 0-4 1-4 3.2z" fill="currentColor"/></symbol>
+<symbol id="pq" viewBox="0 0 45 45"><path d="M11 15l4.5 9 3.5-12 3.5 12 3.5-12 3.5 12 4.5-9-2.5 20h-22z" fill="currentColor"/><circle cx="11" cy="13.5" r="2.2" fill="currentColor"/><circle cx="18.5" cy="10.5" r="2.2" fill="currentColor"/><circle cx="22.5" cy="8.5" r="2.2" fill="currentColor"/><circle cx="26.5" cy="10.5" r="2.2" fill="currentColor"/><circle cx="34" cy="13.5" r="2.2" fill="currentColor"/><path d="M14 29h17" style="stroke:var(--orn);stroke-width:2.4"/><path d="M9 41h27v-2.8c0-2.2-1.8-3.2-4-3.2H13c-2.2 0-4 1-4 3.2z" fill="currentColor"/></symbol>
+<symbol id="pk" viewBox="0 0 45 45"><path d="M21.5 3.5h2v3h3v2h-3v3h-2v-3h-3v-2h3z" fill="currentColor"/><path d="M15.5 21c0-5 2.8-8.5 7-8.5s7 3.5 7 8.5z" fill="currentColor"/><path d="M14.5 35l2-14h12l2 14z" fill="currentColor"/><circle cx="22.5" cy="17" r="1.8" style="fill:var(--orn);stroke:none"/><path d="M16.5 28h12" style="stroke:var(--orn);stroke-width:2.4"/><path d="M9 41h27v-2.8c0-2.2-1.8-3.2-4-3.2H13c-2.2 0-4 1-4 3.2z" fill="currentColor"/></symbol>
+<symbol id="i-chai" viewBox="0 0 64 64"><path d="M16 24h32l-4 30H20z"/><path d="M13 24h38" fill="none"/><path d="M24 7c-4 3 4 6 0 10M33 5c-4 3 4 7 0 11M42 7c-4 3 4 6 0 10" fill="none"/></symbol>
+<symbol id="i-diya" viewBox="0 0 64 64"><path d="M6 38c1 10 10 16 26 16s25-6 26-16z"/><path d="M32 8c8 8 9 16 0 25-9-9-8-17 0-25z"/><path d="M32 22c2 3 2 6 0 9" fill="none"/></symbol>
+<symbol id="i-patang" viewBox="0 0 64 64"><path d="M32 4l22 20-22 22L10 24z"/><path d="M32 4v42M10 24h44" fill="none"/><path d="M32 46c-7 3 7 6 0 10s7 5 0 8" fill="none"/><path d="M26 54l-4 3 4 3M38 58l4 3-4 3" fill="none"/></symbol>
+<symbol id="i-kitaab" viewBox="0 0 64 64"><path d="M6 14c10-4 20-3 26 4 6-7 16-8 26-4v36c-10-4-20-3-26 4-6-7-16-8-26-4z"/><path d="M32 18v36" fill="none"/><path d="M12 24c6-2 12-1 16 2M12 33c6-2 12-1 16 2M36 26c4-3 10-4 16-2M36 35c4-3 10-4 16-2" fill="none"/></symbol>
+<symbol id="i-board" viewBox="0 0 64 64"><path d="M7 9h50v50H7z"/><path d="M7 25h50M7 42h50M23 9v50M40 9v50" fill="none"/><path d="M26 28h11v11H26z" fill="none"/></symbol>
+<symbol id="i-stamp" viewBox="0 0 64 64"><path d="M9 9h46v46H9z"/><path d="M17 17h30v30H17z" fill="none"/><path d="M20 42l9-12 6 8 5-6 6 10" fill="none"/><path d="M12 9v-3M20 9v-3M28 9v-3M36 9v-3M44 9v-3M52 9v-3" fill="none"/></symbol>
+<symbol id="i-goti" viewBox="0 0 64 64"><path d="M32 6a26 26 0 1 0 .1 0z"/><path d="M32 17a15 15 0 1 0 .1 0z" fill="none"/><path d="M32 28a4 4 0 1 0 .1 0z" fill="none"/></symbol>
+<symbol id="i-match" viewBox="0 0 64 64"><path d="M6 30h52v24H6z"/><path d="M6 44h52" fill="none"/><path d="M14 35h14v5H14z" fill="none"/><path d="M40 24l12-16" fill="none"/><path d="M52 4a4.5 4.5 0 1 0 .1 0z"/><path d="M58 2l3-2M60 9l4-1" fill="none"/></symbol>
+<symbol id="i-kalash" viewBox="0 0 64 64"><path d="M20 24c-6 6-9 14-5 22 3 7 10 12 17 12s14-5 17-12c4-8 1-16-5-22z"/><path d="M21 24h22" fill="none"/><path d="M32 4a9 10 0 1 0 .1 0z"/><path d="M22 14c-6-3-11-1-13 4M42 14c6-3 11-1 13 4" fill="none"/></symbol>
+<symbol id="i-kamal" viewBox="0 0 64 64"><path d="M32 8c8 8 9 24 0 38-9-14-8-30 0-38z"/><path d="M30 48C18 46 8 38 6 26c11 0 21 6 24 22z"/><path d="M34 48c12-2 22-10 24-22-11 0-21 6-24 22z"/><path d="M10 54h44" fill="none"/></symbol>
+<symbol id="i-ghoda" viewBox="0 0 64 64"><g transform="translate(-1 3) scale(1.4)"><path d="M14 35C14 28 16.5 24.5 21 21.5C18 21.5 15 23 12.5 24.5C10 22.5 10 19.5 12.5 16.5C15.5 12.5 18.5 9.5 21.5 8.5L22.5 5L26 8C31 10 34 17 33 25C32.5 29 32 32 32 35Z"/><path d="M10 35h25v5H10z"/><path d="M27 10c3 3 4 8 3 14" fill="none"/></g></symbol>
+<symbol id="i-aam" viewBox="0 0 64 64"><path d="M32 12c14-2 24 8 22 22-2 14-14 22-26 18C16 48 8 34 14 22c4-6 10-9 18-10z"/><path d="M34 12c2-6 8-8 14-6-2 6-8 8-14 6z"/><path d="M20 28c2-4 5-6 8-6" fill="none"/></symbol>
+</defs></svg>
+
+<header class="band"><div class="wrap hero">
+ <span class="vert">शतरंज शाला &nbsp;·&nbsp; Hawa &nbsp;·&nbsp; Take four</span>
+ <div>
+  <span class="lab">Hawa · हवा · take four</span>
+  <h1>शतरंज शाला</h1>
+  <p class="en">Shatranj Shala</p>
+  <p class="lede">Chess lessons with room to think, and a little colour in the corners. Named for the Hawa Mahal, the palace of winds: a wall of small windows, and air moving through all of them.</p>
+  <span class="bar"></span>
+ </div>
+ <div class="illus" id="hero" role="img" aria-label="Watercolour sketch of a pink palace of arched windows, with kites above, marigolds in the corner and a chess knight in the square"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><a href="#mix">The mix</a><a href="#id">Identity</a><a href="#panels">Panels</a><a href="#icons">Icons</a><a href="#screens">Screens</a><a href="#rules">Rules</a><a href="#pick">Decide</a></nav>
+
+<div class="toran" aria-hidden="true"></div>
+<section class="band" id="mix"><div class="wrap">
+ <span class="num">01</span>
+ <h2 style="margin-top:8px">Take two was too loud</h2>
+ <p class="muted">So this keeps what you liked in it, and takes the air from your new references: the Jaipur sketch, the pastel patchwork, and the pale editorial pages with small type and one colour.</p>
+ <div class="cols">
+  <div class="col"><b>Taken from the new boards</b><ul><li>Pale paper and wide margins</li><li>Pink watercolour with thin ink lines</li><li>Arched windows, marigold, kites</li><li>Small tracked labels, big thin numbers</li><li>One rotated label per page</li></ul></div>
+  <div class="col"><b>Kept from take two</b><ul><li>Hand-drawn objects as icons, but thinner</li><li>Stamps for ranks, but quiet and pale</li><li>Hindi display type, but lighter</li><li>The lotus and arch logo</li></ul></div>
+  <div class="col"><b>Dropped</b><ul><li>Hard shadows and stacked colour</li><li>Dotted bulb borders and starbursts</li><li>Heavy grain and halftone</li><li>Four loud colours on one screen</li></ul></div>
+ </div>
+</div></section>
+
+<section class="band mist" id="id"><div class="wrap">
+ <span class="num">02</span>
+ <h2 style="margin-top:8px">The identity</h2>
+ <div class="two" style="margin-top:26px"><div class="lbox" id="lb1"></div><div class="lbox n" id="lb2"></div></div>
+ <div class="sw" id="sw"></div>
+ <div class="two">
+  <div class="specimen"><span class="lab">Type</span>
+   <p class="big" style="margin-top:12px">Find the winning move</p><p class="hi">जीतने वाली चाल ढूँढें</p>
+   <div class="row"><span class="lab">Display</span><span style="font:400 22px 'Tiro Devanagari Hindi','Hind',serif">Tiro Devanagari Hindi: titles</span></div>
+   <div class="row"><span class="lab">Labels</span><span class="lab" style="color:var(--ink);font-size:13px">Poppins: tracked caps and numbers</span></div>
+   <div class="row"><span class="lab">Hand</span><span style="font:300 20px 'Kalam','Hind',cursive">Kalam Light: the coach's note</span></div>
+   <div class="row"><span class="lab">Body</span><span>Hind Light: lesson text</span></div></div>
+  <div><span class="lab">Illustration: ink line, pastel wash</span>
+   <div class="wsh" style="margin-top:12px" id="wsh"></div>
+   <p class="muted" style="margin-top:12px;font-size:15.5px">One thin charcoal line, one watery wash that does not quite reach the edges. The paper shows through. No outlines of equal weight, no fills that are fully opaque.</p></div>
+ </div>
+</div></section>
+
+<div class="toran" aria-hidden="true"></div>
+<section class="band" id="panels"><div class="wrap">
+ <span class="num">03</span>
+ <h2 style="margin-top:8px">Pastel panels</h2>
+ <p class="muted">From your patchwork board: flat shapes in soft colour, arched niches, scalloped circles, tiles. They appear only where the app has nothing to say: onboarding, empty states, section covers. Drawn from scratch.</p>
+ <div class="panels" id="panelrow" style="margin-top:30px"></div>
+</div></section>
+
+<section class="band mist" id="icons"><div class="wrap">
+ <span class="num">04</span>
+ <h2 style="margin-top:8px">Thin hand-drawn icons</h2>
+ <p class="muted">The same everyday objects as before, now a single fine line with a soft wash slipped beside it. Quiet enough to sit in a tab bar all day.</p>
+ <div class="icgrid" id="icgrid" style="margin-top:26px"></div>
+ <h3 style="margin-top:44px">The pieces</h3>
+ <p class="muted">Same original set, drawn with a lighter hand: white pieces with a pink band, charcoal pieces with a gold band.</p>
+ <div class="two"><div style="background:#fff"><div class="pieces" id="sheetW"></div></div><div style="background:#AEC0DE"><div class="pieces" id="sheetK"></div></div></div>
+</div></section>
+
+<div class="toran" aria-hidden="true"></div>
+<section class="band" id="screens"><div class="wrap">
+ <span class="num">05</span>
+ <h2 style="margin-top:8px">Four screens</h2>
+ <p class="muted">Today, a lesson, the lesson at night, and a rank-up. Same position and words as before; far fewer things on each page.</p>
+ <div class="phones" id="phones"></div>
+</div></section>
+
+<section class="band mist" id="rules"><div class="wrap">
+ <span class="num">06</span>
+ <h2 style="margin-top:8px">Rules for the breeze</h2>
+ <div class="rulecols">
+  <div class="col"><h3>Air</h3><ul><li>At least 60 percent of every screen is empty paper</li><li>One illustration per screen, never two</li><li>No boxes inside boxes; use a hairline instead</li></ul></div>
+  <div class="col"><h3>Colour</h3><ul><li>Ink, paper and blue do all the work</li><li>Pink, marigold and sage appear only as a wash inside a drawing</li><li>Green means correct, terracotta red means mistake</li></ul></div>
+  <div class="col"><h3>Type</h3><ul><li>Light weights; nothing bold except a button label</li><li>Numbers big and thin, labels small and wide-spaced</li><li>One Hindi display word per screen at most</li></ul></div>
+  <div class="col"><h3>Still to check</h3><ul><li>Contrast of the light grey text on pale paper</li><li>Wash and sketch filters on cheap Android phones (fallback: pre-drawn art)</li><li>Whether this is too quiet for rewards; the stamp is the one place to turn it up</li></ul></div>
+ </div>
+</div></section>
+
+<section class="band" id="pick"><div class="wrap"><div class="pick">
+ <span class="num">07</span>
+ <h2 style="margin-top:8px">Is this the breeze?</h2>
+ <p class="muted">This is Hawa turned up about 15 percent: a toran of pennants between sections, a whisper of paper grain, an off-register shadow under headlines and buttons, marigold perforations, a postmark on the stamp, and a second colour in the numbers. The air is still there.</p>
+ <div class="pickgrid">
+  <div><h3>Yes, build it</h3><p>I apply Hawa to the app: tokens, fonts, pieces, icons and the quiet stamp.</p></div>
+  <div><h3>A notch louder</h3><p>Tell me what to bring back from take two: the postmarks, the poster lettering, a second colour.</p></div>
+  <div><h3>A notch calmer</h3><p>Fewer drawings, no stamp, plainer icons. Say which.</p></div>
+ </div>
+</div></div></section>
+
+<script>
+{
+const INK='#23242C',PAPER='#FBFAF6',BLUE='#3E6FB5',PINK='#EDA9B9',GOLD='#F2B04C',SAGE='#9DB596',OR='#E4793A',TERRA='#D99478',SKY='#C7D8EC';
+const ic=(id,spot,size,sw)=>`<svg class="ic" width="${size}" height="${size}" viewBox="0 0 64 64" style="--spot:${spot};${sw?`--sw:${sw}`:''}" aria-hidden="true"><g filter="url(#sketch)"><use href="#${id}" class="sp"/><use href="#${id}" class="ik"/></g></svg>`;
+// ---- hero watercolour
+function hero(){
+ const cx=240,n=[7,6,5,4,3],aw=34,gap=9;let wash='',ink='';
+ const base=430,th=52;
+ n.forEach((c,i)=>{const w=c*(aw+gap)+gap,x0=cx-w/2,y=base-i*th;
+  wash+=`<rect x="${x0}" y="${y-th}" width="${w}" height="${th}" fill="${PINK}" fill-opacity=".85"/>`;
+  ink+=`<rect x="${x0}" y="${y-th}" width="${w}" height="${th}" fill="none" stroke="${INK}" stroke-width="1.1"/>`;
+  for(let k=0;k<c;k++){const ax=x0+gap+k*(aw+gap);
+   ink+=`<path d="M${ax} ${y-6}v-24a${aw/2} ${aw/2} 0 0 1 ${aw} 0v24z" fill="${PINK}" fill-opacity=".5" stroke="${INK}" stroke-width="1"/>`+
+   `<path d="M${ax+9} ${y-6}v-13a${(aw-18)/2} ${(aw-18)/2} 0 0 1 ${aw-18} 0v13z" fill="${INK}" fill-opacity=".72"/>`+
+   `<path d="M${ax+aw/2} ${y-th+8}v-4" stroke="${INK}" stroke-width="1"/><circle cx="${ax+aw/2}" cy="${y-th+3}" r="1.8" fill="${INK}"/>`;}
+ });
+ const topW=3*(aw+gap)+gap;
+ // towers
+ const tower=(x,w,h,dome)=>{wash+=`<rect x="${x}" y="${base-h}" width="${w}" height="${h}" fill="${TERRA}" fill-opacity=".8"/>`;
+  ink+=`<rect x="${x}" y="${base-h}" width="${w}" height="${h}" fill="none" stroke="${INK}" stroke-width="1.1"/>`+[0,1,2].map(k=>`<path d="M${x+w/2-4} ${base-h+26+k*30}v-9a4 4 0 0 1 8 0v9z" fill="${INK}" fill-opacity=".7"/>`).join('')+(dome?`<path d="M${x+6} ${base-h}c0-16 ${w/2-6}-22 ${w/2-6}-22s${w/2-6} 6 ${w/2-6} 22z" fill="${PINK}" fill-opacity=".8" stroke="${INK}" stroke-width="1"/><path d="M${x+w/2} ${base-h-22}v-8" stroke="${INK}"/>`:'')};
+ tower(24,70,110,true);tower(388,68,160,true);
+ // ground and awnings
+ wash+=`<path d="M0 ${base} H480 V482 H0z" fill="#E8DABE" fill-opacity=".8"/>`;
+ let aw2='';[[110,OR],[190,BLUE]].forEach(([x,c])=>{aw2+=Array.from({length:6},(_,i)=>`<path d="M${x+i*11} ${base-26}h11l-2 18h-11z" fill="${i%2?'#fff':c}" fill-opacity="${i%2?.9:.8}"/>`).join('')+`<path d="M${x} ${base-26}h66l-2 18h-66z" fill="none" stroke="${INK}" stroke-width="1"/>`});
+ // clouds
+ const clouds=`<ellipse cx="110" cy="132" rx="52" ry="13" fill="${SKY}" fill-opacity=".8"/><ellipse cx="376" cy="170" rx="46" ry="11" fill="${SKY}" fill-opacity=".7"/>`;
+ // kites
+ const kite=(x,y,s,c,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 ${-s}L${s*.7} 0L0 ${s*1.1}L${-s*.7} 0z" fill="${c}" fill-opacity=".85" stroke="${INK}" stroke-width="1"/><path d="M0 ${-s}V${s*1.1}M${-s*.7} 0H${s*.7}" stroke="${INK}" stroke-width=".8"/><path d="M0 ${s*1.1}c-8 6 8 10 0 16s8 8 0 14" fill="none" stroke="${INK}" stroke-width="1"/></g>`;
+ // marigolds
+ const flower=(x,y,r)=>`<g><circle cx="${x}" cy="${y}" r="${r}" fill="${GOLD}" fill-opacity=".9"/><circle cx="${x}" cy="${y}" r="${r*.55}" fill="${OR}" fill-opacity=".75"/></g>`;
+ const flInk=(x,y,r)=>Array.from({length:9},(_,i)=>{const a=i*Math.PI*2/9;return `<circle cx="${x+Math.cos(a)*r*.82}" cy="${y+Math.sin(a)*r*.82}" r="${r*.34}" fill="none" stroke="${INK}" stroke-width=".9"/>`}).join('');
+ const fls=[[442,24,18],[410,60,20],[452,92,17],[386,112,13]];
+ const leaves=[[430,44,-30],[398,86,30],[438,72,10],[372,134,-20]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="14" ry="5.5" transform="rotate(${r} ${x} ${y})" fill="${SAGE}" fill-opacity=".85" stroke="${INK}" stroke-width=".8"/>`).join('');
+ const knight=`<g class="ic" style="--spot:${BLUE};--sw:1.5" transform="translate(300 424) scale(.78)"><g filter="url(#sketch)"><use href="#i-ghoda" class="sp" width="64" height="64"/><use href="#i-ghoda" class="ik" width="64" height="64"/></g></g>`;
+ return `<svg viewBox="0 0 480 500" aria-hidden="true"><g filter="url(#wash)">${clouds}${wash}${aw2}${fls.map(f=>flower(...f)).join('')}</g><g filter="url(#sketch)">${ink}<path d="M470 0C436 28 410 56 388 134" fill="none" stroke="${INK}" stroke-width="1.2"/>${leaves}${fls.map(f=>flInk(...f)).join('')}${kite(88,64,16,PINK,-16)}${kite(224,34,14,GOLD,10)}${kite(316,88,15,BLUE,-8)}<path d="M0 ${base}H480" stroke="${INK}" stroke-width="1.2"/></g>${knight}</svg>`}
+document.getElementById('hero').innerHTML=hero();
+// ---- logo
+const logoMark=(s,dark)=>{const line=dark?'#EDEBE4':INK;
+ const sq=Array.from({length:8},(_,i)=>`<rect x="${i*6}" y="51" width="6" height="5" fill="${i%2?SKY:'transparent'}" stroke="${line}" stroke-width=".6"/>`).join('');
+ const pets=[-72,-36,36,72,0].map(a=>`<ellipse cx="24" cy="30" rx="4.8" ry="10.5" transform="rotate(${a} 24 41)" fill="${dark?'#172233':'#fff'}" stroke="${line}" stroke-width=".9"/>`).join('');
+ return `<svg width="${s}" height="${s*1.17}" viewBox="-3 -3 54 62" role="img" aria-label="Shatranj Shala logo: a lotus inside an arch above chessboard squares"><g filter="url(#wash)"><path d="M1 57V23C1 10 11.500 1 25 1s24 9 24 22v34z" fill="${PINK}" fill-opacity=".9"/></g><g filter="url(#sketch)"><path d="M0 56V22C0 9 10.500 0 24 0s24 9 24 22v34z" fill="none" stroke="${line}" stroke-width="1.2"/><circle cx="24" cy="9.500" r="3" fill="${GOLD}" stroke="${line}" stroke-width=".8"/>${pets}${sq}</g></svg>`};
+const icon=(s,dark)=>`<svg width="${s}" height="${s}" viewBox="0 0 48 48" style="display:block;border-radius:22%;overflow:hidden"><rect width="48" height="48" fill="${dark?'#172233':'#fff'}" stroke="#DAD8D2"/><g transform="translate(10 6) scale(.6)" filter="url(#sketch)"><path d="M0 56V22C0 9 10.500 0 24 0s24 9 24 22v34z" fill="${PINK}" fill-opacity=".7" stroke="${dark?'#EDEBE4':INK}" stroke-width="1.6"/>${[-72,-36,36,72,0].map(a=>`<ellipse cx="24" cy="38" rx="4.8" ry="11" transform="rotate(${a} 24 49)" fill="${dark?'#172233':'#fff'}" stroke="${dark?'#EDEBE4':INK}" stroke-width="1.2"/>`).join('')}<circle cx="24" cy="9.500" r="3" fill="${GOLD}"/></g></svg>`;
+const lb=(dark)=>logoMark(76,dark)+`<div class="wm"><b>शतरंज शाला</b><span>Shatranj Shala</span><i style="background:${dark?'#8FB1E6':BLUE}"></i></div><div class="icons">${[56,40,28].map(s=>icon(s,dark)).join('')}</div>`;
+document.getElementById('lb1').innerHTML=lb(false);document.getElementById('lb2').innerHTML=lb(true);
+const sw=[['#F8F6F1','Paper',INK],['#E4ECF4','Mist',INK],['#23242C','Ink','#fff'],['#3E6FB5','Neel blue','#fff'],['#EDA9B9','Gulabi',INK],['#F2B04C','Genda',INK],['#9DB596','Sage',INK],['#E4793A','Orange sliver','#fff'],['#172233','Night','#EDEBE4']];
+document.getElementById('sw').innerHTML=sw.map(([h,n,t])=>`<div style="background:${h};color:${t}">${n}<em>${h}</em></div>`).join('');
+// ---- wash sample
+document.getElementById('wsh').innerHTML=`<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid meet"><g filter="url(#wash)"><path d="M70 130V70c0-30 40-30 40 0v60z" fill="${PINK}"/><circle cx="210" cy="78" r="38" fill="${SKY}"/><path d="M290 130c0-30 20-60 36-60s28 30 28 60z" fill="${GOLD}" fill-opacity=".85"/></g><g filter="url(#sketch)" fill="none" stroke="${INK}" stroke-width="1.3" stroke-linecap="round"><path d="M64 134V70c0-36 52-36 52 0v64z"/><path d="M82 134v-40a14 14 0 0 1 28 0v40"/><circle cx="214" cy="80" r="36"/><path d="M180 100c20-12 40-12 64 0M195 62c10-6 26-8 38-2"/><path d="M284 134c0-34 22-66 40-66s32 32 32 66z"/><path d="M290 108l14-10 12 8 14-12"/></g></svg>`;
+// ---- panels (flat pastel, no outlines)
+const scal=(cx,cy,r,n,cr,fill)=>Array.from({length:n},(_,i)=>{const a=i*Math.PI*2/n;return `<circle cx="${cx+Math.cos(a)*r}" cy="${cy+Math.sin(a)*r}" r="${cr}" fill="${fill}"/>`}).join('');
+const niche=(p)=>`<svg class="panel" viewBox="0 0 120 160" role="img" aria-label="${p.l}"><rect width="120" height="160" fill="${p.bg}"/><path d="M18 150V62c0-22 30-26 42-52 12 26 42 30 42 52v88z" fill="${p.a}"/><path d="M28 150V64c0-18 22-22 32-42 10 20 32 24 32 42v86z" fill="#FBFAF6"/>${p.inner}</svg>`;
+const lotusFlat=(x,y,s,c)=>[-60,-30,30,60,0].map(a=>`<ellipse cx="${x}" cy="${y-s*.8}" rx="${s*.34}" ry="${s*.8}" transform="rotate(${a} ${x} ${y})" fill="${c}"/>`).join('');
+const P1=niche({l:'Arched niche with leaves',bg:'#F6E3E6',a:PINK,inner:`<path d="M60 140V70M60 120c-16-4-24-14-24-26 14 2 22 12 24 26zM60 100c16-4 24-14 24-26-14 2-22 12-24 26zM60 82c-10-3-14-10-14-18 9 1 13 8 14 18z" fill="${SAGE}" stroke="${SAGE}" stroke-width="1.5"/>`});
+const P2=`<svg class="panel" viewBox="0 0 120 160" role="img" aria-label="Scalloped circle with a lotus"><rect width="120" height="160" fill="#CFE0DB"/>${scal(60,80,44,18,7,'#FBFAF6')}<circle cx="60" cy="80" r="44" fill="#FBFAF6"/><circle cx="60" cy="80" r="36" fill="none" stroke="#CFE0DB" stroke-width="1.5"/>${lotusFlat(60,98,22,PINK)}<path d="M40 100h40" stroke="${SAGE}" stroke-width="2"/></svg>`;
+const P3=`<svg class="panel" viewBox="0 0 120 160" role="img" aria-label="Pale tile pattern"><rect width="120" height="160" fill="#F4E7C9"/>${Array.from({length:4},(_,r)=>Array.from({length:3},(_,c)=>{const x=20+c*40+(r%2?0:0),y=20+r*40;return `<g><circle cx="${x}" cy="${y}" r="15" fill="${r%2===c%2?SKY:PINK}"/>${Array.from({length:4},(_,k)=>`<ellipse cx="${x}" cy="${y-9}" rx="3.4" ry="7" transform="rotate(${k*90} ${x} ${y})" fill="#FBFAF6"/>`).join('')}<circle cx="${x}" cy="${y}" r="3" fill="${GOLD}"/></g>`}).join('')).join('')}</svg>`;
+const P4=`<svg class="panel" viewBox="0 0 120 160" role="img" aria-label="Chhatri dome with a chess knight"><rect width="120" height="160" fill="#DCE8F3"/><path d="M20 150V86c0-30 20-34 40-62 20 28 40 32 40 62v64z" fill="${GOLD}" fill-opacity=".9"/><path d="M32 150V90c0-22 14-26 28-46 14 20 28 24 28 46v60z" fill="#FBFAF6"/><g class="ic" style="--spot:${BLUE};--sw:1.6" transform="translate(36 78) scale(.75)"><g filter="url(#sketch)"><use href="#i-ghoda" class="sp" width="64" height="64"/><use href="#i-ghoda" class="ik" width="64" height="64"/></g></g></svg>`;
+const pn=[[P1,'Onboarding'],[P2,'Empty state'],[P3,'Section cover'],[P4,'Rank cover']];
+document.getElementById('panelrow').innerHTML=pn.map(([s,l])=>`<div class="panelwrap">${s}<div class="lab">${l}</div></div>`).join('');
+// ---- icons
+const igs=[['i-chai',GOLD,'Chai','Today'],['i-kitaab',PINK,'Kitaab','Learn'],['i-patang',SKY,'Patang','Train'],['i-board',SAGE,'Bisaat','Play'],['i-stamp',PINK,'Ticket','Me'],['i-diya',GOLD,'Diya','Streak'],['i-goti',OR,'Goti','XP'],['i-match',GOLD,'Maachis','Hint'],['i-kalash',PINK,'Kalash','Reward'],['i-kamal',PINK,'Kamal','Skill mastered'],['i-ghoda',SKY,'Ghoda','Rank'],['i-aam',GOLD,'Aam','Daily treat']];
+document.getElementById('icgrid').innerHTML=igs.map(([id,c,n,u])=>`<div class="icc">${ic(id,c,64,2)}<div class="lab">${n}</div><small>${u}</small></div>`).join('');
+const names=[['pk','Raja'],['pq','Wazir'],['pr','Haathi'],['pb','Oont'],['pn','Ghoda'],['pp','Pyada']];
+const sheet=(cls)=>names.map(([id,h])=>`<div class="pc"><svg class="${cls}" viewBox="0 0 45 45" style="stroke-width:1.1;stroke-linejoin:round" role="img" aria-label="${h}"><use href="#${id}"/></svg><span class="lab" style="color:${cls==='k'?INK:''}">${h}</span></div>`).join('');
+document.getElementById('sheetW').innerHTML=sheet('w');document.getElementById('sheetK').innerHTML=sheet('k');
+// ---- board
+const F='abcdefgh',sym={k:'pk',q:'pq',r:'pr',b:'pb',n:'pn',p:'pp'},xy=s=>[F.indexOf(s[0])+.5,8-(+s[1])+.5];
+function board(fen,o){let h='';
+ fen.split(' ')[0].split('/').forEach((r,ri)=>{let fi=0;const sq=ch=>{const s=F[fi]+(8-ri),c=[(ri+fi)%2?'d':'l'];if(o.hl.includes(s))c.push('hl');if(o.ok.includes(s))c.push('ok');fi++;
+  const p=ch?`<svg class="${ch===ch.toUpperCase()?'w':'k'}" viewBox="0 0 45 45"><use href="#${sym[ch.toLowerCase()]}"/></svg>`:'';return `<b class="${c.join(' ')}">${p}</b>`};
+  for(const ch of r){if(/\d/.test(ch))for(let i=0;i<+ch;i++)h+=sq('');else h+=sq(ch)}});
+ const[x1,y1]=xy(o.arrow[0]),[x2,y2]=xy(o.arrow[1]),L=Math.hypot(x2-x1,y2-y1),k=(L-.3)/L;
+ const a=`<svg class="arr" viewBox="0 0 8 8" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10Z" fill="${BLUE}"/></marker></defs><line x1="${x1}" y1="${y1}" x2="${x1+(x2-x1)*k}" y2="${y1+(y2-y1)*k}" stroke="${BLUE}" stroke-width=".16" stroke-linecap="round" marker-end="url(#ah)"/></svg>`;
+ return `<div class="board" role="img" aria-label="Chess position: White to move can capture the black queen on d5 with the knight on c3">${h}${a}</div>`}
+const fen='r1b2rk1/pp3ppp/2n5/3q4/3P4/2N2N2/PP3PPP/R2Q1RK1 w - - 0 14';
+const tabs=(on)=>`<div class="tabs">${[['i-chai',GOLD,'Today'],['i-kitaab',PINK,'Learn'],['i-patang',SKY,'Train'],['i-board',SAGE,'Play'],['i-stamp',PINK,'Me']].map(([id,c,n])=>`<div class="${n===on?'on':''}">${ic(id,c,22,3.4)}${n}</div>`).join('')}</div>`;
+const status=`<div class="status"><span>9:41</span><span>82%</span></div>`;
+const days=['M','T','W','T','F','S','S'];
+const today=`<div class="phone" role="group" aria-label="Today screen">${status}
+ <div class="row2"><span class="lab">Today · 11 Dec</span><span class="lab" style="display:flex;align-items:center;gap:6px">${ic('i-diya',GOLD,18,4)} 23 days</span></div>
+ <div class="hindi">आज</div><div class="sub">Your fifteen minutes</div>
+ <div class="dots">${[1,1,1,1,1,0,0].map((d,i)=>`<span class="${d?'d':i===5?'t':''}"></span>`).join('')}</div>
+ ${[['01','Warm-up','8 patterns due','3 MIN'],['02','The skewer','New skill, lesson 1','4 MIN'],['03','Apply it','6 puzzles near 1150','5 MIN'],['04','Training game','vs Meera bot, 10+5','10 MIN']].map(([n,t,s,m])=>`<div class="plan"><span class="no">${n}</span><span><strong>${t}</strong><small>${s}</small></span><span class="t">${m}</span></div>`).join('')}
+ <span class="cbtn">Continue</span>${tabs('Today')}</div>`;
+const lessonP=(night)=>`<div class="phone ${night?'night':''}" role="group" aria-label="Lesson screen${night?', night':''}">${status}
+ <div class="prog"><i></i></div><div class="row2"><span class="lab">Tactics · 07 / 12</span><span class="lab">✕</span></div>
+ <p class="prompt">Black's queen is loose. Win it.</p>
+ ${board(fen,{hl:['c3'],ok:['d5'],arrow:['c3','d5']})}
+ <p class="fb">Correct · Nxd5</p>
+ <div class="coach"><span>${ic('i-kamal',PINK,28,3)}</span><span><span class="hand">Nothing defends the queen, and your knight attacks it. Before every move, ask: what is loose?</span><br><span class="hint">${ic('i-match',GOLD,14,5)} Why not Qd2?</span></span></div>
+ <span class="cbtn">Continue</span>${tabs('Learn')}</div>`;
+const stampSvg=()=>{const W=170,H=210,r=4.5,st=12.5;let c='';for(let x=st/2;x<W;x+=st)c+=`<circle cx="${x}" cy="0" r="${r}"/><circle cx="${x}" cy="${H}" r="${r}"/>`;for(let y=st/2;y<H;y+=st)c+=`<circle cx="0" cy="${y}" r="${r}"/><circle cx="${W}" cy="${y}" r="${r}"/>`;
+ return `<svg viewBox="-8 -8 186 226" style="width:100%;max-width:190px;display:block;margin:0 auto" role="img" aria-label="Rank stamp: Ghoda, the knight, level 4"><rect width="${W}" height="${H}" fill="#fff"/><g fill="#F2B04C" fill-opacity=".75">${c}</g>
+  <g filter="url(#wash)"><path d="M32 150V72c0-26 35-30 53-58 18 28 53 32 53 58v78z" fill="${PINK}"/></g>
+  <g filter="url(#sketch)"><path d="M30 150V72c0-26 36-30 55-60 19 30 55 34 55 60v78z" fill="none" stroke="${INK}" stroke-width="1.1"/><g class="ic" style="--spot:${BLUE};--sw:1.4" transform="translate(45 56) scale(1.25)"><use href="#i-ghoda" class="sp" width="64" height="64"/><use href="#i-ghoda" class="ik" width="64" height="64"/></g></g>
+  <g transform="translate(138 36) rotate(-14)" opacity=".85"><circle r="20" fill="none" stroke="#E4793A" stroke-width="1.4"/><circle r="15.5" fill="none" stroke="#E4793A" stroke-width=".8"/><text y="-2" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="6.5" letter-spacing="1" fill="#E4793A">DAK</text><text y="7" text-anchor="middle" font-family="Poppins" font-weight="500" font-size="5.5" fill="#E4793A">11 DEC</text></g>
+  <text x="85" y="177" text-anchor="middle" font-family="Tiro Devanagari Hindi" font-size="19" fill="${INK}">घोड़ा</text><text x="85" y="194" text-anchor="middle" font-family="Poppins" font-weight="500" font-size="7.5" letter-spacing="2.4" fill="#6A6E7A">GHODA · LEVEL 4</text></svg>`};
+const reward=`<div class="phone mist2" role="group" aria-label="Rank-up screen">${status}
+ <div class="center"><span class="lab">New stamp</span><div style="margin:18px 0 6px">${stampSvg()}</div>
+ <h3>You reached Ghoda</h3><p>Forks and pins mastered.<br>Twelve skills to Oont.</p>
+ <div class="xpl"><span>${ic('i-goti',OR,20,3.4)} +15 XP</span><span>${ic('i-diya',GOLD,20,3.4)} 24 days</span></div></div>
+ <span class="cbtn">Keep going</span>${tabs('Me')}</div>`;
+document.getElementById('phones').innerHTML=today+lessonP(false)+lessonP(true)+reward;
+}
+</script>
+</body>
+</html>

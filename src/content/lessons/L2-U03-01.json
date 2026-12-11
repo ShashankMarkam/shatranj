@@ -1,0 +1,41 @@
+{
+  "id": "L2-U03-01",
+  "level": 2,
+  "unitId": "L2-U03",
+  "order": 1,
+  "titleKey": "lesson.L2-U03-01.title",
+  "exercises": [
+    {
+      "id": "e1",
+      "type": "makeMove",
+      "goal": "mateInOne",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
+      "correct": ["a1a8"],
+      "promptKey": "lesson.L2-U03-01.e1.prompt",
+      "hintKey": "lesson.L2-U03-01.e1.hint",
+      "explainKey": "lesson.L2-U03-01.e1.explain"
+    },
+    {
+      "id": "e2",
+      "type": "makeMove",
+      "goal": "mateInOne",
+      "fen": "7k/8/6K1/8/8/8/8/Q7 w - - 0 1",
+      "correct": ["a1a8", "a1g7"],
+      "promptKey": "lesson.L2-U03-01.e2.prompt",
+      "hintKey": "lesson.L2-U03-01.e2.hint",
+      "explainKey": "lesson.L2-U03-01.e2.explain"
+    },
+    {
+      "id": "e3",
+      "type": "whichIsBetter",
+      "fen": "4k3/8/8/3n4/4P3/8/8/4K3 w - - 0 1",
+      "options": [
+        { "move": "e4d5", "reasonKey": "lesson.L2-U03-01.e3.r0" },
+        { "move": "e4e5", "reasonKey": "lesson.L2-U03-01.e3.r1" }
+      ],
+      "correctIndex": 0,
+      "promptKey": "lesson.L2-U03-01.e3.prompt",
+      "explainKey": "lesson.L2-U03-01.e3.explain"
+    }
+  ]
+}

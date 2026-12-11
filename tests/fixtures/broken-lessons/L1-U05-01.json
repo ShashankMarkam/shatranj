@@ -1,0 +1,35 @@
+{
+  "id": "L1-U05-01",
+  "level": 1,
+  "unitId": "L1-U05",
+  "order": 1,
+  "titleKey": "lesson.L1-U05-01.title",
+  "exercises": [
+    {
+      "id": "e1", "type": "tapSquare", "kind": "legalMoves",
+      "fen": "4k3/8/8/8/3N4/8/8/4K3 w - - 0 1", "fromSquare": "d4",
+      "targets": ["b3", "b5", "c2", "c6", "e2", "e6", "f3"],
+      "promptKey": "lesson.L1-U05-01.e1.prompt", "explainKey": "lesson.L1-U05-01.e1.explain"
+    },
+    {
+      "id": "e2", "type": "makeMove", "goal": "capture",
+      "fen": "4k3/8/8/2r5/8/3N4/8/4K3 w - - 0 1", "correct": ["d3c6"],
+      "promptKey": "lesson.L1-U05-01.e3.prompt", "explainKey": "lesson.L1-U05-01.e3.explain"
+    },
+    {
+      "id": "e3", "type": "makeMove", "goal": "mateInOne",
+      "fen": "7k/8/6K1/8/8/8/8/Q7 w - - 0 1", "correct": ["a1a8"],
+      "promptKey": "lesson.L2-U03-01.e2.prompt", "explainKey": "lesson.L2-U03-01.e2.explain"
+    },
+    {
+      "id": "e4", "type": "puzzle",
+      "fen": "r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1", "line": ["b5c7", "e8e6", "c7a8"],
+      "promptKey": "lesson.L3-U01-01.e1.prompt", "explainKey": "lesson.L3-U01-01.e1.explain"
+    },
+    {
+      "id": "e5", "type": "makeMove", "goal": "specific",
+      "fen": "8/8/8/8/8/8/8/4K3 w - - 0 1", "correct": ["e1e2"],
+      "promptKey": "lesson.L1-U05-01.e1.prompt", "explainKey": "lesson.L1-U05-01.e1.explain"
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../progress/db';
+import { LanguagePicker } from '../app/LanguagePicker';
+import { Icon } from '../app/Icon';
+import { PreviewTag } from '../ui/PreviewTag';
+import { Segmented } from '../ui/Segmented';
+import { MOCK, RANKS } from '../preview/mock';
+import { setThemeChoice, useThemeChoice, type ThemeChoice } from '../app/theme';
+import { replayIntro } from '../ui/Splash';
+import { Sheet } from '../ui/Sheet';
+import { STAMPS, findStamp } from '../stamps/catalog';
+import { StampArt } from '../stamps/StampArt';
+
+/** Me: profile, stamps, badges, settings. Stats are placeholders; language and rating are real. */
+export default function Me() {
+  const { t } = useTranslation();
+  const rating = useLiveQuery(() => db.rating.get('main'), []);
+  const [goal, setGoal] = useState<1 | 3 | 5>(1);
+  const [sound, setSound] = useState(true);
+  const theme = useThemeChoice();
+  const earned = useLiveQuery(() => db.badges.toArray(), []);
+  const earnedMap = new Map((earned ?? []).map((b) => [b.id, b.earnedAt]));
+  const [openStamp, setOpenStamp] = useState<string | null>(null);
+
+  return (
+    <section className="page" aria-labelledby="screen-title">
+      <div className="page-head">
+        <div className="me-head">
+        <span className="avatar big" aria-hidden="true"><Icon name="kamal" size={44} /></span>
+        <div>
+          <h1 id="screen-title">{MOCK.name}</h1>
+          <p className="muted">{t('me.rank', { rank: t(`rank.${RANKS[MOCK.rankIndex]}`) })} <PreviewTag /></p>
+        </div>
+      </div>
+      </div>
+      <div className="rows">
+        <div className="cell r1c1">
+          <h2>{t('me.progress')}</h2>
+          <div className="panel tiles">
+            <div className="tile"><b>{MOCK.streak}</b><span className="eyebrow">{t('me.streak')}</span></div>
+            <div className="tile"><b>{MOCK.xp}</b><span className="eyebrow">{t('me.xp')}</span></div>
+            <div className="tile"><b>{MOCK.lessonsDone}</b><span className="eyebrow">{t('me.lessons')}</span></div>
+            <div className="tile"><b>{MOCK.accuracy}%</b><span className="eyebrow">{t('me.accuracy')}</span></div>
+          </div>
+        </div>
+
+        <div className="cell r2c1">
+          <h2>{t('me.stamps')}</h2>
+          <div className="card stack">
+            <div className="meter" role="img" aria-label={t('me.rankProgress', { pct: MOCK.rankProgress })}><i style={{ width: `${MOCK.rankProgress}%` }} /></div>
+            <ul className="stamps">
+              {RANKS.map((r, i) => (
+                <li key={r} className={i <= MOCK.rankIndex ? 'earned' : 'locked'}>
+                  <span className="stamp-card" aria-hidden="true">
+                    <Icon name={i <= MOCK.rankIndex ? 'ghoda' : 'lock'} size={34} width={2.6} />
+                  </span>
+                  <span className="eyebrow">{t(`rank.${r}`)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="cell r3c1">
+          <h2>{t('stamp.album')}</h2>
+          <div className="card stack">
+            <p className="muted small">{t('stamp.count', { earned: earnedMap.size, total: STAMPS.length })}</p>
+            <ul className="album">
+              {STAMPS.map((st) => {
+                const got = earnedMap.has(st.id);
+                return (
+                  <li key={st.id}>
+                    <button type="button" className="album-item" onClick={() => setOpenStamp(st.id)} aria-label={`${t(`stamp.${st.id}.name`)}, ${got ? t('me.earned') : t('me.locked')}`}>
+                      <StampArt id={st.id} earned={got} size={92} />
+                      <span className="small">{t(`stamp.${st.id}.name`)}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+
+        <div className="cell r1c2">
+          <h2>{t('me.rating')}</h2>
+          <div className="panel">
+            <div className="panel-row">
+              {rating ? (
+                <>
+                  <span className="grow">
+                    <span className="muted small block">{t(`site.${rating.site}`)} · {rating.username}</span>
+                    <span className="rating-mid block">{rating.used ? rating[rating.used]?.rating : '–'}</span>
+                    <span className="muted small block">{t('me.readOn', { date: new Date(rating.readAt).toLocaleDateString() })}</span>
+                  </span>
+                  <Link className="btn secondary compact" to={`/start/import/${rating.site}`}>{t('me.reimport')}</Link>
+                </>
+              ) : (
+                <>
+                  <span className="grow muted">{t('me.noRating')}</span>
+                  <Link className="btn secondary compact" to="/start">{t('me.findLevel')}</Link>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="cell r2c2">
+          <h2>{t('me.about')}</h2>
+          <div className="panel">
+            <div className="panel-row">
+              <Icon name="stamp" size={36} />
+              <span className="grow">
+                <strong>{t('me.install')}</strong>
+                <span className="muted small block">{t('me.install.sub')}</span>
+              </span>
+            </div>
+            <div className="panel-row">
+              <Icon name="kitaab" size={36} />
+              <span className="grow">
+                <strong>{t('me.credits')}</strong>
+                <span className="muted small block">{t('me.credits.sub')}</span>
+              </span>
+            </div>
+            <button type="button" className="panel-row panel-button" onClick={replayIntro}>
+              <Icon name="kamal" size={36} />
+              <span className="grow"><strong>{t('me.replayIntro')}</strong></span>
+              <span className="go" aria-hidden="true">›</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="cell r3c2">
+          <h2>{t('me.settings')}</h2>
+          <div className="panel auto-rows">
+            <div className="panel-row stacked">
+              <p className="field-label">{t('screen.profile.language')}</p>
+              <LanguagePicker />
+            </div>
+            <div className="panel-row stacked">
+              <p className="field-label">{t('theme.title')}</p>
+              <Segmented<ThemeChoice> label={t('theme.title')} value={theme} onChange={setThemeChoice} options={[{ value: 'system', label: t('theme.system') }, { value: 'light', label: t('theme.light') }, { value: 'dark', label: t('theme.dark') }]} />
+            </div>
+            <div className="panel-row stacked">
+              <p className="field-label">{t('me.goal')}</p>
+              <Segmented label={t('me.goal')} value={goal} onChange={setGoal} options={([1, 3, 5] as const).map((n) => ({ value: n, label: t('me.goalN', { n }) }))} />
+            </div>
+            <div className="panel-row">
+              <span className="grow">{t('me.sound')}</span>
+              <button type="button" className="switch" role="switch" aria-checked={sound} aria-label={t('me.sound')} onClick={() => setSound((s) => !s)}><i /></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {openStamp && (
+        <Sheet title={t(`stamp.${openStamp}.name`)} onClose={() => setOpenStamp(null)}>
+          <div className="center"><StampArt id={openStamp} earned={earnedMap.has(openStamp)} size={120} /></div>
+          <p className="muted"><strong>{t('stamp.how')}</strong> {t(`stamp.${openStamp}.how`)}</p>
+          <p className="small">
+            {earnedMap.has(openStamp)
+              ? t('stamp.earnedOn', { date: new Date(earnedMap.get(openStamp) ?? '').toLocaleDateString() })
+              : findStamp(openStamp)?.soon ? t('stamp.soon') : t('stamp.locked')}
+          </p>
+        </Sheet>
+      )}
+
+      <div className="foot-row">
+        <button type="button" className="btn secondary danger" disabled>{t('me.reset')}</button>
+        <p className="muted small center">{t('me.version', { v: '0.1.0' })}</p>
+      </div>
+    </section>
+  );
+}

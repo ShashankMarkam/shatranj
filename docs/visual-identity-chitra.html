@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shatranj Shala identity: Chitra</title>
+<meta name="claude:search" content="Visual identity direction called Chitra for Shatranj Shala, a chess learning app in English and Hindi, built from a user moodboard of Indian print, linocut, folk masks and lotus art. Shows what was taken from the board, logo, palette, grain texture, an original Indian-flavoured chess piece set, a lesson screen in light and dark, a rank-up stamp, usage rules and a decision.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;600;700&family=Noto+Sans:wght@400;600;800&family=Yatra+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE a print studio explaining a poster: confident, craft-minded, plain
+   IDEA two-ink Indian print: indigo and vermilion on cream paper, with grain, arches, a lotus mark and pieces with character
+   PICTURE original lotus-in-arch logo, an original six-piece set with ornament bands, and the same lesson screen in light, dark and a stamp reward
+   COLOUR paper #F6E9D3, ink indigo #141B52, indigo #2B3A8F, vermilion #C8202F, marigold #F2A81D, green #1F7A52
+   TYPE Yatra One for English and Hindi titles, Hind for text
+   LAYOUT intro, what the board says (6 notes), identity band, three screens, rules, decision */
+:root{color-scheme:light;--paper:#F6E9D3;--ink:#141B52;--indigo:#2B3A8F;--verm:#C8202F;--gold:#F2A81D;--green:#1F7A52;--sqL:#F6EBD6;--sqD:#6F7CC4;
+--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .1 0 0 0 0 .32 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 "Hind","Noto Sans",system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;background:var(--grain);opacity:.09;pointer-events:none;z-index:50}
+.band{padding-block:clamp(30px,4.5vw,64px);padding-inline:max(5vw,16px)}.wrap{max-width:1200px;margin:0 auto}
+h1,h2,h3{margin:0;text-wrap:balance;font-family:"Yatra One","Hind",serif;font-weight:400;line-height:1.1}
+h1{font-size:clamp(36px,5.4vw,60px)}h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:14px}h3{font-size:21px;margin-bottom:4px}
+p{margin:0 0 12px;max-width:66ch}.muted{opacity:.75}
+.toc{display:flex;gap:8px;flex-wrap:wrap;padding:10px max(5vw,16px);background:var(--paper);border-bottom:2px solid var(--ink)}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:60}}
+.toc a{color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;padding:9px 14px;border:2px solid var(--ink);border-radius:999px;white-space:nowrap}
+.toc a:hover,.toc a:focus-visible{background:var(--ink);color:var(--paper);outline:none}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero .lead{font-size:19px;margin-top:16px}
+.herologo{background:var(--ink);border-radius:28px;padding:28px;display:grid;place-items:center;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--verm)}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:20px}
+@media(max-width:900px){.notes{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.notes{grid-template-columns:minmax(0,1fr)}}
+.note{border:2px solid var(--ink);border-radius:14px;padding:16px 18px;background:#FBF3E4}
+.note .sw3{display:flex;gap:6px;margin-bottom:10px}.note .sw3 i{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink)}
+.note p{font-size:15.5px;margin:0}.note small{display:block;font-weight:700;opacity:.65;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+.dark{background:var(--ink);color:var(--paper)}
+.dark h2,.dark h3{color:var(--paper)}
+.dark .sw div{border-color:var(--paper)}
+.card.in h3{color:var(--paper)}
+.logos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0}
+@media(max-width:700px){.logos{grid-template-columns:minmax(0,1fr)}}
+.lbox{border-radius:18px;padding:26px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;border:3px solid var(--ink)}
+.lbox.l{background:#FBF3E4;color:var(--ink)}.lbox.d{background:var(--ink);color:var(--paper);border-color:var(--paper)}
+.wm b{display:block;font:400 38px/1.05 "Yatra One","Hind",serif}.wm span{font-weight:700;font-size:13px;letter-spacing:.22em;text-transform:uppercase;opacity:.8}
+.icons{display:flex;gap:12px;align-items:flex-end;margin-left:auto}.icons svg{border-radius:22%;display:block}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:18px 0}
+.sw div{border-radius:12px;padding:44px 10px 10px;font-weight:700;font-size:13.5px;line-height:1.3;border:2px solid var(--ink)}.sw em{display:block;font-style:normal;font-weight:400;opacity:.85}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:20px 22px;background:#FBF3E4}.card.in{background:var(--ink);color:var(--paper);border-color:var(--paper)}
+.type .big{font:400 40px/1.15 "Yatra One","Hind",serif;margin:0}.type .hi{font:400 30px/1.3 "Yatra One","Hind",serif;margin:0 0 8px}
+.grainsample{height:110px;border-radius:12px;background:var(--indigo);position:relative;overflow:hidden;margin-top:10px;border:2px solid var(--ink)}
+.grainsample::before{content:"";position:absolute;inset:0;background:var(--grain);opacity:.55;mix-blend-mode:screen}
+.grainsample::after{content:"";position:absolute;left:0;right:0;top:0;height:50%;background:var(--verm);opacity:.0}
+.pieces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:10px}
+@media(max-width:600px){.pieces{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pc{text-align:center;font-weight:700;font-size:13px}.pc svg{width:100%;max-width:84px;height:auto;display:block;margin:0 auto 4px}
+.w{color:#FBF3E4;stroke:#141B52}.k{color:#141B52;stroke:#F6E9D3;--orn:#F2A81D}.w{--orn:#C8202F}
+/* phones */
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.5vw,34px);align-items:start;margin-top:26px}
+@media(max-width:1000px){.phones{grid-template-columns:minmax(0,340px);justify-content:center}}
+.phone{--bg:#F6E9D3;--sf:#FBF3E4;--tx:#141B52;--tx2:#4B537E;--ln:#D9C7A6;--cta:#2B3A8F;--ctx:#F6E9D3;--pr:#F2A81D;--ok:#1F7A52;
+ background:var(--bg);color:var(--tx);border:8px solid #0a0a0a;border-radius:34px;padding:12px 12px 10px;max-width:340px;margin:0 auto;position:relative;overflow:hidden;font-size:13.5px;line-height:1.45;box-shadow:0 18px 50px rgba(20,27,82,.35)}
+.phone.night{--bg:#0E1340;--sf:#171E5C;--tx:#F6E9D3;--tx2:#A9B0DD;--ln:#2B3585;--cta:#F2A81D;--ctx:#141B52;--pr:#F2A81D;--ok:#5FD6A0}
+.phone::after{content:"";position:absolute;inset:0;background:var(--grain);opacity:.12;pointer-events:none;mix-blend-mode:multiply}
+.phone.night::after{mix-blend-mode:screen;opacity:.1}
+.status{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--tx2);margin-bottom:8px}
+.prog{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:var(--tx2);font-weight:700}.prog div{flex:1;height:10px;border-radius:6px;background:var(--ln);overflow:hidden}.prog i{display:block;height:100%;width:58%;background:var(--pr)}
+.prompt{font:400 21px/1.2 "Yatra One","Hind",serif;margin:0 0 8px}
+.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:3px solid var(--tx);border-radius:6px;overflow:hidden;position:relative}
+.board b{display:grid;place-items:center;position:relative;font-weight:400}.board b.l{background:var(--sqL)}.board b.d{background:var(--sqD)}
+.board b svg{width:88%;height:88%;stroke-width:1.2;stroke-linejoin:round}
+.board b.hl::after{content:"";position:absolute;inset:0;background:rgba(242,168,29,.55)}
+.board b.ok::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px #1F7A52;background:rgba(31,122,82,.3)}
+.board>svg.arr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fb{margin:8px 0 0;font-weight:700;color:var(--ok)}
+.coach{display:grid;grid-template-columns:32px 1fr;gap:9px;background:var(--sf);border:2px solid var(--tx);border-radius:12px;padding:9px 10px;margin-top:8px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--verm);color:#F6E9D3;display:grid;place-items:center;font:400 16px "Yatra One","Hind",serif;border:2px solid var(--tx)}
+.cbtn{display:block;text-align:center;font-weight:700;font-size:15px;background:var(--cta);color:var(--ctx);border-radius:12px;padding:12px;margin-top:9px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);margin-top:10px;border-top:2px solid var(--ln);padding-top:7px;font-size:11px;text-align:center;color:var(--tx2);font-weight:600}
+.tabs b{color:var(--tx)}.tabs b::before{content:"";display:block;width:18px;height:3px;border-radius:2px;background:var(--pr);margin:0 auto 3px}
+.rank{display:grid;place-items:center;padding:6px 0 4px;text-align:center}
+.rank h3{font-size:19px;margin:8px 0 2px;color:var(--tx)}.rank p{font-size:13px;color:var(--tx2);margin:0 auto 6px}
+.rrow{display:flex;gap:6px;justify-content:center;margin:8px 0}.rrow i{width:11px;height:11px;border-radius:50%;background:var(--ln)}.rrow i.on{background:var(--pr)}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}@media(max-width:800px){.rules{grid-template-columns:minmax(0,1fr)}}
+.rules ul{margin:0;padding-left:1.1em}.rules li{margin:6px 0}
+.pick{background:var(--ink);color:var(--paper);border-radius:22px;padding:clamp(20px,3.5vw,40px);box-shadow:8px 8px 0 var(--verm)}.pick h2{color:var(--paper)}
+.pickgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:16px}@media(max-width:800px){.pickgrid{grid-template-columns:minmax(0,1fr)}}
+.pickgrid div{border-top:3px solid var(--gold);padding-top:10px}.pickgrid p{font-size:15.5px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="pp" viewBox="0 0 45 45"><circle cx="22.5" cy="12.5" r="5.8" fill="currentColor"/><path d="M16.5 35c0-8 2.2-11.5 6-14 3.800 2.500 6 6 6 14z" fill="currentColor"/><rect x="15.5" y="20.5" width="14" height="3.4" rx="1.7" fill="currentColor"/><circle cx="22.5" cy="29.5" r="1.7" style="fill:var(--orn);stroke:none"/><path d="M9 41h27v-2.800c0-2.200-1.800-3.200-4-3.200H13c-2.200 0-4 1-4 3.200z" fill="currentColor"/></symbol>
+<symbol id="pr" viewBox="0 0 45 45"><path d="M11 18V10h4.500v3.500H19V10h7v3.500h3.500V10H34v8z" fill="currentColor"/><path d="M13.500 35l1.500-17h15l1.500 17z" fill="currentColor"/><path d="M15 25h15" style="stroke:var(--orn);stroke-width:2.400"/><path d="M9 41h27v-2.800c0-2.200-1.800-3.200-4-3.200H13c-2.200 0-4 1-4 3.200z" fill="currentColor"/></symbol>
+<symbol id="pb" viewBox="0 0 45 45"><path d="M22.500 4.500c5.200 5 8.200 9.200 8.200 14.200 0 3-1.800 5.300-3.600 6.800H17.900c-1.800-1.500-3.600-3.800-3.600-6.800 0-5 3-9.200 8.200-14.200z" fill="currentColor"/><circle cx="22.500" cy="4.200" r="2" fill="currentColor"/><path d="M26 11.500c1.800 2.500 2.400 4.500 2 6.800" style="stroke:var(--orn);stroke-width:1.800;fill:none"/><path d="M17 25.500h11l2 9.500H15z" fill="currentColor"/><path d="M9 41h27v-2.800c0-2.200-1.800-3.200-4-3.200H13c-2.200 0-4 1-4 3.200z" fill="currentColor"/></symbol>
+<symbol id="pn" viewBox="0 0 45 45"><path d="M14 35C14 28 16.500 24.500 21 21.500C18 21.500 15 23 12.500 24.500C10 22.500 10 19.500 12.500 16.500C15.500 12.500 18.500 9.500 21.500 8.500L22.500 5L26 8C31 10 34 17 33 25C32.500 29 32 32 32 35Z" fill="currentColor"/><circle cx="22" cy="14.500" r="1.500" style="fill:var(--orn);stroke:none"/><path d="M27 10c3 3 4 8 3 14" style="stroke:var(--orn);stroke-width:1.800;fill:none"/><path d="M9 41h27v-2.800c0-2.200-1.800-3.200-4-3.200H13c-2.200 0-4 1-4 3.200z" fill="currentColor"/></symbol>
+<symbol id="pq" viewBox="0 0 45 45"><path d="M11 15l4.500 9 3.500-12 3.500 12 3.500-12 3.500 12 4.500-9-2.500 20h-22z" fill="currentColor"/><circle cx="11" cy="13.500" r="2.200" fill="currentColor"/><circle cx="18.500" cy="10.500" r="2.200" fill="currentColor"/><circle cx="22.500" cy="8.500" r="2.200" fill="currentColor"/><circle cx="26.500" cy="10.500" r="2.200" fill="currentColor"/><circle cx="34" cy="13.500" r="2.200" fill="currentColor"/><path d="M14 29h17" style="stroke:var(--orn);stroke-width:2.400"/><path d="M9 41h27v-2.800c0-2.200-1.800-3.200-4-3.200H13c-2.200 0-4 1-4 3.200z" fill="currentColor"/></symbol>
+<symbol id="pk" viewBox="0 0 45 45"><path d="M21.500 3.500h2v3h3v2h-3v3h-2v-3h-3v-2h3z" fill="currentColor"/><path d="M15.500 21c0-5 2.800-8.500 7-8.500s7 3.500 7 8.500z" fill="currentColor"/><path d="M14.500 35l2-14h12l2 14z" fill="currentColor"/><circle cx="22.500" cy="17" r="1.800" style="fill:var(--orn);stroke:none"/><path d="M16.500 28h12" style="stroke:var(--orn);stroke-width:2.400"/><path d="M9 41h27v-2.800c0-2.200-1.800-3.200-4-3.200H13c-2.200 0-4 1-4 3.200z" fill="currentColor"/></symbol>
+</defs></svg>
+
+<header class="band"><div class="wrap hero">
+ <div>
+  <h1>Chitra: a printed picture you can play on</h1>
+  <p class="lead">I went through your board and kept what repeats across it: two-ink Indian print, arches and stamp frames, the lotus, folk-craft faces and Devanagari as the hero of the page. Shatranj Shala becomes a hand-printed poster that happens to teach chess. Everything here is drawn from scratch; nothing is copied from your references.</p>
+ </div>
+ <div class="herologo" id="herologo"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><a href="#read">What I read</a><a href="#id">Identity</a><a href="#screens">Screens</a><a href="#rules">Rules</a><a href="#pick">Decide</a></nav>
+
+<section class="band" id="read"><div class="wrap">
+ <h2>What your board is telling me</h2>
+ <p class="muted">Ten images, three moods: a deep crimson linocut, a bright vintage street poster, and a calm indigo riso print. They agree on more than they differ.</p>
+ <div class="notes">
+  <div class="note"><div class="sw3"><i style="background:#2B3A8F"></i><i style="background:#C8202F"></i><i style="background:#F6E9D3"></i></div><small>Colour</small><p><strong>Two inks on paper.</strong> Indigo and red on cream, never a rainbow. Grain on every flat area, like a riso print.</p></div>
+  <div class="note"><div class="sw3"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 28V13a11 11 0 0 1 22 0v15z" fill="none" stroke="#141B52" stroke-width="2.500"/></svg></div><small>Shape</small><p><strong>Arches, panels and stamps.</strong> Content sits inside arched windows and stacked rounded panels, with scalloped stamp edges for rewards.</p></div>
+  <div class="note"><div class="sw3"><svg width="30" height="30" viewBox="0 0 30 30"><g fill="none" stroke="#141B52" stroke-width="1.600"><path d="M15 25c-3-3-4-8 0-14 4 6 3 11 0 14z"/><path d="M15 25c-5-1-8-5-8-9 4 0 8 3 8 9z"/><path d="M15 25c5-1 8-5 8-9-4 0-8 3-8 9z"/></g></svg></div><small>Motif</small><p><strong>The lotus and the hand.</strong> Fine line art, used big and sparingly: empty states, level headers, the logo.</p></div>
+  <div class="note"><div class="sw3"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="#C8202F" stroke="#141B52" stroke-width="2"/><circle cx="10.500" cy="13" r="2.200" fill="#F6E9D3" stroke="#141B52"/><circle cx="19.500" cy="13" r="2.200" fill="#F6E9D3" stroke="#141B52"/></svg></div><small>Character</small><p><strong>Faces and craft.</strong> The folk masks and the illustrated piece set say the pieces should have personality, not be generic. The gold and grey Staunton clip-art is the one reference I would not follow.</p></div>
+  <div class="note"><div class="sw3"><span style="font:400 26px/1 'Yatra One','Hind',serif">श</span></div><small>Type</small><p><strong>Devanagari first.</strong> The Hindi lettering on the poster is as big and as beautiful as the English. Titles are set in a display face that does both scripts.</p></div>
+  <div class="note"><div class="sw3"><i style="background:#F2A81D"></i><i style="background:#7762C6"></i></div><small>Play</small><p><strong>Flat and bold for rewards.</strong> The purple and marigold cut-out is the right mood for streaks and rank-ups: the app is serious in lessons, and loud when you win.</p></div>
+ </div>
+</div></section>
+
+<section class="band dark" id="id"><div class="wrap">
+ <h2>The identity</h2>
+ <p>The name stays Shatranj Shala. Chitra (चित्र, a picture) is the look. The mark is a lotus inside a haveli arch, standing on a row of chessboard squares: knowledge, a doorway and the board in one shape.</p>
+ <div class="logos"><div class="lbox l" id="lbl"></div><div class="lbox d" id="lbd"></div></div>
+ <div class="sw" id="sw"></div>
+ <div class="two">
+  <div class="card in type"><p class="big">Find the winning move</p><p class="hi">जीतने वाली चाल ढूँढें</p><p style="margin:0">Yatra One for titles in both scripts, Hind for text. Heavy, a little old-fashioned, and made for Devanagari.</p></div>
+  <div class="card in"><h3>Grain, not gradients</h3><p style="margin:0">Flat colour with a fine print grain on top. No shadows except a hard offset one under buttons and stamps, like a misregistered second ink.</p><div class="grainsample" aria-label="Sample of the indigo ink with grain"></div></div>
+ </div>
+ <h3 style="margin-top:26px">An original piece set, with a name for each</h3>
+ <p>Plain two-ink shapes with an ornament band in the accent colour: the bishop is a temple dome, the king carries a small cross-and-lotus finial. Cream pieces carry vermilion, indigo pieces carry marigold. They are my own drawings, and a draft: a real illustrator would give each one a face and a fabric pattern, as in the illustrated set on your board.</p>
+ <div class="two">
+  <div class="card"><div class="pieces" id="sheetW"></div></div>
+  <div class="card" style="background:#6F7CC4"><div class="pieces" id="sheetK"></div></div>
+ </div>
+</div></section>
+
+<section class="band" id="screens"><div class="wrap">
+ <h2>The same lesson, in Chitra</h2>
+ <p class="muted">Same position and words as the earlier three directions. Light, dark, and what winning looks like.</p>
+ <div class="phones">
+  <div id="ph1"></div><div id="ph2"></div><div id="ph3"></div>
+ </div>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap">
+ <h2>How to keep it readable</h2>
+ <p class="muted">This is the most decorated direction, and chess needs a calm board. These rules protect it.</p>
+ <div class="rules">
+  <div class="card"><h3>Ornament goes here</h3><ul><li>Frames, arches and stamps around content</li><li>Level and rank headers, empty states, onboarding</li><li>Bands on the pieces</li><li>Reward and streak screens</li></ul></div>
+  <div class="card"><h3>Never here</h3><ul><li>On the board squares: they stay flat, no grain, no pattern</li><li>Behind lesson text</li><li>More than one ornament family per screen</li><li>Vermilion for anything except mistakes and the hottest accent</li></ul></div>
+  <div class="card"><h3>Colour jobs</h3><ul><li><strong>Indigo:</strong> structure, buttons, dark pieces</li><li><strong>Marigold:</strong> progress, last move, rewards</li><li><strong>Green:</strong> correct only</li><li><strong>Vermilion:</strong> mistakes, cream-side ornament</li></ul></div>
+  <div class="card"><h3>Still to check</h3><ul><li>Hindi text at small sizes in Yatra One (use Hind below 18 px)</li><li>Pieces at 28 px on a cheap phone screen</li><li>Grain cost on low-end Android (it is one small image, but I will measure)</li><li>A proper illustrator pass on the pieces</li></ul></div>
+ </div>
+</div></section>
+
+<section class="band" id="pick"><div class="wrap"><div class="pick">
+ <h2>Do you want Chitra?</h2>
+ <p>It borrows the arch and marigold from Haveli, the two-ink idea from Sindoor, and the dark mode from Night Maidan, so it can replace all three. It is also the riskiest: the more character a look has, the more it can tire or date. I think it is the one that feels like yours, and the rules above keep it usable.</p>
+ <div class="pickgrid">
+  <div><h3>Yes, use Chitra</h3><p>I apply it to the app: colours, fonts, board, pieces and logo replace the v1 sand-and-teal tokens.</p></div>
+  <div><h3>Turn it down</h3><p>Less ornament and grain, more room. Tell me which parts feel too much.</p></div>
+  <div><h3>Add to it</h3><p>Name the references you want more of, such as the purple cut-out mood or the masks, and I will push that way.</p></div>
+ </div>
+</div></div></section>
+
+<script>
+{
+const F='abcdefgh';
+const lotus=(inv)=>{const c=inv?'#F6E9D3':'#F6E9D3',st=inv?'#141B52':'#141B52';
+ return [-72,-36,36,72,0].map(a=>`<ellipse cx="24" cy="30" rx="4.800" ry="10.500" transform="rotate(${a} 24 41)" fill="${c}" stroke="${st}" stroke-width="1"/>`).join('')};
+const logo=(s,dark)=>{const plate=dark?'#F6E9D3':'#141B52',pet=dark?'#141B52':'#F6E9D3',st=dark?'#F6E9D3':'#141B52';
+ const sq=Array.from({length:8},(_,i)=>`<rect x="${i*6}" y="51" width="6" height="5" fill="${i%2?'#C8202F':'#F2A81D'}"/>`).join('');
+ const pets=[-72,-36,36,72,0].map(a=>`<ellipse cx="24" cy="30" rx="4.800" ry="10.500" transform="rotate(${a} 24 41)" fill="${pet}" stroke="${plate}" stroke-width="1"/>`).join('');
+ return `<svg width="${s}" height="${s*1.17}" viewBox="0 0 48 56" role="img" aria-label="Shatranj Shala logo: a lotus in an arch on a row of chessboard squares"><path d="M0 56V22C0 9 10.500 0 24 0s24 9 24 22v34z" fill="${plate}"/><circle cx="24" cy="9.500" r="3.200" fill="#F2A81D"/>${pets}${sq}</svg>`};
+document.getElementById('herologo').innerHTML=logo(170,false).replace('fill="#141B52"/><circle','fill="#F6E9D3"/><circle').replace(/fill="#F6E9D3" stroke="#141B52"/g,'fill="#141B52" stroke="#F6E9D3"');
+const wm=(d)=>`<div class="wm"><b>शतरंज शाला</b><span>Shatranj Shala</span></div>`;
+const icons=(d)=>`<div class="icons" aria-label="App icon at three sizes">${[64,44,28].map(s=>`<svg width="${s}" height="${s}" viewBox="0 0 48 48"><rect width="48" height="48" fill="${d?'#F6E9D3':'#141B52'}"/><g transform="translate(8 5) scale(.68)">${(()=>{const plate=d?'#141B52':'#F6E9D3';return [-72,-36,36,72,0].map(a=>`<ellipse cx="24" cy="30" rx="4.800" ry="10.500" transform="rotate(${a} 24 41)" fill="${plate}" stroke="${d?'#F6E9D3':'#141B52'}" stroke-width="1"/>`).join('')+`<circle cx="24" cy="9" r="3.200" fill="#F2A81D"/>`})()}</g></svg>`).join('')}</div>`;
+document.getElementById('lbl').innerHTML=logo(76,false)+wm()+icons(false);
+document.getElementById('lbd').innerHTML=logo(76,true)+wm()+icons(true);
+const sw=[['#F6E9D3','Paper','#141B52'],['#141B52','Ink indigo','#F6E9D3'],['#2B3A8F','Indigo','#F6E9D3'],['#C8202F','Vermilion','#F6E9D3'],['#F2A81D','Marigold','#141B52'],['#1F7A52','Correct green','#F6E9D3'],['#6F7CC4','Board dark','#141B52']];
+document.getElementById('sw').innerHTML=sw.map(([h,n,t])=>`<div style="background:${h};color:${t}">${n}<em>${h}</em></div>`).join('');
+const names=[['pk','Raja','king'],['pq','Wazir','queen'],['pr','Haathi','rook'],['pb','Oont','bishop'],['pn','Ghoda','knight'],['pp','Pyada','pawn']];
+const sheet=(cls)=>names.map(([id,h,e])=>`<div class="pc"><svg class="${cls}" viewBox="0 0 45 45" style="stroke-width:1.300;stroke-linejoin:round" role="img" aria-label="${e}"><use href="#${id}"/></svg>${h}</div>`).join('');
+document.getElementById('sheetW').innerHTML=sheet('w');document.getElementById('sheetK').innerHTML=sheet('k');
+// board
+const sym={k:'pk',q:'pq',r:'pr',b:'pb',n:'pn',p:'pp'};
+const xy=s=>[F.indexOf(s[0])+.5,8-(+s[1])+.5];
+function board(fen,{hl=[],ok=[],arrow}){let h='';
+ fen.split(' ')[0].split('/').forEach((r,ri)=>{let fi=0;const sq=ch=>{const s=F[fi]+(8-ri),c=[(ri+fi)%2?'d':'l'];if(hl.includes(s))c.push('hl');if(ok.includes(s))c.push('ok');fi++;
+   const p=ch?`<svg class="${ch===ch.toUpperCase()?'w':'k'}" viewBox="0 0 45 45"><use href="#${sym[ch.toLowerCase()]}"/></svg>`:'';return `<b class="${c.join(' ')}">${p}</b>`};
+  for(const ch of r){if(/\d/.test(ch))for(let i=0;i<+ch;i++)h+=sq('');else h+=sq(ch)}});
+ let a='';if(arrow){const[x1,y1]=xy(arrow[0]),[x2,y2]=xy(arrow[1]),L=Math.hypot(x2-x1,y2-y1),k=(L-.3)/L;
+  a=`<svg class="arr" viewBox="0 0 8 8" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#C8202F"/></marker></defs><line x1="${x1}" y1="${y1}" x2="${x1+(x2-x1)*k}" y2="${y1+(y2-y1)*k}" stroke="#C8202F" stroke-width=".2" stroke-linecap="round" marker-end="url(#ah)"/></svg>`}
+ return `<div class="board" role="img" aria-label="Chess position: White to move can capture the black queen on d5 with the knight on c3">${h}${a}</div>`}
+const fen='r1b2rk1/pp3ppp/2n5/3q4/3P4/2N2N2/PP3PPP/R2Q1RK1 w - - 0 14';
+const lesson=(night)=>`<div class="phone ${night?'night':''}" role="group" aria-label="Lesson screen, ${night?'dark':'light'} mode">
+<div class="status"><span>9:41</span><span>Shatranj Shala</span><span>●●● 82%</span></div>
+<div class="prog"><span>✕</span><div><i></i></div><span>7/12</span></div>
+<p class="prompt">Black's queen is loose. Win it.</p>
+${board(fen,{hl:['c3'],ok:['d5'],arrow:['c3','d5']})}
+<p class="fb">✓ Correct: Nxd5</p>
+<div class="coach"><span class="av">श</span><span><strong>Coach</strong><br>Nothing defends the queen, and your knight attacks it. Before every move, ask: what is loose?</span></div>
+<span class="cbtn">Continue</span>
+<div class="tabs"><b>Today</b><span>Learn</span><span>Train</span><span>Play</span><span>Me</span></div></div>`;
+document.getElementById('ph1').innerHTML=lesson(false);document.getElementById('ph2').innerHTML=lesson(true);
+// stamp
+function stamp(){const W=250,H=300,r=6,step=18;let c='';
+ for(let x=step/2;x<W;x+=step){c+=`<circle cx="${x}" cy="0" r="${r}"/><circle cx="${x}" cy="${H}" r="${r}"/>`}
+ for(let y=step/2;y<H;y+=step){c+=`<circle cx="0" cy="${y}" r="${r}"/><circle cx="${W}" cy="${y}" r="${r}"/>`}
+ return `<svg width="100%" viewBox="-6 -6 ${W+12} ${H+12}" style="max-width:250px;stroke:none" role="img" aria-label="Rank stamp: Ghoda, the knight, level 4">
+ <rect width="${W}" height="${H}" fill="#2B3A8F"/><g fill="#0E1340">${c}</g>
+ <rect x="14" y="14" width="${W-28}" height="${H-28}" fill="none" stroke="#F2A81D" stroke-width="2"/>
+ <path d="M44 232V118a81 81 0 0 1 162 0v114z" fill="#F6E9D3"/>
+ <g transform="translate(70 70) scale(2.500)" style="color:#141B52;--orn:#C8202F;stroke:#141B52;stroke-width:1" fill="none"><use href="#pn" width="45" height="45"/></g>
+ <text x="${W/2}" y="38" text-anchor="middle" font-family="Hind" font-weight="700" font-size="11" letter-spacing="3" fill="#F6E9D3" style="stroke:none">NEW RANK</text>
+ <text x="${W/2}" y="262" text-anchor="middle" font-family="Yatra One" font-size="30" fill="#F6E9D3" style="stroke:none">घोड़ा</text>
+ <text x="${W/2}" y="283" text-anchor="middle" font-family="Hind" font-weight="700" font-size="12" letter-spacing="2" fill="#F2A81D" style="stroke:none">GHODA · LEVEL 4</text></svg>`}
+document.getElementById('ph3').innerHTML=`<div class="phone night" role="group" aria-label="Rank-up screen">
+<div class="status"><span>9:41</span><span>Shatranj Shala</span><span>●●● 82%</span></div>
+<div class="rank">${stamp()}<h3>You reached Ghoda!</h3><p>Forks and pins mastered. 12 skills to Oont.</p>
+<div class="rrow"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+<span class="cbtn">Keep going</span>
+<div class="tabs"><b>Today</b><span>Learn</span><span>Train</span><span>Play</span><span>Me</span></div></div>`;
+}
+</script>
+</body>
+</html>

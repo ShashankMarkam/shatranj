@@ -1,0 +1,18 @@
+# Third-party notices and asset licences
+
+Completed in Phase 5; this list grows as assets are added.
+
+## Assets
+- **Chess pieces**: the piece set bundled with `react-chessboard` (MIT, Ryan Gregory). The package states an MIT licence for the library only; the artwork's own licence is **not confirmed** (the paths resemble the cburnett set, which is CC BY-SA 3.0 / GPL). Must be confirmed or replaced before launch (brief line 743).
+- **Logo** (`public/icons/logo.svg`): original artwork made for Shatranj.
+- **Fonts**: Hind, Poppins and Tiro Devanagari Hindi, self-hosted in `public/fonts/` (downloaded from Google Fonts), SIL Open Font License 1.1.
+
+## Chess engine
+- **Stockfish 19 Lite (single-thread WASM)**: `public/engine/stockfish.js` and `stockfish.wasm`, unmodified builds from the npm package `stockfish` 19.0.2 (https://github.com/nmrugg/stockfish.js, a port of Stockfish, https://stockfishchess.org). Licence: **GPL-3.0**, text in `public/engine/COPYING.txt`. Corresponding source: the repositories above.
+- Because Stockfish runs in every visitor's browser, **this whole project is released under GPL-3.0** (`LICENSE`) and its source must be published with a link in the app. **Before launch:** publish the repository and set `SOURCE_URL` in `src/app/about.ts`; get a lawyer's check.
+
+## Runtime packages
+- chess.js – BSD-2-Clause
+- react, react-dom, react-router, zustand, i18next, react-i18next,
+  i18next-browser-languagedetector – MIT
+- dexie, dexie-react-hooks – Apache-2.0

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shatranj Shala identity</title>
+<meta name="claude:search" content="Visual identity comparison for Shatranj Shala, a chess learning app in English and Hindi. Three directions (Haveli, Night Maidan, Sindoor) each show a logo, colour palette, type, app icon sizes and a lesson screen on a real chess position, followed by a comparison table and a recommendation. Similar to a brand moodboard or design-direction review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;600;700&family=Noto+Sans:wght@400;600;800&family=Noto+Sans+Symbols+2&family=Rozha+One&family=Space+Grotesk:wght@500;700&family=Yatra+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE a studio's identity review: three confident directions, one decision
+   IDEA each direction is a poster band in its own world; the same lesson screen shown in all three
+   PICTURE logo plus a phone with a real position (Nxd5 wins the queen), identical content, different identity
+   COLOUR A lapis and marigold on ivory, B slate night with mint, C vermilion and ink on paper
+   TYPE A Rozha One + Hind, B Space Grotesk + Noto Sans, C Yatra One + Hind (all with Devanagari)
+   LAYOUT intro band, three full-width direction bands (text left, logo and phone right), table, pick */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1415);--ink:light-dark(#171c1c,#eef2f1);--ink2:light-dark(#566060,#a7b2b1);--line:light-dark(#e2e2dc,#273031);--panel:light-dark(#f5f4ef,#162021);--brand:light-dark(#1d3a8a,#8fa6ee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hind","Noto Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(30px,4.5vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font:800 clamp(34px,5vw,52px)/1.05 "Noto Sans",sans-serif}
+h2{font:800 clamp(26px,3.2vw,36px)/1.1 "Noto Sans",sans-serif;margin-bottom:14px}
+p{margin:0 0 12px;max-width:66ch}
+.muted{color:var(--ink2)}.small{font-size:14px}
+.toc{display:flex;gap:8px;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:9}}
+.toc a{color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.toc a:focus-visible,.toc a:hover{border-color:var(--brand);outline:none}
+.intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.facts{display:grid;gap:10px}.facts div{border-left:4px solid var(--brand);padding:2px 0 2px 14px}.facts strong{display:block}
+/* direction bands */
+.dir{background:var(--gB);color:var(--gI)}
+.dir.a{--gB:#14214f;--gI:#f8f1df;--pbg:#fbf7ec;--psf:#fff;--pink:#14214f;--pink2:#56618a;--pac:#1d3a8a;--pacink:#fff;--pac2:#f5a623;--pok:#2a7d4f;--pbad:#c0392b;--pline:#e6dec9;--sqL:#f1e7d0;--sqD:#4a63a8;--pw:#fff8e7;--pwo:#14214f;--pb:#14214f;--pbo:#14214f;--hl:rgba(245,166,35,.6);--fd:"Rozha One","Hind",serif;--fb:"Hind",sans-serif;--rad:16px}
+.dir.b{--gB:#0b0f14;--gI:#e8eef2;--pbg:#0f1419;--psf:#18202a;--pink:#e8eef2;--pink2:#8a98a8;--pac:#3ddc97;--pacink:#06150e;--pac2:#ffc24b;--pok:#3ddc97;--pbad:#ff6b6b;--pline:#243040;--sqL:#7e8da3;--sqD:#3b4658;--pw:#f4f7fa;--pwo:#0b0f14;--pb:#0b0f14;--pbo:#d9e2ea;--hl:rgba(61,220,151,.5);--fd:"Space Grotesk","Hind",sans-serif;--fb:"Noto Sans","Hind",sans-serif;--rad:8px}
+.dir.c{--gB:#e8391d;--gI:#14110f;--pbg:#faf6ee;--psf:#fff;--pink:#14110f;--pink2:#5e5851;--pac:#14110f;--pacink:#fff;--pac2:#e8391d;--pok:#1e7a46;--pbad:#c42b12;--pline:#e4ddd0;--sqL:#f3ede0;--sqD:#d3c9b6;--pw:#faf6ee;--pwo:#14110f;--pb:#e8391d;--pbo:#14110f;--hl:rgba(232,57,29,.38);--fd:"Yatra One","Hind",serif;--fb:"Hind",sans-serif;--rad:3px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.dir h2{font-family:var(--fd);font-weight:400;font-size:clamp(34px,4.4vw,54px);letter-spacing:0}
+.dir .tag{font-weight:700;font-size:14px;opacity:.8;margin-bottom:6px}
+.dir p{font-size:17px}
+.logobox{background:var(--pbg);color:var(--pink);border-radius:var(--rad);padding:22px;display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin:18px 0}
+.logobox svg{flex:none}
+.wm{display:grid;gap:2px}.wm b{font:400 34px/1 var(--fd);letter-spacing:0}.wm span{font:600 18px/1.2 var(--fb);color:var(--pink2)}
+.b .wm b{font-weight:700;letter-spacing:-.03em;text-transform:lowercase}
+.icons{display:flex;gap:14px;align-items:flex-end;margin-left:auto}
+.icons i{display:block;background:var(--pac);border-radius:22%;overflow:hidden;line-height:0}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin:14px 0}
+.sw div{border-radius:calc(var(--rad)*.7);padding:34px 8px 8px;font-size:12.5px;line-height:1.3;font-weight:600;color:#fff;border:1px solid rgba(128,128,128,.35)}
+.sw em{display:block;font-style:normal;font-weight:400;opacity:.85}
+.type{background:var(--pbg);color:var(--pink);border-radius:var(--rad);padding:16px 20px;margin:14px 0}
+.type .big{font:400 34px/1.15 var(--fd);margin:0}.b .type .big{font-weight:700;letter-spacing:-.02em}
+.type .hi{font:700 26px/1.3 var(--fd);margin:2px 0 6px}.type p{font:400 15.5px/1.5 var(--fb);color:var(--pink2);margin:0;max-width:none}
+.dir details{margin-top:10px}.dir summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}
+.dir pre{background:rgba(0,0,0,.28);color:inherit;padding:12px;border-radius:8px;font-size:12.5px;line-height:1.5}
+.c pre{background:rgba(20,17,15,.12)}
+/* phone */
+.phone{background:var(--pbg);color:var(--pink);font-family:var(--fb);border:8px solid #0a0a0a;border-radius:34px;padding:12px 12px 10px;max-width:330px;margin:0 auto;box-shadow:0 18px 50px rgba(0,0,0,.35);font-size:13.5px;line-height:1.45}
+.dir.c .phone{border-radius:12px;border-color:#14110f}
+.status{display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;color:var(--pink2);margin-bottom:8px}
+.prog{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:var(--pink2)}.prog div{flex:1;height:9px;border-radius:5px;background:var(--pline);overflow:hidden}.prog i{display:block;height:100%;width:58%;background:var(--pac2);border-radius:5px}
+.prompt{font:400 20px/1.2 var(--fd);margin:0 0 8px}.b .prompt{font-weight:700;letter-spacing:-.01em;font-size:19px}
+.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:calc(var(--rad)*.6);overflow:hidden;position:relative}
+.board b{display:grid;place-items:center;font:400 clamp(18px,6vw,26px)/1 "Noto Sans Symbols 2","Segoe UI Symbol",serif;position:relative}
+.board b.l{background:var(--sqL)}.board b.d{background:var(--sqD)}
+.board b.w{color:var(--pw);text-shadow:.8px 0 0 var(--pwo),-.8px 0 0 var(--pwo),0 .8px 0 var(--pwo),0 -.8px 0 var(--pwo)}
+.board b.k{color:var(--pb);text-shadow:.8px 0 0 var(--pbo),-.8px 0 0 var(--pbo),0 .8px 0 var(--pbo),0 -.8px 0 var(--pbo)}
+.board b.hl::after,.board b.ok::after{content:"";position:absolute;inset:0;background:var(--hl)}
+.board b.ok::after{box-shadow:inset 0 0 0 3px var(--pok);background:color-mix(in srgb,var(--pok) 40%,transparent)}
+.board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fb{margin:8px 0 0;font-weight:700;color:var(--pok)}
+.coach{display:grid;grid-template-columns:30px 1fr;gap:8px;background:var(--psf);border:1px solid var(--pline);border-radius:var(--rad);padding:9px 10px;margin-top:8px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--pac);color:var(--pacink);display:grid;place-items:center;font:400 15px var(--fd)}
+.cbtn{display:block;text-align:center;font-weight:700;font-size:15px;background:var(--pac);color:var(--pacink);border-radius:var(--rad);padding:12px;margin-top:9px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);margin-top:10px;border-top:1px solid var(--pline);padding-top:7px;font-size:11px;text-align:center;color:var(--pink2)}
+.tabs b{font-weight:700;color:var(--pink)}.tabs b::before{content:"";display:block;width:18px;height:3px;border-radius:2px;background:var(--pac2);margin:0 auto 3px}
+/* table + pick */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13.5px;color:var(--ink2);font-weight:600}td:first-child{font-weight:700;white-space:nowrap}
+.pick{background:var(--panel);border-radius:16px;padding:clamp(18px,3vw,32px)}
+.pickgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:16px}
+@media(max-width:800px){.pickgrid{grid-template-columns:minmax(0,1fr)}}
+.pickgrid div{border-top:3px solid var(--brand);padding-top:10px}.pickgrid h3{font-size:18px;margin-bottom:4px}.pickgrid p{font-size:15.5px}
+.reco{display:inline-block;background:#f5a623;color:#14214f;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;white-space:normal}.stack td::before{content:attr(data-l)": ";font-weight:600;color:var(--ink2)}.stack td:first-child::before{content:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="kn" viewBox="0 0 45 45"><path fill="currentColor" d="M14 35C14 28 16.5 24.5 21 21.5C18 21.5 15 23 12.5 24.5C10 22.5 10 19.5 12.5 16.5C15.5 12.5 18.5 9.5 21.5 8.5L22.5 5L26 8C31 10 34 17 33 25C32.5 29 32 32 32 35Z"/><rect x="10" y="35" width="25" height="5" rx="2" fill="currentColor"/></symbol></svg>
+
+<header class="band"><div class="wrap intro">
+ <div>
+  <h1>Three identities for Shatranj Shala, one lesson screen in each</h1>
+  <p class="muted" style="margin-top:14px;font-size:18px">Same position, same words, same layout. Only the identity changes: logo, colour, type, board and the way the app feels in your hand. Scroll, compare, and pick one, or tell me which parts of two to combine.</p>
+ </div>
+ <div class="facts">
+  <div><strong>What every direction must do</strong>Look unlike Chess.com's green and cream or Lichess's brown board.</div>
+  <div><strong>Built for online players</strong>Readable for 30 minutes at a stretch, strong in dark mode.</div>
+  <div><strong>Bilingual from the start</strong>English and Devanagari display type that belong together.</div>
+ </div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><a href="#a">A · Haveli</a><a href="#b">B · Night Maidan</a><a href="#c">C · Sindoor</a><a href="#compare">Compare</a><a href="#pick">My pick</a></nav>
+
+<section class="band dir a" id="a"><div class="wrap dgrid">
+ <div>
+  <p class="tag">Direction A · jewel-box heritage</p>
+  <h2>Haveli</h2>
+  <p>Chess began in India as chaturanga, so the identity borrows from Indian craft: the arch of a haveli doorway, lapis blue, marigold, a board in ivory and lapis. It feels warm, premium and unmistakably Indian, without temple clichés.</p>
+  <div class="logobox" id="logo-a"></div>
+  <div class="sw" id="sw-a"></div>
+  <div class="type"><p class="big">Find the winning move</p><p class="hi">जीतने वाली चाल ढूँढें</p><p>Rozha One for titles in English and Hindi, Hind for text. A calm, readable body face with matching Devanagari.</p></div>
+  <details><summary>Tokens for the app</summary><pre>--brand:#1D3A8A; --accent:#F5A623; --bg:#FBF7EC;
+--ink:#14214F; --sq-light:#F1E7D0; --sq-dark:#4A63A8;
+--right:#2A7D4F; --wrong:#C0392B; --radius:16px;
+--font-display:"Rozha One"; --font:"Hind";</pre></details>
+ </div>
+ <div class="ph" id="ph-a"></div>
+</div></section>
+
+<section class="band dir b" id="b"><div class="wrap dgrid">
+ <div>
+  <p class="tag">Direction B · focused night mode</p>
+  <h2>Night Maidan</h2>
+  <p>Dark by default, the way serious online players study: a slate board that rests the eyes, sharp geometric type, and one electric mint accent for what matters. It reads as a precision tool, closest to what players already trust.</p>
+  <div class="logobox" id="logo-b"></div>
+  <div class="sw" id="sw-b"></div>
+  <div class="type"><p class="big">Find the winning move</p><p class="hi">जीतने वाली चाल ढूँढें</p><p>Space Grotesk for titles and numbers, Noto Sans for text. Hindi falls back to Hind for matching weight.</p></div>
+  <details><summary>Tokens for the app</summary><pre>--brand:#3DDC97; --accent:#FFC24B; --bg:#0F1419;
+--ink:#E8EEF2; --sq-light:#7E8DA3; --sq-dark:#3B4658;
+--right:#3DDC97; --wrong:#FF6B6B; --radius:8px;
+--font-display:"Space Grotesk"; --font:"Noto Sans";</pre></details>
+ </div>
+ <div class="ph" id="ph-b"></div>
+</div></section>
+
+<section class="band dir c" id="c"><div class="wrap dgrid">
+ <div>
+  <p class="tag">Direction C · printed poster</p>
+  <h2>Sindoor</h2>
+  <p>Bold and graphic, like a good Indian film poster: one vermilion red, ink black, paper white. Pieces are printed in two inks, ink against vermilion, so the sides never blur. The loudest of the three, and the most memorable on a home screen.</p>
+  <div class="logobox" id="logo-c"></div>
+  <div class="sw" id="sw-c"></div>
+  <div class="type"><p class="big">Find the winning move</p><p class="hi">जीतने वाली चाल ढूँढें</p><p>Yatra One for titles, a heavy display face made for Devanagari and Latin together. Hind for text.</p></div>
+  <details><summary>Tokens for the app</summary><pre>--brand:#14110F; --accent:#E8391D; --bg:#FAF6EE;
+--ink:#14110F; --sq-light:#F3EDE0; --sq-dark:#D3C9B6;
+--right:#1E7A46; --wrong:#C42B12; --radius:3px;
+--font-display:"Yatra One"; --font:"Hind";</pre></details>
+ </div>
+ <div class="ph" id="ph-c"></div>
+</div></section>
+
+<section class="band" id="compare"><div class="wrap">
+ <h2>How they compare</h2>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Question</th><th>A · Haveli</th><th>B · Night Maidan</th><th>C · Sindoor</th></tr></thead>
+  <tbody id="rows"></tbody>
+ </table></div>
+</div></section>
+
+<section class="band" id="pick"><div class="wrap"><div class="pick">
+ <span class="reco">My pick: A, with a night version</span>
+ <h2>Go with Haveli, and build its dark mode first</h2>
+ <p>Haveli is the only direction nobody else can own. Lapis and ivory is a board unlike any chess site, the arch and marigold sun give the logo a story, and the jewel palette has room for ranks, badges and a coach character later. Its one risk is ornament creeping in, so the rule is: colour and one arch motif, nothing more.</p>
+ <p>Players will study at night, so the dark version (deep lapis ground, ivory text, the same marigold accent) should be designed alongside the light one, not afterwards. I'd take two things from the others: B's mint for the "correct" feedback in dark mode, and C's vermilion for the mistake marker in game review.</p>
+ <div class="pickgrid">
+  <div><h3>Choose A, B or C</h3><p>I apply it to the app: colours, fonts, board, logo and icons replace the v1 sand-and-teal tokens.</p></div>
+  <div><h3>Mix two</h3><p>For example A's logo and board with B's dark UI. Tell me which parts and I'll redraw one screen to check it.</p></div>
+  <div><h3>None of these</h3><p>Tell me what feels wrong (too warm, too loud, too techy) and I'll draw three new ones.</p></div>
+ </div>
+</div></div></section>
+
+<script>
+{
+const G={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟︎'};
+const F='abcdefgh',xy=s=>[F.indexOf(s[0])+.5,8-(+s[1])+.5];
+function board(fen,{hl=[],ok=[],arrow}){
+ let h='';fen.split(' ')[0].split('/').forEach((r,ri)=>{let fi=0;const sq=ch=>{const s=F[fi]+(8-ri),c=[(ri+fi)%2?'d':'l'];if(ch)c.push(ch===ch.toUpperCase()?'w':'k');if(hl.includes(s))c.push('hl');if(ok.includes(s))c.push('ok');fi++;return `<b class="${c.join(' ')}">${ch?G[ch.toLowerCase()]:''}</b>`};for(const ch of r){if(/\d/.test(ch))for(let i=0;i<+ch;i++)h+=sq('');else h+=sq(ch)}});
+ let a='';if(arrow){const[x1,y1]=xy(arrow[0]),[x2,y2]=xy(arrow[1]),L=Math.hypot(x2-x1,y2-y1),k=(L-.28)/L;a=`<svg viewBox="0 0 8 8" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--pac2)"/></marker></defs><line x1="${x1}" y1="${y1}" x2="${x1+(x2-x1)*k}" y2="${y1+(y2-y1)*k}" stroke="var(--pac2)" stroke-width=".18" stroke-linecap="round" marker-end="url(#ah)"/></svg>`}
+ return `<div class="board" role="img" aria-label="Chess position: White to move can capture the black queen on d5 with the knight on c3">${h}${a}</div>`;
+}
+const fen='r1b2rk1/pp3ppp/2n5/3q4/3P4/2N2N2/PP3PPP/R2Q1RK1 w - - 0 14';
+const phone=(name)=>`<div class="phone" role="group" aria-label="Lesson screen in ${name}">
+<div class="status"><span>9:41</span><span>Shatranj Shala</span><span>●●● 82%</span></div>
+<div class="prog"><span>✕</span><div><i></i></div><span>7/12</span></div>
+<p class="prompt">Black's queen is loose. Win it.</p>
+${board(fen,{hl:['c3'],ok:['d5'],arrow:['c3','d5']})}
+<p class="fb">✓ Correct: Nxd5</p>
+<div class="coach"><span class="av">श</span><span><strong>Coach</strong><br>Nothing defends the queen, and your knight attacks it. Before every move, ask: what is loose?</span></div>
+<span class="cbtn">Continue</span>
+<div class="tabs"><b>Today</b><span>Learn</span><span>Train</span><span>Play</span><span>Me</span></div></div>`;
+['a','b','c'].forEach(k=>document.getElementById('ph-'+k).innerHTML=phone({a:'Haveli',b:'Night Maidan',c:'Sindoor'}[k]));
+
+const K=(x,y,s,col)=>`<use href="#kn" x="${x}" y="${y}" width="${s}" height="${s}" style="color:${col}"/>`;
+const logos={
+ a:(s)=>`<svg width="${s}" height="${s*1.17}" viewBox="0 0 48 56" role="img" aria-label="Haveli logo: a knight inside an arch"><path d="M3 56V22C3 10 12 2 24 2s21 8 21 20v34z" fill="#1d3a8a"/><circle cx="35" cy="15" r="4.2" fill="#f5a623"/>${K(4,12,40,'#f8f1df')}<circle cx="23.2" cy="21" r="1.7" fill="#1d3a8a"/><rect x="3" y="52" width="42" height="4" fill="#f5a623"/></svg>`,
+ b:(s)=>`<svg width="${s}" height="${s}" viewBox="0 0 48 48" role="img" aria-label="Night Maidan logo: a knight on a mint square"><rect width="48" height="48" rx="11" fill="#3ddc97"/><path d="M0 11a11 11 0 0 1 11-11h13v24H0z" fill="#2fc283"/><path d="M24 24h24v13a11 11 0 0 1-11 11H24z" fill="#2fc283"/>${K(3,3,42,'#06150e')}<circle cx="22.8" cy="19" r="1.8" fill="#3ddc97"/></svg>`,
+ c:(s)=>`<svg width="${s}" height="${s}" viewBox="0 0 48 48" role="img" aria-label="Sindoor logo: a knight on a vermilion disc"><circle cx="24" cy="24" r="24" fill="#e8391d"/>${K(3,3,42,'#14110f')}<circle cx="22.8" cy="19" r="1.8" fill="#e8391d"/></svg>`};
+const names={a:['Shatranj Shala','शतरंज शाला'],b:['shatranj shala','शतरंज शाला'],c:['शतरंज शाला','Shatranj Shala']};
+const iconBg={a:'#1d3a8a',b:'#0b0f14',c:'#e8391d'};
+['a','b','c'].forEach(k=>{
+ const ic=[64,44,28].map(s=>`<i style="width:${s}px;height:${s}px;background:${iconBg[k]}">${k==='a'?`<svg width="${s}" height="${s}" viewBox="0 0 48 56" preserveAspectRatio="xMidYMid slice"><path d="M3 56V22C3 10 12 2 24 2s21 8 21 20v34z" fill="#f8f1df"/><circle cx="35" cy="15" r="4.2" fill="#f5a623"/>${K(4,12,40,'#1d3a8a')}<rect x="3" y="52" width="42" height="4" fill="#f5a623"/></svg>`:k==='b'?`<svg width="${s}" height="${s}" viewBox="0 0 48 48"><rect width="48" height="48" fill="#3ddc97"/>${K(3,3,42,'#06150e')}</svg>`:`<svg width="${s}" height="${s}" viewBox="0 0 48 48"><rect width="48" height="48" fill="#e8391d"/>${K(3,3,42,'#14110f')}</svg>`}</i>`).join('');
+ document.getElementById('logo-'+k).innerHTML=logos[k](84)+`<div class="wm"><b>${names[k][0]}</b><span>${names[k][1]}</span></div><div class="icons" aria-label="App icon at three sizes">${ic}</div>`;
+});
+const sw={a:[['#14214F','Lapis night'],['#1D3A8A','Lapis'],['#F5A623','Marigold'],['#FBF7EC','Ivory'],['#2A7D4F','Correct'],['#C0392B','Mistake']],
+ b:[['#0B0F14','Midnight'],['#3B4658','Slate'],['#3DDC97','Mint'],['#FFC24B','Amber'],['#E8EEF2','Frost'],['#FF6B6B','Mistake']],
+ c:[['#E8391D','Vermilion'],['#14110F','Ink'],['#FAF6EE','Paper'],['#D3C9B6','Sandstone'],['#1E7A46','Correct'],['#C42B12','Mistake']]};
+const lum=h=>{const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4},r=f(n>>16),g=f(n>>8&255),b=f(n&255);return .2126*r+.7152*g+.0722*b};
+for(const k in sw)document.getElementById('sw-'+k).innerHTML=sw[k].map(([h,n])=>`<div style="background:${h};color:${lum(h)>.35?'#14110f':'#fff'}">${n}<em>${h}</em></div>`).join('');
+const rows=[['Feels like','A jewel box, a good bookshop','A pro analysis tool at night','A film poster, a printed notebook'],
+['Board','Ivory and lapis, calm, one of a kind','Slate and steel, easy on the eyes for hours','Paper and sandstone, pieces in two inks'],
+['Best at','Warmth, trust and a story behind the name','Long study sessions and serious players','Standing out on a phone and in marketing'],
+['Watch out for','Ornament creeping in; keep to colour plus one arch','Looks like other analysis tools; less Indian','Vermilion fatigue in long sessions; loud as a whole UI'],
+['Dark mode','Natural: deep lapis ground, same marigold','Its native mode; light mode is the extra','Needs care: ink ground, vermilion for emphasis only'],
+['Hindi and English','Rozha One suits both scripts','Hindi uses a different face than English','Yatra One pairs both scripts in one hand'],
+['Grows into','Ranks, badges, a coach character','Dashboards and stats','Campaigns, posters, school and club material']];
+document.getElementById('rows').innerHTML=rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+}
+</script>
+</body>
+</html>

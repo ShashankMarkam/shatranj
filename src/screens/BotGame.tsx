@@ -1,0 +1,316 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { Chess } from 'chess.js';
+import { Board, type HighlightKind } from '../chess/Board';
+import { playUci, parseUci } from '../chess/moves';
+import { TopBack } from '../ui/TopBack';
+import { Segmented } from '../ui/Segmented';
+import { Icon } from '../app/Icon';
+import { MOCK } from '../preview/mock';
+import { Engine } from '../engine/engine';
+import { botConfig, pickBotMove } from '../engine/bots';
+import { scoreToCp } from '../engine/score';
+import { setLastGame } from '../engine/lastGame';
+import { MoveList, PlayerBar, fmtClock } from './gameParts';
+
+type Colour = 'w' | 'b';
+type Reason = 'checkmate' | 'resign' | 'time' | 'stalemate' | 'repetition' | 'fifty' | 'material' | 'agreement';
+interface Over { winner: Colour | null; reason: Reason }
+
+const CONTROLS = { '5+3': { base: 5, inc: 3 }, '10+5': { base: 10, inc: 5 }, '15+10': { base: 15, inc: 10 } } as const;
+type Control = keyof typeof CONTROLS;
+const isControl = (v: string | null): v is Control => v !== null && v in CONTROLS;
+const MIN_THINK_MS = 650;
+const FULL_STRENGTH = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
+
+/** Play a bot. Setup first (colour and time), then the game; Stockfish runs in a Web Worker. */
+export default function BotGame() {
+  const [params] = useSearchParams();
+  const bot = MOCK.bots.find((b) => b.id === params.get('bot')) ?? MOCK.bots[1];
+  const tcParam = params.get('tc');
+  const control: Control = isControl(tcParam) ? tcParam : '10+5';
+  const [setup, setSetup] = useState<{ colour: 'w' | 'b' | 'r'; control: Control } | null>({ colour: 'w', control });
+  const [run, setRun] = useState<{ you: Colour; control: Control; key: number } | null>(null);
+
+  if (run) return <Game key={run.key} bot={bot} you={run.you} control={run.control} onNew={() => setRun(null)} />;
+  return (
+    <Setup
+      bot={bot}
+      value={setup ?? { colour: 'w', control }}
+      onChange={setSetup}
+      onStart={() => {
+        const s = setup ?? { colour: 'w' as const, control };
+        setRun({ you: s.colour === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : s.colour, control: s.control, key: Date.now() });
+      }}
+    />
+  );
+}
+
+type BotInfo = (typeof MOCK.bots)[number];
+
+function Setup({ bot, value, onChange, onStart }: { bot: BotInfo; value: { colour: 'w' | 'b' | 'r'; control: Control }; onChange: (v: { colour: 'w' | 'b' | 'r'; control: Control }) => void; onStart: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="game setup-screen" style={{ ['--chrome' as string]: '340px' }}>
+      <TopBack to="/play" title={t('game.title')} preview={false} />
+      <div className="game-grid">
+        <div className="game-board">
+          <PlayerBar icon="ghoda" name={t(`bot.${bot.id}`)} sub={String(bot.rating)} />
+          <Board fen={new Chess().fen()} interactive={false} orientation={value.colour === 'b' ? 'black' : 'white'} />
+          <PlayerBar icon="kamal" name={t('game.you')} />
+        </div>
+        <aside className="game-side">
+          <div className="panel-card">
+            <span className="avatar big setup-avatar"><Icon name="ghoda" size={44} width={2.8} /></span>
+            <h2>{t('game.setup', { name: t(`bot.${bot.id}`) })}</h2>
+            <p className="muted small">{t(`bot.${bot.id}.style`)} · {t('game.setup.sub', { rating: bot.rating })}</p>
+            <p className="eyebrow">{t('game.colour')}</p>
+            <Segmented
+              label={t('game.colour')}
+              value={value.colour}
+              onChange={(colour) => onChange({ ...value, colour })}
+              options={[{ value: 'w', label: t('game.white') }, { value: 'b', label: t('game.black') }, { value: 'r', label: t('game.random') }]}
+            />
+            <p className="eyebrow">{t('game.time')}</p>
+            <Segmented
+              label={t('game.time')}
+              value={value.control}
+              onChange={(c) => onChange({ ...value, control: c })}
+              options={(Object.keys(CONTROLS) as Control[]).map((c) => ({ value: c, label: c }))}
+            />
+          </div>
+          <div className="lesson-foot">
+            <button type="button" className="btn" onClick={onStart}>{t('game.start')}</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function kingSquare(chess: Chess, colour: Colour): string | null {
+  for (const row of chess.board()) for (const p of row) if (p && p.type === 'k' && p.color === colour) return p.square;
+  return null;
+}
+
+function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control: Control; onNew: () => void }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const botName = t(`bot.${bot.id}`);
+  const cfg = useMemo(() => botConfig(bot.rating), [bot.rating]);
+  const chess = useRef(new Chess());
+  const engine = useRef<Engine | null>(null);
+  const searchId = useRef(0);
+  const ucis = useRef<string[]>([]);
+  const baseMs = CONTROLS[control].base * 60000;
+  const clocks = useRef({ w: baseMs, b: baseMs });
+  const lastTick = useRef(0);
+  const ended = useRef(false);
+  const [engineState, setEngineState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [fen, setFen] = useState(() => new Chess().fen());
+  const [sans, setSans] = useState<string[]>([]);
+  const [last, setLast] = useState<{ from: string; to: string } | null>(null);
+  const [over, setOver] = useState<Over | null>(null);
+  const [thinking, setThinking] = useState(false);
+  const [view, setView] = useState({ w: baseMs, b: baseMs });
+  const [note, setNote] = useState<string | null>(null);
+  const [hint, setHint] = useState<{ from: string; to: string } | null>(null);
+  const [resignArmed, setResignArmed] = useState(false);
+  const bots = you === 'w' ? 'b' : 'w';
+  const pos = useMemo(() => new Chess(fen), [fen]);
+  const turn = pos.turn();
+
+  const finish = useCallback((o: Over) => {
+    if (ended.current) return;
+    ended.current = true;
+    searchId.current++;
+    setThinking(false);
+    setOver(o);
+    setLastGame({ moves: [...ucis.current], you, botId: bot.id, botRating: bot.rating, result: o.winner === 'w' ? '1-0' : o.winner === 'b' ? '0-1' : '1/2-1/2' });
+  }, [you, bot.id, bot.rating]);
+
+  const applyMove = useCallback((uci: string) => {
+    const c = chess.current;
+    const mover = c.turn();
+    const m = playUci(c, uci);
+    if (!m) return false;
+    ucis.current.push(uci);
+    // The clock only runs once both sides have a move on the board, and the mover earns the increment.
+    if (ucis.current.length >= 2) clocks.current[mover] += CONTROLS[control].inc * 1000;
+    lastTick.current = performance.now();
+    setSans((s) => [...s, m.san]);
+    setLast({ from: m.from, to: m.to });
+    setHint(null);
+    setNote(null);
+    setFen(c.fen());
+    if (c.isCheckmate()) finish({ winner: mover, reason: 'checkmate' });
+    else if (c.isStalemate()) finish({ winner: null, reason: 'stalemate' });
+    else if (c.isInsufficientMaterial()) finish({ winner: null, reason: 'material' });
+    else if (c.isThreefoldRepetition()) finish({ winner: null, reason: 'repetition' });
+    else if (c.isDraw()) finish({ winner: null, reason: 'fifty' });
+    return true;
+  }, [control, finish]);
+
+  // Start the engine; stop it when the screen closes.
+  useEffect(() => {
+    let dead = false;
+    let e: Engine;
+    try {
+      e = new Engine();
+    } catch {
+      void Promise.resolve().then(() => !dead && setEngineState('failed'));
+      return;
+    }
+    engine.current = e;
+    e.ready.then(() => e.newGame()).then(() => !dead && setEngineState('ready'), () => !dead && setEngineState('failed'));
+    return () => {
+      dead = true;
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- a plain counter, not a DOM node
+      searchId.current++;
+      engine.current = null;
+      e.destroy();
+    };
+  }, []);
+
+  // The bot's turn.
+  useEffect(() => {
+    if (engineState !== 'ready' || over || chess.current.turn() !== bots) return;
+    const id = ++searchId.current;
+    const started = performance.now();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    setThinking(true);
+    engine.current?.search(chess.current.fen(), { movetime: cfg.movetime, multiPv: cfg.multiPv, options: cfg.options }).then((lines) => {
+      if (id !== searchId.current) return;
+      const uci = pickBotMove(lines.map((l) => ({ uci: l.uci, cp: scoreToCp(l.score) })), cfg.slipChance, Math.random);
+      timer = setTimeout(() => {
+        if (id !== searchId.current) return;
+        setThinking(false);
+        if (uci) applyMove(uci);
+      }, Math.max(0, MIN_THINK_MS - (performance.now() - started)));
+    }, () => setEngineState('failed'));
+    return () => clearTimeout(timer);
+  }, [engineState, fen, over, bots, cfg, applyMove]);
+
+  // Clocks.
+  useEffect(() => {
+    if (over) return;
+    const iv = setInterval(() => {
+      const now = performance.now();
+      if (ucis.current.length >= 2 && !ended.current) {
+        const who = chess.current.turn();
+        clocks.current[who] -= now - lastTick.current;
+        if (clocks.current[who] <= 0) {
+          clocks.current[who] = 0;
+          const other = who === 'w' ? 'b' : 'w';
+          // Flag fall is a draw if the other side could never mate.
+          const bare = new Chess(chess.current.fen());
+          bare.setTurn(other);
+          finish(bare.isInsufficientMaterial() ? { winner: null, reason: 'material' } : { winner: other, reason: 'time' });
+        }
+      }
+      lastTick.current = now;
+      setView({ w: clocks.current.w, b: clocks.current.b });
+    }, 200);
+    return () => clearInterval(iv);
+  }, [over, finish]);
+
+  useEffect(() => {
+    if (!resignArmed) return;
+    const to = setTimeout(() => setResignArmed(false), 3000);
+    return () => clearTimeout(to);
+  }, [resignArmed]);
+
+  const myTurn = !over && turn === you && engineState === 'ready';
+
+  async function askHint() {
+    if (!myTurn || !engine.current) return;
+    const id = ++searchId.current;
+    const lines = await engine.current.search(chess.current.fen(), { movetime: 350, options: FULL_STRENGTH });
+    if (id !== searchId.current || !lines[0]) return;
+    const m = parseUci(lines[0].uci);
+    const probe = new Chess(chess.current.fen());
+    const mv = playUci(probe, lines[0].uci);
+    setHint({ from: m.from, to: m.to });
+    setNote(t('game.hintShown', { san: mv?.san ?? lines[0].uci }));
+  }
+
+  async function offerDraw() {
+    if (!myTurn || !engine.current || ucis.current.length < 2) return;
+    const id = ++searchId.current;
+    const lines = await engine.current.search(chess.current.fen(), { movetime: 250, options: FULL_STRENGTH });
+    if (id !== searchId.current || !lines[0]) return;
+    // The bot judges from its own side (you are the side to move), and accepts only if it is not clearly better.
+    const botCp = -scoreToCp(lines[0].score);
+    if (botCp <= 30) finish({ winner: null, reason: 'agreement' });
+    else setNote(t('game.drawDeclined', { name: botName }));
+  }
+
+  function resign() {
+    if (!resignArmed) return setResignArmed(true);
+    finish({ winner: bots, reason: 'resign' });
+  }
+
+  function review() {
+    navigate('/play/review');
+  }
+
+  const highlights = useMemo(() => {
+    const h: Record<string, HighlightKind[]> = {};
+    if (last) { h[last.from] = ['last']; h[last.to] = ['last']; }
+    if (pos.isCheck()) { const k = kingSquare(pos, pos.turn()); if (k) h[k] = [...(h[k] ?? []), 'wrong']; }
+    return h;
+  }, [last, pos]);
+
+  const arrows = hint ? [{ from: hint.from, to: hint.to, tone: 'right' as const }] : [];
+  const moves = sans.map((san) => ({ san }));
+  const status = (() => {
+    if (engineState === 'failed') return t('game.engineFail');
+    if (engineState === 'loading') return t('game.starting');
+    if (over) return null;
+    if (thinking) return t('game.thinking', { name: botName });
+    if (note) return note;
+    return pos.isCheck() && turn === you ? t('game.check') : t('game.yourMove');
+  })();
+  const resultText = over
+    ? `${over.winner === null ? t('game.drawn') : over.winner === you ? t('game.win') : t('game.lose')} ${t(`game.by.${over.reason}`)}`
+    : null;
+  const lowOf = (c: Colour) => !over && view[c] < 30000 && sans.length >= 2;
+
+  return (
+    <div className="game" style={{ ['--chrome' as string]: '350px' }}>
+      <TopBack to="/play" title={t('game.title')} preview={false} />
+      <div className="game-grid">
+        <div className="game-board">
+          <PlayerBar icon="ghoda" name={botName} sub={String(bot.rating)} clock={fmtClock(view[bots])} active={!over && turn === bots} low={lowOf(bots)} />
+          <Board fen={fen} orientation={you === 'w' ? 'white' : 'black'} interactive={myTurn} onMove={applyMove} highlights={highlights} arrows={arrows} />
+          <PlayerBar icon="kamal" name={t('game.you')} clock={fmtClock(view[you])} active={!over && turn === you} low={lowOf(you)} />
+        </div>
+        <aside className="game-side">
+          <p className={`status${engineState === 'failed' ? ' bad' : ''}`} role="status">{status}</p>
+          <h2 className="side-h">{t('game.moves')}</h2>
+          <MoveList moves={moves} label={t('game.moves')} empty={t('game.noMoves')} current={sans.length - 1} />
+          <div className="lesson-foot">
+            {over ? (
+              <>
+                <p className="result" role="status"><Icon name="stamp" size={28} width={2.6} /> {resultText}</p>
+                <div className="grid2">
+                  <button type="button" className="btn" onClick={review}>{t('game.review')}</button>
+                  <button type="button" className="btn secondary" onClick={onNew}>{t('game.again')}</button>
+                </div>
+              </>
+            ) : (
+              <div className="grid3">
+                <button type="button" className="btn secondary compact" disabled={!myTurn} onClick={askHint}>{t('game.hint')}</button>
+                <button type="button" className="btn secondary compact" disabled={!myTurn || sans.length < 2} onClick={offerDraw}>{t('game.draw')}</button>
+                <button type="button" className={`btn secondary compact danger`} disabled={engineState === 'failed'} onClick={resign}>
+                  {resignArmed ? t('game.resignSure') : t('game.resign')}
+                </button>
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}

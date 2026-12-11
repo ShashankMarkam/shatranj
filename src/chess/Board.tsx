@@ -1,0 +1,218 @@
+import { useMemo, useState, type CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Chess } from 'chess.js';
+import { Chessboard, defaultArrowOptions, defaultPieces, type ChessboardOptions } from 'react-chessboard';
+import type { Square, Uci } from './exercise/types';
+import { legalTargets, needsPromotion, sideToMove } from './moves';
+
+export type HighlightKind = 'selected' | 'target' | 'right' | 'wrong' | 'missing' | 'last' | 'pick';
+
+export interface Arrow {
+  from: Square;
+  to: Square;
+  tone?: 'brand' | 'right' | 'muted';
+}
+
+export interface BoardProps {
+  fen: string;
+  orientation?: 'white' | 'black';
+  /** Tap mode: every tap is reported (tapSquare exercises). */
+  onTapSquare?: (square: Square) => void;
+  /** Move mode: tap or drag a piece. Only legal moves are reported. */
+  onMove?: (uci: Uci) => void;
+  /** Called when the player taps a square that is not a legal target. */
+  onIllegal?: () => void;
+  highlights?: Partial<Record<Square, HighlightKind[]>>;
+  arrows?: Arrow[];
+  interactive?: boolean;
+  /** Change this number to shake the board (wrong answer). */
+  shake?: number;
+}
+
+const PROMOTION_PIECES = ['q', 'r', 'b', 'n'] as const;
+const ARROW_COLOURS = { brand: '#3E6FB5', right: '#3F8A63', muted: 'rgba(35, 36, 44, 0.5)' } as const;
+
+/** Layer each highlight kind as a background; later kinds paint over earlier ones. */
+function squareStyle(kinds: HighlightKind[], occupied: boolean): CSSProperties {
+  const layers: string[] = [];
+  const style: CSSProperties = { width: '100%', height: '100%', position: 'relative' };
+  if (kinds.includes('last')) layers.push('linear-gradient(rgba(242,176,76,.4), rgba(242,176,76,.4))');
+  if (kinds.includes('selected') || kinds.includes('pick')) layers.push('linear-gradient(rgba(242,176,76,.6), rgba(242,176,76,.6))');
+  if (kinds.includes('right')) layers.push('linear-gradient(rgba(63,138,99,.55), rgba(63,138,99,.55))');
+  if (kinds.includes('wrong')) layers.push('linear-gradient(rgba(200,68,44,.55), rgba(200,68,44,.55))');
+  if (kinds.includes('target')) {
+    layers.push(
+      occupied
+        ? 'radial-gradient(circle, transparent 58%, rgba(35,36,44,.28) 60%, rgba(35,36,44,.28) 72%, transparent 74%)'
+        : 'radial-gradient(circle, rgba(35,36,44,.26) 0 17%, transparent 19%)',
+    );
+  }
+  if (layers.length) style.backgroundImage = layers.join(', ');
+  if (kinds.includes('missing')) style.boxShadow = 'inset 0 0 0 4px #3F8A63';
+  return style;
+}
+
+/**
+ * Shatranj's board, built on react-chessboard (MIT): smooth piece animation, drag and tap
+ * to move, arrows. Every square also carries a label so screen readers can use it (brief 19).
+ */
+export function Board({
+  fen,
+  orientation = 'white',
+  onTapSquare,
+  onMove,
+  onIllegal,
+  highlights = {},
+  arrows = [],
+  interactive = true,
+  shake = 0,
+}: BoardProps) {
+  const { t } = useTranslation();
+  const position = useMemo(() => new Chess(fen), [fen]);
+  // Selection belongs to one position; a new FEN clears it without an effect.
+  const [sel, setSel] = useState<{ fen: string; square: Square } | null>(null);
+  const [promo, setPromo] = useState<{ fen: string; from: Square; to: Square } | null>(null);
+  const [localShake, setLocalShake] = useState(0);
+  const selected = sel && sel.fen === fen ? sel.square : null;
+  const pendingPromo = promo && promo.fen === fen ? promo : null;
+  const targets = useMemo(() => (selected ? legalTargets(fen, selected) : []), [fen, selected]);
+  const turn = sideToMove(fen);
+
+  function bump() {
+    setLocalShake((n) => n + 1);
+    onIllegal?.();
+  }
+
+  function attempt(from: Square, to: Square) {
+    if (!legalTargets(fen, from).includes(to)) return false;
+    if (needsPromotion(fen, from, to)) setPromo({ fen, from, to });
+    else onMove?.(from + to);
+    return true;
+  }
+
+  function handleTap(sq: Square) {
+    if (!interactive || pendingPromo) return;
+    if (onTapSquare) {
+      onTapSquare(sq);
+      return;
+    }
+    if (!onMove) return;
+    const piece = position.get(sq as never);
+    if (selected && targets.includes(sq)) {
+      attempt(selected, sq);
+      setSel(null);
+      return;
+    }
+    if (piece && piece.color === turn) {
+      setSel(selected === sq ? null : { fen, square: sq });
+      return;
+    }
+    if (selected) {
+      setSel(null);
+      bump();
+    }
+  }
+
+  function label(sq: Square): string {
+    const piece = position.get(sq as never);
+    if (!piece) return t('board.squareEmpty', { square: sq });
+    const name = t(`piece.${piece.type}`);
+    return t('board.squarePiece', {
+      square: sq,
+      piece: t(piece.color === 'w' ? 'board.white' : 'board.black', { piece: name }),
+    });
+  }
+
+  const options: ChessboardOptions = {
+    id: 'shala-board',
+    position: fen,
+    boardOrientation: orientation,
+    allowDragging: interactive && !onTapSquare && !!onMove && !pendingPromo,
+    allowDrawingArrows: false,
+    animationDurationInMs: 220,
+    showNotation: true,
+    lightSquareStyle: { backgroundColor: 'var(--sq-light)' },
+    darkSquareStyle: { backgroundColor: 'var(--sq-dark)' },
+    boardStyle: { borderRadius: 2, overflow: 'hidden', boxShadow: '0 0 0 1px var(--text), 4px 4px 0 var(--pink)' },
+    alphaNotationStyle: { fontSize: 11, fontWeight: 600, color: 'var(--text)', opacity: 0.7, bottom: 2, right: 4 },
+    numericNotationStyle: { fontSize: 11, fontWeight: 600, color: 'var(--text)', opacity: 0.7, top: 2, left: 3 },
+    draggingPieceStyle: { transform: 'scale(1.15)' },
+    canDragPiece: ({ piece }) => piece.pieceType.startsWith(turn),
+    onPieceDrop: ({ sourceSquare, targetSquare }) => {
+      if (!targetSquare || !interactive) return false;
+      if (sourceSquare !== targetSquare && !attempt(sourceSquare, targetSquare)) bump();
+      setSel(null);
+      return false; // the exercise decides what the board shows next
+    },
+    onSquareClick: ({ square }) => handleTap(square),
+    arrows: arrows.map((a) => ({ startSquare: a.from, endSquare: a.to, color: ARROW_COLOURS[a.tone ?? 'brand'] })),
+    arrowOptions: {
+      ...defaultArrowOptions,
+      colors: { default: ARROW_COLOURS.brand, shift: ARROW_COLOURS.brand, ctrl: ARROW_COLOURS.brand, alt: ARROW_COLOURS.brand, meta: ARROW_COLOURS.brand },
+      arrowWidthDenominator: 5,
+      opacity: 0.85,
+    },
+    squareRenderer: ({ square, children }) => {
+      const kinds: HighlightKind[] = [...(highlights[square] ?? [])];
+      if (selected === square) kinds.push('selected');
+      if (targets.includes(square)) kinds.push('target');
+      const occupied = !!position.get(square as never);
+      return (
+        <div
+          role="gridcell"
+          tabIndex={interactive ? 0 : -1}
+          aria-label={label(square)}
+          aria-selected={selected === square || kinds.includes('pick')}
+          aria-disabled={!interactive}
+          data-testid={`sq-${square}`}
+          style={squareStyle(kinds, occupied)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleTap(square);
+            }
+          }}
+        >
+          {children}
+          {kinds.includes('right') && <span className="mark" aria-hidden="true">✓</span>}
+          {kinds.includes('wrong') && <span className="mark" aria-hidden="true">✗</span>}
+        </div>
+      );
+    },
+  };
+
+  const shakeTotal = shake + localShake;
+
+  return (
+    <div className={`board-wrap${shakeTotal > 0 ? ` shake-${shakeTotal % 2}` : ''}`}>
+      <div className="board" role="grid" aria-label={t('board.label')}>
+        <Chessboard options={options} />
+      </div>
+
+      {pendingPromo && (
+        <div className="promo" role="dialog" aria-label={t('board.promote')}>
+          <p>{t('board.promote')}</p>
+          <div className="promo-pieces">
+            {PROMOTION_PIECES.map((p) => (
+              <button
+                key={p}
+                type="button"
+                className="promo-btn"
+                aria-label={t(`piece.${p}`)}
+                onClick={() => {
+                  setPromo(null);
+                  onMove?.(pendingPromo.from + pendingPromo.to + p);
+                }}
+              >
+                {defaultPieces[`${turn}${p.toUpperCase()}`]()}
+              </button>
+            ))}
+          </div>
+          <button type="button" className="btn secondary" onClick={() => setPromo(null)}>
+            {t('board.cancel')}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

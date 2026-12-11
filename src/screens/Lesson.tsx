@@ -1,0 +1,207 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { getLesson } from '../content/loadLesson';
+import { ExerciseView } from '../chess/exercise/ExerciseView';
+import type { ExerciseStatus } from '../chess/exercise/shared';
+import type { Exercise } from '../chess/exercise/types';
+import { lessonXp } from '../progress/xp';
+import { recordLesson } from '../progress/recordLesson';
+
+const MIN_EXPLAIN_MS = 1200;
+
+type Feedback = 'none' | 'right' | 'tryAgain' | 'answer' | 'illegal';
+
+interface QueueItem {
+  ex: Exercise;
+  copy: boolean; // a re-queued copy of a missed exercise; never re-queued again
+}
+
+export interface LessonResult {
+  lessonId: string;
+  xp: number;
+  mistakes: number;
+  perfect: boolean;
+  replay?: boolean;
+  newStamps?: string[];
+}
+
+export default function Lesson() {
+  const { lessonId = '' } = useParams();
+  const lesson = getLesson(lessonId);
+  const { t } = useTranslation();
+
+  if (!lesson) {
+    return (
+      <section className="stack">
+        <h1>{t('screen.lesson.loadError')}</h1>
+        <Link className="btn secondary" to="/">{t('screen.lesson.back')}</Link>
+      </section>
+    );
+  }
+  return <LessonPlayer key={lesson.id} lessonId={lesson.id} exercises={lesson.exercises} titleKey={lesson.titleKey} />;
+}
+
+function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exercises: Exercise[]; titleKey: string }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [queue, setQueue] = useState<QueueItem[]>(() => exercises.map((ex) => ({ ex, copy: false })));
+  const [index, setIndex] = useState(0);
+  const [tries, setTries] = useState(0);
+  const [status, setStatus] = useState<ExerciseStatus>('active');
+  const [feedback, setFeedback] = useState<Feedback>('none');
+  const [showHint, setShowHint] = useState(false);
+  const [canContinue, setCanContinue] = useState(false);
+  const [missed, setMissed] = useState<Set<string>>(new Set());
+  const [shake, setShake] = useState(0);
+  const [quitOpen, setQuitOpen] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const item = queue[index];
+  const ex = item.ex;
+
+  function resolve(next: ExerciseStatus, fb: Feedback) {
+    setStatus(next);
+    setFeedback(fb);
+    setCanContinue(false);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCanContinue(true), MIN_EXPLAIN_MS);
+  }
+
+  function onRight() {
+    resolve('solved', 'right');
+  }
+
+  function onWrong() {
+    const n = tries + 1;
+    setTries(n);
+    setShake((s) => s + 1);
+    if (n === 1) {
+      setFeedback('tryAgain');
+      setShowHint(true);
+      return;
+    }
+    // Second wrong try: show the answer, count a mistake, re-queue a copy once.
+    resolve('revealed', 'answer');
+    if (!item.copy) {
+      setMissed((m) => new Set(m).add(ex.id));
+      setQueue((q) => [...q, { ex, copy: true }]);
+    }
+  }
+
+  function onIllegal() {
+    setFeedback('illegal');
+  }
+
+  function next() {
+    if (index + 1 >= queue.length) {
+      const mistakes = missed.size;
+      const base: LessonResult = { lessonId, mistakes, perfect: mistakes === 0, xp: lessonXp(mistakes === 0) };
+      void recordLesson(lessonId, mistakes).then((rec) => {
+        const result: LessonResult = { ...base, xp: rec.xp > 0 ? rec.xp : base.xp, replay: rec.replay, newStamps: rec.newStamps };
+        navigate(`/lesson/${lessonId}/done`, { replace: true, state: result });
+      });
+      return;
+    }
+    setIndex(index + 1);
+    setTries(0);
+    setStatus('active');
+    setFeedback('none');
+    setShowHint(false);
+    setCanContinue(false);
+    setShake(0);
+  }
+
+  const done = index + (status === 'active' ? 0 : 1);
+  const feedbackText = {
+    none: '',
+    right: t('screen.lesson.right'),
+    tryAgain: t('screen.lesson.tryAgain'),
+    answer: item.copy ? t('screen.lesson.answerShownAgain') : t('screen.lesson.answerShown'),
+    illegal: t('screen.lesson.illegal'),
+  }[feedback];
+
+  return (
+    <div className="lesson">
+      <header className="lesson-top">
+        <button type="button" className="icon-btn" aria-label={t('screen.lesson.close')} onClick={() => setQuitOpen(true)}>
+          ✕
+        </button>
+        <div
+          className="progress"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={queue.length}
+          aria-valuenow={done}
+          aria-label={t('screen.lesson.progress', { done, total: queue.length })}
+        >
+          <div className="progress-fill" style={{ width: `${(done / queue.length) * 100}%` }} />
+        </div>
+      </header>
+
+      <h1 className="visually-hidden">{t(titleKey)}</h1>
+      <p className="prompt">{t(ex.promptKey)}</p>
+
+      <ExerciseView
+        key={index}
+        exercise={ex}
+        status={status}
+        shake={shake}
+        onRight={onRight}
+        onWrong={onWrong}
+        onIllegal={onIllegal}
+      />
+
+      <div className="lesson-foot">
+        {status === 'active' && (
+          <div className={`feedback fb-${feedback}`} aria-live="polite">
+            {feedback === 'tryAgain' && <span aria-hidden="true">✗ </span>}
+            {feedbackText}
+          </div>
+        )}
+
+        {status === 'active' && ex.hintKey && (
+          showHint ? (
+            <p className="hint">
+              <span className="hint-tag">{t('screen.lesson.hint')}</span>
+              {t(ex.hintKey)}
+            </p>
+          ) : (
+            <button type="button" className="btn secondary" onClick={() => setShowHint(true)}>
+              {t('screen.lesson.hint')}
+            </button>
+          )
+        )}
+
+        {status !== 'active' && (
+          <div className={`explain-panel ${status}`}>
+            <div className={`feedback fb-${feedback}`} aria-live="polite">
+              <span aria-hidden="true">{feedback === 'right' ? '✓ ' : '✗ '}</span>
+              {feedbackText}
+            </div>
+            <p>{t(ex.explainKey)}</p>
+            <button type="button" className="btn" disabled={!canContinue} onClick={next}>
+              {t('screen.lesson.continue')}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {quitOpen && (
+        <div className="dialog-backdrop">
+          <div className="dialog card stack" role="alertdialog" aria-modal="true" aria-labelledby="quit-title" aria-describedby="quit-body">
+            <h2 id="quit-title">{t('screen.lesson.quitTitle')}</h2>
+            <p id="quit-body">{t('screen.lesson.quitBody')}</p>
+            <button type="button" className="btn" autoFocus onClick={() => setQuitOpen(false)}>
+              {t('screen.lesson.quitCancel')}
+            </button>
+            <button type="button" className="btn secondary" onClick={() => navigate('/')}>
+              {t('screen.lesson.quitConfirm')}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

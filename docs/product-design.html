@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shatranj Shala product design</title>
+<meta name="claude:search" content="Product design document for Shatranj Shala, a chess learning web app in English and Hindi for people who already play online. It sets out the learning system, the daily loop, the app's sections and signature features, with phone screen mock-ups drawn on chess boards, a roadmap and open decisions. Similar to a product spec or design brief for an edtech app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;800&family=Noto+Sans+Devanagari:wght@400;600;800&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product document: confident, warm, specific
+   IDEA the app's own board and lesson cards; the page is laid out like the product's design spec
+   PICTURE three phone screens on a sand-and-teal board band: Today, a lesson with the coach, a game turned into a lesson
+   COLOUR app tokens: deep teal ground band, sand board, saffron accent, white panels
+   TYPE Noto Sans 800 display + Noto Sans / Devanagari text (the app's own fonts)
+   LAYOUT title across the top, phones in a full-width row; on a phone they scroll sideways */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#101818);--ink:light-dark(#1b2222,#eef2f1);--ink2:light-dark(#566262,#a9b6b5);
+--teal:light-dark(#1f5a5e,#16393b);--teal-ink:#f3e9d2;--brand:light-dark(#2f6f73,#5fb0b4);
+--sand:#f3e9d2;--sq-d:#4f7c82;--saff:#f2a33a;--panel:light-dark(#f6f3ec,#172222);--line:light-dark(#e3ddd0,#2a3838);
+--right:#2e9e5b;--wrong:#d64545;--xp:#7a5af8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Noto Sans","Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.2vw,36px);font-weight:800;margin-bottom:14px}
+h3{font-size:19px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+.muted{color:var(--ink2)}
+.small{font-size:14px}
+.hero{background:var(--teal);color:var(--teal-ink);padding-bottom:0}
+.hero p{color:color-mix(in srgb,var(--teal-ink) 85%,transparent);font-size:19px;max-width:60ch}
+.hero .hi{font-size:20px;font-weight:600;color:var(--saff);margin:0 0 6px}
+.toc{display:flex;gap:8px;flex-wrap:wrap;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:5}}
+.toc a{color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.toc a:hover,.toc a:focus-visible{border-color:var(--brand);outline:none}
+/* phones */
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.5vw,36px);margin-top:34px;align-items:stretch}
+.phones>figure{display:flex;flex-direction:column}.phones .phone{flex:1;width:100%}
+.hero .phone p{color:var(--ink);font-size:inherit;max-width:none}.hero .phone .ptitle{font-size:18px}.hero .phone p.muted{color:var(--ink2)}
+@media(max-width:820px){.phones{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}.phones>figure{flex:0 0 min(300px,82vw);scroll-snap-align:center}}
+figure{margin:0}
+.phone{background:var(--bg);color:var(--ink);border-radius:30px 30px 0 0;border:8px solid #0d1f20;border-bottom:0;padding:14px 14px 18px;box-shadow:0 -6px 30px rgba(0,0,0,.18);font-size:13px;line-height:1.45;max-width:340px;margin:0 auto;min-height:560px}
+.phone figcaption{display:none}
+.cap{color:var(--teal-ink);text-align:center;font-weight:600;font-size:14px;margin:0 0 10px}
+.status{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:10px}
+.ptitle{font-size:18px;font-weight:800;margin:2px 0 8px;line-height:1.2}
+.chip{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:12px;padding:3px 8px;border-radius:999px;background:var(--panel)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}
+.step{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border:0}
+.dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;background:var(--line);color:var(--ink)}
+.dot.done{background:var(--right);color:#fff}.dot.now{background:var(--saff);color:#1b2222}
+.btn{display:block;text-align:center;background:var(--brand);color:#fff;font-weight:700;border-radius:12px;padding:11px;margin-top:10px}
+:root[data-theme=dark] .btn{color:#0e1414}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{color:#0e1414}}
+.coach{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;background:color-mix(in srgb,var(--saff) 16%,var(--bg));border-radius:14px;padding:9px 10px;margin-top:8px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;font-family:"Noto Sans Devanagari"}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--saff);border-radius:4px}
+/* board */
+.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:8px;overflow:hidden;position:relative;margin:6px 0}
+.board b{display:grid;place-items:center;font:400 clamp(16px,4.6vw,24px)/1 "Noto Sans Symbols 2","Segoe UI Symbol",serif;position:relative}
+.phones .board b{font-size:clamp(15px,2.2vw,23px)}
+.board b.l{background:var(--sand)}.board b.d{background:var(--sq-d)}
+.board b.w{color:#fffdf7;text-shadow:0 0 1px #1b2222,0 0 1px #1b2222,0 1px 0 #1b2222}
+.board b.k{color:#1b2222}
+.board b.hl::after{content:"";position:absolute;inset:0;background:rgba(242,163,58,.5)}
+.board b.ok::after{content:"";position:absolute;inset:0;background:rgba(46,158,91,.6)}
+.board b.bad::after{content:"";position:absolute;inset:0;background:rgba(214,69,69,.6)}
+.board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* sections */
+.lead{font-size:19px;max-width:62ch}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,44px);align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:900px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.tile{border-top:3px solid var(--brand);padding-top:12px}
+.tile p{font-size:15.5px}
+.alt{background:var(--panel)}
+.loop{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:22px 0 8px;counter-reset:s}
+.loop div{position:relative;padding:14px 12px 12px;background:var(--bg);border:1px solid var(--line);border-left:0}
+.loop div:first-child{border-left:1px solid var(--line);border-radius:14px 0 0 14px}
+.loop div:last-child{border-radius:0 14px 14px 0;background:color-mix(in srgb,var(--saff) 18%,var(--bg))}
+.loop strong{display:block;font-size:15px}.loop span{font-size:13.5px;color:var(--ink2)}
+.loop em{font-style:normal;font-weight:800;color:var(--brand);font-size:13px}
+@media(max-width:820px){.loop{grid-template-columns:minmax(0,1fr)}.loop div,.loop div:first-child,.loop div:last-child{border:1px solid var(--line);border-top:0;border-radius:0}.loop div:first-child{border-top:1px solid var(--line);border-radius:14px 14px 0 0}.loop div:last-child{border-radius:0 0 14px 14px}}
+.back{font-size:14px;color:var(--ink2);margin:6px 0 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13.5px;color:var(--ink2);font-weight:600}
+td:first-child{font-weight:700;white-space:nowrap}
+.scroll{overflow-x:auto}
+.ranks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:14px 0}
+.ranks>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.ranks .g{font:400 34px/1 "Noto Sans Symbols 2",serif;color:var(--brand)}
+.ranks strong{display:block;font-size:14px}.ranks span{font-size:12.5px;color:var(--ink2)}
+@media(max-width:700px){.ranks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.map div{border-radius:12px;padding:10px;border:1px solid var(--line);font-size:13.5px;font-weight:600;background:var(--bg)}
+.map .m{background:color-mix(in srgb,var(--right) 22%,var(--bg));border-color:color-mix(in srgb,var(--right) 50%,var(--line))}
+.map .p{background:color-mix(in srgb,var(--saff) 22%,var(--bg));border-color:var(--saff)}
+.map i{display:block;font-style:normal;font-weight:400;color:var(--ink2);font-size:12px}
+.map .lk{opacity:.55}
+@media(max-width:520px){.map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.radar{width:100%;max-width:360px;aspect-ratio:1;display:block;margin:0 auto}
+.radar text{font-size:12px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.road div{border-left:4px solid var(--brand);padding:4px 0 4px 14px}
+.road div:first-child{border-color:var(--saff)}
+.road h3{font-size:17px}.road p{font-size:14.5px}
+@media(max-width:820px){.road{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.road{grid-template-columns:minmax(0,1fr)}}
+ol.q{padding-left:22px;max-width:75ch}ol.q li{margin-bottom:10px}
+footer{border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;white-space:normal}.stack td::before{content:attr(data-l)": ";font-weight:600;color:var(--ink2)}.stack td:first-child::before{content:none}}
+@media(prefers-reduced-motion:no-preference){.phones figure{animation:rise .6s ease-out both}.phones figure:nth-child(2){animation-delay:.08s}.phones figure:nth-child(3){animation-delay:.16s}@keyframes rise{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <p class="hi">शतरंज शाला · Shatranj Shala</p>
+  <h1>A chess coach that turns every game you play into your next lesson</h1>
+  <p style="margin-top:14px">The product design for a world-class chess learning platform, built first for people who already play online: it reads your Chess.com and Lichess games, explains <em>why</em> you lost in English or Hindi, and turns your repeated mistakes into short daily training, all the way to master level.</p>
+  <div class="phones">
+   <figure><p class="cap">Today: one 15-minute session</p><div class="phone" id="ph-today"></div></figure>
+   <figure><p class="cap">Lesson: the coach explains</p><div class="phone" id="ph-lesson"></div></figure>
+   <figure><p class="cap">Review: a lesson from your game</p><div class="phone" id="ph-review"></div></figure>
+  </div>
+ </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+ <a href="#principles">Principles</a><a href="#loop">Daily loop</a><a href="#engine">Learning engine</a><a href="#app">App map</a><a href="#signature">Signature features</a><a href="#progress">Progress</a><a href="#tech">Technology</a><a href="#roadmap">Roadmap</a><a href="#decisions">Decisions</a>
+</nav>
+
+<section class="band" id="principles"><div class="wrap">
+ <h2>Five principles decide every screen</h2>
+ <p class="lead muted">Most chess apps are either a game site with lessons bolted on, or a course that ends. Shatranj Shala is a coach: it watches how you play and decides what you practise next.</p>
+ <div class="grid3" style="margin-top:22px" id="principles-list"></div>
+</div></section>
+
+<section class="band alt" id="loop"><div class="wrap">
+ <h2>The daily loop takes 15 minutes and closes on itself</h2>
+ <p class="lead muted">Every session follows the same six steps. What you get wrong in step 5 is what you review in step 1 tomorrow, so the course adapts without the player managing anything.</p>
+ <div class="loop" id="loop-steps"></div>
+ <p class="back">↻ Mistakes from the review go into tomorrow's warm-up queue.</p>
+</div></section>
+
+<section class="band" id="engine"><div class="wrap">
+ <h2>The learning engine is a skill map, not a list of lessons</h2>
+ <div class="grid2">
+  <div>
+   <p>Chess skill is mostly pattern recognition plus a thinking habit. So the course is built from about <strong>350 small skills</strong> in 12 areas (piece moves, mates, tactics, endgames, openings, strategy, calculation, time use and so on). Each skill has prerequisites, lessons, a pool of puzzles and a mastery score.</p>
+   <h3>Four mechanisms do the teaching</h3>
+   <p><strong>Mastery, not completion.</strong> A skill counts as learned when you solve its patterns correctly on 3 separate days, not when you finish its lesson.</p>
+   <p><strong>Spaced review of patterns.</strong> Every pattern you meet returns after about 1, 3, 7, 21 and 60 days. Misses come back sooner.</p>
+   <p><strong>The right difficulty.</strong> Puzzles are picked so you solve about 3 in 4. Too easy bores you, and too hard teaches guessing.</p>
+   <p><strong>Mixed practice.</strong> Puzzles never say "this is a fork". Real games don't announce the tactic, so practice doesn't either once a skill is introduced.</p>
+  </div>
+  <div class="card" style="margin:0">
+   <div class="row"><h3 style="margin:0">Skill map · Tactics</h3><span class="chip">14 of 38 mastered</span></div>
+   <p class="small muted" style="margin:6px 0 10px">Green: mastered. Saffron: in progress. Faded: locked until its prerequisites are learned.</p>
+   <div class="map" id="skillmap"></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt" id="app"><div class="wrap">
+ <h2>Six places in the app, each with one job</h2>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Tab</th><th>Its one job</th><th>What is in it</th></tr></thead>
+  <tbody id="app-rows"></tbody>
+ </table></div>
+ <p class="small muted" style="margin-top:12px">On a phone, Today, Learn, Train and Play sit in the bottom bar; Review and Me are reached from the top bar.</p>
+</div></section>
+
+<section class="band" id="signature"><div class="wrap">
+ <h2>Nine features make it world-class</h2>
+ <p class="lead muted">Each one exists elsewhere in pieces. Together, joined to one skill map and one coach, in Indian languages, they do not.</p>
+ <div class="grid3" style="margin-top:22px" id="sig-list"></div>
+</div></section>
+
+<section class="band alt" id="progress"><div class="wrap">
+ <h2>Progress shows real skill; streaks only keep you coming back</h2>
+ <div class="grid2">
+  <div>
+   <p>XP and streaks bring people back, but they are not learning. The main progress view is a <strong>skill profile</strong>: six areas scored from your puzzles and games, plus an estimated rating that is compared with your Chess.com or Lichess rating when you connect one.</p>
+   <p>The ranks below take their names from the Hindi names of the pieces. Each is earned by mastering skills, never by time spent.</p>
+   <div class="ranks" id="ranks"></div>
+   <p class="small muted">Kept from the v1 plan: no hearts or lives, mistakes never block you; streak freezes; a daily goal you set. Leagues are optional.</p>
+  </div>
+  <div class="card" style="margin:0">
+   <div class="row"><h3 style="margin:0">Your skill profile</h3><span class="chip">Est. 1180 · +64 in 30 days</span></div>
+   <svg class="radar" id="radar" viewBox="0 0 360 360" role="img" aria-label="Skill profile radar chart. Example player: tactics 72, calculation 48, endgames 35, openings 60, strategy 44, time use 66, out of 100."></svg>
+   <p class="small muted">Example player. The weakest area, endgames, gets more space in Today's plan.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="tech"><div class="wrap">
+ <h2>The technology keeps the app light and the engine on a server</h2>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Part</th><th>Choice</th><th>Why</th></tr></thead>
+  <tbody id="tech-rows"></tbody>
+ </table></div>
+</div></section>
+
+<section class="band alt" id="roadmap"><div class="wrap">
+ <h2>Build it in four releases, each usable on its own</h2>
+ <div class="road" id="road"></div>
+</div></section>
+
+<section class="band" id="decisions"><div class="wrap">
+ <h2>Five decisions left before building past v1</h2>
+ <ol class="q" id="qs"></ol>
+</div></section>
+
+<footer class="band"><div class="wrap small muted">Shatranj Shala product design, draft 1. Ratings, scores and screen contents are examples. The v1 build brief (CLAUDE_CODE_BUILD_PROMPT.md) stays the plan for the first release; this document is the direction after it.</div></footer>
+
+<script>
+{
+const G={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+const F='abcdefgh';
+const xy=s=>[F.indexOf(s[0])+.5,8-(+s[1])+.5];
+function board(fen,{hl=[],ok=[],bad=[],arrows=[]}={}){
+ const rows=fen.split(' ')[0].split('/');let h='';
+ rows.forEach((r,ri)=>{let fi=0;for(const ch of r){if(/\d/.test(ch)){for(let i=0;i<+ch;i++)h+=sq(ri,fi++,'');}else h+=sq(ri,fi++,ch);}});
+ function sq(ri,fi,ch){const s=F[fi]+(8-ri);const c=[(ri+fi)%2?'d':'l'];if(ch)c.push(ch===ch.toUpperCase()?'w':'k');if(hl.includes(s))c.push('hl');if(ok.includes(s))c.push('ok');if(bad.includes(s))c.push('bad');return `<b class="${c.join(' ')}">${ch?G[ch].replace('♟','♟︎'):''}</b>`;}
+ const ar=arrows.map(([a,b,col])=>{const[x1,y1]=xy(a),[x2,y2]=xy(b);const L=Math.hypot(x2-x1,y2-y1),k=(L-.3)/L;return `<line x1="${x1}" y1="${y1}" x2="${x1+(x2-x1)*k}" y2="${y1+(y2-y1)*k}" stroke="${col}" stroke-width=".17" stroke-linecap="round" marker-end="url(#h${col.slice(1)})"/><defs><marker id="h${col.slice(1)}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10Z" fill="${col}"/></marker></defs>`;}).join('');
+ return `<div class="board" role="img" aria-label="Chess position">${h}${ar?`<svg viewBox="0 0 8 8" aria-hidden="true">${ar}</svg>`:''}</div>`;
+}
+const status='<div class="status"><span>9:41</span><span>Shatranj Shala</span><span>●●● 82%</span></div>';
+
+document.getElementById('ph-today').innerHTML=status+`
+<div class="row"><span class="chip" style="color:#f2711c">🔥 23 days</span><span class="chip" style="color:var(--xp)">⚡ 4,210 XP</span><span class="chip">Rank: Ghoda ♘</span></div>
+<p class="ptitle" style="margin-top:12px">Good morning, Aarav. Today's 15 minutes:</p>
+<div class="card">
+ <div class="step"><span class="dot done">✓</span><span><strong>Warm-up</strong><br><span class="muted">8 patterns due for review</span></span><span class="muted">3 min</span></div>
+ <div class="step"><span class="dot now">2</span><span><strong>New skill: the skewer</strong><br><span class="muted">Tactics · lesson 1 of 3</span></span><span class="muted">4 min</span></div>
+ <div class="step"><span class="dot">3</span><span><strong>Apply it</strong><br><span class="muted">6 mixed puzzles at 1150</span></span><span class="muted">4 min</span></div>
+ <div class="step"><span class="dot">4</span><span><strong>Training game</strong><br><span class="muted">vs Meera bot, 10+5</span></span><span class="muted">10 min</span></div>
+</div>
+<div class="row small"><span class="muted">Today's progress</span><span class="muted">1 of 4</span></div>
+<div class="bar"><i style="width:25%"></i></div>
+<div class="card"><strong>From yesterday's game</strong><p class="small muted" style="margin:2px 0 0">You missed a back-rank mate on move 24. It is in today's warm-up.</p></div>
+<span class="btn">Continue: the skewer</span>`;
+
+document.getElementById('ph-lesson').innerHTML=status+`
+<div class="row"><span class="muted">✕</span><div class="bar" style="flex:1;margin-left:10px"><i style="width:55%"></i></div></div>
+<p class="ptitle" style="margin-top:10px">Find the move that wins the queen.</p>
+${board('6k1/5ppp/8/8/1q6/8/5PPP/3R2K1 w - - 0 1',{hl:['d1'],ok:['d8'],arrows:[['d1','d8','#2e9e5b']]})}
+<p style="color:var(--right);font-weight:700;margin:6px 0 0">✓ Correct: Rd8+</p>
+<div class="coach"><span class="av">श</span><span><strong>Coach</strong><br>Rd8+ is check, and the king has no square. Black's only block is Qf8, then Rxf8+ wins the queen for your rook. Always look at checks first.</span></div>
+<div class="row small" style="margin-top:8px"><span class="chip">🔊 Listen in Hindi</span><span class="chip">Why not Qd2?</span></div>
+<span class="btn">Continue</span>`;
+
+document.getElementById('ph-review').innerHTML=status+`
+<p class="ptitle">Your game vs Riya_07 · Lost</p>
+<div class="row small"><span class="chip" style="color:var(--right)">Accuracy 81%</span><span class="chip" style="color:var(--wrong)">1 turning point</span></div>
+${board('r1b2rk1/pp3ppp/2n5/3q4/3P4/2N2N2/PP3PPP/R2Q1RK1 w - - 0 14',{bad:['h2'],arrows:[['c3','d5','#2e9e5b'],['h2','h3','#d64545']]})}
+<p class="small" style="margin:6px 0 0"><strong>Move 14.</strong> You played h3 (red). Black's queen was free: Nxd5 wins it (green).</p>
+<div class="coach"><span class="av">श</span><span><strong>What to learn</strong><br>This is your 3rd missed capture of a loose piece this week. I made you a 4-minute lesson from your own games.</span></div>
+<div class="card"><strong>Lesson from your games</strong><p class="small muted" style="margin:2px 0 0">Spot the undefended piece · 5 positions, 3 of them yours</p></div>
+<span class="btn">Start the lesson</span>`;
+
+const principles=[
+ ['Learn by doing','Every screen has a board you touch within 5 seconds. No videos, no walls of text.'],
+ ['Your games are the curriculum','The app reads your games, finds the patterns you keep missing and teaches exactly those.'],
+ ['Explain why, in your language','Every answer has a reason a beginner understands, in English or Hindi, with voice. More Indian languages later.'],
+ ['Short, daily and kind','15 minutes is a full session, before or between your online games. Mistakes never lock you out.'],
+ ['Measure real skill','Progress is mastery of skills and rating gained in real games, not minutes or XP.'],
+ ['Built for every phone','Works offline, on cheap Android phones and slow data. A lesson costs under 50 KB.']];
+document.getElementById('principles-list').innerHTML=principles.map(([t,d])=>`<div class="tile"><h3>${t}</h3><p>${d}</p></div>`).join('');
+
+const loop=[['Warm up','Patterns due for review','3 min'],['Learn','One new skill, 6–10 exercises','4 min'],['Apply','Mixed puzzles at your level','4 min'],['Play','A training game vs a human-like bot or a friend','10 min'],['Review','Coach marks the turning point of your game','2 min'],['Reflect','One line: what you will look for next time','30 s']];
+document.getElementById('loop-steps').innerHTML=loop.map(([a,b,c],i)=>`<div><em>${i+1} · ${c}</em><strong>${a}</strong><span>${b}</span></div>`).join('');
+
+const skills=[['Loose pieces','m','mastered'],['Forks','m','mastered'],['Pins','m','mastered'],['Skewers','p','lesson 1 of 3'],['Discovered attacks','p','62% mastery'],['Double check','p','40% mastery'],['Back-rank mates','m','mastered'],['Removing the defender',' lk','needs pins'],['Deflection',' lk','needs pins, forks'],['Decoy',' lk','needs deflection'],['Interference',' lk','needs deflection'],['Zwischenzug',' lk','needs calculation 2']];
+document.getElementById('skillmap').innerHTML=skills.map(([n,c,s])=>`<div class="${c.trim()}">${n}<i>${s}</i></div>`).join('');
+
+const app=[['Today','Tell you what to do now','The 15-minute plan, streak, daily goal, one insight from your last game'],
+['Learn','Teach new ideas','Skill map by area, lessons with the coach, unit tests and "test out"'],
+['Train','Make patterns automatic','Spaced review, puzzle rush, themed sets, board vision drills, endgame trainer, opening repertoire'],
+['Play','Use it in real games','Human-like bots for every level, friends, Think mode (hint-free blunder check), classroom matches'],
+['Review','Learn from your games','Imported or in-app games, turning points, "lessons from your games"'],
+['Me','Show real progress','Skill profile, estimated rating, ranks, history, language, connected Chess.com/Lichess accounts']];
+document.getElementById('app-rows').innerHTML=app.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+
+const sig=[
+ ['Games become lessons','Connect Chess.com or Lichess, or play here. Each game is analysed, its turning point is explained, and repeated mistakes become a short lesson built from your own positions.'],
+ ['A coach that explains','Plain-language explanations of any move, in English and Hindi, with voice. The words come from an AI model, but every claim is checked against the engine first, so it never invents a line.'],
+ ['Think mode','In training games you must tick three checks before each move: checks, captures, threats. It builds the habit that stops most beginner blunders, then fades out.'],
+ ['Human-like bots','Opponents that play like real people at each rating, including the mistakes they typically make, with Indian names and styles. Better practice than a weakened engine.'],
+ ['Board vision drills','Name the square, find the knight route, play a puzzle blindfold. Short drills that make calculation easier at every level.'],
+ ['Endgames against perfect play','Practise key endgames (king and pawn, rook endings) against a perfect-play database until you can win or hold them every time.'],
+ ['Opening repertoire','Pick a simple repertoire for your level. Lines are reviewed on the spaced schedule and checked against your real games.'],
+ ['Why your rating moves','A monthly report on your real games: where your points go (openings, missed tactics, endgames, time trouble), by game phase, with the fix for each.'],
+ ['Pre-game warm-up','Five minutes of puzzles and your opening lines before you play rated games elsewhere, so you start sharp.']];
+document.getElementById('sig-list').innerHTML=sig.map(([t,d])=>`<div class="tile"><h3>${t}</h3><p>${d}</p></div>`).join('');
+
+const ranks=[['♙','Pyada','new to chess'],['♘','Ghoda','about 400–800'],['♗','Oont','about 800–1200'],['♖','Haathi','about 1200–1600'],['♕','Wazir','about 1600–2000'],['♔','Raja','2000 and above']];
+document.getElementById('ranks').innerHTML=ranks.map(([g,n,r])=>`<div><div class="g">${g}</div><strong>${n}</strong><span>${r}</span></div>`).join('');
+
+const tech=[['App','Installable web app (PWA), React; Android app later from the same code','One code base, works on any phone, installs without the Play Store'],
+['Engine','Stockfish on a server, behind an API','Keeps the website\'s code private (licence rules in the v1 brief) and saves battery on cheap phones'],
+['Coach','AI model for language, fed only engine-verified facts','Natural explanations without invented chess lines'],
+['Puzzles and openings','Lichess open puzzle and game databases (CC0)','Millions of rated, themed positions to build skills and spaced review'],
+['Endgames','Lichess tablebase API (perfect play up to 7 pieces)','Exact answers for the endgame trainer'],
+['Accounts and sync','Hosted Postgres with auth (for example Supabase)','Progress across devices, classrooms, parent view'],
+['Offline','Lessons and saved puzzles cached on the phone','Works on trains, in villages and in flight mode']];
+document.getElementById('tech-rows').innerHTML=tech.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+
+const road=[['v1 · Foundations','Being built now','Levels 1–3, rating import, placement, lessons, puzzles, XP and streaks, English and Hindi, offline.'],
+['v2 · Your games','Next','Accounts and sync, connect Chess.com and Lichess, automatic game import and review, lessons from your games, why your rating moves.'],
+['v3 · The coach','After v2','Human-like bots, Think mode, full skill map to master level, spaced review of everything, voice coach, endgame trainer, skill profile.'],
+['v4 · Together','Later','Friends, clubs and tournaments, then children: classroom and academy mode and parent view. More Indian languages, Pro plan.']];
+document.getElementById('road').innerHTML=road.map(([t,w,d])=>`<div><h3>${t}</h3><p class="small muted" style="margin:0 0 4px">${w}</p><p>${d}</p></div>`).join('');
+
+const qs=['<strong>Decided: online players first.</strong> Teenagers and adults who already play on Chess.com or Lichess come first. Children, schools and parents move to v4. For v1 this means the lessons to write first are levels 2 and 3, and rating import with placement matters more than level 1 content.',
+'<strong>Server budget:</strong> game analysis and the voice coach need paid servers. How much per month can v2 spend before revenue?',
+'<strong>Business model:</strong> free with a Pro plan (unlimited reviews, coach voice, endgame trainer), school licences, or both?',
+'<strong>Languages after Hindi:</strong> which next, for example Marathi, Tamil, Bengali or Telugu? Each needs a chess-playing translator.',
+'<strong>Content experts:</strong> lessons above about 1500 need a titled or 2000+ rated reviewer. Do you have one in mind?',
+'<strong>Brand:</strong> keep the sand, teal and saffron look from v1, or commission a full identity and illustrated coach character?'];
+document.getElementById('qs').innerHTML=qs.map(q=>`<li>${q}</li>`).join('');
+
+const rs=document.getElementById('radar');
+const axes=[['Tactics',72],['Calculation',48],['Endgames',35],['Openings',60],['Strategy',44],['Time use',66]];
+const cx=180,cy=180,R=120,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/axes.length;return[cx+Math.cos(a)*R*v/100,cy+Math.sin(a)*R*v/100]};
+let s='';[25,50,75,100].forEach(v=>{s+=`<polygon points="${axes.map((_,i)=>pt(i,v).join(',')).join(' ')}" fill="none" stroke="var(--line)"/>`});
+axes.forEach((a,i)=>{const[x,y]=pt(i,100);s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`});
+s+=`<polygon points="${axes.map((a,i)=>pt(i,a[1]).join(',')).join(' ')}" fill="color-mix(in srgb,var(--saff) 35%,transparent)" stroke="var(--saff)" stroke-width="2.5"/>`;
+axes.forEach((a,i)=>{const[x,y]=pt(i,a[1]);s+=`<circle cx="${x}" cy="${y}" r="4" fill="var(--saff)"/>`;const[lx,ly]=pt(i,122);const anc=Math.abs(lx-cx)<5?'middle':lx>cx?'start':'end';s+=`<text x="${lx}" y="${ly+4}" text-anchor="${anc}">${a[0]} ${a[1]}</text>`});
+rs.innerHTML=s;
+}
+</script>
+</body>
+</html>

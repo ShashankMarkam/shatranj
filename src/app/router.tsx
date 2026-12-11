@@ -1,0 +1,56 @@
+import { createBrowserRouter } from 'react-router';
+import { AppShell, FullScreen, FullScreenWide } from './AppShell';
+import Welcome from '../screens/Welcome';
+import YourLevel from '../screens/YourLevel';
+import RatingImport from '../screens/RatingImport';
+import PlacementCheck from '../screens/PlacementCheck';
+import Today from '../screens/Today';
+import Learn from '../screens/Learn';
+import Train from '../screens/Train';
+import Play from '../screens/Play';
+import Me from '../screens/Me';
+import Lesson from '../screens/Lesson';
+import LessonComplete from '../screens/LessonComplete';
+import PuzzlePreview from '../screens/PuzzlePreview';
+import ThemeLevels from '../screens/ThemeLevels';
+import PuzzlePlay from '../screens/PuzzlePlay';
+import LevelPractice from '../screens/LevelPractice';
+import BotGame from '../screens/BotGame';
+import GameReview from '../screens/GameReview';
+import UnitTest from '../screens/UnitTest';
+
+export const router = createBrowserRouter([
+  {
+    Component: AppShell,
+    children: [
+      { index: true, Component: Today },
+      { path: 'learn', Component: Learn },
+      { path: 'train', Component: Train },
+      { path: 'play', Component: Play },
+      { path: 'me', Component: Me },
+    ],
+  },
+  {
+    Component: FullScreen,
+    children: [
+      { path: 'welcome', Component: Welcome },
+      { path: 'start', Component: YourLevel },
+      { path: 'start/import/:site', Component: RatingImport },
+      { path: 'start/check', Component: PlacementCheck },
+      { path: 'lesson/:lessonId', Component: Lesson },
+      { path: 'lesson/:lessonId/done', Component: LessonComplete },
+      { path: 'unit/:unitId/test', Component: UnitTest },
+      { path: 'train/puzzle', Component: PuzzlePreview },
+      { path: 'train/level/:level', Component: LevelPractice },
+      { path: 'train/:theme', Component: ThemeLevels },
+      { path: 'train/:theme/:level', Component: PuzzlePlay },
+    ],
+  },
+  {
+    Component: FullScreenWide,
+    children: [
+      { path: 'play/game', Component: BotGame },
+      { path: 'play/review', Component: GameReview },
+    ],
+  },
+]);

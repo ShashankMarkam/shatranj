@@ -1,0 +1,73 @@
+/* Hawa identity (docs/visual-identity-hawa.html): pale paper, ink, neel blue; pink, marigold
+   and sage only as washes inside drawings. */
+:root {
+  --sq-light: #F4EFE3;
+  --sq-dark: #AEC0DE;
+  --hl-selected: rgba(242, 176, 76, 0.55);
+  --hl-target: rgba(35, 36, 44, 0.22);
+  --hl-right: #3F8A63;
+  --hl-wrong: #C8442C;
+  --hl-last: rgba(242, 176, 76, 0.4);
+
+  --bg: #F8F6F1;
+  --surface: #FFFFFF;
+  --mist: #E4ECF4;
+  --text: #23242C;
+  --text-2: #5E626E;
+  --border: #DAD8D2;
+  --brand: #3E6FB5;
+  --brand-2: #F2B04C;
+  --pink: #EDA9B9;
+  --sage: #9DB596;
+  --xp: #D2631F;
+  --streak: #B8761A;
+  --on-brand: #FFFFFF;
+
+  --radius: 4px;
+  --space: 8px;
+  --font: "Hind", "Noto Sans", system-ui, sans-serif;
+  --font-display: "Tiro Devanagari Hindi", "Hind", Georgia, serif;
+  --font-label: "Poppins", "Hind", system-ui, sans-serif;
+  --step-0: 16px;
+  --step-1: 18px;
+  --step-2: 22px;
+  --step-3: 30px;
+}
+
+/* Dark palette: follows the device unless the user picked a theme (data-theme on <html>). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --sq-light: #E6E1D2;
+    --sq-dark: #6D86B4;
+    --bg: #172233;
+    --surface: #1E2D42;
+    --mist: #1E2D42;
+    --text: #EDEBE4;
+    --text-2: #A9B4C4;
+    --border: #2A3B52;
+    --brand: #8FB1E6;
+    --brand-2: #F2B04C;
+    --xp: #F59A5B;
+    --streak: #F2B04C;
+    --on-brand: #13202F;
+    --hl-right: #7FD1A4;
+    --hl-wrong: #F08A72;
+  }
+}
+:root[data-theme='dark'] {
+    --sq-light: #E6E1D2;
+    --sq-dark: #6D86B4;
+    --bg: #172233;
+    --surface: #1E2D42;
+    --mist: #1E2D42;
+    --text: #EDEBE4;
+    --text-2: #A9B4C4;
+    --border: #2A3B52;
+    --brand: #8FB1E6;
+    --brand-2: #F2B04C;
+    --xp: #F59A5B;
+    --streak: #F2B04C;
+    --on-brand: #13202F;
+    --hl-right: #7FD1A4;
+    --hl-wrong: #F08A72;
+}

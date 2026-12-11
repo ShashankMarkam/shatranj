@@ -1,0 +1,5 @@
+# Config for `wrangler pages dev` (npm run fn:dev). No account needed locally.
+# Set CONTACT_EMAIL in the Cloudflare dashboard when deploying, never here.
+name = "shatranj-shala"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-07"

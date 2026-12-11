@@ -1,0 +1,69 @@
+/** Hand-drawn Hawa icons: a fine ink line with one soft colour wash printed slightly off. */
+const PATHS = {
+  chai: { spot: '#F2B04C', d: ['M16 24h32l-4 30H20z'], line: ['M13 24h38', 'M24 7c-4 3 4 6 0 10M33 5c-4 3 4 7 0 11M42 7c-4 3 4 6 0 10'] },
+  diya: { spot: '#F2B04C', d: ['M6 38c1 10 10 16 26 16s25-6 26-16z', 'M32 8c8 8 9 16 0 25-9-9-8-17 0-25z'], line: ['M32 22c2 3 2 6 0 9'] },
+  patang: { spot: '#C7D8EC', d: ['M32 4l22 20-22 22L10 24z'], line: ['M32 4v42M10 24h44', 'M32 46c-7 3 7 6 0 10s7 5 0 8'] },
+  kitaab: { spot: '#EDA9B9', d: ['M6 14c10-4 20-3 26 4 6-7 16-8 26-4v36c-10-4-20-3-26 4-6-7-16-8-26-4z'], line: ['M32 18v36', 'M12 24c6-2 12-1 16 2M12 33c6-2 12-1 16 2M36 26c4-3 10-4 16-2M36 35c4-3 10-4 16-2'] },
+  stamp: { spot: '#EDA9B9', d: ['M9 9h46v46H9z'], line: ['M17 17h30v30H17z', 'M20 42l9-12 6 8 5-6 6 10', 'M12 9v-3M20 9v-3M28 9v-3M36 9v-3M44 9v-3M52 9v-3'] },
+  goti: { spot: '#E4793A', d: ['M32 6a26 26 0 1 0 .1 0z'], line: ['M32 17a15 15 0 1 0 .1 0z', 'M32 28a4 4 0 1 0 .1 0z'] },
+  kamal: { spot: '#EDA9B9', d: ['M32 8c8 8 9 24 0 38-9-14-8-30 0-38z', 'M30 48C18 46 8 38 6 26c11 0 21 6 24 22z', 'M34 48c12-2 22-10 24-22-11 0-21 6-24 22z'], line: ['M10 54h44'] },
+  ghoda: { spot: '#C7D8EC', d: ['M18 49C18 38 22 33 29 29C24 29 19 31 15 33C11 30 11 26 15 21C19 15 24 11 28 10L30 5L35 9C43 12 47 22 46 33C45 39 44 44 44 49z', 'M14 49h34v7H14z'], line: ['M38 12c4 4 6 12 4 20'] },
+  board: { spot: '#9DB596', d: ['M7 9h50v50H7z'], line: ['M7 25h50M7 42h50M23 9v50M40 9v50'] },
+  lock: { spot: '#C7D8EC', d: ['M14 30h36v26H14z'], line: ['M22 30V20a10 10 0 0 1 20 0v10', 'M32 40v8'] },
+  kalash: { spot: '#EDA9B9', d: ['M20 24c-6 6-9 14-5 22 3 7 10 12 17 12s14-5 17-12c4-8 1-16-5-22z'], line: ['M21 24h22', 'M22 14c-6-3-11-1-13 4M42 14c6-3 11-1 13 4', 'M32 5a8 9 0 1 0 .1 0z'] },
+  chand: { spot: '#C7D8EC', d: ['M40 8a24 24 0 1 0 16 34A20 20 0 0 1 40 8z'], line: ['M50 12v7M46.5 15.5h7', 'M20 12v5M17.5 14.5h5'] },
+  surya: { spot: '#F2B04C', d: ['M32 20a12 12 0 1 0 .1 0z'], line: ['M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M12 52l6-6M46 18l6-6'] },
+  tick: { spot: '#9DB596', d: ['M8 34l14 14L56 14'], line: [] },
+  fork: { spot: '#C7D8EC', d: ['M16 8h32v14c0 6-6 10-16 10s-16-4-16-10z'], line: ['M16 8v14c0 6 6 10 16 10s16-4 16-10V8', 'M32 8v24', 'M32 32v24', 'M26 56h12'] },
+  pin: { spot: '#EDA9B9', d: ['M22 8h20l-4 16 8 8H18l8-8z'], line: ['M22 8h20l-4 16 8 8H18l8-8z', 'M32 32v24'] },
+  skewer: { spot: '#F2B04C', d: ['M18 24a8 8 0 1 0 .1 0z', 'M38 24a8 8 0 1 0 .1 0z'], line: ['M4 32h52', 'M50 25l7 7-7 7'] },
+  eye: { spot: '#C7D8EC', d: ['M4 32c10-14 20-20 28-20s18 6 28 20c-10 14-20 20-28 20S14 46 4 32z'], line: ['M32 24a8 8 0 1 0 .1 0z', 'M32 30a2 2 0 1 0 .1 0z'] },
+  crown: { spot: '#F2B04C', d: ['M8 48l-2-30 14 12 12-18 12 18 14-12-2 30z'], line: ['M8 54h48', 'M32 12a2 2 0 1 0 .1 0z'] },
+  shield: { spot: '#9DB596', d: ['M32 6l22 8v16c0 14-10 24-22 28C20 54 10 44 10 30V14z'], line: ['M32 16v34', 'M18 28h28'] },
+  hourglass: { spot: '#EDA9B9', d: ['M16 8h32v8c0 8-8 12-8 16s8 8 8 16v8H16v-8c0-8 8-12 8-16s-8-8-8-16z'], line: ['M12 8h40', 'M12 56h40'] },
+  blast: { spot: '#E4793A', d: ['M32 4l6 16 16-6-8 16 14 8-16 4 4 16-16-8-12 12-2-16-16-4 14-10-8-16 16 6z'], line: ['M32 24v16', 'M24 32h16'] },
+  magnet: { spot: '#EDA9B9', d: ['M12 10h14v24a6 6 0 0 0 12 0V10h14v24a20 20 0 0 1-40 0z'], line: ['M12 18h14', 'M38 18h14', 'M12 10h14v24a6 6 0 0 0 12 0V10h14'] },
+  clear: { spot: '#C7D8EC', d: ['M8 22h40v20H8z'], line: ['M8 32h38', 'M40 24l10 8-10 8', 'M54 16v32'] },
+  link: { spot: '#9DB596', d: ['M6 22h24v20H6z', 'M34 22h24v20H34z'], line: ['M6 22h24v20H6z', 'M34 22h24v20H34z', 'M22 32h20'] },
+  clock: { spot: '#F2B04C', d: ['M32 6a26 26 0 1 0 .1 0z'], line: ['M32 6a26 26 0 1 0 .1 0z', 'M32 16v16l10 6'] },
+  cage: { spot: '#C7D8EC', d: ['M12 10h40v44H12z'], line: ['M12 10h40v44H12z', 'M22 10v44', 'M32 10v44', 'M42 10v44'] },
+  pawn: { spot: '#EDA9B9', d: ['M32 8a9 9 0 1 0 .1 0z', 'M22 56c0-14 4-18 10-22 6 4 10 8 10 22z'], line: ['M32 8a9 9 0 1 0 .1 0z', 'M22 56c0-14 4-18 10-22 6 4 10 8 10 22', 'M16 56h32'] },
+  rook: { spot: '#C7D8EC', d: ['M14 12h8v8h6v-8h8v8h6v-8h8v16H14z', 'M18 28h28l2 26H16z'], line: ['M14 12h8v8h6v-8h8v8h6v-8h8v16H14z', 'M18 28l-2 26h32l-2-26', 'M12 56h40'] },
+  bishop: { spot: '#9DB596', d: ['M32 8a5 5 0 1 0 .1 0z', 'M32 16c12 6 14 18 8 28H24c-6-10-4-22 8-28z'], line: ['M32 8a5 5 0 1 0 .1 0z', 'M32 16c12 6 14 18 8 28H24c-6-10-4-22 8-28', 'M32 24v10', 'M27 29h10', 'M18 56h28', 'M22 44h20v12H22z'] },
+  up: { spot: '#9DB596', d: ['M32 6l20 24H38v26H26V30H12z'], line: ['M32 6l20 24H38v26H26V30H12z'] },
+  talwar: { spot: '#EDA9B9', d: ['M32 4l8 30H24z'], line: ['M32 4l8 30H24z', 'M16 38h32', 'M32 38v16', 'M26 58h12'] },
+} as const;
+
+export type IconName = keyof typeof PATHS;
+
+/** Mount once near the app root: defines the hand-drawn wobble filter the icons use. */
+export function SketchDefs() {
+  return (
+    <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="sketch" x="-8%" y="-8%" width="116%" height="116%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+    </svg>
+  );
+}
+
+/** `draw` makes the ink lines draw themselves in once, like a pen, then the colour wash fades up. */
+export function Icon({ name, size = 24, width = 3, draw = false }: { name: IconName; size?: number; width?: number; draw?: boolean }) {
+  const p = PATHS[name];
+  const ink = [...p.d, ...p.line];
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false" className={`hicon${draw ? ' draw' : ''}`}>
+      <g filter="url(#sketch)">
+        <g className="wash" fill={p.spot} fillOpacity={0.9} stroke="none" transform="translate(3 3)">
+          {p.d.map((d, i) => <path key={`${i}-${d}`} d={d} />)}
+        </g>
+        <g className="ink" fill="none" stroke="var(--text)" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round">
+          {ink.map((d, i) => <path key={`${i}-${d}`} d={d} pathLength={1} style={{ ['--i' as string]: i }} />)}
+        </g>
+      </g>
+    </svg>
+  );
+}

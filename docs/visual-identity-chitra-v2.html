@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shatranj Shala identity: Chitra, take two</title>
+<meta name="claude:search" content="Chitra take two: visual identity for Shatranj Shala, a chess learning app in English and Hindi. Hand-drawn doodle icon set, Indian postage-stamp rewards and postmark streaks, street-poster Devanagari lettering, border and pattern library (toran, jaali, bandhani, marigold garland, butta), print texture, palette and colourways, fonts, original piece set, four phone screens, rules and a decision.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;600;700&family=Kalam:wght@400;700&family=Rozha+One&family=Teko:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a print-shop owner showing a proof sheet: warm, specific, a little proud
+   IDEA an Indian street poster and postage stamp that teaches chess: loud headers, calm lessons
+   PICTURE hand-drawn doodle icons (ink line + one spot colour printed slightly off), perforated stamps, postmarks, border strips
+   COLOUR paper #F6E9D3, ink #1A1535, indigo #2B3A8F, vermilion #D2321E, marigold #F5A91A, rani pink #E0457B, peacock #0E7C7B
+   TYPE Rozha One display, Teko caps labels, Kalam handwriting, Hind body (all with Devanagari)
+   LAYOUT poster hero, what I took (6), identity (logo, colour, type, texture), patterns, icons and pieces, four screens, rules, decision */
+:root{color-scheme:light;--paper:#F6E9D3;--paper2:#EBD7B2;--ink:#1A1535;--indigo:#2B3A8F;--verm:#D2321E;--gold:#F5A91A;--pink:#E0457B;--teal:#0E7C7B;--green:#1F7A52;--sqL:#F6EBD6;--sqD:#6F7CC4;
+--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .2 0 0 0 .75 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+--dots:radial-gradient(circle,rgba(26,21,53,.5) 1.2px,transparent 1.6px) 0 0/7px 7px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 "Hind",system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;background:var(--grain);opacity:.1;pointer-events:none;z-index:80}
+.band{padding-block:clamp(28px,4.5vw,64px);padding-inline:max(5vw,16px)}.wrap{max-width:1220px;margin:0 auto}
+h1,h2,h3{margin:0;text-wrap:balance;font-family:"Rozha One","Hind",serif;font-weight:400;line-height:1.1}
+h2{font-size:clamp(30px,3.8vw,46px);margin-bottom:12px}h3{font-size:22px;margin-bottom:4px}
+p{margin:0 0 12px;max-width:68ch}.muted{opacity:.75}
+.lab{font:600 14px/1 "Teko","Hind",sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.hand{font-family:"Kalam","Hind",cursive}
+.sign{font-family:"Rozha One","Hind",serif;color:var(--gold);text-shadow:1px 1px 0 var(--ink),2px 2px 0 var(--ink),3px 3px 0 var(--ink),4px 4px 0 var(--verm),5px 5px 0 var(--verm),6px 6px 0 var(--verm),7px 7px 0 var(--verm)}
+.toc{display:flex;gap:8px;flex-wrap:wrap;padding:10px max(5vw,16px);background:var(--paper);border-bottom:2px solid var(--ink)}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:90}}
+.toc a{font:600 16px/1 "Teko","Hind",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);text-decoration:none;padding:9px 14px 7px;border:2px solid var(--ink);border-radius:999px;white-space:nowrap}
+.toc a:hover,.toc a:focus-visible{background:var(--ink);color:var(--paper);outline:none}
+.poster{background:var(--verm);position:relative;border:3px solid var(--ink);padding:clamp(22px,4vw,46px);overflow:hidden}
+.poster::before{content:"";position:absolute;inset:10px;border:9px dotted var(--gold);pointer-events:none}
+.poster::after{content:"";position:absolute;inset:0;background:var(--dots);opacity:.18;pointer-events:none}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:24px;align-items:center;position:relative;z-index:1;padding:14px}
+@media(max-width:820px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.poster h1{font-size:clamp(50px,9vw,112px);line-height:1;margin:6px 0 4px}
+.poster .en{font:600 clamp(20px,3vw,32px)/1 "Teko",sans-serif;letter-spacing:.34em;text-transform:uppercase;color:var(--paper);margin:0 0 14px}
+.poster .tag{color:var(--paper);font-size:19px;max-width:44ch}.poster .tag b{color:var(--gold)}
+.art{position:relative;display:grid;place-items:center;min-height:300px}
+.art .bigic{position:relative;z-index:2}
+.burst{position:absolute;inset:0;margin:auto;width:min(100%,380px);aspect-ratio:1;z-index:1}
+.pm{position:absolute;right:-6px;bottom:-4px;transform:rotate(-14deg);z-index:3}
+.stampbox{position:absolute;left:-4px;top:0;transform:rotate(-6deg);z-index:3;width:110px}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+@media(max-width:900px){.notes{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.notes{grid-template-columns:minmax(0,1fr)}}
+.note{border:2px solid var(--ink);padding:16px 18px;background:#FBF3E4;box-shadow:5px 5px 0 var(--ink)}
+.note .n{font:600 40px/1 "Teko",sans-serif;color:var(--verm);display:block}.note p{font-size:15.5px;margin:0}.note b{font-family:"Rozha One","Hind",serif;font-weight:400;font-size:19px;display:block;margin-bottom:4px}
+.dark{background:var(--indigo);color:var(--paper);position:relative}
+.dark::before{content:"";position:absolute;inset:0;background:var(--dots);opacity:.2;pointer-events:none}
+.dark>.wrap{position:relative}.dark h2,.dark h3{color:var(--paper)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:#FBF3E4;color:var(--ink);border:3px solid var(--ink);padding:20px 22px;box-shadow:6px 6px 0 var(--ink)}.card h3{color:var(--ink)}
+.card.in{background:var(--ink);color:var(--paper);border-color:var(--paper);box-shadow:6px 6px 0 var(--verm)}.card.in h3{color:var(--paper)}
+.lbox{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.wm b{display:block;font:400 40px/1 "Rozha One","Hind",serif}.wm span{font:600 16px/1 "Teko",sans-serif;letter-spacing:.3em;text-transform:uppercase;opacity:.85;display:block;margin-top:6px}
+.icons{display:flex;gap:10px;align-items:flex-end;margin-left:auto}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin:18px 0}
+.sw div{padding:46px 10px 10px;font:600 14px/1.25 "Teko",sans-serif;letter-spacing:.06em;text-transform:uppercase;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}.sw em{display:block;font:400 13px "Hind",sans-serif;text-transform:none;letter-spacing:0;opacity:.85}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.way{border:2px solid var(--ink);padding:10px 12px;font:600 16px/1.2 "Teko",sans-serif;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:12px;background:var(--paper)}.way i{display:flex}.way i b{width:22px;height:22px;border:2px solid var(--ink);border-radius:50%}
+.type .big{font:400 44px/1.1 "Rozha One","Hind",serif;margin:0}.type .hi{font:400 34px/1.25 "Rozha One","Hind",serif;margin:0 0 10px;color:var(--gold)}
+.type .row{display:grid;grid-template-columns:90px 1fr;gap:6px 14px;align-items:baseline;margin-top:10px;border-top:2px solid var(--paper);padding-top:10px}
+.type .row .lab{opacity:.7}
+.demo{height:128px;position:relative;overflow:hidden;border:2px solid var(--ink);background:var(--paper)}
+.demo.misreg span{position:absolute;inset:0;display:grid;place-items:center;font:400 54px "Rozha One","Hind",serif}
+.demo.misreg .a{color:var(--pink);transform:translate(4px,3px);mix-blend-mode:multiply}.demo.misreg .b{color:var(--teal);mix-blend-mode:multiply}
+.demo.half::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,var(--indigo) 2.6px,transparent 3px) 0 0/9px 9px;-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000)}
+.demo.grain{background:var(--verm)}.demo.grain::before{content:"";position:absolute;inset:0;background:var(--grain);opacity:.8;mix-blend-mode:multiply}
+.cap{font-size:14px;margin:6px 0 0}
+.strips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(max-width:800px){.strips{grid-template-columns:minmax(0,1fr)}}
+.strip{border:2px solid var(--ink);background:#FBF3E4;padding:10px 12px 8px;box-shadow:4px 4px 0 var(--ink);color:var(--ink)}.strip svg{display:block;width:100%;height:auto}.strip .lab{margin-top:6px;display:flex;justify-content:space-between}
+.icgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}@media(max-width:800px){.icgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.icc{text-align:center;color:var(--ink);background:#FBF3E4;border:2px solid var(--ink);padding:10px 4px 8px}.icc svg{width:72px;height:72px;display:block;margin:0 auto 4px}.icc .lab{font-size:14px}.icc small{display:block;font-size:12px;opacity:.7;line-height:1.2;margin-top:2px}
+.ic .sp{fill:var(--spot);stroke:none;transform:translate(3px,3px)}.ic .ik{fill:none;stroke:var(--ink);stroke-width:var(--sw,3.2);stroke-linecap:round;stroke-linejoin:round}
+.pieces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:6px}@media(max-width:600px){.pieces{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pc{text-align:center;font:600 15px "Teko",sans-serif;letter-spacing:.08em;text-transform:uppercase}.pc svg{width:100%;max-width:84px;height:auto;display:block;margin:0 auto 2px;filter:url(#rough)}
+.w{color:#FBF3E4;stroke:#1A1535;--orn:#D2321E}.k{color:#1A1535;stroke:#F6E9D3;--orn:#F5A91A}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(262px,1fr));gap:24px;margin-top:24px}
+.phone{--bg:#F6E9D3;--sf:#FBF3E4;--tx:#1A1535;--tx2:#5A5378;--ln:#D8C4A0;--cta:#2B3A8F;--ctx:#F6E9D3;--pr:#F5A91A;--ok:#1F7A52;
+ background:var(--bg);color:var(--tx);border:7px solid #0a0a0a;border-radius:32px;padding:11px 11px 9px;max-width:318px;width:100%;margin:0 auto;position:relative;overflow:hidden;font-size:13px;line-height:1.4;box-shadow:0 16px 44px rgba(26,21,53,.4)}
+.phone.night{--bg:#171248;--sf:#201A66;--tx:#F6E9D3;--tx2:#B7B0E0;--ln:#3A3396;--cta:#F5A91A;--ctx:#1A1535;--ok:#5FD6A0}
+.phone::after{content:"";position:absolute;inset:0;background:var(--grain);opacity:.13;pointer-events:none;mix-blend-mode:multiply}.phone.night .ic .ik{stroke:#F6E9D3}
+.phone.night::after{mix-blend-mode:screen;opacity:.1}
+.status{display:flex;justify-content:space-between;font:600 13px "Teko",sans-serif;letter-spacing:.08em;color:var(--tx2);margin-bottom:6px}
+.big1{font:400 44px/1.12 "Rozha One","Hind",serif;margin:8px 0 10px}
+.card2{background:var(--sf);border:2px solid var(--tx);padding:8px 9px;margin-bottom:8px}
+.pmrow{display:flex;justify-content:space-between;margin:6px 0 2px}.pmrow div{text-align:center;font:600 11px "Teko",sans-serif;letter-spacing:.1em;color:var(--tx2)}
+.plan{display:grid;grid-template-columns:28px 28px 1fr auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1.5px solid var(--ln)}
+.plan .no{font:600 22px/1 "Teko",sans-serif;color:var(--verm)}.plan .t{font:600 12px "Teko",sans-serif;letter-spacing:.08em;color:var(--tx2)}.plan strong{font-weight:700;font-size:13px}
+.cbtn{display:block;text-align:center;font:600 18px/1 "Teko",sans-serif;letter-spacing:.14em;text-transform:uppercase;background:var(--cta);color:var(--ctx);padding:12px 10px 10px;margin-top:9px;border:2px solid var(--tx);box-shadow:4px 4px 0 var(--verm)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);margin-top:10px;border-top:2px solid var(--tx);padding-top:6px;font:600 12px "Teko",sans-serif;letter-spacing:.1em;text-transform:uppercase;text-align:center;color:var(--tx2)}.tabs div{display:grid;justify-items:center}.tabs .on{color:var(--tx)}.tabs .on::after{content:"";width:18px;height:3px;background:var(--verm);margin-top:2px}
+.prog{display:flex;align-items:center;gap:8px;margin-bottom:6px;font:600 14px "Teko",sans-serif;color:var(--tx2)}.prog div{flex:1;height:10px;border:2px solid var(--tx)}.prog i{display:block;height:100%;width:58%;background:var(--pr)}
+.prompt{font:400 20px/1.15 "Rozha One","Hind",serif;margin:0 0 7px}
+.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:3px solid var(--tx);overflow:hidden;position:relative}
+.board b{display:grid;place-items:center;position:relative}.board b.l{background:var(--sqL)}.board b.d{background:var(--sqD)}
+.board b svg{width:90%;height:90%;stroke-width:1.2;stroke-linejoin:round;filter:url(#rough)}
+.board b.hl::after{content:"";position:absolute;inset:0;background:rgba(245,169,26,.6)}.board b.ok::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--green);background:rgba(31,122,82,.3)}
+.board>svg.arr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fb{margin:7px 0 0;font:600 17px "Teko",sans-serif;letter-spacing:.08em;color:var(--ok);text-transform:uppercase}
+.coach{display:grid;grid-template-columns:38px 1fr;gap:8px;background:var(--sf);border:2px solid var(--tx);padding:8px 9px;margin-top:6px}
+.coach .hand{font-size:15px;line-height:1.3}
+.avc{width:38px;height:38px;border-radius:50%;background:var(--gold);border:2px solid var(--tx);display:grid;place-items:center}
+.hint{display:inline-flex;align-items:center;gap:4px;font:600 14px "Teko",sans-serif;letter-spacing:.08em;text-transform:uppercase;border:2px solid var(--tx);padding:2px 8px 0;margin-top:5px}
+.center{text-align:center}.center h3{font-size:22px;margin:8px 0 0}.center p{font-size:13px;color:var(--tx2);margin:2px auto 4px}
+.xp{display:inline-flex;align-items:center;gap:6px;font:600 22px "Teko",sans-serif;letter-spacing:.06em;color:var(--gold)}
+.albgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}@media(max-width:800px){.rules{grid-template-columns:minmax(0,1fr)}}
+.rules ul{margin:0;padding-left:1.1em}.rules li{margin:6px 0}
+.pick{background:var(--ink);color:var(--paper);padding:clamp(22px,3.5vw,42px);box-shadow:8px 8px 0 var(--verm);border:3px solid var(--ink)}.pick h2{color:var(--gold)}.pick h3{color:var(--paper)}
+.pickgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:16px}@media(max-width:800px){.pickgrid{grid-template-columns:minmax(0,1fr)}}
+.pickgrid div{border-top:3px solid var(--gold);padding-top:8px}.pickgrid p{font-size:15.5px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<filter id="rough" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="rough2" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
+<pattern id="dotp" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="#1A1535"/></pattern>
+<symbol id="pp" viewBox="0 0 45 45"><circle cx="22.5" cy="12.5" r="5.8" fill="currentColor"/><path d="M16.5 35c0-8 2.2-11.5 6-14 3.8 2.5 6 6 6 14z" fill="currentColor"/><rect x="15.5" y="20.5" width="14" height="3.4" rx="1.7" fill="currentColor"/><circle cx="22.5" cy="29.5" r="1.7" style="fill:var(--orn);stroke:none"/><path d="M9 41h27v-2.8c0-2.2-1.8-3.2-4-3.2H13c-2.2 0-4 1-4 3.2z" fill="currentColor"/></symbol>
+<symbol id="pr" viewBox="0 0 45 45"><path d="M11 18V10h4.5v3.5H19V10h7v3.5h3.5V10H34v8z" fill="currentColor"/><path d="M13.5 35l1.5-17h15l1.5 17z" fill="currentColor"/><path d="M15 25h15" style="stroke:var(--orn);stroke-width:2.4"/><path d="M9 41h27v-2.8c0-2.2-1.8-3.2-4-3.2H13c-2.2 0-4 1-4 3.2z" fill="currentColor"/></symbol>
+<symbol id="pb" viewBox="0 0 45 45"><path d="M22.5 4.5c5.2 5 8.2 9.2 8.2 14.2 0 3-1.8 5.3-3.6 6.8H17.9c-1.8-1.5-3.6-3.8-3.6-6.8 0-5 3-9.2 8.2-14.2z" fill="currentColor"/><circle cx="22.5" cy="4.2" r="2" fill="currentColor"/><path d="M26 11.5c1.8 2.5 2.4 4.5 2 6.8" style="stroke:var(--orn);stroke-width:1.8;fill:none"/><path d="M17 25.5h11l2 9.5H15z" fill="currentColor"/><path d="M9 41h27v-2.8c0-2.2-1.8-3.2-4-3.2H13c-2.2 0-4 1-4 3.2z" fill="currentColor"/></symbol>
+<symbol id="pn" viewBox="0 0 45 45"><path d="M14 35C14 28 16.5 24.5 21 21.5C18 21.5 15 23 12.5 24.5C10 22.5 10 19.5 12.5 16.5C15.5 12.5 18.5 9.5 21.5 8.5L22.5 5L26 8C31 10 34 17 33 25C32.5 29 32 32 32 35Z" fill="currentColor"/><circle cx="22" cy="14.5" r="1.5" style="fill:var(--orn);stroke:none"/><path d="M27 10c3 3 4 8 3 14" style="stroke:var(--orn);stroke-width:1.8;fill:none"/><path d="M9 41h27v-2.8c0-2.2-1.8-3.2-4-3.2H13c-2.2 0-4 1-4 3.2z" fill="currentColor"/></symbol>
+<symbol id="pq" viewBox="0 0 45 45"><path d="M11 15l4.5 9 3.5-12 3.5 12 3.5-12 3.5 12 4.5-9-2.5 20h-22z" fill="currentColor"/><circle cx="11" cy="13.5" r="2.2" fill="currentColor"/><circle cx="18.5" cy="10.5" r="2.2" fill="currentColor"/><circle cx="22.5" cy="8.5" r="2.2" fill="currentColor"/><circle cx="26.5" cy="10.5" r="2.2" fill="currentColor"/><circle cx="34" cy="13.5" r="2.2" fill="currentColor"/><path d="M14 29h17" style="stroke:var(--orn);stroke-width:2.4"/><path d="M9 41h27v-2.8c0-2.2-1.8-3.2-4-3.2H13c-2.2 0-4 1-4 3.2z" fill="currentColor"/></symbol>
+<symbol id="pk" viewBox="0 0 45 45"><path d="M21.5 3.5h2v3h3v2h-3v3h-2v-3h-3v-2h3z" fill="currentColor"/><path d="M15.5 21c0-5 2.8-8.5 7-8.5s7 3.5 7 8.5z" fill="currentColor"/><path d="M14.5 35l2-14h12l2 14z" fill="currentColor"/><circle cx="22.5" cy="17" r="1.8" style="fill:var(--orn);stroke:none"/><path d="M16.5 28h12" style="stroke:var(--orn);stroke-width:2.4"/><path d="M9 41h27v-2.8c0-2.2-1.8-3.2-4-3.2H13c-2.2 0-4 1-4 3.2z" fill="currentColor"/></symbol>
+<symbol id="i-chai" viewBox="0 0 64 64"><path d="M16 24h32l-4 30H20z"/><path d="M13 24h38" fill="none"/><path d="M24 7c-4 3 4 6 0 10M33 5c-4 3 4 7 0 11M42 7c-4 3 4 6 0 10" fill="none"/></symbol>
+<symbol id="i-diya" viewBox="0 0 64 64"><path d="M6 38c1 10 10 16 26 16s25-6 26-16z"/><path d="M32 8c8 8 9 16 0 25-9-9-8-17 0-25z"/><path d="M32 22c2 3 2 6 0 9" fill="none"/></symbol>
+<symbol id="i-patang" viewBox="0 0 64 64"><path d="M32 4l22 20-22 22L10 24z"/><path d="M32 4v42M10 24h44" fill="none"/><path d="M32 46c-7 3 7 6 0 10s7 5 0 8" fill="none"/><path d="M26 54l-4 3 4 3M38 58l4 3-4 3" fill="none"/></symbol>
+<symbol id="i-kitaab" viewBox="0 0 64 64"><path d="M6 14c10-4 20-3 26 4 6-7 16-8 26-4v36c-10-4-20-3-26 4-6-7-16-8-26-4z"/><path d="M32 18v36" fill="none"/><path d="M12 24c6-2 12-1 16 2M12 33c6-2 12-1 16 2M36 26c4-3 10-4 16-2M36 35c4-3 10-4 16-2" fill="none"/></symbol>
+<symbol id="i-board" viewBox="0 0 64 64"><path d="M7 9h50v50H7z"/><path d="M7 25h50M7 42h50M23 9v50M40 9v50" fill="none"/><path d="M26 28h11v11H26z" fill="none"/></symbol>
+<symbol id="i-stamp" viewBox="0 0 64 64"><path d="M9 9h46v46H9z"/><path d="M17 17h30v30H17z" fill="none"/><path d="M20 42l9-12 6 8 5-6 6 10" fill="none"/><path d="M12 9v-3M20 9v-3M28 9v-3M36 9v-3M44 9v-3M52 9v-3" fill="none"/></symbol>
+<symbol id="i-goti" viewBox="0 0 64 64"><path d="M32 6a26 26 0 1 0 .1 0z"/><path d="M32 17a15 15 0 1 0 .1 0z" fill="none"/><path d="M32 28a4 4 0 1 0 .1 0z" fill="none"/></symbol>
+<symbol id="i-match" viewBox="0 0 64 64"><path d="M6 30h52v24H6z"/><path d="M6 44h52" fill="none"/><path d="M14 35h14v5H14z" fill="none"/><path d="M40 24l12-16" fill="none"/><path d="M52 4a4.5 4.5 0 1 0 .1 0z"/><path d="M58 2l3-2M60 9l4-1" fill="none"/></symbol>
+<symbol id="i-kalash" viewBox="0 0 64 64"><path d="M20 24c-6 6-9 14-5 22 3 7 10 12 17 12s14-5 17-12c4-8 1-16-5-22z"/><path d="M21 24h22" fill="none"/><path d="M32 4a9 10 0 1 0 .1 0z"/><path d="M22 14c-6-3-11-1-13 4M42 14c6-3 11-1 13 4" fill="none"/></symbol>
+<symbol id="i-kamal" viewBox="0 0 64 64"><path d="M32 8c8 8 9 24 0 38-9-14-8-30 0-38z"/><path d="M30 48C18 46 8 38 6 26c11 0 21 6 24 22z"/><path d="M34 48c12-2 22-10 24-22-11 0-21 6-24 22z"/><path d="M10 54h44" fill="none"/></symbol>
+<symbol id="i-ghoda" viewBox="0 0 64 64"><g transform="translate(-1 3) scale(1.4)"><path d="M14 35C14 28 16.5 24.5 21 21.5C18 21.5 15 23 12.5 24.5C10 22.5 10 19.5 12.5 16.5C15.5 12.5 18.5 9.5 21.5 8.5L22.5 5L26 8C31 10 34 17 33 25C32.5 29 32 32 32 35Z"/><path d="M10 35h25v5H10z"/><path d="M27 10c3 3 4 8 3 14" fill="none"/></g></symbol>
+<symbol id="i-aam" viewBox="0 0 64 64"><path d="M32 12c14-2 24 8 22 22-2 14-14 22-26 18C16 48 8 34 14 22c4-6 10-9 18-10z"/><path d="M34 12c2-6 8-8 14-6-2 6-8 8-14 6z"/><path d="M20 28c2-4 5-6 8-6" fill="none"/></symbol>
+</defs></svg>
+
+<header class="band"><div class="wrap"><div class="poster">
+ <div class="pgrid">
+  <div>
+   <span class="lab" style="color:var(--paper)">Chitra · take two · for Shatranj Shala</span>
+   <h1 class="sign">शतरंज शाला</h1>
+   <p class="en">Shatranj Shala</p>
+   <p class="tag">A chess school printed like an Indian poster and a postage stamp. <b>Loud on the headers, calm on the board.</b> Hand-drawn icons, perforated rewards, postmarks for streaks.</p>
+  </div>
+  <div class="art" id="art"></div>
+ </div>
+</div></div></header>
+
+<nav class="toc" aria-label="Sections"><a href="#took">What I took</a><a href="#id">Identity</a><a href="#patterns">Patterns</a><a href="#icons">Icons</a><a href="#screens">Screens</a><a href="#rules">Rules</a><a href="#pick">Decide</a></nav>
+
+<section class="band" id="took"><div class="wrap">
+ <h2>What your second board says</h2>
+ <p class="muted">Seven images, four ideas, and one correction: last time I was too clean.</p>
+ <div class="notes">
+  <div class="note"><span class="n">01</span><b>Huge, quiet type</b><p>Giant serif words, thin rules, tiny tracked caps, numbered lists. One enormous word per screen, so every header has a poster moment.</p></div>
+  <div class="note"><span class="n">02</span><b>Doodles, printed off-register</b><p>Thick wobbly ink line with one flat spot colour slipped slightly out of place. The whole icon set is drawn this way.</p></div>
+  <div class="note"><span class="n">03</span><b>The postage stamp</b><p>Perforated edges, a bar with भारत and INDIA, engraved dots, ornate frames, postmarks. Rewards become stamps, streaks become postmarks, and Me becomes a stamp album.</p></div>
+  <div class="note"><span class="n">04</span><b>Street poster Devanagari</b><p>Chunky hand-painted letters with a stacked colour shadow, dotted bulb borders, starbursts, round badges. That becomes the display lettering and the border kit.</p></div>
+  <div class="note"><span class="n">05</span><b>A hotter palette</b><p>Vermilion, marigold, rani pink and peacock teal on indigo and cream. Rule: ink, paper and two spot colours per screen, and each area gets its own colourway, like a stamp series.</p></div>
+  <div class="note"><span class="n">06</span><b>What I am leaving out</b><p>Real people and trademarked mascots (the stamp portraits, the poster girl), photographs, and the dense layering of the street posters on lesson screens. Headers and rewards get the noise; the board stays calm.</p></div>
+ </div>
+</div></section>
+
+<section class="band dark" id="id"><div class="wrap">
+ <h2>The identity</h2>
+ <div class="two">
+  <div class="card"><h3>Logo</h3><div class="lbox" id="lb1"></div></div>
+  <div class="card in"><h3>Logo, night</h3><div class="lbox" id="lb2"></div></div>
+ </div>
+ <div class="sw" id="sw"></div>
+ <div class="card" style="margin-bottom:18px"><h3>One colourway per area</h3><p style="margin-top:0">Each part of the app prints in its own two spot colours, like a stamp series. Ink and paper never change.</p><div class="ways" id="ways"></div></div>
+ <div class="two">
+  <div class="card in type"><h3>Fonts, all with Devanagari</h3>
+   <p class="big">Find the winning move</p><p class="hi">जीतने वाली चाल ढूँढें</p>
+   <div class="row"><span class="lab">Display</span><span style="font:400 22px 'Rozha One','Hind',serif">Rozha One: titles, big words</span></div>
+   <div class="row"><span class="lab">Labels</span><span class="lab" style="font-size:19px;opacity:1">Teko: tracked caps, numbers, captions</span></div>
+   <div class="row"><span class="lab">Hand</span><span class="hand" style="font-size:20px;font-weight:700">Kalam: the coach's handwriting</span></div>
+   <div class="row"><span class="lab">Body</span><span>Hind: lesson text and small print</span></div></div>
+  <div class="card"><h3>Print texture</h3>
+   <div class="two" style="gap:10px"><div><div class="demo misreg"><span class="a">शाला</span><span class="b">शाला</span></div><p class="cap">Off-register: second ink slips 4 px</p></div>
+   <div><div class="demo half"></div><p class="cap">Halftone dots fade into paper</p></div></div>
+   <div class="demo grain" style="margin-top:6px"></div><p class="cap">Grain over flat colour; never over the board squares</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="patterns"><div class="wrap">
+ <h2>Borders and patterns</h2>
+ <p class="muted">Eight strips for frames, section dividers and stamp borders, drawn from scratch from common Indian craft shapes: the toran, the jaali screen, bandhani dots, the marigold garland, the paisley butta.</p>
+ <div class="strips" id="strips"></div>
+</div></section>
+
+<section class="band dark" id="icons"><div class="wrap">
+ <h2>Hand-drawn icons</h2>
+ <p>Everyday Indian objects stand in for app ideas. Each is ink line plus one spot colour, printed a little off, with the wobble coming from a filter so it stays crisp at any size.</p>
+ <div class="icgrid" id="icgrid"></div>
+ <h3 style="margin-top:28px">The pieces get the same treatment</h3>
+ <p>Same original set as before, now with a hand wobble. The ornament bands carry the accent.</p>
+ <div class="two"><div class="card"><div class="pieces" id="sheetW"></div></div><div class="card" style="background:#6F7CC4"><div class="pieces" id="sheetK"></div></div></div>
+</div></section>
+
+<section class="band" id="screens"><div class="wrap">
+ <h2>Four screens</h2>
+ <p class="muted">Today, a lesson, a reward and the stamp album. The lesson uses the same position and words as before.</p>
+ <div class="phones" id="phones"></div>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap">
+ <h2>Keeping it usable</h2>
+ <p class="muted">This is the most decorated direction yet. These rules keep chess readable.</p>
+ <div class="rules">
+  <div class="card"><h3>Noise goes here</h3><ul><li>Big headers and screen titles</li><li>Rewards: stamps, postmarks, bursts</li><li>Empty states, onboarding, section dividers</li><li>Frames around cards, never inside them</li></ul></div>
+  <div class="card"><h3>Quiet goes here</h3><ul><li>The board: flat squares, no pattern, no grain</li><li>Lesson prompts and explanations: plain paper</li><li>Buttons: one solid colour, hard shadow, no texture</li><li>Anything under 16 px: Hind, never Rozha</li></ul></div>
+  <div class="card"><h3>Colour limits</h3><ul><li>Ink + paper + two spot colours per screen</li><li>Green means correct, vermilion means mistake, always</li><li>Rani pink and peacock teal only as spot colours, never on the board</li><li>I will check the contrast of each pair before building</li></ul></div>
+  <div class="card"><h3>Still to check</h3><ul><li>Cost of the wobble filter on cheap Android phones (fallback: pre-drawn versions)</li><li>Hindi text in Teko and Rozha at small sizes</li><li>Whether a stamp album is too playful for adult players: it can sit behind Me</li><li>A real illustrator pass on pieces and icons</li></ul></div>
+ </div>
+</div></section>
+
+<section class="band" id="pick"><div class="wrap"><div class="pick">
+ <h2>Is this the one?</h2>
+ <p>It now carries your references on its sleeve: the postal system for rewards, the street poster for headers, doodles for icons and a hotter palette. The risk is the same as before: more personality means more to tire of, so the rules above hold the line.</p>
+ <div class="pickgrid">
+  <div><h3>Yes, build it</h3><p>I apply Chitra to the app: tokens, fonts, pieces, icons and the stamp and postmark components.</p></div>
+  <div><h3>Dial it back</h3><p>Name what is too loud: the colours, the shadows, the stamps. I will turn only that down.</p></div>
+  <div><h3>Push it further</h3><p>Pick the part you love most (postmarks, doodles, poster lettering) and I will take it further.</p></div>
+ </div>
+</div></div></section>
+
+<script>
+{
+const INK='#1A1535',PAPER='#F6E9D3',V='#D2321E',G='#F5A91A',P='#E0457B',T='#0E7C7B',I='#2B3A8F',GR='#1F7A52';
+const ic=(id,spot,size,sw)=>`<svg class="ic" width="${size}" height="${size}" viewBox="0 0 64 64" style="--spot:${spot};${sw?`--sw:${sw}`:''}" aria-hidden="true"><g filter="url(#rough)"><use href="#${id}" class="sp"/><use href="#${id}" class="ik"/></g></svg>`;
+let uid=0;
+function postmark(size,top,mid,rot,col){const id='pmp'+(uid++);
+ return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="transform:rotate(${rot}deg);color:${col}" role="img" aria-label="Postmark ${mid.replace('|',' ')}"><g filter="url(#rough)" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="46" stroke-width="2.5"/><circle cx="50" cy="50" r="30" stroke-width="1.5"/><path id="${id}" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0" stroke="none"/></g>${top?`<text fill="currentColor" font-family="Teko" font-weight="600" font-size="11.5"><textPath href="#${id}" textLength="232" lengthAdjust="spacing">${top}</textPath></text>`:''}<text x="50" y="47" text-anchor="middle" fill="currentColor" font-family="Teko" font-weight="600" font-size="17">${mid.split('|')[0]}</text><text x="50" y="62" text-anchor="middle" fill="currentColor" font-family="Teko" font-weight="600" font-size="13" letter-spacing="1">${mid.split('|')[1]||''}</text></svg>`}
+function stamp(o){const W=o.w,H=o.h,r=o.r,st=o.step,bg=o.bg;let c='';
+ for(let x=st/2;x<W;x+=st){c+=`<circle cx="${x}" cy="0" r="${r}"/><circle cx="${x}" cy="${H}" r="${r}"/>`}
+ for(let y=st/2;y<H;y+=st){c+=`<circle cx="0" cy="${y}" r="${r}"/><circle cx="${W}" cy="${y}" r="${r}"/>`}
+ const m=o.m,bar=o.bar,ah=H-m*2-bar;
+ return `<svg viewBox="${-r-2} ${-r-2} ${W+2*r+4} ${H+2*r+4}" style="width:100%;max-width:${o.max};display:block;margin:0 auto" role="img" aria-label="${o.label}"><rect width="${W}" height="${H}" fill="${o.c1}"/><g fill="${bg}">${c}</g>
+ <rect x="${m}" y="${m}" width="${W-2*m}" height="${H-2*m}" fill="none" stroke="${o.c2}" stroke-width="2"/>
+ <rect x="${m+6}" y="${m+6}" width="${W-2*m-12}" height="${ah-6}" fill="${o.win}"/><rect x="${m+6}" y="${m+6}" width="${W-2*m-12}" height="${ah-6}" fill="url(#dotp)" opacity=".5"/>
+ <g transform="translate(${W/2-o.is/2} ${m+6+(ah-6)/2-o.is/2})">${o.art}</g>
+ <rect x="${m+6}" y="${H-m-bar+2}" width="${W-2*m-12}" height="${bar-8}" fill="${o.c2}"/>
+ <text x="${W/2}" y="${H-m-bar/2+6}" text-anchor="middle" font-family="Rozha One" font-size="${o.fs}" fill="${o.tc}">${o.cap}</text>
+ <text x="${m+12}" y="${m+24}" font-family="Teko" font-weight="600" font-size="15" letter-spacing="1" fill="${o.tc2}">${o.val||''}</text></svg>`}
+const pieceArt=(id,col,orn,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 45 45" style="color:${col};--orn:${orn};stroke:${INK};stroke-width:1.2;stroke-linejoin:round;filter:url(#rough)"><use href="#${id}"/></svg>`;
+const logoMark=(s,dark)=>{const plate=dark?PAPER:INK,pet=dark?INK:PAPER,line=dark?PAPER:INK;
+ const sq=Array.from({length:8},(_,i)=>`<rect x="${i*6}" y="51" width="6" height="5" fill="${i%2?V:G}"/>`).join('');
+ const pets=[-72,-36,36,72,0].map(a=>`<ellipse cx="24" cy="30" rx="4.8" ry="10.5" transform="rotate(${a} 24 41)" fill="${pet}" stroke="${plate}" stroke-width="1"/>`).join('');
+ return `<svg width="${s}" height="${s*1.17}" viewBox="-3 -3 54 62" role="img" aria-label="Shatranj Shala logo: a lotus in an arch on chessboard squares"><g filter="url(#rough)"><path d="M3 59V25C3 12 13.5 3 27 3s24 9 24 22v34z" fill="${P}"/><path d="M0 56V22C0 9 10.5 0 24 0s24 9 24 22v34z" fill="${plate}" stroke="${line}" stroke-width="1.2"/><circle cx="24" cy="9.5" r="3.2" fill="${G}"/>${pets}${sq}</g></svg>`};
+const icon=(s,dark)=>`<svg width="${s}" height="${s}" viewBox="0 0 48 48" style="display:block"><rect width="48" height="48" fill="${dark?PAPER:V}"/><g transform="translate(9 6) scale(.62)" filter="url(#rough)">${[-72,-36,36,72,0].map(a=>`<ellipse cx="24" cy="30" rx="4.8" ry="10.5" transform="rotate(${a} 24 41)" fill="${dark?INK:PAPER}" stroke="${INK}" stroke-width="1.4"/>`).join('')}<circle cx="24" cy="9" r="3.2" fill="${G}" stroke="${INK}"/></g></svg>`;
+const lb=(dark)=>logoMark(78,dark)+`<div class="wm"><b style="color:${dark?G:V};text-shadow:2px 2px 0 ${dark?'#000':INK}">शतरंज शाला</b><span>Shatranj Shala</span></div><div class="icons">${[64,44,30].map(s=>icon(s,dark)).join('')}</div>`;
+document.getElementById('lb1').innerHTML=lb(false);document.getElementById('lb2').innerHTML=lb(true);
+const sw=[[PAPER,'Paper',INK],[INK,'Ink',PAPER],[I,'Indigo',PAPER],[V,'Vermilion',PAPER],[G,'Marigold',INK],[P,'Rani pink',PAPER],[T,'Peacock',PAPER],[GR,'Correct',PAPER]];
+document.getElementById('sw').innerHTML=sw.map(([h,n,t])=>`<div style="background:${h};color:${t}">${n}<em>${h}</em></div>`).join('');
+const ways=[['Today',V,G],['Learn',I,G],['Train',T,P],['Play',INK,V],['Rewards',P,G],['Me',G,I]];
+document.getElementById('ways').innerHTML=ways.map(([n,a,b])=>`<div class="way"><i><b style="background:${a};margin-right:-6px"></b><b style="background:${b}"></b></i>${n}</div>`).join('');
+document.getElementById('art').innerHTML=`<svg class="burst" viewBox="-50 -50 100 100" aria-hidden="true"><g filter="url(#rough2)"><path d="${Array.from({length:24},(_,i)=>{const a=i*Math.PI/12,r=i%2?34:48;return (i?'L':'M')+(Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r).toFixed(1)}).join('')}Z" fill="${G}" stroke="${INK}" stroke-width="1.2"/><circle r="30" fill="${T}" stroke="${INK}" stroke-width="1.2"/></g></svg>
+ <div class="bigic">${ic('i-ghoda',P,230,2.6)}</div>
+ <div class="pm">${postmark(116,'SHATRANJ SHALA · डाक · ','11 DEC|2026',0,INK)}</div>
+ <div class="stampbox">${stamp({w:110,h:134,r:4,step:11,m:9,bar:26,bg:V,c1:PAPER,c2:INK,win:G,is:60,art:ic('i-kamal',PAPER,60,3),cap:'चाल',fs:15,tc:PAPER,val:'15 XP',tc2:INK,max:'110px',label:'Sample stamp'})}</div>`;
+const strip=(k)=>{let s='';
+ if(k==='toran'){for(let i=0;i<12;i++){const x=i*30,c=[V,G,T][i%3];s+=`<path d="M${x+2} 6l13 26 13-26z" fill="${c}" stroke="${INK}" stroke-width="1.6"/><circle cx="${x+15}" cy="12" r="2.2" fill="${PAPER}"/>`}s=`<path d="M0 5h360" stroke="${INK}" stroke-width="3"/>`+s}
+ if(k==='jaali'){for(let i=0;i<12;i++){const x=i*30;s+=`<path d="M${x} 20l15-15 15 15-15 15z" fill="none" stroke="${INK}" stroke-width="2"/><circle cx="${x+15}" cy="20" r="3.4" fill="${i%2?V:I}"/>`}s+=`<path d="M0 4h360M0 36h360" stroke="${INK}" stroke-width="2"/>`}
+ if(k==='bandhani'){for(let i=0;i<15;i++){const x=i*24+12,c=i%2?V:I;s+=[[0,-8],[0,8],[-8,0],[8,0]].map(([a,b])=>`<circle cx="${x+a}" cy="${20+b}" r="3" fill="${c}"/>`).join('')+`<circle cx="${x}" cy="20" r="3.4" fill="${G}" stroke="${INK}" stroke-width="1"/>`}}
+ if(k==='marigold'){for(let i=0;i<12;i++){const x=i*30+15;s+=`<circle cx="${x}" cy="20" r="13" fill="${G}" stroke="${INK}" stroke-width="1.8"/><circle cx="${x}" cy="20" r="6.5" fill="${V}" stroke="${INK}" stroke-width="1.4"/>`+Array.from({length:8},(_,j)=>{const a=j*Math.PI/4;return `<circle cx="${x+Math.cos(a)*10}" cy="${20+Math.sin(a)*10}" r="1.4" fill="${INK}"/>`}).join('')}s=`<path d="M0 20h360" stroke="${INK}" stroke-width="2.5"/>`+s}
+ if(k==='kolam'){for(let i=0;i<12;i++){const x=i*30+15;s+=`<path d="M${x} 3c11 9 11 25 0 34-11-9-11-25 0-34z" fill="none" stroke="${i%2?P:T}" stroke-width="2.4"/><circle cx="${x}" cy="20" r="2.6" fill="${INK}"/><circle cx="${x+15}" cy="20" r="2" fill="${INK}"/>`}}
+ if(k==='butta'){for(let i=0;i<12;i++){const x=i*30+15,c=i%2?T:P;s+=`<g transform="translate(${x} 20) rotate(${i%2?12:-12})"><path d="M0-17c10 6 12 18 0 30-12-12-10-24 0-30z" fill="${c}" stroke="${INK}" stroke-width="1.6"/><circle cx="0" cy="-3" r="3" fill="${PAPER}"/><path d="M0 4c2 3 2 5 0 7" stroke="${INK}" fill="none" stroke-width="1.4"/></g>`}}
+ if(k==='saw'){const pts=[];for(let i=0;i<=24;i++)pts.push(`${i*15},${i%2?33:7}`);s=`<polygon points="0,40 ${pts.join(' ')} 360,40" fill="${V}" stroke="${INK}" stroke-width="2"/><polygon points="0,40 ${pts.join(' ')} 360,40" fill="url(#dotp)" opacity=".35"/><path d="M0 38h360" stroke="${INK}" stroke-width="3"/>`}
+ if(k==='bulb'){s=`<rect x="0" y="6" width="360" height="28" fill="${T}" stroke="${INK}" stroke-width="2"/>`+Array.from({length:22},(_,i)=>`<circle cx="${i*16.4+8}" cy="20" r="4.6" fill="${i%2?G:PAPER}" stroke="${INK}" stroke-width="1.2"/>`).join('')}
+ return `<svg viewBox="-4 -2 368 44" role="img" aria-label="${k} border pattern"><g filter="url(#rough)">${s}</g></svg>`};
+const sl=[['toran','Toran','pennants on a string'],['jaali','Jaali','carved lattice'],['bandhani','Bandhani','tie-dye dots'],['marigold','Marigold','garland'],['kolam','Kolam','petal loops'],['butta','Butta','block-print paisley'],['saw','Patti','zigzag edge'],['bulb','Bulb','truck-art lights']];
+document.getElementById('strips').innerHTML=sl.map(([k,n,d])=>`<div class="strip">${strip(k)}<div class="lab"><span>${n}</span><span style="opacity:.6">${d}</span></div></div>`).join('');
+const igs=[['i-chai',G,'Chai','Today'],['i-kitaab',I,'Kitaab','Learn'],['i-patang',P,'Patang','Train'],['i-board',T,'Bisaat','Play'],['i-stamp',V,'Ticket','Me'],['i-diya',G,'Diya','Streak'],['i-goti',V,'Goti','XP'],['i-match',G,'Maachis','Hint'],['i-kalash',P,'Kalash','Reward'],['i-kamal',P,'Kamal','Skill mastered'],['i-ghoda',T,'Ghoda','Knight / rank'],['i-aam',G,'Aam','Daily treat']];
+document.getElementById('icgrid').innerHTML=igs.map(([id,c,n,u])=>`<div class="icc">${ic(id,c,72)}<div class="lab">${n}</div><small>${u}</small></div>`).join('');
+const names=[['pk','Raja'],['pq','Wazir'],['pr','Haathi'],['pb','Oont'],['pn','Ghoda'],['pp','Pyada']];
+const sheet=(cls)=>names.map(([id,h])=>`<div class="pc"><svg class="${cls}" viewBox="0 0 45 45" style="stroke-width:1.3;stroke-linejoin:round" role="img" aria-label="${h}"><use href="#${id}"/></svg>${h}</div>`).join('');
+document.getElementById('sheetW').innerHTML=sheet('w');document.getElementById('sheetK').innerHTML=sheet('k');
+const F='abcdefgh',sym={k:'pk',q:'pq',r:'pr',b:'pb',n:'pn',p:'pp'},xy=s=>[F.indexOf(s[0])+.5,8-(+s[1])+.5];
+function board(fen,o){let h='';
+ fen.split(' ')[0].split('/').forEach((r,ri)=>{let fi=0;const sq=ch=>{const s=F[fi]+(8-ri),c=[(ri+fi)%2?'d':'l'];if(o.hl.includes(s))c.push('hl');if(o.ok.includes(s))c.push('ok');fi++;
+  const p=ch?`<svg class="${ch===ch.toUpperCase()?'w':'k'}" viewBox="0 0 45 45"><use href="#${sym[ch.toLowerCase()]}"/></svg>`:'';return `<b class="${c.join(' ')}">${p}</b>`};
+  for(const ch of r){if(/\d/.test(ch))for(let i=0;i<+ch;i++)h+=sq('');else h+=sq(ch)}});
+ const[x1,y1]=xy(o.arrow[0]),[x2,y2]=xy(o.arrow[1]),L=Math.hypot(x2-x1,y2-y1),k=(L-.3)/L;
+ const a=`<svg class="arr" viewBox="0 0 8 8" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10Z" fill="${V}"/></marker></defs><line x1="${x1}" y1="${y1}" x2="${x1+(x2-x1)*k}" y2="${y1+(y2-y1)*k}" stroke="${V}" stroke-width=".2" stroke-linecap="round" marker-end="url(#ah)"/></svg>`;
+ return `<div class="board" role="img" aria-label="Chess position: White to move can capture the black queen on d5 with the knight on c3">${h}${a}</div>`}
+const fen='r1b2rk1/pp3ppp/2n5/3q4/3P4/2N2N2/PP3PPP/R2Q1RK1 w - - 0 14';
+const tabs=(on)=>`<div class="tabs">${[['i-chai',G,'Today'],['i-kitaab',I,'Learn'],['i-patang',P,'Train'],['i-board',T,'Play'],['i-stamp',V,'Me']].map(([id,c,n])=>`<div class="${n===on?'on':''}">${ic(id,c,24,6)}${n}</div>`).join('')}</div>`;
+const status=`<div class="status"><span>9:41</span><span>SHATRANJ SHALA</span><span>82%</span></div>`;
+const days=['M','T','W','T','F','S','S'],done=[1,1,1,1,1,0,0];
+const sh1=`text-shadow:1px 1px 0 ${INK},2px 2px 0 ${INK},3px 3px 0 ${V},4px 4px 0 ${V}`;
+const today=`<div class="phone" role="group" aria-label="Today screen">${status}
+ <span class="lab" style="color:var(--tx2)">Namaste, Aarav</span>
+ <div class="big1 sign" style="${sh1}">आज की<br>चाल</div>
+ <div class="card2"><div style="display:flex;align-items:center;gap:8px">${ic('i-diya',G,34,5)}<div><strong>23 days in a row</strong><div class="hand" style="font-size:13px;line-height:1.2">Postcard for this week</div></div></div>
+ <div class="pmrow">${days.map((d,i)=>`<div>${done[i]?postmark(30,'',String(7+i),(i*37)%30-15,i===4?V:I):`<svg width="30" height="30" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="${INK}" stroke-opacity=".35" stroke-width="4" stroke-dasharray="6 6"/></svg>`}${d}</div>`).join('')}</div></div>
+ ${[['01','i-chai',G,'Warm-up','8 patterns due','3 MIN'],['02','i-kitaab',I,'New skill: the skewer','Tactics, lesson 1','4 MIN'],['03','i-patang',P,'Apply it','6 puzzles near 1150','5 MIN'],['04','i-board',T,'Training game','vs Meera bot, 10+5','10 MIN']].map(([n,i,c,t,s,m])=>`<div class="plan"><span class="no">${n}</span>${ic(i,c,28,5)}<span><strong>${t}</strong><br><span style="color:var(--tx2);font-size:12px">${s}</span></span><span class="t">${m}</span></div>`).join('')}
+ <span class="cbtn">Continue: the skewer</span>${tabs('Today')}</div>`;
+const lesson=`<div class="phone" role="group" aria-label="Lesson screen">${status}
+ <div class="prog"><span>✕</span><div><i></i></div><span>7/12</span></div>
+ <p class="prompt">Black's queen is loose. Win it.</p>
+ ${board(fen,{hl:['c3'],ok:['d5'],arrow:['c3','d5']})}
+ <p class="fb">✓ Correct: Nxd5</p>
+ <div class="coach"><span class="avc">${ic('i-kamal',PAPER,30,5)}</span><span><span class="hand"><b>Guru-ji says:</b> nothing defends the queen, and your knight attacks it. Before every move, ask: what is loose?</span><br><span class="hint">${ic('i-match',G,18,7)} Why not Qd2?</span></span></div>
+ <span class="cbtn">Continue</span>${tabs('Learn')}</div>`;
+const reward=`<div class="phone night" role="group" aria-label="Reward screen">${status}
+ <div class="center"><span class="lab" style="color:var(--gold)">New stamp earned</span>
+ <div style="margin:8px 0">${stamp({w:190,h:236,r:5,step:13,m:12,bar:36,bg:'#171248',c1:I,c2:INK,win:G,is:104,art:pieceArt('pn',PAPER,V,104),cap:'घोड़ा · GHODA',fs:16,tc:G,val:'4',tc2:INK,max:'210px',label:'Ghoda rank stamp'})}</div>
+ <h3 class="sign" style="font-size:26px;text-shadow:1px 1px 0 ${INK},2px 2px 0 ${INK},3px 3px 0 ${V}">घोड़ा बने!</h3>
+ <p>Forks and pins mastered. 12 skills to Oont.</p>
+ <div style="display:flex;justify-content:center;gap:14px;margin:6px 0"><span class="xp">${ic('i-goti',G,26,6)} +15 XP</span><span class="xp" style="color:var(--paper)">${ic('i-diya',G,26,6)} 24 days</span></div></div>
+ <span class="cbtn">Keep going</span>${tabs('Me')}</div>`;
+const mini=(c1,c2,win,id,orn,cap,val,earned)=>earned?stamp({w:100,h:124,r:3.5,step:10,m:8,bar:22,bg:PAPER,c1,c2,win,is:46,art:pieceArt(id,PAPER,orn,46),cap,fs:11,tc:PAPER,val,tc2:INK,max:'100%',label:cap+' stamp'}):
+ `<svg viewBox="-6 -6 112 136" style="width:100%;display:block" role="img" aria-label="${cap} stamp, not yet earned"><rect width="100" height="124" fill="none" stroke="${INK}" stroke-opacity=".45" stroke-width="2.5" stroke-dasharray="3 5"/><text x="50" y="70" text-anchor="middle" font-family="Rozha One" font-size="34" fill="${INK}" fill-opacity=".3">?</text><text x="50" y="108" text-anchor="middle" font-family="Teko" font-weight="600" font-size="14" letter-spacing="1.5" fill="${INK}" fill-opacity=".55">${cap}</text></svg>`;
+const album=`<div class="phone" role="group" aria-label="Stamp album screen">${status}
+ <span class="lab" style="color:var(--tx2)">Me · Stamp album</span>
+ <div class="big1 sign" style="font-size:38px;${sh1}">टिकट<br>संग्रह</div>
+ <div class="card2" style="display:flex;gap:8px;align-items:center">${ic('i-ghoda',T,40,5)}<div style="flex:1"><strong>Rank: Ghoda</strong><div class="prog" style="margin:3px 0 0"><div><i style="width:46%"></i></div><span>46%</span></div></div></div>
+ <div class="albgrid">${[mini(GR,INK,G,'pp',V,'PYADA','1',true),mini(I,INK,G,'pn',V,'GHODA','4',true),mini(V,INK,PAPER,'pr',V,'HAATHI','',false),mini(T,INK,P,'pb',V,'OONT','',false),mini(P,INK,G,'pq',V,'WAZIR','',false),mini(INK,PAPER,G,'pk',V,'RAJA','',false)].join('')}</div>
+ <div class="card2"><span class="lab">Postmarks this month</span><div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:5px">${Array.from({length:30},(_,i)=>i<22?`<span style="width:17px;height:17px;border:2px solid ${i%7===4?V:I};border-radius:50%;display:inline-block"></span>`:`<span style="width:17px;height:17px;border:2px dashed ${INK};opacity:.3;border-radius:50%;display:inline-block"></span>`).join('')}</div></div>
+ ${tabs('Me')}</div>`;
+document.getElementById('phones').innerHTML=today+lesson+reward+album;
+}
+</script>
+</body>
+</html>

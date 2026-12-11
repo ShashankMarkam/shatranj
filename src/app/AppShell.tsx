@@ -1,0 +1,128 @@
+import { NavLink, Outlet } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../progress/db';
+import { localDate } from '../progress/dates';
+import { Icon, type IconName } from './Icon';
+
+function GoalRing({ done, goal }: { done: number; goal: number }) {
+  const r = 14;
+  const c = 2 * Math.PI * r;
+  const frac = goal > 0 ? Math.min(done / goal, 1) : 0;
+  return (
+    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+      <circle cx="18" cy="18" r={r} fill="none" stroke="var(--border)" strokeWidth="3" />
+      <circle
+        cx="18" cy="18" r={r} fill="none" stroke="var(--brand)" strokeWidth="3"
+        strokeDasharray={c} strokeDashoffset={c * (1 - frac)}
+        strokeLinecap="round" transform="rotate(-90 18 18)"
+      />
+    </svg>
+  );
+}
+
+function TopBar() {
+  const { t } = useTranslation();
+  const stats = useLiveQuery(async () => {
+    const [streak, settings, daily] = await Promise.all([
+      db.streak.get('main'),
+      db.settings.get('main'),
+      db.daily.toArray(),
+    ]);
+    const today = localDate();
+    return {
+      streak: streak?.current ?? 0,
+      xp: daily.reduce((sum, d) => sum + d.xp, 0),
+      done: daily.find((d) => d.date === today)?.lessons ?? 0,
+      goal: settings?.dailyGoal ?? 1,
+    };
+  }, []);
+  const s = stats ?? { streak: 0, xp: 0, done: 0, goal: 1 };
+
+  return (
+    <header className="topbar">
+      <div className="column">
+        <span className="brand">{t('app.name')}</span>
+        <div className="stats">
+          <span
+            className={`stat streak${s.streak === 0 ? ' at-risk' : ''}`}
+            aria-label={t('topbar.streak', { count: s.streak })}
+          >
+            <Icon name="diya" size={22} width={4} /> {s.streak}
+          </span>
+          <span className="stat xp" aria-label={t('topbar.xp', { count: s.xp })}>
+            <Icon name="goti" size={20} width={4} /> {s.xp}
+          </span>
+          <span className="stat" role="img" aria-label={t('topbar.goal', { done: s.done, goal: s.goal })}>
+            <GoalRing done={s.done} goal={s.goal} />
+          </span>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function TabBar() {
+  const { t } = useTranslation();
+  const tabs = [
+    { to: '/', end: true, icon: 'diya' as IconName, label: t('tab.today') },
+    { to: '/learn', end: false, icon: 'kitaab' as IconName, label: t('tab.learn') },
+    { to: '/train', end: false, icon: 'goti' as IconName, label: t('tab.train') },
+    { to: '/play', end: false, icon: 'patang' as IconName, label: t('tab.play') },
+    { to: '/me', end: false, icon: 'stamp' as IconName, label: t('tab.me') },
+  ];
+  return (
+    <nav className="tabbar" aria-label={t('app.name')}>
+      <div className="column">
+        {tabs.map((tab) => (
+          <NavLink
+            key={tab.to}
+            to={tab.to}
+            end={tab.end}
+            className={({ isActive }) => `tab${isActive ? ' active' : ''}`}
+          >
+            <Icon name={tab.icon} size={26} width={3.4} />
+            {tab.label}
+          </NavLink>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+/** Frame for Home, Practice and Profile: top bar, content column, bottom tabs. */
+export function AppShell() {
+  return (
+    <div className="app-frame">
+      <TopBar />
+      <main className="app-main">
+        <div className="column">
+          <Outlet />
+        </div>
+      </main>
+      <TabBar />
+    </div>
+  );
+}
+
+/** Frame for full-screen flows (onboarding, lessons): no tab bar. */
+export function FullScreen() {
+  return (
+    <div className="app-frame">
+      <main className="column narrow">
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+
+/** Full-screen frame that keeps the wide desktop column (bot game, game review). */
+export function FullScreenWide() {
+  return (
+    <div className="app-frame">
+      <main className="column">
+        <Outlet />
+      </main>
+    </div>
+  );
+}

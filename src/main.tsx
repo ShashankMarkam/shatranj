@@ -1,0 +1,25 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { RouterProvider } from 'react-router/dom';
+import './styles/fonts.css';
+import './styles/tokens.css';
+import './styles/global.css';
+import './styles/board.css';
+import './styles/screens.css';
+import './i18n';
+import { router } from './app/router';
+import { SketchDefs } from './app/Icon';
+import { applyTheme } from './app/theme';
+import { Splash } from './ui/Splash';
+import { StampToast } from './stamps/StampToast';
+
+applyTheme();
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <SketchDefs />
+    <RouterProvider router={router} />
+    <StampToast />
+    <Splash />
+  </StrictMode>,
+);

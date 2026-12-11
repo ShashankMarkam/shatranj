@@ -1,0 +1,96 @@
+import { db } from '../progress/db';
+import { PUZZLE_BANDS } from './levels';
+
+export interface PuzzleItem {
+  id: string;
+  fen: string; // player to move
+  solution: string[]; // player move, reply, player move, ...
+  rating: number;
+  themes: string[];
+  popularity: number;
+  nbPlays: number;
+  gameUrl: string;
+}
+
+export interface ThemeInfo {
+  id: string;
+  file: string;
+  count: number;
+  perLevel: Record<string, number>;
+  bytes: number;
+  sha256: string;
+}
+
+export interface PuzzleIndex {
+  generated: string;
+  source: string;
+  levelBands: [number, number][];
+  themes: ThemeInfo[];
+}
+
+const base = () => `${import.meta.env.BASE_URL}puzzles/`;
+let indexPromise: Promise<PuzzleIndex> | null = null;
+const themeCache = new Map<string, Promise<PuzzleItem[]>>();
+
+async function getJson<T>(file: string): Promise<T> {
+  const res = await fetch(base() + file);
+  if (!res.ok) throw new Error(`${file}: ${res.status}`);
+  return (await res.json()) as T;
+}
+
+export function loadIndex(): Promise<PuzzleIndex> {
+  indexPromise ??= getJson<PuzzleIndex>('index.json').catch((e) => {
+    indexPromise = null; // allow a retry after going back online
+    throw e;
+  });
+  return indexPromise;
+}
+
+export function loadTheme(id: string): Promise<PuzzleItem[]> {
+  let p = themeCache.get(id);
+  if (!p) {
+    p = getJson<PuzzleItem[]>(`theme-${id}.json`).catch((e) => {
+      themeCache.delete(id);
+      throw e;
+    });
+    themeCache.set(id, p);
+  }
+  return p;
+}
+
+export function inLevel(items: PuzzleItem[], level: number): PuzzleItem[] {
+  const band = PUZZLE_BANDS[level - 1];
+  if (!band) return [];
+  return items.filter((p) => p.rating >= band[0] && p.rating <= band[1]);
+}
+
+/** Next puzzles to play: ones not solved first-try yet (easiest first), then the rest. */
+export function pickSession(items: PuzzleItem[], solved: Set<string>, size = 10): PuzzleItem[] {
+  const sorted = [...items].sort((a, b) => a.rating - b.rating || a.id.localeCompare(b.id));
+  const fresh = sorted.filter((p) => !solved.has(p.id));
+  const seen = sorted.filter((p) => solved.has(p.id));
+  return [...fresh, ...seen].slice(0, size);
+}
+
+/** Ids of puzzles the player has solved on the first try. */
+export async function solvedIds(): Promise<Set<string>> {
+  const rows = await db.puzzleLog.toArray().catch(() => []);
+  return new Set(rows.filter((r) => r.correct).map((r) => r.puzzleId));
+}
+
+export async function logPuzzle(puzzleId: string, correct: boolean): Promise<void> {
+  try {
+    await db.puzzleLog.add({ puzzleId, at: new Date().toISOString(), correct });
+  } catch {
+    /* progress is a nicety; never block the puzzle */
+  }
+}
+
+let placementPromise: Promise<Record<number, PuzzleItem[]>> | null = null;
+export function loadPlacement(): Promise<Record<number, PuzzleItem[]>> {
+  placementPromise ??= getJson<Record<number, PuzzleItem[]>>('placement.json').catch((e) => {
+    placementPromise = null;
+    throw e;
+  });
+  return placementPromise;
+}

@@ -1,0 +1,99 @@
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { Icon } from '../app/Icon';
+import { PreviewTag } from '../ui/PreviewTag';
+import { Scribble } from '../ui/Scribble';
+import { Segmented } from '../ui/Segmented';
+import { MOCK } from '../preview/mock';
+
+type Control = '5+3' | '10+5' | '15+10';
+
+/** Play: bots, warm-up and game review. Placeholder until the Play phase. */
+export default function Play() {
+  const { t } = useTranslation();
+  const [control, setControl] = useState<Control>('10+5');
+  return (
+    <section className="page" aria-labelledby="screen-title">
+      <div className="page-head">
+        <div>
+          <p className="eyebrow">{t('play.eyebrow')} <PreviewTag /></p>
+          <h1 id="screen-title" className="display">{t('play.title')}</h1>
+          <Scribble />
+        </div>
+      </div>
+
+      <div className="rows">
+        <div className="cell r1c1">
+          <h2>{t('play.bots')}</h2>
+          <div className="panel">
+            <div className="panel-row">
+              <Segmented
+                label={t('play.control')}
+                value={control}
+                onChange={setControl}
+                options={(['5+3', '10+5', '15+10'] as const).map((c) => ({ value: c, label: c }))}
+              />
+            </div>
+            {MOCK.bots.map((b) => (
+              <Link key={b.id} className="panel-row" to={`/play/game?bot=${b.id}&tc=${encodeURIComponent(control)}`}>
+                <span className="avatar" aria-hidden="true"><Icon name="ghoda" size={34} width={2.8} /></span>
+                <span className="grow">
+                  <strong>{t(`bot.${b.id}`)} <span className="muted small">{b.rating}</span></strong>
+                  <span className="muted small block">{t(`bot.${b.id}.style`)}</span>
+                </span>
+                <span className="go" aria-hidden="true">›</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div className="cell r1c2">
+          <h2>{t('play.yourGames')}</h2>
+          <div className="panel">
+            <Link className="panel-row" to="/play/review">
+              <Icon name="board" size={36} />
+              <span className="grow">
+                <strong>{t('play.review')}</strong>
+                <span className="muted small block">{t('play.review.sub')}</span>
+              </span>
+              <span className="go" aria-hidden="true">›</span>
+            </Link>
+            <Link className="panel-row" to="/start">
+              <Icon name="stamp" size={36} />
+              <span className="grow">
+                <strong>{t('play.connect')}</strong>
+                <span className="muted small block">{t('play.connect.sub')}</span>
+              </span>
+              <span className="go" aria-hidden="true">›</span>
+            </Link>
+            <Link className="panel-row" to="/play/game">
+              <Icon name="kamal" size={36} />
+              <span className="grow">
+                <strong>{t('today.warm.title')}</strong>
+                <span className="muted small block">{t('today.warm.sub')}</span>
+              </span>
+              <span className="go" aria-hidden="true">›</span>
+            </Link>
+            <Link className="panel-row" to="/train/puzzle">
+              <Icon name="goti" size={36} />
+              <span className="grow">
+                <strong>{t('train.missed')}</strong>
+                <span className="muted small block">{t('train.missed.sub', { count: 12 })}</span>
+              </span>
+              <span className="go" aria-hidden="true">›</span>
+            </Link>
+            <div className="panel-row is-soon" aria-disabled="true">
+              <Icon name="chai" size={36} />
+              <span className="grow">
+                <strong>{t('play.friend')}</strong>
+                <span className="muted small block">{t('play.friend.sub')}</span>
+              </span>
+              <span className="soon-chip">{t('common.soon')}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
