@@ -630,3 +630,10 @@ a.tile:hover { background: var(--mist); }
   :root:not([data-theme='light']) .hicon .wash[fill='#C7D8EC'] { fill: #4FA3FF; }
   :root:not([data-theme='light']) .hicon .ink { stroke: var(--icon-ink); }
 }
+
+/* Wide screens: side panel | unit path | the picked unit's lessons */
+.node.picked { outline: 3px solid var(--brand-2); outline-offset: 4px; }
+@media (min-width: 1100px) {
+  .learn { grid-template-columns: 340px minmax(0, 1fr) 340px; }
+  .learn-panel { position: sticky; top: calc(var(--space) * 11); }
+}

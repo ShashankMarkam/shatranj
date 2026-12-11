@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { LEVELS } from '../content/levels';
@@ -23,6 +23,21 @@ function stateOf(unit: Unit, path: PathState | undefined): NodeState {
   return unit.id === currentUnitId(LEVELS.flatMap((l) => l.units), path!.statuses, path!.startLevel) ? 'current' : 'open';
 }
 
+const WIDE = '(min-width: 1100px)';
+/** True on wide screens, where the picked unit shows beside the path instead of in a sheet. */
+function useWide(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      if (typeof matchMedia !== 'function') return () => {};
+      const m = matchMedia(WIDE);
+      m.addEventListener('change', cb);
+      return () => m.removeEventListener('change', cb);
+    },
+    () => typeof matchMedia === 'function' && matchMedia(WIDE).matches,
+    () => false,
+  );
+}
+
 const ICON: Record<NodeState, IconName> = { done: 'tick', current: 'kitaab', open: 'kitaab', locked: 'lock' };
 const OFFSETS = [0, 30, 44, 30, 0, -30, -44, -30];
 
@@ -37,6 +52,9 @@ export default function Learn() {
   const level = LEVELS.find((l) => l.id === levelId) ?? LEVELS[2];
   const real = new Set(availableLessons().map((l) => l.id));
   const doneCount = level.units.filter((u) => stateOf(u, path) === 'done').length;
+  const wide = useWide();
+  const current = level.units.find((u) => stateOf(u, path) === 'current') ?? level.units[0];
+  const selected = open && level.units.includes(open) ? open : current;
 
   return (
     <section className="learn" aria-labelledby="screen-title">
@@ -94,7 +112,7 @@ export default function Learn() {
                       <path d={`M120 0C120 48 ${120 + next - dx} 52 ${120 + next - dx} 100`} vectorEffect="non-scaling-stroke" />
                     </svg>
                   )}
-                  <button type="button" className={`node ${st}`} onClick={() => setOpen(u)} aria-label={`${t(u.titleKey)}, ${t(`learn.state.${st}`)}`}>
+                  <button type="button" className={`node ${st}${wide && u === selected ? ' picked' : ''}`} onClick={() => setOpen(u)} aria-label={`${t(u.titleKey)}, ${t(`learn.state.${st}`)}`}>
                     <Icon name={ICON[st]} size={34} width={3.2} draw />
                   </button>
                   <span className="node-label"><small>{t('learn.unitN', { n: i + 1 })}</small>{t(u.titleKey)}</span>
@@ -107,12 +125,23 @@ export default function Learn() {
 
       </div>
 
-      {open && <UnitSheet unit={open} real={real} path={path} onClose={() => setOpen(null)} />}
+      {wide && selected && (
+        <aside className="learn-panel card stack" aria-label={t(selected.titleKey)}>
+          <p className="eyebrow">{t('learn.unitN', { n: level.units.indexOf(selected) + 1 })}</p>
+          <h2>{t(selected.titleKey)}</h2>
+          <UnitBody unit={selected} real={real} path={path} />
+        </aside>
+      )}
+      {open && !wide && (
+        <Sheet title={t(open.titleKey)} onClose={() => setOpen(null)}>
+          <UnitBody unit={open} real={real} path={path} />
+        </Sheet>
+      )}
     </section>
   );
 }
 
-function UnitSheet({ unit, real, path, onClose }: { unit: Unit; real: Set<string>; path: PathState | undefined; onClose: () => void }) {
+function UnitBody({ unit, real, path }: { unit: Unit; real: Set<string>; path: PathState | undefined }): ReactNode {
   const { t } = useTranslation();
   const st = stateOf(unit, path);
   const doneIds = path?.completedLessons ?? new Set<string>();
@@ -122,7 +151,7 @@ function UnitSheet({ unit, real, path, onClose }: { unit: Unit; real: Set<string
   const ready = real.has(next) && canStartLesson();
   const started = doneLessons > 0 && doneLessons < unit.lessonIds.length;
   return (
-    <Sheet title={t(unit.titleKey)} onClose={onClose}>
+    <>
       <p className="muted">{t(`learn.state.${st}`)} · {t('learn.lessonsDone', { done: doneLessons })}</p>
       <ol className="lesson-list">
         {unit.lessonIds.map((id, i) => (
@@ -140,6 +169,6 @@ function UnitSheet({ unit, real, path, onClose }: { unit: Unit; real: Set<string
         )
       ) : null}
       <Link className="btn secondary" to={`/unit/${unit.id}/test`}>{st === 'locked' ? t('learn.testOut') : t('learn.unitTest')}</Link>
-    </Sheet>
+    </>
   );
 }
