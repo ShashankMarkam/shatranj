@@ -621,9 +621,11 @@ a.tile:hover { background: var(--mist); }
 /* Dark mode: icons keep their light-mode colours at full strength, drawn with a light ink line so they read on the blue surface. */
 :root[data-theme='dark'] .cat-banner { background: color-mix(in srgb, var(--brand) 22%, var(--surface)); box-shadow: 4px 4px 0 var(--brand-2); }
 :root[data-theme='dark'] .hicon .wash { fill-opacity: 1; }
+:root[data-theme='dark'] .hicon .wash[fill='#C7D8EC'] { fill: #4FA3FF; }
 :root[data-theme='dark'] .hicon .ink { stroke: var(--icon-ink); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .cat-banner { background: color-mix(in srgb, var(--brand) 22%, var(--surface)); box-shadow: 4px 4px 0 var(--brand-2); }
   :root:not([data-theme='light']) .hicon .wash { fill-opacity: 1; }
+  :root:not([data-theme='light']) .hicon .wash[fill='#C7D8EC'] { fill: #4FA3FF; }
   :root:not([data-theme='light']) .hicon .ink { stroke: var(--icon-ink); }
 }
