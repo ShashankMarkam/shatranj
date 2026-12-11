@@ -5,7 +5,7 @@ Completed in Phase 5; this list grows as assets are added.
 ## Assets
 - **Chess pieces**: the piece set bundled with `react-chessboard` (MIT, Ryan Gregory). The package states an MIT licence for the library only; the artwork's own licence is **not confirmed** (the paths resemble the cburnett set, which is CC BY-SA 3.0 / GPL). Must be confirmed or replaced before launch (brief line 743).
 - **Logo** (`public/icons/logo.svg`): original artwork made for Shatranj.
-- **Fonts**: Hind, Poppins and Tiro Devanagari Hindi, self-hosted in `public/fonts/` (downloaded from Google Fonts), SIL Open Font License 1.1.
+- **Fonts**: Baloo 2, Mukta and Poppins, self-hosted in `public/fonts/` (downloaded from Google Fonts), SIL Open Font License 1.1.
 
 - **Opening names, ECO codes and moves**: the Lichess `chess-openings` dataset (https://github.com/lichess-org/chess-openings), CC0 / public domain. Processed by `scripts/build-openings.mjs` into `public/openings/openings.json`; every line is replayed with chess.js at build time. The short "idea" notes for 36 openings are original text.
 

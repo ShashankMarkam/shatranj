@@ -37,7 +37,7 @@ export default function Today() {
         <div className="cell cell-week">
           <h2>{t('today.thisWeek')}</h2>
           <div className="card postcard">
-            <span className="streak-line"><Icon name="diya" size={30} width={3.4} draw /> <b>{t('today.streak', { count: stats.streak })}</b></span>
+            <span className="streak-line"><Icon name="diya" size={30} width={3.4} draw /><b>{t('today.streak', { count: stats.streak })}</b></span>
             <ol className="week" aria-label={t('today.thisWeek')}>
               {DAYS.map((d, i) => (
                 <li key={d} className={`${stats.week[i] ? 'done' : ''}${i === stats.todayIndex ? ' today' : ''}`}>
@@ -71,7 +71,7 @@ export default function Today() {
             <div className="card row-between">
               <div>
                 <p className="muted small">{t(`site.${rating.site}`)} · {rating.username}</p>
-                <p className="rating-mid">{rating.used ? rating[rating.used]?.rating : '–'}</p>
+                <p className="rating-mid">{rating.used ? rating[rating.used]?.rating : t('rating.none')}</p>
               </div>
               <div className="right">
                 <p className="muted small">{t('today.rating.level')}</p>

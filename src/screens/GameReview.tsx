@@ -126,7 +126,7 @@ function Review({ game }: { game: FinishedGame }) {
 
   const accuracy = (side: 'w' | 'b') => {
     const a = averageAccuracy(rows.filter((r) => r.mover === side).map((r) => r.loss));
-    return a === null ? '–' : `${Math.round(a)}%`;
+    return a === null ? t('rating.none') : `${Math.round(a)}%`;
   };
   const counts = CLASSES.map((c) => ({ id: c, n: rows.filter((r) => r.mover === game.you && r.cls === c).length }));
   const swings = [...rows.map((r, i) => ({ ...r, i }))].filter((r) => r.mover === game.you && r.loss >= 10).sort((a, b) => b.loss - a.loss).slice(0, 3);

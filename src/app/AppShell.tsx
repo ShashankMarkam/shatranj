@@ -7,6 +7,7 @@ import { CLOCK_EVENT, today } from '../progress/clock';
 import { displayStreak } from '../progress/streak';
 import { Icon, type IconName } from './Icon';
 import { useAccount } from '../sync/account';
+import { Avatar, useProfile } from '../profile/profile';
 import { INTRO_KEY } from '../screens/Welcome';
 
 function GoalRing({ done, goal }: { done: number; goal: number }) {
@@ -75,12 +76,13 @@ function TopBar() {
 
 function TabBar() {
   const { t } = useTranslation();
+  const { avatar } = useProfile();
   const tabs = [
     { to: '/', end: true, icon: 'diya' as IconName, label: t('tab.today') },
     { to: '/learn', end: false, icon: 'kitaab' as IconName, label: t('tab.learn') },
     { to: '/train', end: false, icon: 'goti' as IconName, label: t('tab.train') },
     { to: '/play', end: false, icon: 'patang' as IconName, label: t('tab.play') },
-    { to: '/me', end: false, icon: 'stamp' as IconName, label: t('tab.me') },
+    { to: '/me', end: false, icon: 'person' as IconName, label: t('tab.me') },
   ];
   return (
     <nav className="tabbar" aria-label={t('app.name')}>
@@ -90,10 +92,10 @@ function TabBar() {
             key={tab.to}
             to={tab.to}
             end={tab.end}
+            aria-label={tab.label}
             className={({ isActive }) => `tab${isActive ? ' active' : ''}`}
           >
-            <Icon name={tab.icon} size={26} width={3.4} />
-            {tab.label}
+            {tab.to === '/me' && avatar ? <Avatar avatar={avatar} size={32} /> : <Icon name={tab.icon} size={30} width={3.2} />}
           </NavLink>
         ))}
       </div>

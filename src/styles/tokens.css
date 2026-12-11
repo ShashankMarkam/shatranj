@@ -25,9 +25,9 @@
 
   --radius: 4px;
   --space: 8px;
-  --font: "Hind", "Noto Sans", system-ui, sans-serif;
-  --font-display: "Tiro Devanagari Hindi", "Hind", Georgia, serif;
-  --font-label: "Poppins", "Hind", system-ui, sans-serif;
+  --font: "Mukta", "Noto Sans", system-ui, sans-serif;
+  --font-display: "Baloo 2", "Mukta", system-ui, sans-serif;
+  --font-label: "Poppins", "Mukta", system-ui, sans-serif;
   --step-0: 16px;
   --step-1: 18px;
   --step-2: 22px;

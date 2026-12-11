@@ -76,7 +76,7 @@ export default function Me() {
                 <>
                   <span className="grow">
                     <span className="muted small block">{t(`site.${rating.site}`)} · {rating.username}</span>
-                    <span className="rating-mid block">{rating.used ? rating[rating.used]?.rating : '–'}</span>
+                    <span className="rating-mid block">{rating.used ? rating[rating.used]?.rating : t('rating.none')}</span>
                     <span className="muted small block">{t('me.readOn', { date: new Date(rating.readAt).toLocaleDateString() })}</span>
                   </span>
                   <Link className="btn secondary compact" to={`/start/import/${rating.site}`}>{t('me.reimport')}</Link>

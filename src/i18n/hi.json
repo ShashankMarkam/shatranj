@@ -1697,7 +1697,8 @@
     "welcome.slide",
     "welcome.slides",
     "welcome.train.h",
-    "welcome.train.p"
+    "welcome.train.p",
+    "rating.none"
   ],
   "app.name": "शतरंज",
   "app.pitch": "छोटे-छोटे पाठों में, कदम-दर-कदम शतरंज सीखें।",
@@ -1886,7 +1887,7 @@
   "today.minutes": "{{total}} में से {{done}} मिनट पूरे",
   "today.streak": "{{count}} दिन की लकीर",
   "today.thisWeek": "इस हफ़्ते",
-  "today.plan.warm": "वार्म-अप",
+  "today.plan.warm": "वार्म अप",
   "today.plan.warm.sub": "कल की ग़लतियाँ दोहराएँ",
   "today.plan.skill": "नया हुनर",
   "today.plan.skill.sub": "एक छोटा पाठ",
@@ -2200,7 +2201,7 @@
   "game.by.time": "समय खत्म होने से",
   "game.by.stalemate": "पात (स्टेलमेट) से",
   "game.by.repetition": "चालें दोहराने से",
-  "game.by.fifty": "पचास-चाल नियम से",
+  "game.by.fifty": "पचास चाल नियम से",
   "game.by.material": "मात करने लायक मोहरे न बचने से",
   "game.by.agreement": "आपसी सहमति से",
   "game.review": "खेल की समीक्षा",
@@ -3407,5 +3408,6 @@
   "welcome.later": "बिना खाते के आगे बढ़ें",
   "welcome.note": "साइन इन करना ज़रूरी नहीं है। यह सिर्फ़ आपकी प्रगति सहेजता है ताकि वह हर डिवाइस पर साथ रहे।",
   "me.tabs": "प्रोफ़ाइल के भाग",
-  "me.tab.stats": "आँकड़े"
+  "me.tab.stats": "आँकड़े",
+  "rating.none": "कोई नहीं"
 }
