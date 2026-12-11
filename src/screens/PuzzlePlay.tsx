@@ -130,7 +130,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
   }[feedback];
 
   return (
-    <div className="fit-screen" style={{ ['--chrome' as string]: '300px' }}>
+    <div className="fit-screen split" style={{ ['--chrome' as string]: '300px' }}>
       <header className="lesson-top">
         <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate(backTo)}>✕</button>
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={set.length} aria-valuenow={index}

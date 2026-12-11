@@ -104,7 +104,7 @@ function Session({ data, initial, backTo, onMore }: { data: OpeningsData; initia
     );
   }
   return (
-    <div className="fit-screen" style={{ ['--chrome' as string]: '330px' }}>
+    <div className="fit-screen split" style={{ ['--chrome' as string]: '330px' }}>
       <header className="lesson-top">
         <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate(backTo)}>✕</button>
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={pos}

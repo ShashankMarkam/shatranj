@@ -127,7 +127,7 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
   }[feedback];
 
   return (
-    <div className="lesson">
+    <div className="lesson split">
       <header className="lesson-top">
         <button type="button" className="icon-btn" aria-label={t('screen.lesson.close')} onClick={() => setQuitOpen(true)}>
           ✕

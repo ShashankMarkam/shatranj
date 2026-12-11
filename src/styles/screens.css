@@ -571,3 +571,36 @@ a.tile:hover { background: var(--mist); }
 .sheet-foot .btn { flex: 1; }
 .op-toggles { display: flex; flex-wrap: wrap; gap: var(--space); }
 .sheet .op-h { margin: 4px 0 0; }
+
+/* Desktop: board on the left, the move / explanation / buttons on the right (lessons, puzzles, tests, trainer). */
+@media (min-width: 900px) {
+  main.column.narrow:has(> .split) { max-width: 1080px; padding-inline: calc(var(--space) * 4); }
+  .split {
+    --board-cap: min(620px, calc(100dvh - 190px));
+    display: grid; grid-template-columns: minmax(0, 620px) minmax(300px, 380px); justify-content: center;
+    column-gap: calc(var(--space) * 6); row-gap: var(--space); align-content: start; min-height: auto;
+  }
+  .lesson.split { --board-cap: min(620px, calc(100dvh - 270px)); }  /* room for the prompt above and the Check button below */
+  .split > .lesson-top { grid-column: 1 / -1; }
+  .split > :not(.lesson-top):not(.lesson-foot) { grid-column: 1; }
+  .split > .lesson-foot { grid-column: 2; grid-row: 2 / span 4; align-self: start; margin-top: calc(var(--space) * 6); position: static; padding: 0; background: none; }
+  .split .prompt { font-size: var(--step-3, 1.75rem); }
+  .split .board-wrap { max-width: none; width: 100%; margin-inline: 0; }
+  .split .board { margin-inline: 0; }
+}
+
+/* Desktop: the remaining single-column pages use two columns inside a wider centred frame. */
+@media (min-width: 900px) {
+  .column.narrow { max-width: 800px; }
+  .level-tiles { grid-template-columns: 1fr 1fr; }
+  .stack:has(> .choice) { grid-template-columns: 1fr 1fr; }
+  .stack:has(> .choice) > :not(.choice) { grid-column: 1 / -1; }
+  .doc { max-width: 800px; }
+  .credits-list { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space); }
+}
+
+/* Mid-size screens (tablets, small laptops): keep boards and columns from stretching too far. */
+@media (min-width: 640px) and (max-width: 899px) {
+  .column.narrow { max-width: 600px; }
+  .op-detail-grid { grid-template-columns: minmax(0, 420px) 1fr; align-items: start; gap: calc(var(--space) * 3); }
+}

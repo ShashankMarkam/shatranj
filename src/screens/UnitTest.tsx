@@ -138,7 +138,7 @@ function Runner({ unitId, questions, testOut, onAgain }: { unitId: string; quest
   const done = index + (status === 'active' ? 0 : 1);
   const text = { none: '', right: t('screen.lesson.right'), tryAgain: t('screen.lesson.tryAgain'), answer: t('screen.lesson.answerShown'), illegal: t('screen.lesson.illegal') }[feedback];
   return (
-    <div className="lesson">
+    <div className="lesson split">
       <header className="lesson-top">
         <button type="button" className="icon-btn" aria-label={t('screen.lesson.close')} onClick={() => navigate('/learn')}>✕</button>
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={done} aria-label={t('utest.question', { n: index + 1, total: questions.length })}>

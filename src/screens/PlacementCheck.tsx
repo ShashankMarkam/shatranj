@@ -143,7 +143,7 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
 
   const whiteToMove = p.fen.split(' ')[1] === 'w';
   return (
-    <div className="fit-screen" style={{ ['--chrome' as string]: '300px' }}>
+    <div className="fit-screen split" style={{ ['--chrome' as string]: '300px' }}>
       <header className="lesson-top">
         <Link to="/start" className="icon-btn" aria-label={t('common.back')}>←</Link>
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={index}
