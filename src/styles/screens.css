@@ -615,3 +615,5 @@ a.tile:hover { background: var(--mist); }
 .dots button { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 1px solid var(--text); background: transparent; cursor: pointer; }
 .dots button.on { background: var(--brand); border-color: var(--brand); width: 24px; border-radius: 6px; }
 @media (min-width: 640px) { .welcome { min-height: calc(100dvh - var(--space) * 8); } }
+.btn.secondary.danger { color: var(--hl-wrong); border-color: var(--hl-wrong); }
+.btn.secondary.danger.armed { background: var(--hl-wrong); color: var(--bg); }

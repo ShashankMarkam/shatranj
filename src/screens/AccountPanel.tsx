@@ -34,7 +34,7 @@ export function AccountPanel() {
           <div className="panel-row account-actions">
             <button type="button" className="btn secondary compact" onClick={() => void syncNow()} disabled={status === 'syncing'}>{t('account.syncNow')}</button>
             <button type="button" className="btn secondary compact" onClick={() => void signOut()}>{t('account.signOut')}</button>
-            <button type="button" className="btn danger compact" onClick={() => { if (!armed) return setArmed(true); setArmed(false); void deleteCloudCopy().then((ok) => setDeleted(ok)); }}>
+            <button type="button" className={`btn secondary danger compact${armed ? " armed" : ""}`} onClick={() => { if (!armed) return setArmed(true); setArmed(false); void deleteCloudCopy().then((ok) => setDeleted(ok)); }}>
               {armed ? t('account.deleteConfirm') : t('account.deleteCloud')}
             </button>
           </div>
