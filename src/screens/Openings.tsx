@@ -127,9 +127,9 @@ export default function Openings() {
                     <span className="count-chip">{f.eco}</span>
                     <SideMark side={f.side} />
                     <span className="muted small">{t('openings.card.lines', { count: f.lines.length })}</span>
+                    {f.featured > 0 && <span className="op-star" title={t('openings.card.featured')} aria-hidden="true">★</span>}
+                    {mineFam.has(f.id) && <span className="op-badge" title={t('openings.card.inRep')}>✓</span>}
                   </span>
-                  {mineFam.has(f.id) && <span className="op-badge" title={t('openings.card.inRep')}>✓</span>}
-                  {f.featured > 0 && <span className="op-star" title={t('openings.card.featured')} aria-hidden="true">★</span>}
                 </Link>
               </li>
             ))}
@@ -142,8 +142,8 @@ export default function Openings() {
                     <span className="count-chip">{line.eco}</span>
                     <SideMark side={fam.side} />
                     <span className="muted small">{t('openings.card.moves', { count: Math.ceil(line.plies / 2) })}</span>
+                    {mineLines.has(line.id) && <span className="op-badge" title={t('openings.card.inRep')}>✓</span>}
                   </span>
-                  {mineLines.has(line.id) && <span className="op-badge" title={t('openings.card.inRep')}>✓</span>}
                 </Link>
               </li>
             ))}
