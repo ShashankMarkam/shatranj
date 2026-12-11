@@ -34,7 +34,7 @@
   --step-3: 30px;
 }
 
-/* Dark palette: blue only, in different shades (green and red stay for right and wrong answers).
+/* Dark palette: black and blue, in different shades (green and red stay for right and wrong answers).
    Follows the device unless the user picked a theme (data-theme on <html>). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
@@ -43,19 +43,19 @@
     --hl-selected: rgba(142, 197, 255, 0.5);
     --hl-target: rgba(10, 21, 38, 0.3);
     --hl-last: rgba(142, 197, 255, 0.35);
-    --bg: #0A1526;
-    --surface: #12233D;
-    --mist: #1A3354;
+    --bg: #04070D;
+    --surface: #0B1322;
+    --mist: #121D33;
     --text: #E8F0FC;
-    --text-2: #9FB5D6;
-    --border: #2B4770;
+    --text-2: #96ABCE;
+    --border: #22345A;
     --brand: #5FA0F5;
     --brand-2: #8EC5FF;
-    --pink: #2F5E9E;
-    --sage: #254C82;
+    --pink: #1F4478;
+    --sage: #183763;
     --xp: #7FB8FF;
     --streak: #A9D2FF;
-    --on-brand: #06101F;
+    --on-brand: #030710;
     --hl-right: #7FD1A4;
     --hl-wrong: #F08A72;
     --icon-ink: #F4F8FF;
@@ -67,19 +67,19 @@
     --hl-selected: rgba(142, 197, 255, 0.5);
     --hl-target: rgba(10, 21, 38, 0.3);
     --hl-last: rgba(142, 197, 255, 0.35);
-    --bg: #0A1526;
-    --surface: #12233D;
-    --mist: #1A3354;
+    --bg: #04070D;
+    --surface: #0B1322;
+    --mist: #121D33;
     --text: #E8F0FC;
-    --text-2: #9FB5D6;
-    --border: #2B4770;
+    --text-2: #96ABCE;
+    --border: #22345A;
     --brand: #5FA0F5;
     --brand-2: #8EC5FF;
-    --pink: #2F5E9E;
-    --sage: #254C82;
+    --pink: #1F4478;
+    --sage: #183763;
     --xp: #7FB8FF;
     --streak: #A9D2FF;
-    --on-brand: #06101F;
+    --on-brand: #030710;
     --hl-right: #7FD1A4;
     --hl-wrong: #F08A72;
     --icon-ink: #F4F8FF;
