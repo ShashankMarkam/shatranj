@@ -10,3 +10,6 @@ dist-ssr
 coverage
 playwright-report
 test-results
+
+# Graphify output
+graphify-out/
