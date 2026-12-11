@@ -585,7 +585,7 @@ a.tile:hover { background: var(--mist); }
 
 /* Account panel on Me */
 .account-actions { flex-wrap: wrap; gap: var(--space); }
-.account-row .small { display: inline-block; margin-top: 4px; }
+.account-row a.small { display: block; margin-top: 6px; }
 
 .page > .cell { margin-bottom: calc(var(--space) * 2); }
 

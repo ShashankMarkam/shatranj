@@ -180,3 +180,7 @@ p { margin: 0 0 calc(var(--space) * 2); }
 .notice { border-color: var(--hl-wrong); display: grid; gap: var(--space); }
 .notice p { margin: 0; }
 .rating-big { font-family: var(--font-label); font-weight: 500; font-size: 56px; line-height: 1.1; margin: 0; }
+
+/* Plain links follow the theme (class-styled links such as buttons, tiles and rows override this) */
+a { color: var(--brand); text-underline-offset: 3px; }
+a:visited { color: var(--brand); }
