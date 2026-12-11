@@ -19,7 +19,7 @@ describe('theme', () => {
   it('dark changes the attribute and the browser bar colour; system clears them', () => {
     setThemeChoice('dark');
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
-    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#04070D');
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#0C1A2B');
     setThemeChoice('system');
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
     expect(localStorage.getItem('shala-theme')).toBeNull();

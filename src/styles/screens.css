@@ -621,13 +621,13 @@ a.tile:hover { background: var(--mist); }
 /* Dark mode: black and blue. Icons keep their light-mode colours, boosted and drawn with a near-white ink line,
    and every container that holds icons (lists, cards, banners, tiles, nodes, bars) is pure black so they pop. */
 :root[data-theme='dark'] .panel:has(.hicon), :root[data-theme='dark'] .card:has(.hicon), :root[data-theme='dark'] .teaser, :root[data-theme='dark'] .cat-banner, :root[data-theme='dark'] .tile:has(.hicon), :root[data-theme='dark'] .level-tile, :root[data-theme='dark'] .node, :root[data-theme='dark'] .level-emblem, :root[data-theme='dark'] .avatar, :root[data-theme='dark'] .slide-art, :root[data-theme='dark'] .tabbar, :root[data-theme='dark'] .topbar, :root[data-theme='dark'] .stat-chip { background: #000; }
-:root[data-theme='dark'] .cat-banner { box-shadow: 4px 4px 0 color-mix(in srgb, var(--brand) 55%, transparent); }
+:root[data-theme='dark'] .cat-banner { box-shadow: 4px 4px 0 var(--brand-2); }
 :root[data-theme='dark'] .hicon { filter: saturate(1.9) brightness(1.18) drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.4)); }
 :root[data-theme='dark'] .hicon .wash { fill-opacity: 1; }
 :root[data-theme='dark'] .hicon .ink { stroke: var(--icon-ink); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .panel:has(.hicon), :root:not([data-theme='light']) .card:has(.hicon), :root:not([data-theme='light']) .teaser, :root:not([data-theme='light']) .cat-banner, :root:not([data-theme='light']) .tile:has(.hicon), :root:not([data-theme='light']) .level-tile, :root:not([data-theme='light']) .node, :root:not([data-theme='light']) .level-emblem, :root:not([data-theme='light']) .avatar, :root:not([data-theme='light']) .slide-art, :root:not([data-theme='light']) .tabbar, :root:not([data-theme='light']) .topbar, :root:not([data-theme='light']) .stat-chip { background: #000; }
-  :root:not([data-theme='light']) .cat-banner { box-shadow: 4px 4px 0 color-mix(in srgb, var(--brand) 55%, transparent); }
+  :root:not([data-theme='light']) .cat-banner { box-shadow: 4px 4px 0 var(--brand-2); }
   :root:not([data-theme='light']) .hicon { filter: saturate(1.9) brightness(1.18) drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.4)); }
   :root:not([data-theme='light']) .hicon .wash { fill-opacity: 1; }
   :root:not([data-theme='light']) .hicon .ink { stroke: var(--icon-ink); }
