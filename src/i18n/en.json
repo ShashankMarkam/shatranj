@@ -280,7 +280,6 @@
   "me.findLevel": "Find my level",
   "me.settings": "Settings",
   "me.goal": "Daily goal",
-  "me.goalN": "{{n}} lessons",
   "me.sound": "Sound",
   "me.install": "Add to home screen",
   "me.install.sub": "Open your browser menu and choose Add to Home screen.",
@@ -1708,5 +1707,7 @@
   "welcome.note": "Signing in is optional. It only saves your progress so it follows you between devices.",
   "me.tabs": "Profile sections",
   "me.tab.stats": "Stats",
-  "rating.none": "None"
+  "rating.none": "None",
+  "me.goalN_one": "{{count}} lesson",
+  "me.goalN_other": "{{count}} lessons"
 }

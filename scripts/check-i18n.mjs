@@ -49,7 +49,7 @@ for (const file of walk(join(root, 'src'))) {
   }
 }
 for (const [k, file] of used) {
-  if (!enKeys.has(k)) errors.push(`key used in ${file.slice(root.length)} is not in en.json: ${k}`);
+  if (!enKeys.has(k) && !enKeys.has(k + '_other')) errors.push(`key used in ${file.slice(root.length)} is not in en.json: ${k}`);
 }
 
 console.log(`i18n: ${enKeys.size} keys in en.json, ${hiKeys.size} in hi.json, ${used.size} literal keys used in src.`);

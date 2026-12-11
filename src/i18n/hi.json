@@ -1139,7 +1139,7 @@
     "me.editProfile",
     "me.findLevel",
     "me.goal",
-    "me.goalN",
+    "me.goalN_one",
     "me.guest",
     "me.install",
     "me.install.sub",
@@ -1698,7 +1698,8 @@
     "welcome.slides",
     "welcome.train.h",
     "welcome.train.p",
-    "rating.none"
+    "rating.none",
+    "me.goalN_other"
   ],
   "app.name": "शतरंज",
   "app.pitch": "छोटे-छोटे पाठों में, कदम-दर-कदम शतरंज सीखें।",
@@ -1981,7 +1982,6 @@
   "me.findLevel": "मेरा स्तर खोजें",
   "me.settings": "सेटिंग",
   "me.goal": "रोज़ का लक्ष्य",
-  "me.goalN": "{{n}} पाठ",
   "me.sound": "आवाज़",
   "me.install": "होम स्क्रीन पर जोड़ें",
   "me.install.sub": "ब्राउज़र मेन्यू खोलें और \"होम स्क्रीन पर जोड़ें\" चुनें।",
@@ -3409,5 +3409,7 @@
   "welcome.note": "साइन इन करना ज़रूरी नहीं है। यह सिर्फ़ आपकी प्रगति सहेजता है ताकि वह हर डिवाइस पर साथ रहे।",
   "me.tabs": "प्रोफ़ाइल के भाग",
   "me.tab.stats": "आँकड़े",
-  "rating.none": "कोई नहीं"
+  "rating.none": "कोई नहीं",
+  "me.goalN_one": "{{count}} पाठ",
+  "me.goalN_other": "{{count}} पाठ"
 }

@@ -145,7 +145,7 @@ export default function Me() {
             </div>
             <div className="panel-row stacked">
               <p className="field-label">{t('me.goal')}</p>
-              <Segmented label={t('me.goal')} value={goal} onChange={setGoal} options={([1, 3, 5] as const).map((n) => ({ value: n, label: t('me.goalN', { n }) }))} />
+              <Segmented label={t('me.goal')} value={goal} onChange={setGoal} options={([1, 3, 5] as const).map((n) => ({ value: n, label: t('me.goalN', { count: n }) }))} />
             </div>
             <div className="panel-row">
               <span className="grow">{t('me.sound')}</span>
