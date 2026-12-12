@@ -871,7 +871,7 @@
   "profile.errNetwork": "No connection. Check your internet and try again.",
   "profile.publicNote": "Your username, display name and photo are shown to other players when you play online.",
   "live.title": "Play a friend",
-  "live.needAccount": "Playing a friend needs an account. Sign in with Google to start.",
+  "live.needAccount": "Online play, friends and the leaderboard need an account. Sign in with Google to start.",
   "live.needUsername": "Choose a username first, so your friend knows who they are playing.",
   "live.setUsername": "Choose a username",
   "live.time": "Time control",
@@ -2459,5 +2459,18 @@
   "lesson.L1-U06-03.e7.r1": "Ke2 runs away and lets Black keep the queen.",
   "lesson.L1-U06-03.e8.prompt": "Capture the black bishop.",
   "lesson.L1-U06-03.e8.hint": "Find the piece of yours that can reach it.",
-  "lesson.L1-U06-03.e8.explain": "Kxf6 takes the black bishop."
+  "lesson.L1-U06-03.e8.explain": "Kxf6 takes the black bishop.",
+  "lb.title": "Leaderboard",
+  "lb.sub": "The best rated players, by time control",
+  "lb.speed": "Time control",
+  "lb.scope": "Who",
+  "lb.all": "Everyone",
+  "lb.friends": "Friends",
+  "lb.loading": "Loading",
+  "lb.empty": "No one is listed yet. A player appears after {{count}} rated games.",
+  "lb.games_one": "{{count}} game",
+  "lb.games_other": "{{count}} games",
+  "lb.noRating": "You have no rating here yet. Play a rated game.",
+  "lb.needMore": "You have {{rating}}. Play {{n}} more rated games to be listed.",
+  "lb.yours": "Your rating here: {{rating}}"
 }

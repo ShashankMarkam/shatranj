@@ -1,0 +1,65 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import { describe, expect, it } from 'vitest';
+import { makeSession, type D1Like } from '../../functions/_lib/auth';
+import { onRequestGet as leaderboard } from '../../functions/api/leaderboard';
+
+const SECRET = 'test-secret';
+// The real migrations run on a real SQLite, so the leaderboard SQL is tested, not imitated.
+function world() {
+  const raw = new DatabaseSync(':memory:');
+  for (const f of readdirSync('migrations').sort()) raw.exec(readFileSync(`migrations/${f}`, 'utf8'));
+  const db: D1Like = {
+    prepare: (sql: string) => ({
+      bind: (...v: unknown[]) => {
+        const a = v as (string | number | null)[];
+        return { first: async <T,>() => (raw.prepare(sql).get(...a) ?? null) as T | null, all: async <T,>() => ({ results: raw.prepare(sql).all(...a) as T[] }), run: async () => raw.prepare(sql).run(...a) };
+      },
+    }),
+  };
+  const player = (sub: string, rating: number, games = 6, speed = 'blitz') => {
+    raw.prepare('INSERT INTO players (sub, username, display_name, avatar, created_at, updated_at, last_seen) VALUES (?, ?, ?, ?, 1, 1, 0)').run(sub, `u_${sub}`, sub.toUpperCase(), 'diya');
+    raw.prepare('INSERT INTO ratings (sub, speed, rating, rd, vol, games, updated_at) VALUES (?, ?, ?, 80, 0.06, ?, 1)').run(sub, speed, rating, games);
+  };
+  const get = async (sub: string, query: string) => {
+    const h = new Map([['cookie', `sh_session=${await makeSession(SECRET, sub)}`]]);
+    const request = { url: `https://x.test/api/leaderboard?${query}`, method: 'GET', headers: { get: (k: string) => h.get(k.toLowerCase()) ?? null } } as unknown as Request;
+    const r = await leaderboard({ request, env: { DB: db, SESSION_SECRET: SECRET } });
+    return { status: r.status, body: (await r.json()) as { players: { username: string; rating: number; you: boolean }[]; me: { rating: number; games: number } | null } };
+  };
+  return { raw, player, get };
+}
+
+describe('leaderboard', () => {
+  it('lists the best first, only for the asked speed, and only players with enough games', async () => {
+    const w = world();
+    w.player('a', 1500);
+    w.player('b', 1700);
+    w.player('c', 1900, 2); // too few games
+    w.player('d', 2100, 9, 'rapid'); // another speed
+    const { body } = await w.get('a', 'speed=blitz');
+    expect(body.players.map((p) => p.username)).toEqual(['u_b', 'u_a']);
+    expect(body.players[1].you).toBe(true);
+    expect(body.me).toEqual({ rating: 1500, games: 6 });
+  });
+
+  it('hides players who asked not to be found, except from friends, and hides blocked pairs', async () => {
+    const w = world();
+    w.player('a', 1500);
+    w.player('b', 1700);
+    w.player('c', 1600);
+    w.raw.exec("UPDATE players SET accept_requests = 0 WHERE sub = 'b'");
+    expect((await w.get('a', 'speed=blitz')).body.players.map((p) => p.username)).toEqual(['u_c', 'u_a']);
+    w.raw.exec("INSERT INTO friendships (low, high, requester, status, created_at) VALUES ('a', 'b', 'a', 'accepted', 1)");
+    expect((await w.get('a', 'speed=blitz&scope=friends')).body.players.map((p) => p.username)).toEqual(['u_b', 'u_a']);
+    w.raw.exec("INSERT INTO blocks (blocker, blocked, created_at) VALUES ('c', 'a', 1)");
+    expect((await w.get('a', 'speed=blitz')).body.players.map((p) => p.username)).toEqual(['u_a']);
+  });
+
+  it('needs a session and a known speed', async () => {
+    const w = world();
+    const r = await leaderboard({ request: { url: 'https://x.test/api/leaderboard', method: 'GET', headers: { get: () => null } } as unknown as Request, env: { DB: {} as D1Like, SESSION_SECRET: SECRET } });
+    expect(r.status).toBe(401);
+    expect((await w.get('a', 'speed=chess960')).status).toBe(400);
+  });
+});

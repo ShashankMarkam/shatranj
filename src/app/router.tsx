@@ -16,6 +16,7 @@ import Me from '../screens/Me';
 import Ratings from '../screens/Ratings';
 import Insights from '../screens/Insights';
 import Studies from '../screens/Studies';
+import Leaderboard from '../screens/Leaderboard';
 import Lesson from '../screens/Lesson';
 import LessonComplete from '../screens/LessonComplete';
 import PuzzleMode from '../screens/PuzzleMode';
@@ -89,6 +90,7 @@ export const router = createBrowserRouter([
       { path: 'train/openings/:famId', Component: OpeningDetail },
       { path: 'play/game', Component: BotGame },
       { path: 'play/friend', Component: PlayFriend },
+      { path: 'play/leaderboard', Component: Leaderboard },
       { path: 'play/friends', Component: Friends },
       { path: 'play/online', Component: PlayOnline },
       { path: 'g/:id', Component: LiveGame },

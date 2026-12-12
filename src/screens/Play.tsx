@@ -110,6 +110,14 @@ export default function Play() {
               </span>
               <span className="go" aria-hidden="true">›</span>
             </Link>
+            <Link className="panel-row" to="/play/leaderboard">
+              <Icon name="stamp" size={36} />
+              <span className="grow">
+                <strong>{t('lb.title')}</strong>
+                <span className="muted small block">{t('lb.sub')}</span>
+              </span>
+              <span className="go" aria-hidden="true">›</span>
+            </Link>
             <Link className="panel-row" to="/play/friend">
               <Icon name="chai" size={36} />
               <span className="grow">

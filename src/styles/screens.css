@@ -739,3 +739,7 @@ textarea.input { resize: none; font: inherit; }
 .coach-tip.top, .coach-tip.good { border-left-color: var(--hl-right); }
 .coach-tip.inaccuracy { border-left-color: var(--brand-2); }
 .coach-tip.mistake, .coach-tip.blunder { border-left-color: var(--hl-wrong); }
+.lb-list { list-style: none; margin: 0; padding: 0; }
+.lb-rank { width: 28px; text-align: center; font-weight: 700; color: var(--muted); }
+.lb-rating { font-size: var(--step-1); }
+.lb-you { background: color-mix(in srgb, var(--brand) 14%, var(--surface)); }
