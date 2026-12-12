@@ -229,7 +229,7 @@
   "train.missed.sub": "{{count}} waiting to be retried",
   "train.themes": "By theme",
   "train.set": "{{count}} puzzles",
-  "train.more": "Coming later",
+  "train.more": "More to practise",
   "train.openings": "Openings",
   "train.openings.sub": "3,800+ openings with thumbnails, and a trainer that remembers",
   "train.endgames": "Endgames",

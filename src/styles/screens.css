@@ -716,3 +716,6 @@ textarea.input { resize: none; font: inherit; }
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space); }
 .trio .btn { padding-inline: 4px; }
 .trio.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Train: the left column has two rows against six on the right, so it must not stretch to match. */
+.rows > .train-start { align-self: start; }
+.rows > .train-start > .panel { flex: none; }

@@ -1,7 +1,7 @@
 .board-wrap { position: relative; width: 100%; max-width: 448px; margin: 0 auto; touch-action: manipulation; }
-/* Narrow phones: let the board use the column padding too, so squares stay >= 44px (360px -> 45px). */
+/* Narrow phones: let the board use most of the column padding, keeping 8px of air at each side (360px -> 344px board, 43px squares). */
 @media (max-width: 480px) {
-  .board-wrap { width: calc(100% + 32px); margin-inline: -16px; max-width: none; }
+  .board-wrap { width: calc(100% + 16px); margin-inline: -8px; max-width: none; }
 }
 .board { width: min(100%, max(240px, var(--board-cap, 9999px))); margin-inline: auto; aspect-ratio: 1 / 1; }
 .board [role='gridcell']:focus-visible { outline: 3px solid var(--brand-2); outline-offset: -3px; z-index: 3; }

@@ -45,7 +45,7 @@ export default function Train() {
       </div>
 
       <div className="rows">
-        <div className="cell r1c1">
+        <div className="cell r1c1 train-start">
           <h2>{t('train.start')}</h2>
           <div className="panel">
             <Link className="panel-row hero-row" to="/train/puzzle">
@@ -76,7 +76,6 @@ export default function Train() {
                 <strong>{t('train.analysis')}</strong>
                 <span className="muted small block">{t('train.analysis.sub')}</span>
               </span>
-              <span className="count-chip">{t('openings.new')}</span>
             </Link>
             <Link className="panel-row" to="/train/endgames">
               <Icon name="ghoda" size={36} />
@@ -84,15 +83,13 @@ export default function Train() {
                 <strong>{t('train.endgames')}</strong>
                 <span className="muted small block">{t('train.endgames.sub')}</span>
               </span>
-              <span className="count-chip">{t('openings.new')}</span>
             </Link>
             <Link className="panel-row" to="/train/editor">
-              <Icon name="board" size={36} />
+              <Icon name="pawn" size={36} />
               <span className="grow">
                 <strong>{t('train.editor')}</strong>
                 <span className="muted small block">{t('train.editor.sub')}</span>
               </span>
-              <span className="count-chip">{t('openings.new')}</span>
             </Link>
             {(['storm', 'streak'] as const).map((m) => (
               <Link key={m} className="panel-row" to={`/train/mode/${m}`}>
@@ -101,8 +98,7 @@ export default function Train() {
                   <strong>{t(`modes.${m}.title`)}</strong>
                   <span className="muted small block">{t(`modes.${m}.sub`)}</span>
                 </span>
-                <span className="count-chip">{t('openings.new')}</span>
-              </Link>
+                </Link>
             ))}
             <Link className="panel-row" to="/train/openings">
               <Icon name="kitaab" size={36} />
@@ -110,7 +106,6 @@ export default function Train() {
                 <strong>{t('train.openings')}</strong>
                 <span className="muted small block">{t('train.openings.sub')}</span>
               </span>
-              <span className="count-chip">{t('openings.new')}</span>
             </Link>
             {SOON.map((s) => (
               <div key={s.id} className="panel-row is-soon" aria-disabled="true">
