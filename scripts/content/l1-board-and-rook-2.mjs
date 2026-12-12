@@ -66,7 +66,7 @@ export const lessons = [
       ['Down and left means towards a1.', 'नीचे और बाएँ का मतलब a1 की तरफ़ है।'],
       ['Down one and left one from f5 is e4.', 'f5 से एक नीचे और एक बाएँ e4 है।']),
     tapC(BASE, ['c6', 'c7', 'c8'],
-      ['Tap the three squares above c5, up to the edge of the board.', 'c5 के ऊपर वाले तीनों खानों पर टैप करें, बोर्ड के किनारे तक।'],
+      ['Tap the three squares above c5.', 'c5 के ऊपर वाले तीनों खानों पर टैप करें।'],
       ['Stay on the c-file and go up to the 8th rank.', 'c फ़ाइल पर रहें और रैंक 8 तक ऊपर जाएँ।'],
       ['The squares above c5 are c6, c7 and c8.', 'c5 के ऊपर के खाने c6, c7 और c8 हैं।']),
     tapC(BASE, ['a2', 'a3'],
@@ -92,8 +92,8 @@ export const lessons = [
       ['Move the rook to the d-file.', 'हाथी को d फ़ाइल पर ले जाएँ।'],
       ['A rook can change file by sliding along its rank.', 'हाथी अपनी रैंक पर चलकर फ़ाइल बदल सकता है।'],
       ['Rd4 slides along the 4th rank onto the d-file.', 'Rd4 रैंक 4 पर चलकर d फ़ाइल पर पहुँचता है।']),
-    chk(pos('Ra1 Kg1 ke8'), ['A rook gives check along a file or a rank.', 'हाथी फ़ाइल या रैंक पर शह देता है।']),
-    chk(pos('Rh3 Kb1 kb7'), ['Here the rook can check along the b-file or along the 7th rank.', 'यहाँ हाथी b फ़ाइल पर या रैंक 7 पर शह दे सकता है।']),
+    chk(pos('Ra1 Kg1 ke8')),
+    chk(pos('Rh3 Kb1 kb7')),
     mv(pos('Rc1 Kg1 kh7'), ['c1c8'],
       ['Move the rook as far up the c-file as it can go.', 'हाथी को c फ़ाइल पर जितना ऊपर जा सके, ले जाएँ।'],
       ['Nothing stands in the way, so it reaches the edge.', 'रास्ते में कुछ नहीं है, इसलिए वह किनारे तक पहुँचता है।'],
@@ -114,16 +114,16 @@ export const lessons = [
 
   lessonDef('L1-U02-05', ['Rook practice', 'हाथी का अभ्यास'], [
     tapSafe(pos('Rd4 pd7 pa4 ph4 Kg1 kc8'), [
-      ['Tap every black pawn the rook can capture without being recaptured.', 'काले के हर उस प्यादे पर टैप करें जिसे हाथी मार सके और जवाब में मारा न जाए।'],
+      ['Tap each pawn the rook can take for free.', 'हर उस प्यादे पर टैप करें जिसे हाथी मुफ़्त में मार सके।'],
       ['A pawn next to a black piece may be protected by it.', 'काले मोहरे के बगल का प्यादा उसकी रक्षा में हो सकता है।'],
-      ['The pawns on a4 and h4 are free. The d7 pawn is protected by the king, so taking it would lose the rook.', 'a4 और h4 के प्यादे मुफ़्त हैं। d7 का प्यादा राजा की रक्षा में है, उसे मारने पर हाथी चला जाएगा।'],
+      ['a4 and h4 are free. The king guards d7, so Rxd7 loses the rook.', 'a4 और h4 मुफ़्त हैं। d7 की रक्षा राजा करता है, इसलिए Rxd7 से हाथी चला जाएगा।'],
     ]),
     cap(pos('Ra1 ra8 Kh2 kg7'), 'a8', { extra: ['Nothing protects the black rook, so it is free.', 'काले हाथी की कोई रक्षा नहीं कर रहा, इसलिए वह मुफ़्त है।'] }),
     better(pos('Rd4 qd5 pa4 Kg1 kh8'), ['d4d5', 'd4a4'], 0,
       ['Rxd5 wins the queen, and nothing can take the rook back.', 'Rxd5 रानी जीतता है, और हाथी को कोई वापस नहीं मार सकता।'],
       ['Rxa4 wins only a pawn and leaves the queen alone.', 'Rxa4 सिर्फ़ एक प्यादा जीतता है और रानी को छोड़ देता है।'],
       ['Look for the biggest piece you can take safely.', 'सबसे बड़ा ऐसा मोहरा ढूँढें जिसे आप सुरक्षित ढंग से मार सकें।']),
-    legal(pos('Rb2 pb5 Pe2 Kh1 ka8'), 'b2', ['Your own pawn on e2 stops the rook on the 2nd rank.', 'आपका अपना e2 का प्यादा रैंक 2 पर हाथी को रोकता है।']),
+    legal(pos('Rb2 pb5 Pe2 Kh1 ka8'), 'b2'),
     cap(pos('Rc3 pc6 Kg1 kg8'), 'c6'),
     tapSafe(pos('Re5 pe7 ph5 pb5 Kg1 kf8'), [
       ['Tap every black pawn the rook can take for free.', 'काले के हर उस प्यादे पर टैप करें जिसे हाथी मुफ़्त में मार सके।'],
@@ -134,6 +134,6 @@ export const lessons = [
       ['Rxd7 takes a pawn, but the king takes the rook back.', 'Rxd7 एक प्यादा मारता है, पर राजा हाथी को वापस मार लेता है।'],
       ['Rxa4 takes a pawn and the rook is perfectly safe.', 'Rxa4 एक प्यादा मारता है और हाथी पूरी तरह सुरक्षित रहता है।'],
       ['Before you capture, ask: can they take my piece back?', 'मारने से पहले पूछें: क्या वे मेरा मोहरा वापस मार सकते हैं?']),
-    legal(pos('Rf5 pf7 pa5 pg5 Kh1 kg8'), 'f5', ['The rook can take three pawns here. Only some of those moves are good ideas.', 'यहाँ हाथी तीन प्यादे मार सकता है। पर इनमें से सब चालें अच्छी नहीं हैं।']),
+    legal(pos('Rf5 pf7 pa5 pg5 Kh1 kg8'), 'f5'),
   ]),
 ];

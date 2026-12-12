@@ -1,0 +1,169 @@
+{
+  "id": "L1-U04-05",
+  "level": 1,
+  "unitId": "L1-U04",
+  "order": 5,
+  "titleKey": "lesson.L1-U04-05.title",
+  "exercises": [
+    {
+      "id": "e1",
+      "type": "tapSquare",
+      "kind": "custom",
+      "fen": "4k3/p2p4/8/8/3Q3p/8/8/6K1 w - - 0 1",
+      "targets": [
+        "a7",
+        "h4"
+      ],
+      "promptKey": "lesson.L1-U04-05.e1.prompt",
+      "hintKey": "lesson.L1-U04-05.e1.hint",
+      "explainKey": "lesson.L1-U04-05.e1.explain"
+    },
+    {
+      "id": "e2",
+      "type": "makeMove",
+      "goal": "capture",
+      "fen": "6k1/2r5/8/8/8/8/2Q5/6K1 w - - 0 1",
+      "correct": [
+        "c2c7"
+      ],
+      "promptKey": "lesson.L1-U04-05.e2.prompt",
+      "hintKey": "lesson.L1-U04-05.e2.hint",
+      "explainKey": "lesson.L1-U04-05.e2.explain"
+    },
+    {
+      "id": "e3",
+      "type": "whichIsBetter",
+      "fen": "3r3k/6p1/8/8/3Q4/8/8/6K1 w - - 0 1",
+      "options": [
+        {
+          "move": "d4d8",
+          "reasonKey": "lesson.L1-U04-05.e3.r0"
+        },
+        {
+          "move": "d4g7",
+          "reasonKey": "lesson.L1-U04-05.e3.r1"
+        }
+      ],
+      "correctIndex": 0,
+      "promptKey": "lesson.L1-U04-05.e3.prompt",
+      "explainKey": "lesson.L1-U04-05.e3.explain"
+    },
+    {
+      "id": "e4",
+      "type": "tapSquare",
+      "kind": "legalMoves",
+      "fen": "4k3/1p1p4/8/3Q2p1/8/8/8/6K1 w - - 0 1",
+      "fromSquare": "d5",
+      "targets": [
+        "a2",
+        "a5",
+        "b3",
+        "b5",
+        "b7",
+        "c4",
+        "c5",
+        "c6",
+        "d1",
+        "d2",
+        "d3",
+        "d4",
+        "d6",
+        "d7",
+        "e4",
+        "e5",
+        "e6",
+        "f3",
+        "f5",
+        "f7",
+        "g2",
+        "g5",
+        "g8",
+        "h1"
+      ],
+      "promptKey": "lesson.L1-U04-05.e4.prompt",
+      "hintKey": "lesson.L1-U04-05.e4.hint",
+      "explainKey": "lesson.L1-U04-05.e4.explain"
+    },
+    {
+      "id": "e5",
+      "type": "makeMove",
+      "goal": "capture",
+      "fen": "7k/5b2/8/8/8/1Q6/8/6K1 w - - 0 1",
+      "correct": [
+        "b3f7"
+      ],
+      "promptKey": "lesson.L1-U04-05.e5.prompt",
+      "hintKey": "lesson.L1-U04-05.e5.hint",
+      "explainKey": "lesson.L1-U04-05.e5.explain"
+    },
+    {
+      "id": "e6",
+      "type": "tapSquare",
+      "kind": "custom",
+      "fen": "3k4/4p3/6p1/8/1p2Q3/8/8/6K1 w - - 0 1",
+      "targets": [
+        "b4",
+        "g6"
+      ],
+      "promptKey": "lesson.L1-U04-05.e6.prompt",
+      "hintKey": "lesson.L1-U04-05.e6.hint",
+      "explainKey": "lesson.L1-U04-05.e6.explain"
+    },
+    {
+      "id": "e7",
+      "type": "whichIsBetter",
+      "fen": "6k1/3q4/8/8/p2Q4/8/8/6K1 w - - 0 1",
+      "options": [
+        {
+          "move": "d4d7",
+          "reasonKey": "lesson.L1-U04-05.e7.r0"
+        },
+        {
+          "move": "d4a4",
+          "reasonKey": "lesson.L1-U04-05.e7.r1"
+        }
+      ],
+      "correctIndex": 0,
+      "promptKey": "lesson.L1-U04-05.e7.prompt",
+      "explainKey": "lesson.L1-U04-05.e7.explain"
+    },
+    {
+      "id": "e8",
+      "type": "tapSquare",
+      "kind": "legalMoves",
+      "fen": "6k1/4p3/8/4Q3/8/8/8/7K w - - 0 1",
+      "fromSquare": "e5",
+      "targets": [
+        "a1",
+        "a5",
+        "b2",
+        "b5",
+        "b8",
+        "c3",
+        "c5",
+        "c7",
+        "d4",
+        "d5",
+        "d6",
+        "e1",
+        "e2",
+        "e3",
+        "e4",
+        "e6",
+        "e7",
+        "f4",
+        "f5",
+        "f6",
+        "g3",
+        "g5",
+        "g7",
+        "h2",
+        "h5",
+        "h8"
+      ],
+      "promptKey": "lesson.L1-U04-05.e8.prompt",
+      "hintKey": "lesson.L1-U04-05.e8.hint",
+      "explainKey": "lesson.L1-U04-05.e8.explain"
+    }
+  ]
+}
