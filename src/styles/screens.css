@@ -688,3 +688,10 @@ textarea.input { resize: none; font: inherit; }
 .seg.tc { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; }
 .seg.tc strong { font-size: 1.1rem; }
 .game .player-bar .avatar.big { flex: none; }
+
+.friend-row { flex-wrap: wrap; }
+.friend-row .grow { flex: 1 1 140px; min-width: 0; }
+/* on a phone the buttons sit on their own line under the name; on a wide screen they stay beside it */
+.friend-actions { display: flex; gap: var(--space); flex: 1 1 100%; justify-content: flex-end; }
+.friend-actions .btn.compact { flex: none; }
+@media (min-width: 640px) { .friend-actions { flex: none; } }

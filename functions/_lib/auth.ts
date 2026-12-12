@@ -1,7 +1,7 @@
 // Shared by /api/session and /api/sync. Everything here sits on a trust boundary: a Google ID token comes in, and
 // we answer with our own signed session cookie, so no other code ever has to look at a Google token.
 export interface D1Like {
-  prepare(sql: string): { bind(...values: unknown[]): { first<T>(): Promise<T | null>; run(): Promise<unknown> } };
+  prepare(sql: string): { bind(...values: unknown[]): { first<T>(): Promise<T | null>; all<T>(): Promise<{ results: T[] }>; run(): Promise<unknown> } };
 }
 export interface AuthEnv {
   DB: D1Like;
@@ -10,6 +10,10 @@ export interface AuthEnv {
   /** The public Google OAuth client id; the only audience we accept. */
   GOOGLE_CLIENT_ID?: string;
 }
+
+/** Note that a signed-in player is using the app. One write at most every five minutes per player; a no-op for people with no public profile yet. */
+export const touchPlayer = (db: D1Like, sub: string, now = Date.now()): Promise<unknown> =>
+  db.prepare('UPDATE players SET last_seen = ? WHERE sub = ? AND last_seen < ?').bind(now, sub, now - 300_000).run();
 
 export const COOKIE = 'sh_session';
 export const SESSION_SECONDS = 60 * 60 * 24 * 30;

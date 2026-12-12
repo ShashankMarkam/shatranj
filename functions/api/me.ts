@@ -65,6 +65,8 @@ export async function onRequestDelete({ request, env }: Ctx): Promise<Response> 
   const me = await env.DB.prepare('SELECT username, display_name, avatar FROM players WHERE sub = ?').bind(sub).first<Row>();
   await env.DB.prepare('DELETE FROM players WHERE sub = ?').bind(sub).run();
   await env.DB.prepare('DELETE FROM sync WHERE sub = ?').bind(sub).run();
+  await env.DB.prepare('DELETE FROM friendships WHERE low = ? OR high = ?').bind(sub, sub).run();
+  await env.DB.prepare('DELETE FROM challenges WHERE from_sub = ? OR to_sub = ?').bind(sub, sub).run();
   // A finished game also belongs to the opponent's history, so it stays, with this player made anonymous.
   await env.DB.prepare("UPDATE games SET white_sub = NULL, white_username = 'deleted', white_name = '' WHERE white_sub = ?").bind(sub).run();
   await env.DB.prepare("UPDATE games SET black_sub = NULL, black_username = 'deleted', black_name = '' WHERE black_sub = ?").bind(sub).run();

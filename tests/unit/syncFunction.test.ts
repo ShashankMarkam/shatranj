@@ -64,6 +64,7 @@ function fakeDb(): D1Like & { rows: Map<string, string> } {
     rows,
     prepare: (sql: string) => ({
       bind: (...v: unknown[]) => ({
+        all: async <T,>() => ({ results: [] as T[] }),
         first: async <T,>() => (sql.startsWith('SELECT') && rows.has(String(v[0])) ? ({ data: rows.get(String(v[0])), updated_at: 1 } as T) : null),
         run: async () => {
           if (sql.startsWith('INSERT')) rows.set(String(v[0]), String(v[1]));

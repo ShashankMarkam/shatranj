@@ -34,17 +34,34 @@ export async function onRequest({ request, env, params }: Ctx): Promise<Response
   const path = ([] as string[]).concat(params.path ?? []);
 
   if (request.method === 'POST' && path.length === 1 && path[0] === 'new') {
-    let b: { base?: unknown; inc?: unknown; side?: unknown };
+    let b: { base?: unknown; inc?: unknown; side?: unknown; to?: unknown };
     try {
       b = (await request.json()) as typeof b;
     } catch {
       return reply({ error: 'invalid' }, 400);
     }
     if (!isAllowedTc(b.base, b.inc)) return reply({ error: 'timeControl' }, 400);
+    // challenging a friend: they must be one, and the game shows up in their list
+    let friend: string | null = null;
+    if (typeof b.to === 'string' && b.to !== '') {
+      const f = await env.DB.prepare(
+        "SELECT p.sub AS sub FROM players p JOIN friendships f ON f.low = MIN(p.sub, ?) AND f.high = MAX(p.sub, ?) AND f.status = 'accepted' WHERE p.username = ?",
+      )
+        .bind(sub, sub, b.to.toLowerCase())
+        .first<{ sub: string }>();
+      if (!f) return reply({ error: 'notFriend' }, 403);
+      friend = f.sub;
+    }
     const id = randomId();
     const side = b.side === 'w' || b.side === 'b' ? b.side : 'random';
     const res = await env.LIVE.fetch(`https://live/game/${id}/create`, { method: 'POST', headers, body: JSON.stringify({ id, base: b.base, inc: b.inc, side }) });
-    return res.ok ? reply({ id }) : reply({ error: 'create' }, 502);
+    if (!res.ok) return reply({ error: 'create' }, 502);
+    if (friend) {
+      const now = Date.now();
+      await env.DB.prepare('DELETE FROM challenges WHERE created_at < ?').bind(now - 60 * 60_000).run();
+      await env.DB.prepare('INSERT INTO challenges (game_id, from_sub, to_sub, tc_base, tc_inc, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, sub, friend, b.base, b.inc, now).run();
+    }
+    return reply({ id });
   }
 
   if (request.method === 'GET' && path.length === 2 && path[1] === 'ws' && /^[a-z0-9]{8,24}$/.test(path[0])) {

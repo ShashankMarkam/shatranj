@@ -12,6 +12,7 @@ function fakeDb() {
   const db: D1Like = {
     prepare: (sql: string) => ({
       bind: (...v: unknown[]) => ({
+        all: async <T,>() => ({ results: [] as T[] }),
         first: async <T,>() => (sql.startsWith('SELECT') ? ((players.get(String(v[0])) ?? null) as T | null) : null),
         run: async () => {
           if (sql.startsWith('INSERT')) {
