@@ -1765,7 +1765,13 @@
     "play.history.sub_one",
     "play.history.sub_other",
     "play.history.none",
-    "offline.note"
+    "offline.note",
+    "crop.title",
+    "crop.hint",
+    "crop.zoom",
+    "crop.rotate",
+    "crop.use",
+    "profile.nameHint"
   ],
   "app.name": "शतरंज",
   "app.pitch": "छोटे-छोटे पाठों में, कदम-दर-कदम शतरंज सीखें।",
@@ -3543,5 +3549,11 @@
   "play.history.sub_one": "इस डिवाइस पर {{count}} खेल",
   "play.history.sub_other": "इस डिवाइस पर {{count}} खेल",
   "play.history.none": "आपके बॉट वाले खेल यहाँ दिखेंगे",
-  "offline.note": "आप ऑफ़लाइन हैं। पाठ, बॉट और ओपनिंग चलते रहेंगे; जो पहेली विषय अभी नहीं खोले, उनके लिए इंटरनेट चाहिए।"
+  "offline.note": "आप ऑफ़लाइन हैं। पाठ, बॉट और ओपनिंग चलते रहेंगे; जो पहेली विषय अभी नहीं खोले, उनके लिए इंटरनेट चाहिए।",
+  "crop.title": "अपनी फ़ोटो ठीक करें",
+  "crop.hint": "फ़ोटो को खींचकर सरकाएँ",
+  "crop.zoom": "ज़ूम",
+  "crop.rotate": "घुमाएँ",
+  "crop.use": "फ़ोटो चुनें",
+  "profile.nameHint": "खाली छोड़ें तो अतिथि दिखेगा।"
 }

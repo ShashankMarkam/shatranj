@@ -1775,5 +1775,11 @@
   "play.history.sub_one": "{{count}} game on this device",
   "play.history.sub_other": "{{count}} games on this device",
   "play.history.none": "Your bot games will be listed here",
-  "offline.note": "You are offline. Lessons, bots and openings still work; puzzle themes you have not opened yet need internet."
+  "offline.note": "You are offline. Lessons, bots and openings still work; puzzle themes you have not opened yet need internet.",
+  "crop.title": "Adjust your photo",
+  "crop.hint": "Drag the photo to move it",
+  "crop.zoom": "Zoom",
+  "crop.rotate": "Turn",
+  "crop.use": "Use photo",
+  "profile.nameHint": "Leave it empty to show Guest."
 }
