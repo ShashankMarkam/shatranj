@@ -4569,5 +4569,6 @@
   "mygames.days_one": "{{count}} day a move",
   "mygames.days_other": "{{count}} days a move",
   "mygames.dayShort_one": "{{count}} day",
-  "mygames.dayShort_other": "{{count}} days"
+  "mygames.dayShort_other": "{{count}} days",
+  "live.cancelPremove": "Cancel premove"
 }

@@ -18,6 +18,9 @@ import { ReportBlock } from './ReportBlock';
 
 const START = new Chess().fen();
 
+/** The same position with the other side to move, so the board offers your moves while it is the opponent's turn (premove). */
+const asIfMyTurn = (fen: string, me: Color): string => { const f = fen.split(' '); f[1] = me; f[3] = '-'; return f.join(' '); };
+
 function Bar({ seat, clock, active, low }: { seat: GameView['white']; clock: number; active: boolean; low: boolean }) {
   const { t } = useTranslation();
   return (
@@ -40,6 +43,7 @@ export default function LiveGame() {
   const [armed, setArmed] = useState(false);
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(0);
+  const [premove, setPremove] = useState<string | null>(null);
   const prev = useRef({ fen: START, plies: 0, ended: false });
 
   useEffect(() => { if (rematch.go) navigate(`/g/${rematch.go}`, { replace: true }); }, [rematch.go, navigate]);
@@ -49,6 +53,17 @@ export default function LiveGame() {
     const i = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(i);
   }, [g?.running]);
+  // your premove plays the moment it is your turn, if it is still legal; otherwise it is dropped
+  const fen = g?.fen;
+  const mine = g?.status === 'playing' && !!you && ((g.moves.length % 2 === 1 ? 'b' : 'w') === you);
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    if (!premove) return;
+    if (!mine || !fen) { if (g?.status === 'ended') setPremove(null); return; }
+    try { new Chess(fen).move({ from: premove.slice(0, 2), to: premove.slice(2, 4), promotion: premove[4] }); send({ t: 'move', uci: premove }); } catch { /* no longer legal */ }
+    setPremove(null);
+  }, [premove, mine, fen]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* eslint-enable react-hooks/set-state-in-effect */
   // a sound for the opponent's move and for how the game ended (the board plays your own)
   useEffect(() => {
     if (!g) return;
@@ -89,6 +104,9 @@ export default function LiveGame() {
   const last = g?.moves.at(-1);
   const highlights = last ? { [last.slice(0, 2) as Square]: ['last' as const], [last.slice(2, 4) as Square]: ['last' as const] } : {};
   const invite = `${location.origin}/g/${id}`;
+  const premoveOn = playing === true && !myTurn && !!you;
+  const boardFen = premoveOn && g && you ? asIfMyTurn(g.fen, you) : (g?.fen ?? START);
+  const pre = premove && premoveOn ? { [premove.slice(0, 2) as Square]: ['pick' as const], [premove.slice(2, 4) as Square]: ['pick' as const] } : {};
 
   const outcome = !g?.result ? t('live.aborted') : g.result === '1/2-1/2' ? t('live.draw') : (g.result === '1-0') === (you === 'w') ? t('live.win') : t('live.loss');
   const status = link === 'lost' ? t('live.reconnecting') : waiting ? t('live.waiting') : ended ? `${outcome} ${g?.reason && g.result ? t(`live.reason.${g.reason}`) : ''}` : myTurn ? t('game.yourMove') : t('live.theirMove', { name: theirName });
@@ -108,10 +126,11 @@ export default function LiveGame() {
       <div className="game-grid">
         <div className="game-board">
           <Bar seat={seatOf(them)} clock={left(them)} active={playing === true && turn === them} low={left(them) < 20_000 && playing === true} />
-          <Board fen={g?.fen ?? START} orientation={you === 'b' ? 'black' : 'white'} interactive={myTurn === true} onMove={(uci) => send({ t: 'move', uci })} highlights={highlights} />
+          <Board fen={boardFen} orientation={you === 'b' ? 'black' : 'white'} interactive={myTurn === true || premoveOn} onMove={(uci) => (myTurn ? send({ t: 'move', uci }) : setPremove(uci))} highlights={{ ...highlights, ...pre }} />
           <Bar seat={seatOf(you ?? 'w')} clock={left(you ?? 'w')} active={playing === true && turn === (you ?? 'w')} low={left(you ?? 'w') < 20_000 && playing === true} />
         </div>
         <aside className="game-side">
+          {premove && premoveOn && <button type="button" className="chip" onClick={() => setPremove(null)}>{t('live.cancelPremove')}</button>}
           <p className={`status${error || link === 'lost' ? ' bad' : ''}`} role="status">{error ? t('live.errMove') : status}</p>
           {ended && g?.ratingChange && you && (() => {
             const c = g.ratingChange[you];

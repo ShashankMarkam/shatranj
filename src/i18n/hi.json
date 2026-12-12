@@ -3836,6 +3836,7 @@
     "live.accept",
     "live.backPlay",
     "live.cancel",
+    "live.cancelPremove",
     "live.casual",
     "live.challenging",
     "live.copied",
@@ -9146,5 +9147,6 @@
   "mygames.days_one": "{{count}} दिन प्रति चाल",
   "mygames.days_other": "{{count}} दिन प्रति चाल",
   "mygames.dayShort_one": "{{count}} दिन",
-  "mygames.dayShort_other": "{{count}} दिन"
+  "mygames.dayShort_other": "{{count}} दिन",
+  "live.cancelPremove": "पहले से चुनी चाल रद्द करें"
 }
