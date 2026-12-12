@@ -12,6 +12,7 @@ import { Engine } from '../engine/engine';
 import { botConfig, pickBotMove } from '../engine/bots';
 import { scoreToCp } from '../engine/score';
 import { setLastGame } from '../engine/lastGame';
+import { saveGame } from '../games/store';
 import { MoveList, PlayerBar, fmtClock } from './gameParts';
 
 type Colour = 'w' | 'b';
@@ -127,8 +128,10 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
     searchId.current++;
     setThinking(false);
     setOver(o);
-    setLastGame({ moves: [...ucis.current], you, botId: bot.id, botRating: bot.rating, result: o.winner === 'w' ? '1-0' : o.winner === 'b' ? '0-1' : '1/2-1/2' });
-  }, [you, bot.id, bot.rating]);
+    const result = o.winner === 'w' ? '1-0' : o.winner === 'b' ? '0-1' : '1/2-1/2';
+    setLastGame({ moves: [...ucis.current], you, botId: bot.id, botRating: bot.rating, result });
+    void saveGame({ moves: [...ucis.current], you, botId: bot.id, botRating: bot.rating, result, tc: control });
+  }, [you, bot.id, bot.rating, control]);
 
   const applyMove = useCallback((uci: string) => {
     const c = chess.current;

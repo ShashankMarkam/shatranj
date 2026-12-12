@@ -2,6 +2,8 @@ import { createBrowserRouter } from 'react-router';
 import { AppShell, FullScreen, FullScreenWide } from './AppShell';
 import Welcome from '../screens/Welcome';
 import EditProfile from '../screens/EditProfile';
+import BoardSettings from '../screens/BoardSettings';
+import GameHistory from '../screens/GameHistory';
 import YourLevel from '../screens/YourLevel';
 import RatingImport from '../screens/RatingImport';
 import PlacementCheck from '../screens/PlacementCheck';
@@ -43,6 +45,8 @@ export const router = createBrowserRouter([
     children: [
       { path: 'welcome', Component: Welcome },
       { path: 'me/profile', Component: EditProfile },
+      { path: 'me/board', Component: BoardSettings },
+      { path: 'play/history', Component: GameHistory },
       { path: 'start', Component: YourLevel },
       { path: 'start/import/:site', Component: RatingImport },
       { path: 'start/check', Component: PlacementCheck },

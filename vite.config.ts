@@ -1,10 +1,45 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
 
-// PWA plugin (vite-plugin-pwa) is installed and gets configured in Phase 7.
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    VitePWA({
+      // 'prompt' with no prompt UI: a new version waits until the app is next opened, so an update never reloads a game or lesson in progress.
+      registerType: 'prompt',
+      includeAssets: ['icons/logo.svg', 'icons/apple-touch-icon.png'],
+      manifest: {
+        name: 'Shatranj',
+        short_name: 'Shatranj',
+        description: 'Learn chess step by step, in English and Hindi.',
+        lang: 'en',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        theme_color: '#F8F6F1',
+        background_color: '#F8F6F1',
+        icons: [
+          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        // The app, the engine, the openings and the fonts work offline from the first visit. The 22 MB of puzzles do not:
+        // each theme is saved the first time you open it (below).
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,wasm,json}'],
+        globIgnores: ['puzzles/!(index).json'],
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//],
+        runtimeCaching: [
+          { urlPattern: ({ url }) => url.pathname.startsWith('/puzzles/'), handler: 'CacheFirst', options: { cacheName: 'puzzles', cacheableResponse: { statuses: [200] } } },
+        ],
+      },
+    }),
+  ],
   test: {
     environment: 'jsdom',
     include: ['tests/unit/**/*.test.{ts,tsx}'],

@@ -1,9 +1,11 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Chess } from 'chess.js';
 import { Chessboard, defaultArrowOptions, defaultPieces, type ChessboardOptions } from 'react-chessboard';
 import type { Square, Uci } from './exercise/types';
-import { legalTargets, needsPromotion, sideToMove } from './moves';
+import { legalTargets, moveKind, needsPromotion, sideToMove } from './moves';
+import { usePrefs } from '../prefs/prefs';
+import { playSound } from '../sound/sound';
 
 export type HighlightKind = 'selected' | 'target' | 'right' | 'wrong' | 'missing' | 'last' | 'pick';
 
@@ -68,6 +70,7 @@ export function Board({
   shake = 0,
 }: BoardProps) {
   const { t } = useTranslation();
+  const prefs = usePrefs();
   const position = useMemo(() => new Chess(fen), [fen]);
   // Selection belongs to one position; a new FEN clears it without an effect.
   const [sel, setSel] = useState<{ fen: string; square: Square } | null>(null);
@@ -78,6 +81,16 @@ export function Board({
   const targets = useMemo(() => (selected ? legalTargets(fen, selected) : []), [fen, selected]);
   const turn = sideToMove(fen);
 
+  // A sound for every single legal move that changes the board (yours, the bot's, a puzzle reply).
+  const shown = useRef(fen);
+  useEffect(() => {
+    const before = shown.current;
+    shown.current = fen;
+    if (before === fen) return;
+    const kind = moveKind(before, fen);
+    if (kind) playSound(kind);
+  }, [fen]);
+
   function bump() {
     setLocalShake((n) => n + 1);
     onIllegal?.();
@@ -85,8 +98,10 @@ export function Board({
 
   function attempt(from: Square, to: Square) {
     if (!legalTargets(fen, from).includes(to)) return false;
-    if (needsPromotion(fen, from, to)) setPromo({ fen, from, to });
-    else onMove?.(from + to);
+    if (needsPromotion(fen, from, to)) {
+      if (prefs.autoQueen) onMove?.(from + to + 'q');
+      else setPromo({ fen, from, to });
+    } else onMove?.(from + to);
     return true;
   }
 
@@ -96,7 +111,7 @@ export function Board({
       onTapSquare(sq);
       return;
     }
-    if (!onMove) return;
+    if (!onMove || prefs.moveMethod === 'drag') return;
     const piece = position.get(sq as never);
     if (selected && targets.includes(sq)) {
       attempt(selected, sq);
@@ -127,10 +142,10 @@ export function Board({
     id: 'shala-board',
     position: fen,
     boardOrientation: orientation,
-    allowDragging: interactive && !onTapSquare && !!onMove && !pendingPromo,
+    allowDragging: interactive && !onTapSquare && !!onMove && !pendingPromo && prefs.moveMethod !== 'click',
     allowDrawingArrows: false,
     animationDurationInMs: 220,
-    showNotation: true,
+    showNotation: prefs.coords,
     lightSquareStyle: { backgroundColor: 'var(--sq-light)' },
     darkSquareStyle: { backgroundColor: 'var(--sq-dark)' },
     boardStyle: { borderRadius: 2, overflow: 'hidden', boxShadow: '0 0 0 1px var(--text), 4px 4px 0 var(--pink)' },
@@ -153,9 +168,9 @@ export function Board({
       opacity: 0.85,
     },
     squareRenderer: ({ square, children }) => {
-      const kinds: HighlightKind[] = [...(highlights[square] ?? [])];
+      const kinds: HighlightKind[] = (highlights[square] ?? []).filter((k) => prefs.lastMove || k !== 'last');
       if (selected === square) kinds.push('selected');
-      if (targets.includes(square)) kinds.push('target');
+      if (prefs.showLegal && targets.includes(square)) kinds.push('target');
       const occupied = !!position.get(square as never);
       return (
         <div

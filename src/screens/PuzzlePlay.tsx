@@ -7,6 +7,9 @@ import type { PuzzleExercise } from '../chess/exercise/types';
 import { TopBack } from '../ui/TopBack';
 import { inLevel, loadTheme, logPuzzle, pickSession, solvedIds, type PuzzleItem } from '../puzzles/store';
 import { recordPuzzleSolved } from '../progress/recordPuzzle';
+import { usePuzzleStats } from '../puzzles/rating';
+import { playSound } from '../sound/sound';
+import { Icon } from '../app/Icon';
 
 type Feedback = 'none' | 'tryAgain' | 'right' | 'answer' | 'illegal';
 
@@ -60,6 +63,8 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
   const [canContinue, setCanContinue] = useState(false);
   const [firstTry, setFirstTry] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [change, setChange] = useState<{ rating: number; delta: number } | null>(null);
+  const stats = usePuzzleStats();
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -104,8 +109,9 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
   }
   function onRight() {
     if (tries === 0) setFirstTry((n) => n + 1);
-    void logPuzzle(p.id, tries === 0);
+    void logPuzzle(p.id, tries === 0, p).then(setChange);
     if (tries === 0) void recordPuzzleSolved();
+    playSound(tries === 0 ? 'right' : 'wrong');
     resolve('solved', 'right');
   }
   function onWrong() {
@@ -113,7 +119,8 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
     setTries(n);
     setShake((s) => s + 1);
     if (n === 1) { setFeedback('tryAgain'); return; }
-    void logPuzzle(p.id, false, p);
+    void logPuzzle(p.id, false, p).then(setChange);
+    playSound('wrong');
     resolve('revealed', 'answer');
   }
   function next() {
@@ -123,6 +130,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
     setStatus('active');
     setFeedback('none');
     setShake(0);
+    setChange(null);
     setCanContinue(false);
   }
   const text = {
@@ -130,7 +138,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
   }[feedback];
 
   return (
-    <div className="fit-screen split" style={{ ['--chrome' as string]: '300px' }}>
+    <div className="fit-screen split" style={{ ['--chrome' as string]: '345px' }}>
       <header className="lesson-top">
         <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate(backTo)}>✕</button>
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={set.length} aria-valuenow={index}
@@ -139,8 +147,14 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
         </div>
       </header>
       <div className="row-between meta-row">
-        <span className="eyebrow">{t('puzzle.rating', { n: p.rating })}</span>
-        <span className="eyebrow">{t('puzzle.progress', { n: index + 1, total: set.length })}</span>
+        <span className="eyebrow">{t('puzzle.yourRating', { n: stats?.rating ?? '…' })}</span>
+        <span className="streak-bar" role="img" aria-label={t('puzzle.streak', { count: stats?.streak ?? 0 })}>
+          {Array.from({ length: 10 }, (_, i) => {
+            const r = (stats?.recent ?? [])[i - (10 - (stats?.recent.length ?? 0))];
+            return <i key={i} className={r === undefined ? '' : r ? 'ok' : 'miss'} />;
+          })}
+          <span className="streak-n"><Icon name="diya" size={18} width={4} /> {stats?.streak ?? 0}</span>
+        </span>
       </div>
       <h1 className="prompt">{t(whiteToMove ? 'puzzle.whiteToMove' : 'puzzle.blackToMove')}</h1>
       <Puzzle key={p.id} exercise={ex} status={status} shake={shake} onRight={onRight} onWrong={onWrong} onIllegal={() => setFeedback('illegal')} />
@@ -152,6 +166,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
             <div className={`feedback fb-${feedback}`} aria-live="polite">
               <span aria-hidden="true">{feedback === 'right' ? '✓ ' : '✗ '}</span>{text}
             </div>
+            {change && <p className="rating-change" aria-live="polite">{t('puzzle.ratingChange', { n: change.rating, delta: `${change.delta >= 0 ? '+' : '−'}${Math.abs(change.delta)}`, p: p.rating })}</p>}
             <a className="muted small" href={p.gameUrl} target="_blank" rel="noreferrer">{t('puzzle.fromGame')}</a>
             <button type="button" className="btn" disabled={!canContinue} onClick={next}>
               {index + 1 >= set.length ? t('puzzle.finish') : t('puzzle.next')}

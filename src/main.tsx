@@ -13,14 +13,19 @@ import { applyTheme } from './app/theme';
 import { Splash } from './ui/Splash';
 import { StampToast } from './stamps/StampToast';
 import { startAutoSync } from './sync/account';
+import { PrefsEffects } from './prefs/prefs';
+import { registerSW } from 'virtual:pwa-register';
+import './app/install';
 
 applyTheme();
 startAutoSync();
+registerSW({ immediate: true });
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <SketchDefs />
     <RouterProvider router={router} />
+    <PrefsEffects />
     <StampToast />
     <Splash />
   </StrictMode>,

@@ -1,6 +1,7 @@
 import { db } from '../progress/db';
 import { PUZZLE_BANDS } from './levels';
 import { saveMissed } from './missed';
+import { rateAttempt } from './rating';
 
 export interface PuzzleItem {
   id: string;
@@ -79,13 +80,15 @@ export async function solvedIds(): Promise<Set<string>> {
   return new Set(rows.filter((r) => r.correct).map((r) => r.puzzleId));
 }
 
-/** Record an attempt. Pass the puzzle when it was missed so it can be replayed from Practice. */
-export async function logPuzzle(puzzleId: string, correct: boolean, missed?: PuzzleItem): Promise<void> {
+/** Record an attempt and update the puzzle rating. Pass the puzzle when it was missed so it can be replayed from Practice. */
+export async function logPuzzle(puzzleId: string, correct: boolean, puzzle?: PuzzleItem): Promise<{ rating: number; delta: number } | null> {
   try {
-    if (missed && !correct) await saveMissed(missed);
-    await db.puzzleLog.add({ puzzleId, at: new Date().toISOString(), correct });
+    if (puzzle && !correct) await saveMissed(puzzle);
+    const change = puzzle ? await rateAttempt(puzzle.rating, correct) : null;
+    await db.puzzleLog.add({ puzzleId, at: new Date().toISOString(), correct, ...(change ? { ratingAfter: change.rating, delta: change.delta } : {}) });
+    return change;
   } catch {
-    /* progress is a nicety; never block the puzzle */
+    return null; /* progress is a nicety; never block the puzzle */
   }
 }
 

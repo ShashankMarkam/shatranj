@@ -8,6 +8,7 @@ import { Icon } from '../app/Icon';
 import { PreviewTag } from '../ui/PreviewTag';
 import { Segmented } from '../ui/Segmented';
 import { MOCK, RANKS } from '../preview/mock';
+import { useInstallPrompt } from '../app/install';
 import { setThemeChoice, useThemeChoice, type ThemeChoice } from '../app/theme';
 import { replayIntro } from '../ui/Splash';
 import { Sheet } from '../ui/Sheet';
@@ -30,9 +31,8 @@ export default function Me() {
   const settings = useLiveQuery(() => db.settings.get('main'), []);
   const goal = settings?.dailyGoal ?? 1;
   const setGoal = (g: 1 | 3 | 5) => void updateSettings({ dailyGoal: g });
-  const sound = settings?.soundOn ?? true;
-  const setSound = (on: boolean) => void updateSettings({ soundOn: on });
   const [showInstall, setShowInstall] = useState(false);
+  const install = useInstallPrompt();
   const [showReset, setShowReset] = useState(false);
   const [typed, setTyped] = useState('');
   const [resetting, setResetting] = useState(false);
@@ -147,17 +147,21 @@ export default function Me() {
               <p className="field-label">{t('me.goal')}</p>
               <Segmented label={t('me.goal')} value={goal} onChange={setGoal} options={([1, 3, 5] as const).map((n) => ({ value: n, label: t('me.goalN', { count: n }) }))} />
             </div>
-            <div className="panel-row">
-              <span className="grow">{t('me.sound')}</span>
-              <button type="button" className="switch" role="switch" aria-checked={sound} aria-label={t('me.sound')} onClick={() => setSound(!sound)}><i /></button>
-            </div>
+            <Link className="panel-row" to="/me/board">
+              <Icon name="board" size={36} />
+              <span className="grow">
+                <strong>{t('bset.title')}</strong>
+                <span className="muted small block">{t('bset.sub')}</span>
+              </span>
+              <span className="go" aria-hidden="true">›</span>
+            </Link>
           </div>
         </div>
 
         <div className="cell r1c2">
           <h2>{t('me.about')}</h2>
           <div className="panel">
-            <button type="button" className="panel-row panel-button" onClick={() => setShowInstall(true)}>
+            <button type="button" className="panel-row panel-button" onClick={() => (install ? void install() : setShowInstall(true))}>
               <Icon name="stamp" size={36} />
               <span className="grow">
                 <strong>{t('me.install')}</strong>

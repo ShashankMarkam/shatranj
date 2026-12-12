@@ -6,6 +6,8 @@ import { PreviewTag } from '../ui/PreviewTag';
 import { Scribble } from '../ui/Scribble';
 import { Segmented } from '../ui/Segmented';
 import { MOCK } from '../preview/mock';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../progress/db';
 
 type Control = '5+3' | '10+5' | '15+10';
 
@@ -13,6 +15,7 @@ type Control = '5+3' | '10+5' | '15+10';
 export default function Play() {
   const { t } = useTranslation();
   const [control, setControl] = useState<Control>('10+5');
+  const games = useLiveQuery(() => db.games.count(), []) ?? 0;
   return (
     <section className="page" aria-labelledby="screen-title">
       <div className="page-head">
@@ -51,6 +54,14 @@ export default function Play() {
         <div className="cell r1c2">
           <h2>{t('play.yourGames')}</h2>
           <div className="panel">
+            <Link className="panel-row" to="/play/history">
+              <Icon name="kitaab" size={36} />
+              <span className="grow">
+                <strong>{t('play.history')}</strong>
+                <span className="muted small block">{games ? t('play.history.sub', { count: games }) : t('play.history.none')}</span>
+              </span>
+              <span className="count-chip">{games}</span>
+            </Link>
             <Link className="panel-row" to="/play/review">
               <Icon name="board" size={36} />
               <span className="grow">

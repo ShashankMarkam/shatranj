@@ -9,6 +9,7 @@ import { Icon, type IconName } from './Icon';
 import { useAccount } from '../sync/account';
 import { Avatar, useProfile } from '../profile/profile';
 import { INTRO_KEY } from '../screens/Welcome';
+import { useOnline } from './install';
 
 function GoalRing({ done, goal }: { done: number; goal: number }) {
   const r = 14;
@@ -108,6 +109,8 @@ export function AppShell() {
   const { pathname } = useLocation();
   const { signedIn } = useAccount();
   const settings = useLiveQuery(async () => (await db.settings.get('main')) ?? null, []);
+  const online = useOnline();
+  const { t } = useTranslation();
   let seen = '1';
   try { seen = localStorage.getItem(INTRO_KEY) ?? ''; } catch { /* storage blocked: skip the intro */ }
   // a first-time visitor who has not signed in or set up a level meets the swipeable intro once
@@ -117,6 +120,7 @@ export function AppShell() {
       <TopBar />
       <main className="app-main">
         <div className="column">
+          {!online && <p className="offline-note" role="status">{t('offline.note')}</p>}
           <Outlet />
         </div>
       </main>

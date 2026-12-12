@@ -9,7 +9,7 @@ export async function readSnapshot(): Promise<Snapshot> {
   ]);
   return {
     v: 1, progress, units, daily, streak: streak ?? null, badges,
-    puzzleLog: log.map((r) => ({ puzzleId: r.puzzleId, at: r.at, correct: r.correct })),
+    puzzleLog: log.map((r) => ({ puzzleId: r.puzzleId, at: r.at, correct: r.correct, ratingAfter: r.ratingAfter, delta: r.delta })),
     openingRep, openingCards, rating: rating ?? null,
     profile: settings ? { onboarded: settings.onboarded, startLevel: settings.startLevel, dailyGoal: settings.dailyGoal, displayName: settings.displayName, username: settings.username, avatar: settings.avatar, profileAt: settings.profileAt } : null,
   };

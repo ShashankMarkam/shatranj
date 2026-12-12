@@ -10,6 +10,14 @@ export interface SettingsRow {
   installTipShown: boolean;
   analyticsOptIn: boolean;
   soundOn?: boolean;
+  /** Board and play preferences. They stay on this device (not part of account sync). */
+  soundTheme?: 'soft' | 'wood' | 'chime';
+  boardTheme?: string;
+  moveMethod?: 'both' | 'click' | 'drag';
+  showLegal?: boolean;
+  coords?: boolean;
+  lastMove?: boolean;
+  autoQueen?: boolean;
   /** Profile the player edits; `avatar` is an icon name or a small data: image. */
   displayName?: string;
   username?: string;
@@ -85,6 +93,21 @@ export interface PuzzleLogRow {
   puzzleId: string;
   at: string;
   correct: boolean;
+  /** Your puzzle rating after this attempt, and the change it caused. */
+  ratingAfter?: number;
+  delta?: number;
+}
+
+/** A finished bot game. Saved on this device only: never uploaded, never synced (CLAUDE.md rule 7). */
+export interface GameRow {
+  id?: number;
+  at: string;
+  moves: string[];
+  you: 'w' | 'b';
+  botId: string;
+  botRating: number;
+  result: '1-0' | '0-1' | '1/2-1/2';
+  tc: string;
 }
 
 export interface OpeningRepRow {
@@ -111,6 +134,7 @@ export class ShalaDB extends Dexie {
   meta!: EntityTable<MetaRow, 'key'>;
   openingRep!: EntityTable<OpeningRepRow, 'famId'>;
   openingCards!: EntityTable<OpeningCard, 'id'>;
+  games!: EntityTable<GameRow, 'id'>;
 
   constructor(name = 'shatranj-shala') {
     super(name);
@@ -131,6 +155,9 @@ export class ShalaDB extends Dexie {
     this.version(2).stores({
       openingRep: 'famId',
       openingCards: 'id, famId, due',
+    });
+    this.version(3).stores({
+      games: '++id, at',
     });
   }
 }
