@@ -3,22 +3,6 @@
 The validator accepts a planned lesson id only if it has a file in `lessons/` or is listed here.
 This file is rewritten by `npm run lessons` (scripts/gen-lessons.mjs); remove nothing by hand.
 
-## L1-U09
-- L1-U09-04
-- L1-U09-05
-
-## L1-U10
-- L1-U10-04
-- L1-U10-05
-
-## L1-U11
-- L1-U11-04
-- L1-U11-05
-
-## L1-U12
-- L1-U12-04
-- L1-U12-05
-
 ## L2-U01
 - L2-U01-01
 - L2-U01-02

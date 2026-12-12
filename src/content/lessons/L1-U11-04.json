@@ -1,0 +1,129 @@
+{
+  "id": "L1-U11-04",
+  "level": 1,
+  "unitId": "L1-U11",
+  "order": 4,
+  "titleKey": "lesson.L1-U11-04.title",
+  "exercises": [
+    {
+      "id": "e1",
+      "type": "makeMove",
+      "goal": "specific",
+      "fen": "4k3/8/8/8/8/8/PPP5/R3K3 w Q - 0 1",
+      "correct": [
+        "e1c1"
+      ],
+      "promptKey": "lesson.L1-U11-04.e1.prompt",
+      "hintKey": "lesson.L1-U11-04.e1.hint",
+      "explainKey": "lesson.L1-U11-04.e1.explain"
+    },
+    {
+      "id": "e2",
+      "type": "tapSquare",
+      "kind": "legalMoves",
+      "fen": "4k3/8/8/8/8/8/8/RB2K2R w KQ - 0 1",
+      "fromSquare": "e1",
+      "targets": [
+        "d1",
+        "d2",
+        "e2",
+        "f1",
+        "f2",
+        "g1"
+      ],
+      "promptKey": "lesson.L1-U11-04.e2.prompt",
+      "hintKey": "lesson.L1-U11-04.e2.hint",
+      "explainKey": "lesson.L1-U11-04.e2.explain"
+    },
+    {
+      "id": "e3",
+      "type": "tapSquare",
+      "kind": "legalMoves",
+      "fen": "k5r1/8/8/8/8/8/8/4K2R w K - 0 1",
+      "fromSquare": "e1",
+      "targets": [
+        "d1",
+        "d2",
+        "e2",
+        "f1",
+        "f2"
+      ],
+      "promptKey": "lesson.L1-U11-04.e3.prompt",
+      "hintKey": "lesson.L1-U11-04.e3.hint",
+      "explainKey": "lesson.L1-U11-04.e3.explain"
+    },
+    {
+      "id": "e4",
+      "type": "tapSquare",
+      "kind": "legalMoves",
+      "fen": "4k3/8/8/8/8/8/8/4K2R w - - 0 1",
+      "fromSquare": "e1",
+      "targets": [
+        "d1",
+        "d2",
+        "e2",
+        "f1",
+        "f2"
+      ],
+      "promptKey": "lesson.L1-U11-04.e4.prompt",
+      "hintKey": "lesson.L1-U11-04.e4.hint",
+      "explainKey": "lesson.L1-U11-04.e4.explain"
+    },
+    {
+      "id": "e5",
+      "type": "whichIsBetter",
+      "fen": "4k3/8/8/8/8/8/PPP2PPP/R3K2R w KQ - 0 1",
+      "options": [
+        {
+          "move": "e1g1",
+          "reasonKey": "lesson.L1-U11-04.e5.r0"
+        },
+        {
+          "move": "h1g1",
+          "reasonKey": "lesson.L1-U11-04.e5.r1"
+        }
+      ],
+      "correctIndex": 0,
+      "promptKey": "lesson.L1-U11-04.e5.prompt",
+      "explainKey": "lesson.L1-U11-04.e5.explain"
+    },
+    {
+      "id": "e6",
+      "type": "tapSquare",
+      "kind": "custom",
+      "fen": "4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1",
+      "targets": [
+        "c1",
+        "g1"
+      ],
+      "promptKey": "lesson.L1-U11-04.e6.prompt",
+      "hintKey": "lesson.L1-U11-04.e6.hint",
+      "explainKey": "lesson.L1-U11-04.e6.explain"
+    },
+    {
+      "id": "e7",
+      "type": "makeMove",
+      "goal": "specific",
+      "fen": "4k3/8/8/8/8/8/P4PPP/4K2R w K - 0 1",
+      "correct": [
+        "e1g1"
+      ],
+      "promptKey": "lesson.L1-U11-04.e7.prompt",
+      "hintKey": "lesson.L1-U11-04.e7.hint",
+      "explainKey": "lesson.L1-U11-04.e7.explain"
+    },
+    {
+      "id": "e8",
+      "type": "makeMove",
+      "goal": "specific",
+      "fen": "4k3/8/8/8/8/8/5PPP/R3K2R w KQ - 0 1",
+      "correct": [
+        "e1g1",
+        "e1c1"
+      ],
+      "promptKey": "lesson.L1-U11-04.e8.prompt",
+      "hintKey": "lesson.L1-U11-04.e8.hint",
+      "explainKey": "lesson.L1-U11-04.e8.explain"
+    }
+  ]
+}
