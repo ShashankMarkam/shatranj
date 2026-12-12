@@ -1,0 +1,105 @@
+{
+  "id": "L3-U02-04",
+  "level": 3,
+  "unitId": "L3-U02",
+  "order": 4,
+  "titleKey": "lesson.L3-U02-04.title",
+  "exercises": [
+    {
+      "id": "e1",
+      "type": "puzzle",
+      "fen": "3r3k/Np2Q1pp/1b6/4P3/8/8/P4RPP/6K1 b - - 0 31",
+      "line": [
+        "d8d1"
+      ],
+      "promptKey": "lesson.L3-U02-04.e1.prompt",
+      "hintKey": "lesson.L3-U02-04.e1.hint",
+      "explainKey": "lesson.L3-U02-04.e1.explain"
+    },
+    {
+      "id": "e2",
+      "type": "puzzle",
+      "fen": "1r4k1/5pp1/p3p1p1/3pP3/2pP2P1/PrP4P/4R3/1RQ3K1 b - - 0 26",
+      "line": [
+        "b3b1",
+        "c1b1",
+        "b8b1"
+      ],
+      "promptKey": "lesson.L3-U02-04.e2.prompt",
+      "hintKey": "lesson.L3-U02-04.e2.hint",
+      "explainKey": "lesson.L3-U02-04.e2.explain"
+    },
+    {
+      "id": "e3",
+      "type": "puzzle",
+      "fen": "2k2r2/1bbp2r1/1p4pn/4P3/1P1p4/1B1Pp2P/P2B2P1/2R2RK1 w - - 0 27",
+      "line": [
+        "f1f8"
+      ],
+      "promptKey": "lesson.L3-U02-04.e3.prompt",
+      "hintKey": "lesson.L3-U02-04.e3.hint",
+      "explainKey": "lesson.L3-U02-04.e3.explain"
+    },
+    {
+      "id": "e4",
+      "type": "puzzle",
+      "fen": "6k1/6b1/p2QP1p1/1p1p4/2r1p1B1/8/PR3P2/K7 b - - 0 32",
+      "line": [
+        "c4c1"
+      ],
+      "promptKey": "lesson.L3-U02-04.e4.prompt",
+      "hintKey": "lesson.L3-U02-04.e4.hint",
+      "explainKey": "lesson.L3-U02-04.e4.explain"
+    },
+    {
+      "id": "e5",
+      "type": "puzzle",
+      "fen": "r1b3k1/ppp2rpp/1q6/8/PnB5/B7/5PPP/3RR1K1 w - - 0 19",
+      "line": [
+        "e1e8"
+      ],
+      "promptKey": "lesson.L3-U02-04.e5.prompt",
+      "hintKey": "lesson.L3-U02-04.e5.hint",
+      "explainKey": "lesson.L3-U02-04.e5.explain"
+    },
+    {
+      "id": "e6",
+      "type": "puzzle",
+      "fen": "8/2p5/1k2r1b1/p3N1R1/8/4K1P1/8/8 w - - 4 45",
+      "line": [
+        "g5g6",
+        "e6g6",
+        "e5g6"
+      ],
+      "promptKey": "lesson.L3-U02-04.e6.prompt",
+      "hintKey": "lesson.L3-U02-04.e6.hint",
+      "explainKey": "lesson.L3-U02-04.e6.explain"
+    },
+    {
+      "id": "e7",
+      "type": "puzzle",
+      "fen": "8/8/2r5/1k1Q1K1P/1p2P3/p7/Pb6/8 b - - 3 65",
+      "line": [
+        "c6c5",
+        "f5e6",
+        "c5d5"
+      ],
+      "promptKey": "lesson.L3-U02-04.e7.prompt",
+      "hintKey": "lesson.L3-U02-04.e7.hint",
+      "explainKey": "lesson.L3-U02-04.e7.explain"
+    },
+    {
+      "id": "e8",
+      "type": "puzzle",
+      "fen": "4r1k1/6p1/8/8/8/1PP4P/P4pP1/5R1K b - - 1 41",
+      "line": [
+        "e8e1",
+        "h1h2",
+        "e1f1"
+      ],
+      "promptKey": "lesson.L3-U02-04.e8.prompt",
+      "hintKey": "lesson.L3-U02-04.e8.hint",
+      "explainKey": "lesson.L3-U02-04.e8.explain"
+    }
+  ]
+}
