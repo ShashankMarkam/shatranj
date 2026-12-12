@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router';
+import { Crash, NotFound } from '../screens/ErrorPages';
 import { AppShell, FullScreen, FullScreenWide } from './AppShell';
 import Welcome from '../screens/Welcome';
 import EditProfile from '../screens/EditProfile';
@@ -40,6 +41,7 @@ import OpeningTrainer from '../screens/OpeningTrainer';
 export const router = createBrowserRouter([
   {
     Component: AppShell,
+    ErrorBoundary: Crash,
     children: [
       { index: true, Component: Today },
       { path: 'learn', Component: Learn },
@@ -87,6 +89,7 @@ export const router = createBrowserRouter([
       { path: 'g/:id', Component: LiveGame },
       { path: 'play/review', Component: GameReview },
       { path: 'train/analysis', Component: Analysis },
+      { path: '*', Component: NotFound },
     ],
   },
 ]);

@@ -83,6 +83,8 @@
     "common.close",
     "common.min",
     "common.soon",
+    "crash.text",
+    "crash.title",
     "credits.art.licence",
     "credits.art.name",
     "credits.art.what",
@@ -1394,6 +1396,9 @@
     "modes.streak.sub",
     "modes.streak.title",
     "modes.timeLeft",
+    "notfound.home",
+    "notfound.text",
+    "notfound.title",
     "offline.note",
     "online.find",
     "online.looking",
@@ -3945,5 +3950,10 @@
   "endgame.lucena.title": "लुसेना: पुल बनाएँ",
   "endgame.lucena.idea": "आपका राजा प्यादे के आगे है पर हाथी की शह से घिरा है। हाथी को चौथी पंक्ति में लाएँ और पुल की तरह शहों को रोकें।",
   "endgame.philidor.title": "फ़िलिडोर: छठी पंक्ति",
-  "endgame.philidor.idea": "हाथी को छठी पंक्ति में रखें ताकि उनका राजा आगे न बढ़े। प्यादा छठी पर आए तो हाथी को दूर के छोर पर ले जाकर पीछे से शह दें।"
+  "endgame.philidor.idea": "हाथी को छठी पंक्ति में रखें ताकि उनका राजा आगे न बढ़े। प्यादा छठी पर आए तो हाथी को दूर के छोर पर ले जाकर पीछे से शह दें।",
+  "notfound.title": "यह पन्ना यहाँ नहीं है",
+  "notfound.text": "लिंक पुराना या गलत लिखा हुआ हो सकता है।",
+  "notfound.home": "आज पर लौटें",
+  "crash.title": "कुछ गड़बड़ हो गई",
+  "crash.text": "कृपया आज पर लौटकर फिर कोशिश करें। आपकी प्रगति इस डिवाइस पर सुरक्षित है।"
 }

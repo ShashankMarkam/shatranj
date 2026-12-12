@@ -1976,5 +1976,10 @@
   "endgame.lucena.title": "Lucena: build a bridge",
   "endgame.lucena.idea": "Your king is in front of the pawn but boxed in by the rook's checks. Bring your rook to the fourth rank and use it as a bridge to block the checks.",
   "endgame.philidor.title": "Philidor: the sixth rank",
-  "endgame.philidor.idea": "Keep your rook on the sixth rank so their king cannot step up. When the pawn reaches the sixth, move the rook to the far end and check from behind."
+  "endgame.philidor.idea": "Keep your rook on the sixth rank so their king cannot step up. When the pawn reaches the sixth, move the rook to the far end and check from behind.",
+  "notfound.title": "That page is not here",
+  "notfound.text": "The link may be old or mistyped.",
+  "notfound.home": "Back to Today",
+  "crash.title": "Something went wrong",
+  "crash.text": "Please go back to Today and try again. Your progress is safe on this device."
 }
