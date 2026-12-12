@@ -20,7 +20,8 @@ the product is now named Shatranj everywhere (it was briefly Shatranj Shala)). B
    English in components.
 6. **Mobile first.** Build every screen at 360×740 first, then check at 1280×800.
 7. **Store only what is needed.** For a rating import keep the ratings and the date read. Never store
-   game history.
+   game history from a rating import. Games played in Shatranj may be kept on the device only (Shashank's
+   decision, 2026-12-12): never sent to a server, never included in account sync.
 8. **After each phase:** run `npm run typecheck`, `npm run lint`, `npm test`, `npm run validate`;
    report results; list what Shashank should check by hand; stop and wait.
 9. Use **Windows-friendly commands** (PowerShell, one command per line) in instructions for Shashank.

@@ -177,7 +177,7 @@ Board and Pieces covers: boards, pieces, background, presets, coordinates inside
 | Play Coach, Friends, Tournaments, Variants | Not built (friends and tournaments are later) |
 | Puzzles | 58 themes by 10 levels, daily puzzle, missed puzzles, no rating or streak bar yet |
 | Learn path | 12 units in level 1, 38 lessons, path and unit panel |
-| Train: Analysis, Practice, Openings | Opening library and trainer, game review. No free analysis board yet. |
+| Train: Analysis, Practice, Openings | Opening library and trainer, game review, free analysis board |
 | Insights | Not built |
 | Watch, Community, Forums, Articles | Not planned |
 | Profile and stats | Profile, stats, stamps, imported rating |
@@ -185,4 +185,4 @@ Board and Pieces covers: boards, pieces, background, presets, coordinates inside
 | Membership | Everything free |
 | Home dashboard | Today screen with plan, week and steps |
 
-Biggest gaps worth considering: a free **analysis board**, a **puzzle rating and streak**, **board themes**, a **game history** list, and a **coach character** for hints.
+Biggest gaps worth considering: a **puzzle rating and streak**, **board themes**, a **game history** list, and a **coach character** for hints.
