@@ -6,6 +6,7 @@ import { Icon } from '../app/Icon';
 import { AVATAR_ICONS, Avatar, NAME_MAX, saveProfile, validUsername } from '../profile/profile';
 import { PhotoCrop } from '../profile/PhotoCrop';
 import { db } from '../progress/db';
+import { useAccount } from '../sync/account';
 
 export default function EditProfile() {
   const { t } = useTranslation();
@@ -16,6 +17,7 @@ export default function EditProfile() {
   const [error, setError] = useState('');
   const [cropping, setCropping] = useState<File | null>(null);
   const file = useRef<HTMLInputElement>(null);
+  const { signedIn } = useAccount();
 
   // Fill the form from what is saved. Read the database directly: the live hook answers empty first, which used to leave every field blank.
   useEffect(() => {
@@ -32,6 +34,16 @@ export default function EditProfile() {
     const u = username.trim().toLowerCase().replace(/^@/, '');
     if (n.length > NAME_MAX) return setError(t('profile.errName'));
     if (u && !validUsername(u)) return setError(t('profile.errUsername'));
+    // Signed in: claim the username on the server first, so a taken name is caught here and not discovered mid-game.
+    if (signedIn && u) {
+      try {
+        const r = await fetch('/api/me', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u, displayName: n, avatar }) });
+        if (r.status === 409) return setError(t('profile.errTaken'));
+        if (!r.ok) return setError(t('profile.errSave'));
+      } catch {
+        return setError(t('profile.errNetwork'));
+      }
+    }
     await saveProfile({ name: n, username: u, avatar });
     navigate('/me');
   };
@@ -68,6 +80,7 @@ export default function EditProfile() {
         <span className="field-label">{t('profile.username')}</span>
         <input className="input" value={username} maxLength={21} autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(e) => setUsername(e.target.value)} />
         <span className="muted small">{t('profile.usernameHint')}</span>
+        <span className="muted small">{t('profile.publicNote')}</span>
       </label>
       {cropping && <PhotoCrop file={cropping} onCancel={() => setCropping(null)} onDone={(url) => { setAvatar(url); setCropping(null); setError(''); }} />}
       {error && <p role="alert" className="error">{error}</p>}

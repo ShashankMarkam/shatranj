@@ -115,9 +115,9 @@ export async function signOut(): Promise<void> {
   set({ signedIn: false, name: null, status: 'idle' });
 }
 
-/** Erase the cloud copy only; progress on this device stays. */
+/** Erase everything held about you on the server (public profile, cloud copy); progress on this device stays. */
 export async function deleteCloudCopy(): Promise<boolean> {
-  const res = await api('/api/sync', 'DELETE').catch(() => null);
+  const res = await api('/api/me', 'DELETE').catch(() => null);
   return Boolean(res?.ok);
 }
 
