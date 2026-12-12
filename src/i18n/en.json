@@ -4570,5 +4570,9 @@
   "mygames.days_other": "{{count}} days a move",
   "mygames.dayShort_one": "{{count}} day",
   "mygames.dayShort_other": "{{count}} days",
-  "live.cancelPremove": "Cancel premove"
+  "live.cancelPremove": "Cancel premove",
+  "lb.week": "This week",
+  "lb.weekEmpty": "No rated games this week yet. Win a rated game to lead the arena.",
+  "lb.weekYours": "Your points this week: {{points}} from {{count}} games. Win 2, draw 1. Resets every Monday.",
+  "lb.weekNone": "Play a rated game to enter this week's arena. Win 2 points, draw 1. Resets every Monday."
 }

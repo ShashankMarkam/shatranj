@@ -62,4 +62,24 @@ describe('leaderboard', () => {
     expect(r.status).toBe(401);
     expect((await w.get('a', 'speed=chess960')).status).toBe(400);
   });
+
+  it('weekly arena: rated wins count 2, draws 1, only this week, only the asked speed', async () => {
+    const w = world();
+    w.player('a', 1500);
+    w.player('b', 1500);
+    const game = (white: string, black: string, result: string, endedAt: number, base = 300, inc = 0, rated = 1) =>
+      w.raw
+        .prepare("INSERT INTO games (id, white_sub, black_sub, white_username, black_username, tc_base, tc_inc, result, reason, pgn, plies, started_at, ended_at, rated) VALUES (?, ?, ?, 'x', 'y', ?, ?, ?, 'checkmate', '', 10, 1, ?, ?)")
+        .run(`g${Math.random()}`, white, black, base, inc, result, endedAt, rated);
+    const now = Date.now();
+    game('a', 'b', '1-0', now); // a +2
+    game('b', 'a', '1/2-1/2', now); // both +1
+    game('a', 'b', '1-0', now, 300, 0, 0); // casual: not counted
+    game('a', 'b', '1-0', now, 60, 0); // bullet: another board
+    game('a', 'b', '1-0', now - 20 * 86_400_000); // long ago
+    const { body } = await w.get('a', 'speed=blitz&scope=week');
+    expect(body.players.map((p) => [p.username, p.rating])).toEqual([['u_a', 3], ['u_b', 1]]);
+    expect(body.me).toMatchObject({ rating: 3, games: 2 });
+    expect((await w.get('a', 'speed=bullet&scope=week')).body.players[0]).toMatchObject({ username: 'u_a', rating: 2 });
+  });
 });

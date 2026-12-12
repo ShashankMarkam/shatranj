@@ -370,6 +370,10 @@
     "lb.speed",
     "lb.sub",
     "lb.title",
+    "lb.week",
+    "lb.weekEmpty",
+    "lb.weekNone",
+    "lb.weekYours",
     "lb.yours",
     "learn.continue",
     "learn.lesson",
@@ -9148,5 +9152,9 @@
   "mygames.days_other": "{{count}} दिन प्रति चाल",
   "mygames.dayShort_one": "{{count}} दिन",
   "mygames.dayShort_other": "{{count}} दिन",
-  "live.cancelPremove": "पहले से चुनी चाल रद्द करें"
+  "live.cancelPremove": "पहले से चुनी चाल रद्द करें",
+  "lb.week": "इस हफ़्ते",
+  "lb.weekEmpty": "इस हफ़्ते अभी कोई रेटेड खेल नहीं हुआ। रेटेड खेल जीतकर अखाड़े में आगे आएँ।",
+  "lb.weekYours": "इस हफ़्ते आपके अंक: {{count}} खेलों से {{points}}। जीत के 2, ड्रॉ के 1। हर सोमवार शून्य से शुरू।",
+  "lb.weekNone": "इस हफ़्ते के अखाड़े में आने के लिए एक रेटेड खेल खेलें। जीत के 2 अंक, ड्रॉ के 1। हर सोमवार शून्य से शुरू।"
 }

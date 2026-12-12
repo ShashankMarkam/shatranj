@@ -6,7 +6,7 @@ import { TopBack } from '../ui/TopBack';
 import { RequireAccount } from './RequireAccount';
 
 type Speed = 'bullet' | 'blitz' | 'rapid' | 'classical' | 'daily';
-type Scope = 'all' | 'friends';
+type Scope = 'all' | 'friends' | 'week';
 interface Entry { username: string; displayName: string; avatar: string; rating: number; games: number; you: boolean }
 interface Data { minGames: number; me: { rating: number; games: number } | null; players: Entry[] }
 
@@ -32,13 +32,13 @@ function Board() {
       <div className="seg-scroll">
         <Segmented<Speed> label={t('lb.speed')} value={speed} onChange={setSpeed} options={(['bullet', 'blitz', 'rapid', 'classical', 'daily'] as const).map((s) => ({ value: s, label: t(`ratings.m.${s}`) }))} />
       </div>
-      <Segmented<Scope> label={t('lb.scope')} value={scope} onChange={setScope} options={[{ value: 'all', label: t('lb.all') }, { value: 'friends', label: t('lb.friends') }]} />
+      <Segmented<Scope> label={t('lb.scope')} value={scope} onChange={setScope} options={[{ value: 'all', label: t('lb.all') }, { value: 'friends', label: t('lb.friends') }, { value: 'week', label: t('lb.week') }]} />
       {data === undefined && <p className="muted center">{t('lb.loading')}</p>}
       {data === null && <p className="status bad" role="status">{t('friends.errGeneric')}</p>}
       {data && (
         <>
           {data.players.length === 0 ? (
-            <div className="card center"><p>{t('lb.empty', { count: data.minGames })}</p></div>
+            <div className="card center"><p>{scope === 'week' ? t('lb.weekEmpty') : t('lb.empty', { count: data.minGames })}</p></div>
           ) : (
             <ol className="panel lb-list">
               {data.players.map((p, i) => (
@@ -55,7 +55,7 @@ function Board() {
             </ol>
           )}
           <p className="muted small center">
-            {!data.me ? t('lb.noRating') : data.me.games < data.minGames ? t('lb.needMore', { n: data.minGames - data.me.games, rating: data.me.rating }) : t('lb.yours', { rating: data.me.rating })}
+            {scope === 'week' ? (data.me ? t('lb.weekYours', { points: data.me.rating, count: data.me.games }) : t('lb.weekNone')) : !data.me ? t('lb.noRating') : data.me.games < data.minGames ? t('lb.needMore', { n: data.minGames - data.me.games, rating: data.me.rating }) : t('lb.yours', { rating: data.me.rating })}
           </p>
         </>
       )}
