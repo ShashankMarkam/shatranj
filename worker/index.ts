@@ -3,7 +3,7 @@
 // Reachable only through the Pages site's service binding (workers_dev is off), which checks the player's session first.
 import type { D1Like } from '../functions/_lib/auth';
 import { loadRating, saveRating } from '../functions/_lib/ratings';
-import { abort, applyMove, declineDraw, isAllowedTc, join, newGame, nextWake, offerDraw, pgn, resign, roleOf, speedOf, tick, view, type Color, type GameState, type Seat } from '../src/live/game';
+import { abort, applyMove, declineDraw, isAllowedTc, isChatPhrase, join, newGame, nextWake, offerDraw, pgn, resign, roleOf, speedOf, tick, view, type Color, type GameState, type Seat } from '../src/live/game';
 import { provisional, ratingFromHeader, rateGame } from '../src/live/glicko';
 import { LobbyCore } from '../src/live/lobby';
 
@@ -138,7 +138,7 @@ export class Game {
 
   async webSocketMessage(ws: WebSocket, data: string | ArrayBuffer): Promise<void> {
     if (typeof data !== 'string' || data.length > 200) return;
-    let m: { t?: string; uci?: string };
+    let m: { t?: string; uci?: string; k?: unknown };
     try {
       m = JSON.parse(data);
     } catch {
@@ -150,6 +150,7 @@ export class Game {
     const now = Date.now();
     const s = tick(loaded, now);
     if (m.t === 'rematch') return this.rematch(s, sub);
+    if (m.t === 'chat') return this.chat(s, sub, m.k);
     const r =
       m.t === 'move' && typeof m.uci === 'string' ? applyMove(s, sub, m.uci, now)
       : m.t === 'resign' ? resign(s, sub, now)
@@ -160,6 +161,19 @@ export class Game {
     if (!r) return;
     if (!r.ok) ws.send(JSON.stringify({ t: 'error', error: r.error }));
     if (r.state !== loaded) await this.commit(r.state, now);
+  }
+
+  private lastChat = new Map<string, number>();
+  /** A friendly phrase from one player to both. At most one a second, and nothing passes between a blocked pair. */
+  private async chat(s: GameState, sub: string, k: unknown): Promise<void> {
+    const c = roleOf(s, sub);
+    const now = Date.now();
+    if (!c || !s.white || !s.black || !isChatPhrase(k) || now - (this.lastChat.get(sub) ?? 0) < 1000) return;
+    this.lastChat.set(sub, now);
+    const blocked = await this.env.DB.prepare('SELECT 1 AS x FROM blocks WHERE (blocker = ? AND blocked = ?) OR (blocker = ? AND blocked = ?)').bind(s.white.sub, s.black.sub, s.black.sub, s.white.sub).first();
+    if (blocked) return;
+    const msg = JSON.stringify({ t: 'chat', c, k });
+    for (const w of this.ctx.getWebSockets()) w.send(msg);
   }
 
   /** Both players asking for a rematch starts a new game with the colours swapped, rated or not like the first. */

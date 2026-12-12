@@ -59,6 +59,9 @@ export function newGame(id: string, tc: TimeControl, creator: Seat, side: Color,
   };
 }
 
+/** Chat is a fixed list of friendly phrases (no free text between strangers); the list lives in the i18n files as chat.phrase0...7. */
+export const CHAT_PHRASES = 8;
+export const isChatPhrase = (k: unknown): k is number => typeof k === 'number' && Number.isInteger(k) && k >= 0 && k < CHAT_PHRASES;
 export const roleOf = (s: GameState, sub: string): Color | null => (s.white?.sub === sub ? 'w' : s.black?.sub === sub ? 'b' : null);
 export const turnOf = (s: GameState): Color => (s.moves.length % 2 === 0 ? 'w' : 'b');
 const other = (c: Color): Color => (c === 'w' ? 'b' : 'w');

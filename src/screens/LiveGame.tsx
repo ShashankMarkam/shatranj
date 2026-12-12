@@ -11,7 +11,7 @@ import { TopBack } from '../ui/TopBack';
 import { playSound } from '../sound/sound';
 import { GoogleButton } from './GoogleButton';
 import { useLiveGame } from '../live/useLiveGame';
-import { speedOf, type Color, type GameView } from '../live/game';
+import { CHAT_PHRASES, speedOf, type Color, type GameView } from '../live/game';
 import { logRating } from '../rating/history';
 import { MoveList, fmtClock } from './gameParts';
 import { ReportBlock } from './ReportBlock';
@@ -36,7 +36,7 @@ export default function LiveGame() {
   const { id = '' } = useParams();
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { game: g, link, error, rematch, receivedAt, you, send } = useLiveGame(id);
+  const { game: g, link, error, rematch, receivedAt, you, chat, send } = useLiveGame(id);
   const [armed, setArmed] = useState(false);
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(0);
@@ -103,7 +103,7 @@ export default function LiveGame() {
   const iOffered = playing && g?.drawOffer === you;
 
   return (
-    <div className="game" style={{ ['--chrome' as string]: waiting ? '470px' : ended ? '440px' : '350px' }}>
+    <div className="game" style={{ ['--chrome' as string]: waiting ? '470px' : ended ? '440px' : '392px' }}>
       <TopBack to="/play" title={t('live.title')} preview={false} />
       <div className="game-grid">
         <div className="game-board">
@@ -118,6 +118,7 @@ export default function LiveGame() {
             const d = c.to - c.from;
             return <p className="muted small">{t('live.ratingChange', { from: c.from, to: c.to, delta: d > 0 ? `+${d}` : `${d}` })}</p>;
           })()}
+          {chat && g && <p className="chat-line" role="status"><strong>{(chat.c === you ? t('game.you') : theirName) || t('game.you')}:</strong> {t(`chat.phrase${chat.k}`)}</p>}
           {g && !ended && <p className="muted small">{t(g.rated ? 'live.ratedNote' : 'live.friendly')}</p>}
           {waiting ? (
             <div className="panel-card">
@@ -133,6 +134,13 @@ export default function LiveGame() {
               <h2 className="side-h">{t('game.moves')}</h2>
               <MoveList moves={(g?.sans ?? []).map((san) => ({ san }))} label={t('game.moves')} empty={t('game.noMoves')} current={(g?.sans.length ?? 0) - 1} />
             </>
+          )}
+          {playing && (
+            <div className="chips" role="group" aria-label={t('chat.label')}>
+              {Array.from({ length: CHAT_PHRASES }, (_, k) => (
+                <button key={k} type="button" className="chip" onClick={() => send({ t: 'chat', k })}>{t(`chat.phrase${k}`)}</button>
+              ))}
+            </div>
           )}
           <div className="lesson-foot">
             {ended ? (

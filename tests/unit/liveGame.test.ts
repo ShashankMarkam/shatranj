@@ -175,3 +175,11 @@ describe('what clients and storage see', () => {
     expect(isAllowedTc(1, 0)).toBe(false);
   });
 });
+
+describe('chat phrases', () => {
+  it('accepts only whole numbers inside the list', async () => {
+    const { isChatPhrase, CHAT_PHRASES } = await import('../../src/live/game');
+    expect([0, CHAT_PHRASES - 1].every(isChatPhrase)).toBe(true);
+    expect([-1, CHAT_PHRASES, 1.5, '1', null, undefined].some(isChatPhrase)).toBe(false);
+  });
+});

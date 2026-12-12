@@ -12,6 +12,7 @@ export function useLiveGame(id: string) {
   const [rematch, setRematch] = useState<{ asked: Color | null; go: string | null }>({ asked: null, go: null });
   const [receivedAt, setReceivedAt] = useState(0);
   const [you, setYou] = useState<Color | null>(null);
+  const [chat, setChat] = useState<{ c: Color; k: number } | null>(null);
   const socket = useRef<WebSocket | null>(null);
   const over = useRef(false);
 
@@ -33,9 +34,10 @@ export function useLiveGame(id: string) {
         socket.current = ws;
         ws.onopen = () => { retry = 0; setLink('open'); };
         ws.onmessage = (e) => {
-          const m = JSON.parse(String(e.data)) as { t: string; g?: GameView; error?: string; by?: Color; id?: string; c?: Color | null };
+          const m = JSON.parse(String(e.data)) as { t: string; g?: GameView; error?: string; by?: Color; id?: string; c?: Color | null; k?: number };
           if (m.t === 'you') setYou(m.c ?? null);
           else if (m.t === 'state' && m.g) { over.current = m.g.status === 'ended'; setGame(m.g); setReceivedAt(Date.now()); setError(''); }
+          else if (m.t === 'chat' && m.c && typeof m.k === 'number') setChat({ c: m.c, k: m.k });
           else if (m.t === 'error') setError(m.error ?? '');
           else if (m.t === 'rematch') setRematch((r) => ({ ...r, asked: m.by ?? null }));
           else if (m.t === 'rematch-go') setRematch({ asked: null, go: m.id ?? null });
@@ -55,6 +57,6 @@ export function useLiveGame(id: string) {
     return () => { stop = true; clearTimeout(timer); socket.current?.close(); };
   }, [id]);
 
-  const send = useCallback((o: { t: string; uci?: string }) => socket.current?.readyState === WebSocket.OPEN && socket.current.send(JSON.stringify(o)), []);
-  return { game, link, error, rematch, receivedAt, you, send };
+  const send = useCallback((o: { t: string; uci?: string; k?: number }) => socket.current?.readyState === WebSocket.OPEN && socket.current.send(JSON.stringify(o)), []);
+  return { game, link, error, rematch, receivedAt, you, chat, send };
 }

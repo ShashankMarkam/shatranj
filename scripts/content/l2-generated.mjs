@@ -353,7 +353,7 @@ const FINISH = [
   [pos('Pe7 Kc1 ka8'), 'e7e8q', 'e8=Q'],
   [pos('Pa7 Kh1 ke6'), 'a7a8q', 'a8=Q'],
 ];
-const finishExercise = ([fen, u, san]) => {
+const finishExercise = ([fen, u]) => {
   const c = new Chess(fen);
   const m = c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
   const s = { san: m.san, piece: m.piece, to: m.to };

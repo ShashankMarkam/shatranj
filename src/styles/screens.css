@@ -743,3 +743,4 @@ textarea.input { resize: none; font: inherit; }
 .lb-rank { width: 28px; text-align: center; font-weight: 700; color: var(--muted); }
 .lb-rating { font-size: var(--step-1); }
 .lb-you { background: color-mix(in srgb, var(--brand) 14%, var(--surface)); }
+.chat-line { margin: 0; padding: 6px 10px; border-radius: var(--radius); background: var(--mist); }
