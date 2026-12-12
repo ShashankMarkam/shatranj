@@ -1781,5 +1781,7 @@
   "crop.zoom": "Zoom",
   "crop.rotate": "Turn",
   "crop.use": "Use photo",
-  "profile.nameHint": "Leave it empty to show Guest."
+  "profile.nameHint": "Leave it empty to show Guest.",
+  "update.ready": "A new version is ready.",
+  "update.reload": "Update"
 }

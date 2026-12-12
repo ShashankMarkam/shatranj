@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      // 'prompt' with no prompt UI: a new version waits until the app is next opened, so an update never reloads a game or lesson in progress.
+      // A new version takes over at once but never reloads the page by itself, so a game or lesson in progress is not lost; a toast offers the reload.
       registerType: 'prompt',
       includeAssets: ['icons/logo.svg', 'icons/apple-touch-icon.png'],
       manifest: {
@@ -27,6 +27,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
         // The app, the engine, the openings and the fonts work offline from the first visit. The 22 MB of puzzles do not:
         // each theme is saved the first time you open it (below).
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,wasm,json}'],

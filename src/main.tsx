@@ -16,16 +16,19 @@ import { startAutoSync } from './sync/account';
 import { PrefsEffects } from './prefs/prefs';
 import { registerSW } from 'virtual:pwa-register';
 import './app/install';
+import { UpdateToast, watchForUpdates } from './app/update';
 
 applyTheme();
 startAutoSync();
 registerSW({ immediate: true });
+watchForUpdates();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <SketchDefs />
     <RouterProvider router={router} />
     <PrefsEffects />
+    <UpdateToast />
     <StampToast />
     <Splash />
   </StrictMode>,

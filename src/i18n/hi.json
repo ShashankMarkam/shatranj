@@ -1771,7 +1771,9 @@
     "crop.zoom",
     "crop.rotate",
     "crop.use",
-    "profile.nameHint"
+    "profile.nameHint",
+    "update.ready",
+    "update.reload"
   ],
   "app.name": "शतरंज",
   "app.pitch": "छोटे-छोटे पाठों में, कदम-दर-कदम शतरंज सीखें।",
@@ -3555,5 +3557,7 @@
   "crop.zoom": "ज़ूम",
   "crop.rotate": "घुमाएँ",
   "crop.use": "फ़ोटो चुनें",
-  "profile.nameHint": "खाली छोड़ें तो अतिथि दिखेगा।"
+  "profile.nameHint": "खाली छोड़ें तो अतिथि दिखेगा।",
+  "update.ready": "नया संस्करण तैयार है।",
+  "update.reload": "अपडेट करें"
 }
