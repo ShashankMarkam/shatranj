@@ -53,10 +53,9 @@ p { margin: 0 0 calc(var(--space) * 2); }
 .topbar .column { display: flex; align-items: center; justify-content: space-between; padding-block: var(--space); }
 .topbar .brand { font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1; color: var(--text); }
 .stats { display: flex; align-items: center; gap: calc(var(--space) * 2); font-weight: 600; }
-.stat { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-family: var(--font-label); font-weight: 500; font-size: 14px; }
-.stat.streak { color: var(--streak); }
+.stat { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; font-family: var(--font-label); font-weight: 600; font-size: 15px; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.stat svg { flex: none; display: block; }
 .stat.streak.at-risk { color: var(--text-2); }
-.stat.xp { color: var(--xp); }
 
 /* bottom tab bar */
 .tabbar {

@@ -12,16 +12,16 @@ import { INTRO_KEY } from '../screens/Welcome';
 import { useOnline } from './install';
 
 function GoalRing({ done, goal }: { done: number; goal: number }) {
-  const r = 14;
+  const r = 9;
   const c = 2 * Math.PI * r;
   const frac = goal > 0 ? Math.min(done / goal, 1) : 0;
   return (
-    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-      <circle cx="18" cy="18" r={r} fill="none" stroke="var(--border)" strokeWidth="3" />
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+      <circle cx="11" cy="11" r={r} fill="none" stroke="var(--border)" strokeWidth="3" />
       <circle
-        cx="18" cy="18" r={r} fill="none" stroke="var(--brand)" strokeWidth="3"
+        cx="11" cy="11" r={r} fill="none" stroke="var(--brand)" strokeWidth="3"
         strokeDasharray={c} strokeDashoffset={c * (1 - frac)}
-        strokeLinecap="round" transform="rotate(-90 18 18)"
+        strokeLinecap="round" transform="rotate(-90 11 11)"
       />
     </svg>
   );
@@ -66,8 +66,8 @@ function TopBar() {
           <span className="stat xp" aria-label={t('topbar.xp', { count: s.xp })}>
             <Icon name="goti" size={20} width={4} /> {s.xp}
           </span>
-          <span className="stat" role="img" aria-label={t('topbar.goal', { done: s.done, goal: s.goal })}>
-            <GoalRing done={s.done} goal={s.goal} />
+          <span className="stat goal" role="img" aria-label={t('topbar.goal', { done: s.done, goal: s.goal })}>
+            <GoalRing done={s.done} goal={s.goal} /> {s.done}/{s.goal}
           </span>
         </div>
       </div>
