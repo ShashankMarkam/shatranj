@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Chess } from 'chess.js';
 import { Board, type HighlightKind } from '../chess/Board';
@@ -17,7 +18,9 @@ const LINES = 3;
 /** Free analysis board: play both sides, load a PGN or FEN, and watch Stockfish's top lines and eval bar. */
 export default function Analysis() {
   const { t } = useTranslation();
-  const [start, setStart] = useState(START);
+  // /train/analysis?fen=... opens a position (from the board editor); anything unreadable falls back to the start
+  const fromUrl = parseInput(useSearchParams()[0].get('fen') ?? '');
+  const [start, setStart] = useState(fromUrl?.start ?? START);
   const [moves, setMoves] = useState<string[]>([]);
   const [ply, setPly] = useState(0);
   const [flipped, setFlipped] = useState(false);

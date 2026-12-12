@@ -27,6 +27,8 @@ export interface BoardProps {
   highlights?: Partial<Record<Square, HighlightKind[]>>;
   arrows?: Arrow[];
   interactive?: boolean;
+  /** Board editor: show any arrangement, even one that is not a legal position (no kings, and so on). */
+  free?: boolean;
   /** Change this number to shake the board (wrong answer). */
   shake?: number;
 }
@@ -67,11 +69,12 @@ export function Board({
   highlights = {},
   arrows = [],
   interactive = true,
+  free = false,
   shake = 0,
 }: BoardProps) {
   const { t } = useTranslation();
   const prefs = usePrefs();
-  const position = useMemo(() => new Chess(fen), [fen]);
+  const position = useMemo(() => new Chess(fen, free ? { skipValidation: true } : undefined), [fen, free]);
   // Selection belongs to one position; a new FEN clears it without an effect.
   const [sel, setSel] = useState<{ fen: string; square: Square } | null>(null);
   const [promo, setPromo] = useState<{ fen: string; from: Square; to: Square } | null>(null);
@@ -86,10 +89,10 @@ export function Board({
   useEffect(() => {
     const before = shown.current;
     shown.current = fen;
-    if (before === fen) return;
+    if (before === fen || free) return;
     const kind = moveKind(before, fen);
     if (kind) playSound(kind);
-  }, [fen]);
+  }, [fen, free]);
 
   function bump() {
     setLocalShake((n) => n + 1);

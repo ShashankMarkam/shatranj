@@ -12,7 +12,6 @@ import { CATEGORY_ICON, CATEGORY_WASH, THEME_CATEGORIES, THEME_ICON } from '../p
 
 const SOON: { id: string; icon: IconName }[] = [
   { id: 'endgames', icon: 'ghoda' },
-  { id: 'rush', icon: 'patang' },
 ];
 
 /** Train: real puzzle themes from the Lichess database; the daily puzzle and missed-puzzles rows are still placeholders. */
@@ -80,6 +79,24 @@ export default function Train() {
               </span>
               <span className="count-chip">{t('openings.new')}</span>
             </Link>
+            <Link className="panel-row" to="/train/editor">
+              <Icon name="board" size={36} />
+              <span className="grow">
+                <strong>{t('train.editor')}</strong>
+                <span className="muted small block">{t('train.editor.sub')}</span>
+              </span>
+              <span className="count-chip">{t('openings.new')}</span>
+            </Link>
+            {(['storm', 'streak'] as const).map((m) => (
+              <Link key={m} className="panel-row" to={`/train/mode/${m}`}>
+                <Icon name={m === 'storm' ? 'patang' : 'diya'} size={36} />
+                <span className="grow">
+                  <strong>{t(`modes.${m}.title`)}</strong>
+                  <span className="muted small block">{t(`modes.${m}.sub`)}</span>
+                </span>
+                <span className="count-chip">{t('openings.new')}</span>
+              </Link>
+            ))}
             <Link className="panel-row" to="/train/openings">
               <Icon name="kitaab" size={36} />
               <span className="grow">

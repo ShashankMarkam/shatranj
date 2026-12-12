@@ -14,6 +14,8 @@ import Play from '../screens/Play';
 import Me from '../screens/Me';
 import Lesson from '../screens/Lesson';
 import LessonComplete from '../screens/LessonComplete';
+import PuzzleMode from '../screens/PuzzleMode';
+import BoardEditor from '../screens/BoardEditor';
 import DailyPuzzle from '../screens/DailyPuzzle';
 import MissedPuzzles from '../screens/MissedPuzzles';
 import Privacy from '../screens/Privacy';
@@ -58,6 +60,8 @@ export const router = createBrowserRouter([
       { path: 'lesson/:lessonId/done', Component: LessonComplete },
       { path: 'unit/:unitId/test', Component: UnitTest },
       { path: 'train/puzzle', Component: DailyPuzzle },
+      { path: 'train/mode/:mode', Component: PuzzleMode },
+      { path: 'train/editor', Component: BoardEditor },
       { path: 'train/missed', Component: MissedPuzzles },
       { path: 'privacy', Component: Privacy },
       { path: 'credits', Component: Credits },
