@@ -16,6 +16,8 @@ import Lesson from '../screens/Lesson';
 import LessonComplete from '../screens/LessonComplete';
 import PuzzleMode from '../screens/PuzzleMode';
 import BoardEditor from '../screens/BoardEditor';
+import Endgames from '../screens/Endgames';
+import EndgameDrill from '../screens/EndgameDrill';
 import DailyPuzzle from '../screens/DailyPuzzle';
 import MissedPuzzles from '../screens/MissedPuzzles';
 import Privacy from '../screens/Privacy';
@@ -62,6 +64,8 @@ export const router = createBrowserRouter([
       { path: 'train/puzzle', Component: DailyPuzzle },
       { path: 'train/mode/:mode', Component: PuzzleMode },
       { path: 'train/editor', Component: BoardEditor },
+      { path: 'train/endgames', Component: Endgames },
+      { path: 'train/endgames/:id', Component: EndgameDrill },
       { path: 'train/missed', Component: MissedPuzzles },
       { path: 'privacy', Component: Privacy },
       { path: 'credits', Component: Credits },

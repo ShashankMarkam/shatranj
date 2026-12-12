@@ -11,7 +11,6 @@ import { loadDaily } from './DailyPuzzle';
 import { CATEGORY_ICON, CATEGORY_WASH, THEME_CATEGORIES, THEME_ICON } from '../puzzles/themes';
 
 const SOON: { id: string; icon: IconName }[] = [
-  { id: 'endgames', icon: 'ghoda' },
 ];
 
 /** Train: real puzzle themes from the Lichess database; the daily puzzle and missed-puzzles rows are still placeholders. */
@@ -76,6 +75,14 @@ export default function Train() {
               <span className="grow">
                 <strong>{t('train.analysis')}</strong>
                 <span className="muted small block">{t('train.analysis.sub')}</span>
+              </span>
+              <span className="count-chip">{t('openings.new')}</span>
+            </Link>
+            <Link className="panel-row" to="/train/endgames">
+              <Icon name="ghoda" size={36} />
+              <span className="grow">
+                <strong>{t('train.endgames')}</strong>
+                <span className="muted small block">{t('train.endgames.sub')}</span>
               </span>
               <span className="count-chip">{t('openings.new')}</span>
             </Link>

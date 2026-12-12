@@ -715,3 +715,4 @@ textarea.input { resize: none; font: inherit; }
 .more[open] { display: grid; gap: var(--space); }
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space); }
 .trio .btn { padding-inline: 4px; }
+.trio.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
