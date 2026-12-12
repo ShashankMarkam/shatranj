@@ -1,0 +1,105 @@
+{
+  "id": "L2-U03-02",
+  "level": 2,
+  "unitId": "L2-U03",
+  "order": 2,
+  "titleKey": "lesson.L2-U03-02.title",
+  "exercises": [
+    {
+      "id": "e1",
+      "type": "makeMove",
+      "goal": "mateInOne",
+      "fen": "4n1k1/1p1b1r2/p3pBp1/2PpPp2/1P6/P6R/6PP/6K1 w - - 0 39",
+      "correct": [
+        "h3h8"
+      ],
+      "promptKey": "lesson.L2-U03-02.e1.prompt",
+      "hintKey": "lesson.L2-U03-02.e1.hint",
+      "explainKey": "lesson.L2-U03-02.e1.explain"
+    },
+    {
+      "id": "e2",
+      "type": "makeMove",
+      "goal": "mateInOne",
+      "fen": "7Q/5p2/p7/2kbRP2/8/4P3/3q2PK/8 b - - 0 55",
+      "correct": [
+        "d2g2"
+      ],
+      "promptKey": "lesson.L2-U03-02.e2.prompt",
+      "hintKey": "lesson.L2-U03-02.e2.hint",
+      "explainKey": "lesson.L2-U03-02.e2.explain"
+    },
+    {
+      "id": "e3",
+      "type": "makeMove",
+      "goal": "mateInOne",
+      "fen": "7k/7p/2n5/1p6/1P6/K7/B5R1/5r2 w - - 4 48",
+      "correct": [
+        "g2g8"
+      ],
+      "promptKey": "lesson.L2-U03-02.e3.prompt",
+      "hintKey": "lesson.L2-U03-02.e3.hint",
+      "explainKey": "lesson.L2-U03-02.e3.explain"
+    },
+    {
+      "id": "e4",
+      "type": "makeMove",
+      "goal": "mateInOne",
+      "fen": "4r2k/7p/p2p1b2/4r3/1pb1P3/5P2/PP5Q/2K4R w - - 0 30",
+      "correct": [
+        "h2h7"
+      ],
+      "promptKey": "lesson.L2-U03-02.e4.prompt",
+      "hintKey": "lesson.L2-U03-02.e4.hint",
+      "explainKey": "lesson.L2-U03-02.e4.explain"
+    },
+    {
+      "id": "e5",
+      "type": "makeMove",
+      "goal": "mateInOne",
+      "fen": "r1bq1k1r/4nppp/4p3/1B2P3/8/8/PPP3PP/2KR3R w - - 0 18",
+      "correct": [
+        "d1d8"
+      ],
+      "promptKey": "lesson.L2-U03-02.e5.prompt",
+      "hintKey": "lesson.L2-U03-02.e5.hint",
+      "explainKey": "lesson.L2-U03-02.e5.explain"
+    },
+    {
+      "id": "e6",
+      "type": "makeMove",
+      "goal": "mateInOne",
+      "fen": "7k/r6p/p3N3/5R2/1P6/1KP2p2/1P6/5r2 w - - 0 44",
+      "correct": [
+        "f5f8"
+      ],
+      "promptKey": "lesson.L2-U03-02.e6.prompt",
+      "hintKey": "lesson.L2-U03-02.e6.hint",
+      "explainKey": "lesson.L2-U03-02.e6.explain"
+    },
+    {
+      "id": "e7",
+      "type": "makeMove",
+      "goal": "mateInOne",
+      "fen": "3q1rk1/3p1pb1/2n1p3/p5Np/2P5/P2QP1P1/4KPP1/1B6 w - - 0 24",
+      "correct": [
+        "d3h7"
+      ],
+      "promptKey": "lesson.L2-U03-02.e7.prompt",
+      "hintKey": "lesson.L2-U03-02.e7.hint",
+      "explainKey": "lesson.L2-U03-02.e7.explain"
+    },
+    {
+      "id": "e8",
+      "type": "makeMove",
+      "goal": "mateInOne",
+      "fen": "r3r1k1/pp3ppp/3R1n2/8/8/1PN5/2P2PPP/R1B3K1 b - - 0 18",
+      "correct": [
+        "e8e1"
+      ],
+      "promptKey": "lesson.L2-U03-02.e8.prompt",
+      "hintKey": "lesson.L2-U03-02.e8.hint",
+      "explainKey": "lesson.L2-U03-02.e8.explain"
+    }
+  ]
+}

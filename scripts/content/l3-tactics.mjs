@@ -71,7 +71,6 @@ const UNITS = {
   'L3-U06': { en: 'Mate in 2', hi: '2 चाल में मात', themes: ['mateIn2', 'mateIn2', 'mateIn2', 'mateIn2', 'mateIn2'] },
   'L3-U07': { en: 'Checks, captures, threats', hi: 'शह, मारना, धमकियाँ', themes: ['mateIn1', 'hangingPiece', 'capturingDefender', 'advantage', 'crushing'] },
 };
-const FIRST_LESSON = { 'L3-U01': 2 }; // L3-U01-01 is hand-written
 const PER_LESSON = 8;
 
 const pool = new Map();
@@ -97,9 +96,10 @@ const exercise = (theme, p) => {
 
 export const lessons = [];
 for (const [unit, u] of Object.entries(UNITS)) {
-  for (let n = FIRST_LESSON[unit] ?? 1; n <= 5; n++) {
+  for (let n = 1; n <= 5; n++) {
     const theme = u.themes[n - 1];
     const ex = Array.from({ length: PER_LESSON }, () => exercise(theme, next(theme)));
-    lessons.push(lessonDef(`${unit}-0${n}`, [`${u.en}: set ${n}`, `${u.hi}: सेट ${n}`], ex));
+    const title = unit === 'L3-U01' && n === 1 ? ['Your first fork', 'आपका पहला फ़ोर्क'] : [`${u.en}: set ${n}`, `${u.hi}: सेट ${n}`];
+    lessons.push(lessonDef(`${unit}-0${n}`, title, ex));
   }
 }

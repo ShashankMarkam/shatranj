@@ -1,0 +1,153 @@
+{
+  "id": "L2-U01-05",
+  "level": 2,
+  "unitId": "L2-U01",
+  "order": 5,
+  "titleKey": "lesson.L2-U01-05.title",
+  "exercises": [
+    {
+      "id": "e1",
+      "type": "whichIsBetter",
+      "fen": "7K/8/1p6/2r5/8/6k1/1R2n3/8 w - - 0 1",
+      "options": [
+        {
+          "move": "b2e2",
+          "reasonKey": "lesson.L2-U01-05.e1.r0"
+        },
+        {
+          "move": "b2b6",
+          "reasonKey": "lesson.L2-U01-05.e1.r1"
+        }
+      ],
+      "correctIndex": 0,
+      "promptKey": "lesson.L2-U01-05.e1.prompt",
+      "explainKey": "lesson.L2-U01-05.e1.explain"
+    },
+    {
+      "id": "e2",
+      "type": "whichIsBetter",
+      "fen": "2K5/8/8/3k4/8/p6Q/4p3/5b2 w - - 0 1",
+      "options": [
+        {
+          "move": "h3a3",
+          "reasonKey": "lesson.L2-U01-05.e2.r0"
+        },
+        {
+          "move": "h3f1",
+          "reasonKey": "lesson.L2-U01-05.e2.r1"
+        }
+      ],
+      "correctIndex": 0,
+      "promptKey": "lesson.L2-U01-05.e2.prompt",
+      "explainKey": "lesson.L2-U01-05.e2.explain"
+    },
+    {
+      "id": "e3",
+      "type": "whichIsBetter",
+      "fen": "3k4/8/Q5p1/n7/8/8/8/6K1 w - - 0 1",
+      "options": [
+        {
+          "move": "a6g6",
+          "reasonKey": "lesson.L2-U01-05.e3.r0"
+        },
+        {
+          "move": "a6a5",
+          "reasonKey": "lesson.L2-U01-05.e3.r1"
+        }
+      ],
+      "correctIndex": 1,
+      "promptKey": "lesson.L2-U01-05.e3.prompt",
+      "explainKey": "lesson.L2-U01-05.e3.explain"
+    },
+    {
+      "id": "e4",
+      "type": "whichIsBetter",
+      "fen": "6k1/8/8/p4K2/1r6/8/3Q1b2/8 w - - 0 1",
+      "options": [
+        {
+          "move": "d2b4",
+          "reasonKey": "lesson.L2-U01-05.e4.r0"
+        },
+        {
+          "move": "d2f2",
+          "reasonKey": "lesson.L2-U01-05.e4.r1"
+        }
+      ],
+      "correctIndex": 1,
+      "promptKey": "lesson.L2-U01-05.e4.prompt",
+      "explainKey": "lesson.L2-U01-05.e4.explain"
+    },
+    {
+      "id": "e5",
+      "type": "whichIsBetter",
+      "fen": "3k2r1/8/4Q3/8/8/8/3p3K/4n3 w - - 0 1",
+      "options": [
+        {
+          "move": "e6e1",
+          "reasonKey": "lesson.L2-U01-05.e5.r0"
+        },
+        {
+          "move": "e6g8",
+          "reasonKey": "lesson.L2-U01-05.e5.r1"
+        }
+      ],
+      "correctIndex": 1,
+      "promptKey": "lesson.L2-U01-05.e5.prompt",
+      "explainKey": "lesson.L2-U01-05.e5.explain"
+    },
+    {
+      "id": "e6",
+      "type": "whichIsBetter",
+      "fen": "1k6/8/5K2/2r5/8/8/3p4/2r1Q3 w - - 0 1",
+      "options": [
+        {
+          "move": "e1c1",
+          "reasonKey": "lesson.L2-U01-05.e6.r0"
+        },
+        {
+          "move": "e1d2",
+          "reasonKey": "lesson.L2-U01-05.e6.r1"
+        }
+      ],
+      "correctIndex": 1,
+      "promptKey": "lesson.L2-U01-05.e6.prompt",
+      "explainKey": "lesson.L2-U01-05.e6.explain"
+    },
+    {
+      "id": "e7",
+      "type": "whichIsBetter",
+      "fen": "8/8/8/6k1/8/1Qp3K1/1n4b1/8 w - - 0 1",
+      "options": [
+        {
+          "move": "b3c3",
+          "reasonKey": "lesson.L2-U01-05.e7.r0"
+        },
+        {
+          "move": "b3b2",
+          "reasonKey": "lesson.L2-U01-05.e7.r1"
+        }
+      ],
+      "correctIndex": 0,
+      "promptKey": "lesson.L2-U01-05.e7.prompt",
+      "explainKey": "lesson.L2-U01-05.e7.explain"
+    },
+    {
+      "id": "e8",
+      "type": "whichIsBetter",
+      "fen": "8/6n1/8/8/8/4p2k/5p2/K5Q1 w - - 0 1",
+      "options": [
+        {
+          "move": "g1f2",
+          "reasonKey": "lesson.L2-U01-05.e8.r0"
+        },
+        {
+          "move": "g1g7",
+          "reasonKey": "lesson.L2-U01-05.e8.r1"
+        }
+      ],
+      "correctIndex": 1,
+      "promptKey": "lesson.L2-U01-05.e8.prompt",
+      "explainKey": "lesson.L2-U01-05.e8.explain"
+    }
+  ]
+}
