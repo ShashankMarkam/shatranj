@@ -110,6 +110,25 @@ export interface GameRow {
   tc: string;
 }
 
+/** One point on a rating graph. Online ratings are logged when a rated game ends; puzzles and bots are derived. */
+export interface RatingLogRow {
+  key: string; // e.g. live:<gameId>, so a point is never logged twice
+  mode: string; // bullet | blitz | rapid | classical
+  at: string;
+  rating: number;
+}
+
+/** A saved analysis: a start position and the moves played from it. Stays on this device. */
+export interface StudyRow {
+  id?: number;
+  at: string;
+  title: string;
+  /** Optional label the list is grouped by. */
+  collection: string;
+  start: string;
+  moves: string[];
+}
+
 export interface OpeningRepRow {
   famId: string;
   side: 'w' | 'b';
@@ -135,6 +154,8 @@ export class ShalaDB extends Dexie {
   openingRep!: EntityTable<OpeningRepRow, 'famId'>;
   openingCards!: EntityTable<OpeningCard, 'id'>;
   games!: EntityTable<GameRow, 'id'>;
+  ratingLog!: EntityTable<RatingLogRow, 'key'>;
+  studies!: EntityTable<StudyRow, 'id'>;
 
   constructor(name = 'shatranj-shala') {
     super(name);
@@ -158,6 +179,12 @@ export class ShalaDB extends Dexie {
     });
     this.version(3).stores({
       games: '++id, at',
+    });
+    this.version(4).stores({
+      ratingLog: 'key, mode, at',
+    });
+    this.version(5).stores({
+      studies: '++id, collection, at',
     });
   }
 }

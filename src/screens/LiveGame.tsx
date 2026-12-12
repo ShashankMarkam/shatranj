@@ -11,7 +11,8 @@ import { TopBack } from '../ui/TopBack';
 import { playSound } from '../sound/sound';
 import { GoogleButton } from './GoogleButton';
 import { useLiveGame } from '../live/useLiveGame';
-import type { Color, GameView } from '../live/game';
+import { speedOf, type Color, type GameView } from '../live/game';
+import { logRating } from '../rating/history';
 import { MoveList, fmtClock } from './gameParts';
 import { ReportBlock } from './ReportBlock';
 
@@ -56,6 +57,10 @@ export default function LiveGame() {
     if (g.status === 'ended' && !p.ended) playSound('end');
     prev.current = { fen: g.fen, plies: g.moves.length, ended: g.status === 'ended' };
   }, [g, you]);
+
+  // Keep your online rating for the graph on the Ratings screen (one point per game, so replays never double up)
+  const after = g?.status === 'ended' && you ? g.ratingChange?.[you]?.to : undefined;
+  useEffect(() => { if (g && after !== undefined) void logRating(speedOf(g.tc), `live:${g.id}`, after); }, [g, after]);
 
   if (link !== 'connecting' && link !== 'open' && link !== 'lost') {
     return (

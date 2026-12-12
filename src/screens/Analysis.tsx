@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { db } from '../progress/db';
 import { useTranslation } from 'react-i18next';
 import { Chess } from 'chess.js';
 import { Board, type HighlightKind } from '../chess/Board';
@@ -19,7 +20,9 @@ const LINES = 3;
 export default function Analysis() {
   const { t } = useTranslation();
   // /train/analysis?fen=... opens a position (from the board editor); anything unreadable falls back to the start
-  const fromUrl = parseInput(useSearchParams()[0].get('fen') ?? '');
+  const [params] = useSearchParams();
+  const fromUrl = parseInput(params.get('fen') ?? '');
+  const studyId = Number(params.get('study')) || 0;
   const [start, setStart] = useState(fromUrl?.start ?? START);
   const [moves, setMoves] = useState<string[]>([]);
   const [ply, setPly] = useState(0);
@@ -28,6 +31,7 @@ export default function Analysis() {
   const [bad, setBad] = useState(false);
   const [lines, setLines] = useState<SearchLine[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [saved, setSaved] = useState(false);
   const engine = useRef<Engine | null>(null);
 
   const path = useMemo(() => {
@@ -85,11 +89,13 @@ export default function Analysis() {
 
   const play = (uci: string) => {
     setLines(null);
+    setSaved(false);
     setMoves([...moves.slice(0, shown), uci]);
     setPly(shown + 1);
   };
   const reset = (s: string, m: string[]) => {
     setLines(null);
+    setSaved(false);
     setStart(s);
     setMoves(m);
     setPly(m.length);
@@ -101,6 +107,23 @@ export default function Analysis() {
       reset(r.start, r.moves);
       setText('');
     }
+  };
+
+  // /train/analysis?study=<id> opens a saved analysis
+  useEffect(() => {
+    if (!studyId) return;
+    void db.studies.get(studyId).then((r) => {
+      if (!r) return;
+      setLines(null);
+      setStart(r.start);
+      setMoves(r.moves);
+      setPly(r.moves.length);
+      setSaved(true);
+    });
+  }, [studyId]);
+  const canSave = !saved && (moves.length > 0 || start !== START);
+  const save = () => {
+    void db.studies.add({ at: new Date().toISOString(), title: path.sans.slice(0, 6).join(' ') || t('studies.position'), collection: '', start, moves }).then(() => setSaved(true));
   };
 
   const ends: Score | null = board.isCheckmate() ? { cp: turn === 'w' ? -10000 : 10000 } : over ? { cp: 0 } : null;
@@ -177,9 +200,10 @@ export default function Analysis() {
               <button type="button" className="btn secondary compact" aria-label={t('review.next')} disabled={shown === path.sans.length} onClick={() => setPly(shown + 1)}>›</button>
               <button type="button" className="btn secondary compact" aria-label={t('review.last')} disabled={shown === path.sans.length} onClick={() => setPly(path.sans.length)}>»</button>
             </div>
-            <div className="nav4 two">
+            <div className="nav4 three">
               <button type="button" className="btn secondary compact" onClick={() => setFlipped(!flipped)}>{t('analysis.flip')}</button>
               <button type="button" className="btn secondary compact" onClick={() => reset(START, [])}>{t('analysis.reset')}</button>
+              <button type="button" className="btn secondary compact" disabled={!canSave} onClick={save}>{saved ? t('studies.saved') : t('studies.save')}</button>
             </div>
             <textarea className="input" rows={1} value={text} onChange={(e) => { setText(e.target.value); setBad(false); }} placeholder={t('analysis.paste')} aria-label={t('analysis.paste')} aria-invalid={bad} />
             {bad && <p className="status bad" role="alert">{t('analysis.bad')}</p>}

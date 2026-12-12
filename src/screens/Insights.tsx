@@ -1,0 +1,51 @@
+import { Link } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../progress/db';
+import { TopBack } from '../ui/TopBack';
+import { insightsOf, type Tally } from '../games/insights';
+
+const pct = (t: Tally) => (t.n ? Math.round(((t.won + t.drew / 2) / t.n) * 100) : 0);
+
+/** What your bot games say about you: results by colour, favourite first move, toughest bot beaten. Computed on this device. */
+export default function Insights() {
+  const { t } = useTranslation();
+  const games = useLiveQuery(() => db.games.toArray(), []);
+  const r = insightsOf(games ?? []);
+  const row = (label: string, x: Tally) => (
+    <div className="panel-row"><span className="grow">{label}</span><span className="muted small">{t('insights.record', { won: x.won, drew: x.drew, lost: x.lost })}</span><b>{pct(x)}%</b></div>
+  );
+  return (
+    <section className="stack">
+      <TopBack to="/me" title={t('insights.title')} preview={false} />
+      {games && r.total === 0 ? (
+        <div className="card stack center">
+          <p>{t('insights.empty')}</p>
+          <Link className="btn" to="/play">{t('hist.play')}</Link>
+        </div>
+      ) : (
+        <>
+          <div className="tiles three">
+            <div className="tile"><b>{r.total}</b><span className="eyebrow">{t('insights.games')}</span></div>
+            <div className="tile"><b>{pct(r.all)}%</b><span className="eyebrow">{t('insights.score')}</span></div>
+            <div className="tile"><b>{r.avgMoves}</b><span className="eyebrow">{t('insights.avgMoves')}</span></div>
+          </div>
+          <h2>{t('insights.byColour')}</h2>
+          <div className="panel">{row(t('hist.white'), r.white)}{row(t('hist.black'), r.black)}</div>
+          {r.openings.length > 0 && (
+            <>
+              <h2>{t('insights.firstMove')}</h2>
+              <div className="panel">
+                {r.openings.map((o) => (
+                  <div key={o.san} className="panel-row"><span className="grow"><b>{o.san}</b> <span className="muted small">{t('insights.times', { count: o.n })}</span></span><b>{Math.round((o.points / o.n) * 100)}%</b></div>
+                ))}
+              </div>
+            </>
+          )}
+          {r.bestWin && <p className="card">{t('insights.bestWin', { bot: t(`bot.${r.bestWin.botId}`, { defaultValue: r.bestWin.botId }), rating: r.bestWin.rating })}</p>}
+          <p className="muted small center">{t('insights.note')}</p>
+        </>
+      )}
+    </section>
+  );
+}

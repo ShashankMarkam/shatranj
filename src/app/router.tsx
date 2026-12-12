@@ -13,6 +13,9 @@ import Learn from '../screens/Learn';
 import Train from '../screens/Train';
 import Play from '../screens/Play';
 import Me from '../screens/Me';
+import Ratings from '../screens/Ratings';
+import Insights from '../screens/Insights';
+import Studies from '../screens/Studies';
 import Lesson from '../screens/Lesson';
 import LessonComplete from '../screens/LessonComplete';
 import PuzzleMode from '../screens/PuzzleMode';
@@ -56,6 +59,8 @@ export const router = createBrowserRouter([
       { path: 'welcome', Component: Welcome },
       { path: 'me/profile', Component: EditProfile },
       { path: 'me/board', Component: BoardSettings },
+      { path: 'me/ratings', Component: Ratings },
+      { path: 'me/insights', Component: Insights },
       { path: 'play/history', Component: GameHistory },
       { path: 'start', Component: YourLevel },
       { path: 'start/import/:site', Component: RatingImport },
@@ -89,6 +94,7 @@ export const router = createBrowserRouter([
       { path: 'g/:id', Component: LiveGame },
       { path: 'play/review', Component: GameReview },
       { path: 'train/analysis', Component: Analysis },
+      { path: 'train/studies', Component: Studies },
       { path: '*', Component: NotFound },
     ],
   },

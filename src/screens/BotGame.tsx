@@ -10,7 +10,9 @@ import { Icon } from '../app/Icon';
 import { MOCK } from '../preview/mock';
 import { Engine } from '../engine/engine';
 import { botConfig, pickBotMove } from '../engine/bots';
-import { scoreToCp } from '../engine/score';
+import { scoreToCp, toWhite } from '../engine/score';
+import { classify, winLoss, type MoveClass } from '../engine/review';
+import { useFitBoard } from '../ui/useFitBoard';
 import { setLastGame } from '../engine/lastGame';
 import { saveGame } from '../games/store';
 import { MoveList, PlayerBar, fmtClock } from './gameParts';
@@ -24,6 +26,10 @@ type Control = keyof typeof CONTROLS;
 const isControl = (v: string | null): v is Control => v !== null && v in CONTROLS;
 const MIN_THINK_MS = 650;
 const FULL_STRENGTH = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
+/** The coach is a player preference kept on this device: after each of your moves it says how good it was. */
+const COACH_KEY = 'shatranj-coach';
+const COACH_MS = 350;
+const coachWanted = () => localStorage.getItem(COACH_KEY) === '1';
 
 /** Play a bot. Setup first (colour and time), then the game; Stockfish runs in a Web Worker. */
 export default function BotGame() {
@@ -52,8 +58,11 @@ type BotInfo = (typeof MOCK.bots)[number];
 
 function Setup({ bot, value, onChange, onStart }: { bot: BotInfo; value: { colour: 'w' | 'b' | 'r'; control: Control }; onChange: (v: { colour: 'w' | 'b' | 'r'; control: Control }) => void; onStart: () => void }) {
   const { t } = useTranslation();
+  const [coach, setCoach] = useState(coachWanted);
+  const root = useRef<HTMLDivElement>(null);
+  useFitBoard(root);
   return (
-    <div className="game setup-screen" style={{ ['--chrome' as string]: '340px' }}>
+    <div className="game setup-screen" style={{ ['--chrome' as string]: '340px' }} ref={root}>
       <TopBack to="/play" title={t('game.title')} preview={false} />
       <div className="game-grid">
         <div className="game-board">
@@ -80,6 +89,14 @@ function Setup({ bot, value, onChange, onStart }: { bot: BotInfo; value: { colou
               onChange={(c) => onChange({ ...value, control: c })}
               options={(Object.keys(CONTROLS) as Control[]).map((c) => ({ value: c, label: c }))}
             />
+            <p className="eyebrow">{t('coach.label')}</p>
+            <Segmented<'off' | 'on'>
+              label={t('coach.label')}
+              value={coach ? 'on' : 'off'}
+              onChange={(v) => { setCoach(v === 'on'); localStorage.setItem(COACH_KEY, v === 'on' ? '1' : '0'); }}
+              options={[{ value: 'off', label: t('coach.off') }, { value: 'on', label: t('coach.on') }]}
+            />
+            <p className="muted small">{t('coach.sub')}</p>
           </div>
           <div className="lesson-foot">
             <button type="button" className="btn" onClick={onStart}>{t('game.start')}</button>
@@ -225,6 +242,57 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
   }, [resignArmed]);
 
   const myTurn = !over && turn === you && engineState === 'ready';
+  const gameRoot = useRef<HTMLDivElement>(null);
+  useFitBoard(gameRoot);
+
+  // Coach: a second engine (so the bot is never slowed) rates each of your moves against the best one.
+  const [coachOn] = useState(coachWanted);
+  const coachEng = useRef<Engine | null>(null);
+  const coachBefore = useRef<Promise<{ fen: string; best: string; score: ReturnType<typeof toWhite> } | null> | null>(null);
+  const coachRun = useRef(0);
+  const [tip, setTip] = useState<{ cls: MoveClass; san: string } | null>(null);
+  useEffect(() => {
+    if (!coachOn) return;
+    let e: Engine;
+    try {
+      e = new Engine();
+    } catch {
+      return;
+    }
+    coachEng.current = e;
+    return () => {
+      coachEng.current = null;
+      e.destroy();
+    };
+  }, [coachOn]);
+  // at the start of your turn: what was the best move here?
+  useEffect(() => {
+    const e = coachEng.current;
+    if (!coachOn || !e || over || engineState !== 'ready' || chess.current.turn() !== you) return;
+    const f = chess.current.fen();
+    coachBefore.current = e.search(f, { movetime: COACH_MS, options: FULL_STRENGTH }).then((l) => (l[0] ? { fen: f, best: l[0].uci, score: toWhite(l[0].score, you) } : null), () => null);
+  }, [coachOn, fen, over, engineState, you]);
+  // right after your move: how did it compare?
+  useEffect(() => {
+    const e = coachEng.current;
+    if (!coachOn || !e || sans.length === 0 || (sans.length % 2 === 1 ? 'w' : 'b') !== you) return;
+    setTip(null);
+    if (chess.current.isGameOver()) return;
+    const run = ++coachRun.current;
+    const uci = ucis.current[ucis.current.length - 1];
+    const after = chess.current.fen();
+    void (async () => {
+      const before = await coachBefore.current;
+      if (!before) return;
+      const lines = await e.search(after, { movetime: COACH_MS, options: FULL_STRENGTH });
+      if (run !== coachRun.current || !lines[0]) return;
+      const cls = classify(winLoss(before.score, toWhite(lines[0].score, you === 'w' ? 'b' : 'w'), you), uci === before.best);
+      const best = parseUci(before.best);
+      const san = new Chess(before.fen).move({ from: best.from, to: best.to, promotion: before.best[4] }).san;
+      setTip({ cls, san });
+    })().catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per move you make, keyed on the move count
+  }, [sans.length]);
 
   async function askHint() {
     if (!myTurn || !engine.current) return;
@@ -281,7 +349,7 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
   const lowOf = (c: Colour) => !over && view[c] < 30000 && sans.length >= 2;
 
   return (
-    <div className="game" style={{ ['--chrome' as string]: '350px' }}>
+    <div className="game" style={{ ['--chrome' as string]: '350px' }} ref={gameRoot}>
       <TopBack to="/play" title={t('game.title')} preview={false} />
       <div className="game-grid">
         <div className="game-board">
@@ -291,6 +359,7 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
         </div>
         <aside className="game-side">
           <p className={`status${engineState === 'failed' ? ' bad' : ''}`} role="status">{status}</p>
+          {tip && <p className={`coach-tip ${tip.cls}`}>{t(`coach.${tip.cls}`, { san: tip.san })}</p>}
           <h2 className="side-h">{t('game.moves')}</h2>
           <MoveList moves={moves} label={t('game.moves')} empty={t('game.noMoves')} current={sans.length - 1} />
           <div className="lesson-foot">

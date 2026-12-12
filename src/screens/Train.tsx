@@ -77,6 +77,13 @@ export default function Train() {
                 <span className="muted small block">{t('train.analysis.sub')}</span>
               </span>
             </Link>
+            <Link className="panel-row" to="/train/studies">
+              <Icon name="goti" size={36} />
+              <span className="grow">
+                <strong>{t('studies.title')}</strong>
+                <span className="muted small block">{t('studies.sub')}</span>
+              </span>
+            </Link>
             <Link className="panel-row" to="/train/endgames">
               <Icon name="ghoda" size={36} />
               <span className="grow">
