@@ -183,7 +183,8 @@ p { margin: 0 0 calc(var(--space) * 2); }
 
 /* Plain links follow the theme (class-styled links such as buttons, tiles and rows override this) */
 a { color: var(--brand); text-underline-offset: 3px; }
-a:visited { color: var(--brand); }
+/* :where keeps this at the same weight as plain `a`, so any component colour (.btn white, panel rows) still wins on visited links */
+a:where(:visited) { color: var(--brand); }
 
 /* Letter spacing splits Devanagari conjuncts, so Hindi text is never spaced out */
 :lang(hi) * { letter-spacing: 0 !important; }

@@ -78,7 +78,6 @@ export function Board({
   // Selection belongs to one position; a new FEN clears it without an effect.
   const [sel, setSel] = useState<{ fen: string; square: Square } | null>(null);
   const [promo, setPromo] = useState<{ fen: string; from: Square; to: Square } | null>(null);
-  const [localShake, setLocalShake] = useState(0);
   const selected = sel && sel.fen === fen ? sel.square : null;
   const pendingPromo = promo && promo.fen === fen ? promo : null;
   const targets = useMemo(() => (selected ? legalTargets(fen, selected) : []), [fen, selected]);
@@ -94,8 +93,8 @@ export function Board({
     if (kind) playSound(kind);
   }, [fen, free]);
 
+  // An illegal move only reports itself; the board no longer shakes (the shake prop is for wrong answers)
   function bump() {
-    setLocalShake((n) => n + 1);
     onIllegal?.();
   }
 
@@ -199,7 +198,7 @@ export function Board({
     },
   };
 
-  const shakeTotal = shake + localShake;
+  const shakeTotal = shake;
 
   return (
     <div className={`board-wrap${shakeTotal > 0 ? ` shake-${shakeTotal % 2}` : ''}`}>
