@@ -682,3 +682,9 @@ textarea.input { resize: none; font: inherit; }
 .crop-ring { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 200px rgba(0, 0, 0, 0.45); pointer-events: none; border: 2px solid #fff; }
 
 .update-toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 99px; background: var(--text); color: var(--bg); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); max-width: calc(100vw - 24px); }
+
+/* Challenge a friend */
+.tc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space); }
+.seg.tc { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; }
+.seg.tc strong { font-size: 1.1rem; }
+.game .player-bar .avatar.big { flex: none; }

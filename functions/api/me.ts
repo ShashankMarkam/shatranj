@@ -1,6 +1,6 @@
 // GET /api/me    -> your public player record (or {player:null} before you claim a username)
 // PUT /api/me    -> claim or change your username, display name and avatar (usernames are unique)
-// DELETE /api/me -> delete your account: the public record and the cloud copy (online games will be added here)
+// DELETE /api/me -> delete your account: the public record and the cloud copy; finished online games stay for the opponent but lose your link to them
 // Public by design (Shashank's decision, 2026-12-12): other players see the username, display name and avatar.
 import { readSession, reply, sameOrigin, type AuthEnv } from '../_lib/auth';
 
@@ -62,7 +62,16 @@ export async function onRequestDelete({ request, env }: Ctx): Promise<Response> 
   if (!sameOrigin(request)) return reply({ error: 'origin' }, 403);
   const sub = await readSession(request, env.SESSION_SECRET);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
+  const me = await env.DB.prepare('SELECT username, display_name, avatar FROM players WHERE sub = ?').bind(sub).first<Row>();
   await env.DB.prepare('DELETE FROM players WHERE sub = ?').bind(sub).run();
   await env.DB.prepare('DELETE FROM sync WHERE sub = ?').bind(sub).run();
+  // A finished game also belongs to the opponent's history, so it stays, with this player made anonymous.
+  await env.DB.prepare("UPDATE games SET white_sub = NULL, white_username = 'deleted', white_name = '' WHERE white_sub = ?").bind(sub).run();
+  await env.DB.prepare("UPDATE games SET black_sub = NULL, black_username = 'deleted', black_name = '' WHERE black_sub = ?").bind(sub).run();
+  if (me) {
+    // the PGN text names the players too
+    await env.DB.prepare("UPDATE games SET pgn = REPLACE(pgn, '[White \"' || ? || '\"]', '[White \"deleted\"]') WHERE white_username = 'deleted'").bind(me.username).run();
+    await env.DB.prepare("UPDATE games SET pgn = REPLACE(pgn, '[Black \"' || ? || '\"]', '[Black \"deleted\"]') WHERE black_username = 'deleted'").bind(me.username).run();
+  }
   return reply({ ok: true });
 }

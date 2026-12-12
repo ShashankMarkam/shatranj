@@ -1,0 +1,153 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { Chess } from 'chess.js';
+import { Board } from '../chess/Board';
+import { moveKind } from '../chess/moves';
+import type { Square } from '../chess/exercise/types';
+import { Avatar } from '../profile/profile';
+import { Icon } from '../app/Icon';
+import { TopBack } from '../ui/TopBack';
+import { playSound } from '../sound/sound';
+import { GoogleButton } from './GoogleButton';
+import { useLiveGame } from '../live/useLiveGame';
+import type { Color, GameView } from '../live/game';
+import { MoveList, fmtClock } from './gameParts';
+
+const START = new Chess().fen();
+
+function Bar({ seat, clock, active, low }: { seat: GameView['white']; clock: number; active: boolean; low: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <div className="player-bar">
+      <Avatar avatar={seat?.avatar ?? ''} size={36} />
+      <span>
+        {seat ? <><strong>{seat.displayName || seat.username}</strong> <span className="muted small">@{seat.username}</span></> : <span className="muted">{t('live.empty')}</span>}
+      </span>
+      <span className={`clock${active ? ' on' : ''}${low ? ' low' : ''}`}>{fmtClock(clock)}</span>
+    </div>
+  );
+}
+
+/** A live game from a link: waiting for the friend, playing, then the result and a rematch. */
+export default function LiveGame() {
+  const { id = '' } = useParams();
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { game: g, link, error, rematch, receivedAt, you, send } = useLiveGame(id);
+  const [armed, setArmed] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [now, setNow] = useState(0);
+  const prev = useRef({ fen: START, plies: 0, ended: false });
+
+  useEffect(() => { if (rematch.go) navigate(`/g/${rematch.go}`, { replace: true }); }, [rematch.go, navigate]);
+  // the running clock needs a redraw a few times a second; the server sends the truth only when something happens
+  useEffect(() => {
+    if (!g?.running) return;
+    const i = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(i);
+  }, [g?.running]);
+  // a sound for the opponent's move and for how the game ended (the board plays your own)
+  useEffect(() => {
+    if (!g) return;
+    const p = prev.current;
+    if (g.moves.length === p.plies + 1 && you && (g.moves.length % 2 === 1 ? 'w' : 'b') !== you) playSound(moveKind(p.fen, g.fen) ?? 'move');
+    if (g.status === 'ended' && !p.ended) playSound('end');
+    prev.current = { fen: g.fen, plies: g.moves.length, ended: g.status === 'ended' };
+  }, [g, you]);
+
+  if (link !== 'connecting' && link !== 'open' && link !== 'lost') {
+    return (
+      <section className="stack">
+        <TopBack to="/play" title={t('live.title')} preview={false} />
+        <div className="panel-card">
+          <Icon name="chai" size={44} />
+          <p>{t(`live.link.${link}`)}</p>
+          {link === 'unauthorized' && <GoogleButton />}
+          {link === 'noUsername' && <Link className="btn" to="/me/profile">{t('live.setUsername')}</Link>}
+          {link !== 'unauthorized' && link !== 'noUsername' && <Link className="btn secondary" to="/play">{t('live.backPlay')}</Link>}
+        </div>
+      </section>
+    );
+  }
+
+  const turn: Color = g && g.moves.length % 2 === 1 ? 'b' : 'w';
+  const left = (c: Color) => (g ? g.clock[c] - (g.running && turn === c ? Math.max(0, now - receivedAt) : 0) : 0);
+  const playing = g?.status === 'playing';
+  const ended = g?.status === 'ended';
+  const waiting = g?.status === 'waiting';
+  const myTurn = playing && you === turn;
+  const them: Color = you === 'b' ? 'w' : 'b';
+  const seatOf = (c: Color) => (g ? (c === 'w' ? g.white : g.black) : null);
+  const theirName = seatOf(them)?.displayName || seatOf(them)?.username || '';
+  const last = g?.moves.at(-1);
+  const highlights = last ? { [last.slice(0, 2) as Square]: ['last' as const], [last.slice(2, 4) as Square]: ['last' as const] } : {};
+  const invite = `${location.origin}/g/${id}`;
+
+  const outcome = !g?.result ? t('live.aborted') : g.result === '1/2-1/2' ? t('live.draw') : (g.result === '1-0') === (you === 'w') ? t('live.win') : t('live.loss');
+  const status = link === 'lost' ? t('live.reconnecting') : waiting ? t('live.waiting') : ended ? `${outcome} ${g?.reason && g.result ? t(`live.reason.${g.reason}`) : ''}` : myTurn ? t('game.yourMove') : t('live.theirMove', { name: theirName });
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(invite);
+      setCopied(true);
+    } catch { /* clipboard blocked: the link is shown and can be selected by hand */ }
+  }
+  const opponentOffered = playing && g?.drawOffer === them;
+  const iOffered = playing && g?.drawOffer === you;
+
+  return (
+    <div className="game" style={{ ['--chrome' as string]: waiting ? '470px' : '350px' }}>
+      <TopBack to="/play" title={t('live.title')} preview={false} />
+      <div className="game-grid">
+        <div className="game-board">
+          <Bar seat={seatOf(them)} clock={left(them)} active={playing === true && turn === them} low={left(them) < 20_000 && playing === true} />
+          <Board fen={g?.fen ?? START} orientation={you === 'b' ? 'black' : 'white'} interactive={myTurn === true} onMove={(uci) => send({ t: 'move', uci })} highlights={highlights} />
+          <Bar seat={seatOf(you ?? 'w')} clock={left(you ?? 'w')} active={playing === true && turn === (you ?? 'w')} low={left(you ?? 'w') < 20_000 && playing === true} />
+        </div>
+        <aside className="game-side">
+          <p className={`status${error || link === 'lost' ? ' bad' : ''}`} role="status">{error ? t('live.errMove') : status}</p>
+          {waiting ? (
+            <div className="panel-card">
+              <h2 className="side-h">{t('live.inviteTitle')}</h2>
+              <input className="input" readOnly value={invite} aria-label={t('live.inviteTitle')} onFocus={(e) => e.currentTarget.select()} />
+              <div className="grid2">
+                <button type="button" className="btn" onClick={() => void copy()}>{copied ? t('live.copied') : t('live.copy')}</button>
+                {typeof navigator.share === 'function' && <button type="button" className="btn secondary" onClick={() => void navigator.share({ url: invite }).catch(() => undefined)}>{t('live.share')}</button>}
+              </div>
+            </div>
+          ) : (
+            <>
+              <h2 className="side-h">{t('game.moves')}</h2>
+              <MoveList moves={(g?.sans ?? []).map((san) => ({ san }))} label={t('game.moves')} empty={t('game.noMoves')} current={(g?.sans.length ?? 0) - 1} />
+            </>
+          )}
+          <div className="lesson-foot">
+            {ended ? (
+              <div className="grid2">
+                <button type="button" className="btn" disabled={!g?.result || rematch.asked === you} onClick={() => send({ t: 'rematch' })}>
+                  {rematch.asked && rematch.asked !== you ? t('live.rematchTheir', { name: theirName }) : rematch.asked === you ? t('live.rematchAsked', { name: theirName }) : t('live.rematch')}
+                </button>
+                <Link className="btn secondary" to="/play">{t('live.backPlay')}</Link>
+              </div>
+            ) : waiting ? (
+              <button type="button" className="btn secondary danger" onClick={() => send({ t: 'abort' })}>{t('live.cancel')}</button>
+            ) : opponentOffered ? (
+              <div className="grid2">
+                <button type="button" className="btn" onClick={() => send({ t: 'draw' })}>{t('live.accept')}</button>
+                <button type="button" className="btn secondary" onClick={() => send({ t: 'decline' })}>{t('live.decline')}</button>
+              </div>
+            ) : (g?.moves.length ?? 0) < 2 ? (
+              <button type="button" className="btn secondary danger" disabled={!playing} onClick={() => send({ t: 'abort' })}>{t('live.abort')}</button>
+            ) : (
+              <div className="grid2">
+                <button type="button" className="btn secondary" disabled={iOffered} onClick={() => send({ t: 'draw' })}>{iOffered ? t('live.drawOffered') : t('game.draw')}</button>
+                <button type="button" className="btn secondary danger" onClick={() => { if (!armed) return setArmed(true); setArmed(false); send({ t: 'resign' }); }}>{armed ? t('game.resignSure') : t('game.resign')}</button>
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}

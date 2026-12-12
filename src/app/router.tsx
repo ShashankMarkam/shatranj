@@ -21,6 +21,8 @@ import Credits from '../screens/Credits';
 import ThemeLevels from '../screens/ThemeLevels';
 import PuzzlePlay from '../screens/PuzzlePlay';
 import LevelPractice from '../screens/LevelPractice';
+import PlayFriend from '../screens/PlayFriend';
+import LiveGame from '../screens/LiveGame';
 import BotGame from '../screens/BotGame';
 import Analysis from '../screens/Analysis';
 import GameReview from '../screens/GameReview';
@@ -69,6 +71,8 @@ export const router = createBrowserRouter([
       { path: 'train/openings', Component: Openings },
       { path: 'train/openings/:famId', Component: OpeningDetail },
       { path: 'play/game', Component: BotGame },
+      { path: 'play/friend', Component: PlayFriend },
+      { path: 'g/:id', Component: LiveGame },
       { path: 'play/review', Component: GameReview },
       { path: 'train/analysis', Component: Analysis },
     ],

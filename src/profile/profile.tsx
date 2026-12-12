@@ -37,7 +37,7 @@ export async function resizePhoto(file: File): Promise<string> {
 }
 
 export function Avatar({ avatar, size = 72 }: { avatar: string; size?: number }) {
-  const photo = avatar.startsWith('data:image/');
+  const photo = avatar.startsWith('data:image/') || avatar.startsWith('/api/avatar/');
   const icon = (AVATAR_ICONS as string[]).includes(avatar) ? (avatar as IconName) : 'kamal';
   return (
     <span className="avatar big" style={{ width: size, height: size }} aria-hidden="true">

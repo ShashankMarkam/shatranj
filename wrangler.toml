@@ -9,5 +9,10 @@ binding = "DB"
 database_name = "shatranj-sync"
 database_id = "cb24e8a0-2223-4798-bba1-e066534760ac"
 
+# Live games: the shatranj-live Worker (see worker/). Deploy it first, or this binding fails the build.
+[[services]]
+binding = "LIVE"
+service = "shatranj-live"
+
 [vars]
 GOOGLE_CLIENT_ID = "356203717891-t5e3qjv3fq1dnpmgv297g53tepoc726i.apps.googleusercontent.com"

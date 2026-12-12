@@ -94,14 +94,14 @@ export default function Play() {
               </span>
               <span className="go" aria-hidden="true">›</span>
             </Link>
-            <div className="panel-row is-soon" aria-disabled="true">
+            <Link className="panel-row" to="/play/friend">
               <Icon name="chai" size={36} />
               <span className="grow">
                 <strong>{t('play.friend')}</strong>
                 <span className="muted small block">{t('play.friend.sub')}</span>
               </span>
-              <span className="soon-chip">{t('common.soon')}</span>
-            </div>
+              <span className="go" aria-hidden="true">›</span>
+            </Link>
           </div>
         </div>
       </div>

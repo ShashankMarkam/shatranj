@@ -13,3 +13,6 @@ test-results
 
 # Graphify output
 graphify-out/
+
+# Local secrets for wrangler dev
+.dev.vars

@@ -1,0 +1,18 @@
+# The live-game Worker. Not reachable from the internet: only the Pages site talks to it, through a service binding.
+name = "shatranj-live"
+main = "index.ts"
+compatibility_date = "2026-12-07"
+workers_dev = false
+
+[[durable_objects.bindings]]
+name = "GAME"
+class_name = "Game"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Game"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "shatranj-sync"
+database_id = "cb24e8a0-2223-4798-bba1-e066534760ac"
