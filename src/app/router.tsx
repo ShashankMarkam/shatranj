@@ -20,6 +20,7 @@ import ThemeLevels from '../screens/ThemeLevels';
 import PuzzlePlay from '../screens/PuzzlePlay';
 import LevelPractice from '../screens/LevelPractice';
 import BotGame from '../screens/BotGame';
+import Analysis from '../screens/Analysis';
 import GameReview from '../screens/GameReview';
 import UnitTest from '../screens/UnitTest';
 import Openings from '../screens/Openings';
@@ -65,6 +66,7 @@ export const router = createBrowserRouter([
       { path: 'train/openings/:famId', Component: OpeningDetail },
       { path: 'play/game', Component: BotGame },
       { path: 'play/review', Component: GameReview },
+      { path: 'train/analysis', Component: Analysis },
     ],
   },
 ]);

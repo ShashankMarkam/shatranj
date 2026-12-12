@@ -1709,5 +1709,19 @@
   "me.tab.stats": "Stats",
   "rating.none": "None",
   "me.goalN_one": "{{count}} lesson",
-  "me.goalN_other": "{{count}} lessons"
+  "me.goalN_other": "{{count}} lessons",
+  "train.analysis": "Analysis board",
+  "train.analysis.sub": "Any position, with engine lines",
+  "analysis.title": "Analysis board",
+  "analysis.thinking": "Thinking…",
+  "analysis.lines": "Best lines",
+  "analysis.mate": "Checkmate.",
+  "analysis.draw": "The game is drawn.",
+  "analysis.empty": "Move a piece to begin.",
+  "analysis.flip": "Flip board",
+  "analysis.reset": "Reset",
+  "analysis.paste": "Paste a PGN or FEN",
+  "analysis.load": "Load",
+  "analysis.bad": "That is not a PGN or FEN I can read.",
+  "analysis.fail": "The engine could not start on this device."
 }
