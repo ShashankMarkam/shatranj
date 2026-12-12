@@ -13,6 +13,7 @@ import { GoogleButton } from './GoogleButton';
 import { useLiveGame } from '../live/useLiveGame';
 import type { Color, GameView } from '../live/game';
 import { MoveList, fmtClock } from './gameParts';
+import { ReportBlock } from './ReportBlock';
 
 const START = new Chess().fen();
 
@@ -22,7 +23,7 @@ function Bar({ seat, clock, active, low }: { seat: GameView['white']; clock: num
     <div className="player-bar">
       <Avatar avatar={seat?.avatar ?? ''} size={36} />
       <span>
-        {seat ? <><strong>{seat.displayName || seat.username}</strong> <span className="muted small">@{seat.username}</span></> : <span className="muted">{t('live.empty')}</span>}
+        {seat ? <><strong>{seat.displayName || seat.username}</strong> <span className="muted small">@{seat.username}{seat.rating !== undefined && <> {seat.rating}{seat.prov ? '?' : ''}</>}</span></> : <span className="muted">{t('live.empty')}</span>}
       </span>
       <span className={`clock${active ? ' on' : ''}${low ? ' low' : ''}`}>{fmtClock(clock)}</span>
     </div>
@@ -97,7 +98,7 @@ export default function LiveGame() {
   const iOffered = playing && g?.drawOffer === you;
 
   return (
-    <div className="game" style={{ ['--chrome' as string]: waiting ? '470px' : '350px' }}>
+    <div className="game" style={{ ['--chrome' as string]: waiting ? '470px' : ended ? '440px' : '350px' }}>
       <TopBack to="/play" title={t('live.title')} preview={false} />
       <div className="game-grid">
         <div className="game-board">
@@ -107,6 +108,12 @@ export default function LiveGame() {
         </div>
         <aside className="game-side">
           <p className={`status${error || link === 'lost' ? ' bad' : ''}`} role="status">{error ? t('live.errMove') : status}</p>
+          {ended && g?.ratingChange && you && (() => {
+            const c = g.ratingChange[you];
+            const d = c.to - c.from;
+            return <p className="muted small">{t('live.ratingChange', { from: c.from, to: c.to, delta: d > 0 ? `+${d}` : `${d}` })}</p>;
+          })()}
+          {g && !ended && <p className="muted small">{t(g.rated ? 'live.ratedNote' : 'live.friendly')}</p>}
           {waiting ? (
             <div className="panel-card">
               <h2 className="side-h">{t('live.inviteTitle')}</h2>
@@ -129,6 +136,7 @@ export default function LiveGame() {
                   {rematch.asked && rematch.asked !== you ? t('live.rematchTheir', { name: theirName }) : rematch.asked === you ? t('live.rematchAsked', { name: theirName }) : t('live.rematch')}
                 </button>
                 <Link className="btn secondary" to="/play">{t('live.backPlay')}</Link>
+                {seatOf(them) && <div style={{ gridColumn: '1 / -1' }}><ReportBlock username={seatOf(them)!.username} gameId={id} /></div>}
               </div>
             ) : waiting ? (
               <button type="button" className="btn secondary danger" onClick={() => send({ t: 'abort' })}>{t('live.cancel')}</button>

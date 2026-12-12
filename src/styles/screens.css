@@ -695,3 +695,6 @@ textarea.input { resize: none; font: inherit; }
 .friend-actions { display: flex; gap: var(--space); flex: 1 1 100%; justify-content: flex-end; }
 .friend-actions .btn.compact { flex: none; }
 @media (min-width: 640px) { .friend-actions { flex: none; } }
+
+.stat.bell { position: relative; text-decoration: none; }
+.bell-n { position: absolute; top: -6px; right: -8px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--hl-wrong); color: #fff; font: 700 11px/16px var(--font-ui, inherit); text-align: center; }

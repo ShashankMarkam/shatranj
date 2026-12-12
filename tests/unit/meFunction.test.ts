@@ -40,10 +40,10 @@ describe('/api/me', () => {
   it('claims a username, shows it back, and refuses a taken one with 409', async () => {
     const { db } = fakeDb();
     const env = { DB: db, SESSION_SECRET: SECRET };
-    expect(await (await onRequestGet({ request: req('GET', await as('a')), env })).json()).toEqual({ player: null });
+    expect(await (await onRequestGet({ request: req('GET', await as('a')), env })).json()).toEqual({ player: null, ratings: [] });
     const ok = await onRequestPut({ request: req('PUT', await as('a'), { username: ' Anaya_1 ', displayName: 'Anaya', avatar: 'diya' }), env });
     expect(ok.status).toBe(200);
-    expect(await (await onRequestGet({ request: req('GET', await as('a')), env })).json()).toEqual({ player: { username: 'anaya_1', displayName: 'Anaya', avatar: 'diya' } });
+    expect(await (await onRequestGet({ request: req('GET', await as('a')), env })).json()).toEqual({ ratings: [], player: { username: 'anaya_1', displayName: 'Anaya', avatar: 'diya' } });
     expect((await onRequestPut({ request: req('PUT', await as('b'), { username: 'anaya_1', displayName: 'B', avatar: '' }), env })).status).toBe(409);
     // the owner can change their own details, and keep the same username
     expect((await onRequestPut({ request: req('PUT', await as('a'), { username: 'anaya_1', displayName: 'New', avatar: '' }), env })).status).toBe(200);

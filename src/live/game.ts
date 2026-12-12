@@ -3,9 +3,11 @@
 import { Chess } from 'chess.js';
 
 export type Color = 'w' | 'b';
-export interface Seat { sub: string; username: string; displayName: string; avatar: string }
+export interface Seat { sub: string; username: string; displayName: string; avatar: string; /** rating at the time of sitting down, with a ? while it is still settling */ rating?: number; prov?: boolean }
 export interface TimeControl { base: number; inc: number } // seconds
 export type Result = '1-0' | '0-1' | '1/2-1/2';
+export type Speed = 'bullet' | 'blitz' | 'rapid' | 'classical';
+export interface RatingChange { w: { from: number; to: number }; b: { from: number; to: number } }
 export type Reason = 'checkmate' | 'resign' | 'timeout' | 'stalemate' | 'insufficient' | 'repetition' | 'fifty' | 'agreement' | 'aborted';
 
 export interface GameState {
@@ -28,11 +30,19 @@ export interface GameState {
   createdAt: number;
   startedAt: number | null;
   endedAt: number | null;
+  /** a rated game changes both players' ratings when it ends */
+  rated: boolean;
+  ratingChange: RatingChange | null;
 }
 
 export const TIME_CONTROLS: TimeControl[] = [
   { base: 60, inc: 0 }, { base: 180, inc: 2 }, { base: 300, inc: 3 }, { base: 600, inc: 0 }, { base: 900, inc: 10 }, { base: 1800, inc: 0 },
 ];
+/** Lichess's rule: the game's estimated length (base plus 40 increments) decides the speed. */
+export const speedOf = (tc: TimeControl): Speed => {
+  const t = tc.base + 40 * tc.inc;
+  return t < 180 ? 'bullet' : t < 480 ? 'blitz' : t < 1500 ? 'rapid' : 'classical';
+};
 export const isAllowedTc = (base: unknown, inc: unknown): boolean => TIME_CONTROLS.some((t) => t.base === base && t.inc === inc);
 export const FIRST_MOVE_MS = 60_000; // each player's first move; after that the clocks run
 export const WAIT_MS = 60 * 60_000; // an invite nobody opens is dropped after an hour
@@ -41,11 +51,11 @@ export type Outcome<T = GameState> = { ok: true; state: T } | { ok: false; error
 const ok = (state: GameState): Outcome => ({ ok: true, state });
 const no = (state: GameState, error: string): Outcome => ({ ok: false, error, state });
 
-export function newGame(id: string, tc: TimeControl, creator: Seat, side: Color, now: number): GameState {
+export function newGame(id: string, tc: TimeControl, creator: Seat, side: Color, now: number, rated = false): GameState {
   return {
     id, tc, white: side === 'w' ? creator : null, black: side === 'b' ? creator : null,
     moves: [], sans: [], clock: { w: tc.base * 1000, b: tc.base * 1000 }, lastAt: null, abortAt: null,
-    status: 'waiting', result: null, reason: null, drawOffer: null, createdAt: now, startedAt: null, endedAt: null,
+    status: 'waiting', result: null, reason: null, drawOffer: null, createdAt: now, startedAt: null, endedAt: null, rated, ratingChange: null,
   };
 }
 
@@ -177,16 +187,18 @@ export interface GameView {
   result: Result | null;
   reason: Reason | null;
   drawOffer: Color | null;
+  rated: boolean;
+  ratingChange: RatingChange | null;
   serverNow: number;
 }
 
-const pub = (x: Seat | null) => (x ? { username: x.username, displayName: x.displayName, avatar: x.avatar } : null);
+const pub = (x: Seat | null) => (x ? { username: x.username, displayName: x.displayName, avatar: x.avatar, rating: x.rating, prov: x.prov } : null);
 /** What a browser may see: no user ids, clocks already worked out for this moment. */
 export function view(s: GameState, now: number): GameView {
   return {
     id: s.id, tc: s.tc, white: pub(s.white), black: pub(s.black), moves: s.moves, sans: s.sans, fen: replay(s.moves).fen(),
     clock: { w: remaining(s, 'w', now), b: remaining(s, 'b', now) }, running: s.status === 'playing' && s.lastAt !== null,
-    status: s.status, result: s.result, reason: s.reason, drawOffer: s.drawOffer, serverNow: now,
+    status: s.status, result: s.result, reason: s.reason, drawOffer: s.drawOffer, rated: s.rated, ratingChange: s.ratingChange, serverNow: now,
   };
 }
 
@@ -199,6 +211,7 @@ export function pgn(s: GameState): string {
   c.setHeader('Black', s.black?.username ?? '?');
   c.setHeader('Result', s.result ?? '*');
   c.setHeader('TimeControl', `${s.tc.base}+${s.tc.inc}`);
+  if (s.rated) c.setHeader('Rated', 'true');
   for (const m of s.moves) c.move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] });
   return c.pgn();
 }

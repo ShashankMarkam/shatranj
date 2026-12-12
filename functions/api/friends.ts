@@ -4,6 +4,8 @@
 //   accept:  accept a request someone sent you
 //   remove:  end a friendship, or decline or cancel a request
 //   dismiss: clear a challenge from your list
+//   block / unblock: a blocked player cannot ask you to be friends or be paired with you; blocking also ends a friendship
+//   setAccept: { value } whether strangers may send you friend requests (friends and challenges are unaffected)
 // Only usernames, display names and avatars leave the server (the public profile); user ids never do.
 import { readSession, reply, sameOrigin, touchPlayer, type AuthEnv } from '../_lib/auth';
 
@@ -47,7 +49,13 @@ export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
       .bind(sub, now - CHALLENGE_MS)
       .all<Person & { game_id: string; tc_base: number; tc_inc: number }>()
   ).results;
+  const blocked = (
+    await env.DB.prepare(`SELECT p.username AS username, p.display_name AS display_name, ${AVATAR}, p.last_seen AS last_seen FROM blocks b JOIN players p ON p.sub = b.blocked WHERE b.blocker = ? ORDER BY b.created_at DESC`).bind(sub).all<Person>()
+  ).results;
+  const me = await env.DB.prepare('SELECT accept_requests AS a FROM players WHERE sub = ?').bind(sub).first<{ a: number }>();
   return reply({
+    acceptRequests: me?.a !== 0,
+    blocked: blocked.map(out),
     friends: rows.filter((r) => r.status === 'accepted').sort((a, b) => b.last_seen - a.last_seen).map(out),
     incoming: rows.filter((r) => r.status === 'pending' && r.requester !== sub).map(out),
     outgoing: rows.filter((r) => r.status === 'pending' && r.requester === sub).map(out),
@@ -59,7 +67,7 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
   if (!sameOrigin(request)) return reply({ error: 'origin' }, 403);
   const sub = await readSession(request, env.SESSION_SECRET);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
-  let b: { action?: unknown; username?: unknown; gameId?: unknown };
+  let b: { action?: unknown; username?: unknown; gameId?: unknown; value?: unknown };
   try {
     b = (await request.json()) as typeof b;
   } catch {
@@ -70,13 +78,27 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
     await env.DB.prepare('DELETE FROM challenges WHERE game_id = ? AND to_sub = ?').bind(b.gameId, sub).run();
     return reply({ ok: true });
   }
+  if (b.action === 'setAccept') {
+    await env.DB.prepare('UPDATE players SET accept_requests = ? WHERE sub = ?').bind(b.value === false ? 0 : 1, sub).run();
+    return reply({ ok: true });
+  }
   const name = typeof b.username === 'string' ? b.username.trim().toLowerCase().replace(/^@/, '') : '';
-  const other = await env.DB.prepare('SELECT sub FROM players WHERE username = ?').bind(name).first<{ sub: string }>();
+  const other = await env.DB.prepare('SELECT sub, accept_requests AS accept FROM players WHERE username = ?').bind(name).first<{ sub: string; accept: number }>();
   if (!other) return reply({ error: 'notFound' }, 404);
   if (other.sub === sub) return reply({ error: 'self' }, 400);
+  if (b.action === 'unblock') {
+    await env.DB.prepare('DELETE FROM blocks WHERE blocker = ? AND blocked = ?').bind(sub, other.sub).run();
+    return reply({ ok: true });
+  }
   const [low, high] = pair(sub, other.sub);
   const row = await env.DB.prepare('SELECT requester, status FROM friendships WHERE low = ? AND high = ?').bind(low, high).first<{ requester: string; status: string }>();
 
+  if (b.action === 'block') {
+    await env.DB.prepare('INSERT OR IGNORE INTO blocks (blocker, blocked, created_at) VALUES (?, ?, ?)').bind(sub, other.sub, Date.now()).run();
+    await env.DB.prepare('DELETE FROM friendships WHERE low = ? AND high = ?').bind(low, high).run();
+    await env.DB.prepare('DELETE FROM challenges WHERE (from_sub = ? AND to_sub = ?) OR (from_sub = ? AND to_sub = ?)').bind(sub, other.sub, other.sub, sub).run();
+    return reply({ ok: true });
+  }
   if (b.action === 'remove') {
     await env.DB.prepare('DELETE FROM friendships WHERE low = ? AND high = ?').bind(low, high).run();
     return reply({ ok: true });
@@ -87,6 +109,11 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
     return reply({ ok: true });
   }
   if (b.action === 'request') {
+    // someone who blocked you, or who turned requests off, looks the same as someone who does not exist
+    const theyBlocked = await env.DB.prepare('SELECT 1 AS x FROM blocks WHERE blocker = ? AND blocked = ?').bind(other.sub, sub).first();
+    if (theyBlocked || (other.accept === 0 && !row)) return reply({ error: 'notFound' }, 404);
+    const iBlocked = await env.DB.prepare('SELECT 1 AS x FROM blocks WHERE blocker = ? AND blocked = ?').bind(sub, other.sub).first();
+    if (iBlocked) return reply({ error: 'blocked' }, 409);
     if (row?.status === 'accepted') return reply({ error: 'already' }, 409);
     if (row?.requester === sub) return reply({ error: 'sent' }, 409);
     if (row) {

@@ -6,6 +6,9 @@ import { onRequestGet as friendsGet, onRequestPost as friendsPost } from '../../
 import { onRequestGet as playersGet } from '../../functions/api/players';
 import { onRequestDelete as meDelete } from '../../functions/api/me';
 import { onRequest as live } from '../../functions/api/live/[[path]]';
+import { onRequestPost as reportPost } from '../../functions/api/report';
+import { onRequestGet as meGet } from '../../functions/api/me';
+import { loadRating, saveRating } from '../../functions/_lib/ratings';
 
 const origin = 'https://shatranj.test';
 const SECRET = 'test-secret';
@@ -34,7 +37,7 @@ function database() {
 // A plain object stands in for Request: browsers refuse to let code set a Cookie header, a Worker does not.
 const req = async (sub: string, method: string, path: string, body?: unknown): Promise<Request> => {
   const h = new Map([['origin', origin], ['cookie', `sh_session=${await makeSession(SECRET, sub)}`]]);
-  return { url: `${origin}${path}`, method, headers: { get: (k: string) => h.get(k.toLowerCase()) ?? null }, json: async () => body } as unknown as Request;
+  return { url: `${origin}${path}`, method, headers: { get: (k: string) => h.get(k.toLowerCase()) ?? null }, json: async () => body, text: async () => JSON.stringify(body ?? {}) } as unknown as Request;
 };
 const world = () => {
   const d = database();
@@ -168,5 +171,93 @@ describe('deleting an account', () => {
     expect((await meDelete({ request: await req('a', 'DELETE', '/api/me'), env: w.env })).status).toBe(200);
     expect((await w.list('b')).friends).toEqual([]);
     expect(w.raw.prepare('SELECT COUNT(*) AS n FROM challenges').get()).toMatchObject({ n: 0 });
+  });
+});
+
+describe('blocking', () => {
+  it('ends a friendship and its challenges, hides both from search, and stops requests either way', async () => {
+    const w = world();
+    await w.post('a', { action: 'request', username: 'dev' });
+    await w.post('b', { action: 'accept', username: 'anaya' });
+    w.raw.prepare("INSERT INTO challenges (game_id, from_sub, to_sub, tc_base, tc_inc, created_at) VALUES ('g', 'b', 'a', 300, 3, ?)").run(Date.now());
+    expect((await w.post('a', { action: 'block', username: 'dev' })).status).toBe(200);
+    expect((await w.list('a')).friends).toEqual([]);
+    expect((await w.list('a')).challenges).toEqual([]);
+    expect((await w.list('a')).blocked.map((p) => p.username)).toEqual(['dev']);
+    expect((await w.search('a', 'dev')).map((p) => p.username)).toEqual(['dev_two']); // dev is gone for me...
+    expect((await w.search('b', 'an')).map((p) => p.username)).toEqual([]); // ...and I am gone for dev
+    expect((await w.post('b', { action: 'request', username: 'anaya' })).status).toBe(404); // looks like a player who does not exist
+    expect((await w.post('a', { action: 'request', username: 'dev' })).status).toBe(409); // I must unblock first
+    await w.post('a', { action: 'unblock', username: 'dev' });
+    expect((await w.list('a')).blocked).toEqual([]);
+    expect((await w.post('b', { action: 'request', username: 'anaya' })).status).toBe(200);
+  });
+});
+
+describe('who can send me friend requests', () => {
+  it('turning requests off hides you from search and refuses new requests, but not from people already linked', async () => {
+    const w = world();
+    expect((await w.list('c')).acceptRequests).toBe(true);
+    await w.post('c', { action: 'setAccept', value: false });
+    expect((await w.list('c')).acceptRequests).toBe(false);
+    expect((await w.search('a', 'dev_')).map((p) => p.username)).toEqual([]);
+    expect((await w.post('a', { action: 'request', username: 'dev_two' })).status).toBe(404);
+    await w.post('c', { action: 'request', username: 'anaya' }); // I can still ask someone myself
+    expect((await w.post('a', { action: 'accept', username: 'dev_two' })).status).toBe(200);
+    await w.post('c', { action: 'setAccept', value: true });
+    expect((await w.search('a', 'dev_')).map((p) => p.username)).toEqual(['dev_two']);
+  });
+});
+
+describe('reports', () => {
+  it('are stored with a reason, need a known player and a real reason, and are capped per day', async () => {
+    const w = world();
+    const post = async (sub: string, body: unknown) => reportPost({ request: await req(sub, 'POST', '/api/report', body), env: w.env });
+    expect((await post('a', { username: 'dev', reason: 'cheating', gameId: 'abcdefgh1234' })).status).toBe(200);
+    expect(w.raw.prepare('SELECT reporter, reported, reason, game_id AS g FROM reports').get()).toMatchObject({ reporter: 'a', reported: 'b', reason: 'cheating', g: 'abcdefgh1234' });
+    expect((await post('a', { username: 'dev', reason: 'smells' })).status).toBe(400);
+    expect((await post('a', { username: 'nobody', reason: 'abuse' })).status).toBe(404);
+    expect((await post('a', { username: 'anaya', reason: 'abuse' })).status).toBe(400);
+    for (let i = 0; i < 9; i++) expect((await post('a', { username: 'dev', reason: 'abuse' })).status).toBe(200);
+    expect((await post('a', { username: 'dev', reason: 'abuse' })).status).toBe(429);
+    expect((await post('b', { username: 'anaya', reason: 'abuse' })).status).toBe(200); // the cap is per reporter
+  });
+  it('are deleted with the account of either side', async () => {
+    const w = world();
+    await reportPost({ request: await req('a', 'POST', '/api/report', { username: 'dev', reason: 'abuse' }), env: w.env });
+    await meDelete({ request: await req('b', 'DELETE', '/api/me'), env: w.env });
+    expect(w.raw.prepare('SELECT COUNT(*) AS n FROM reports').get()).toMatchObject({ n: 0 });
+  });
+});
+
+describe('ratings and rated play', () => {
+  it('start at 1500 for a new player, save, show in /api/me and are removed with the account', async () => {
+    const w = world();
+    expect(await loadRating(w.db, 'a', 'blitz')).toMatchObject({ rating: 1500, rd: 500 });
+    await saveRating(w.db, 'a', 'blitz', { rating: 1523.4, rd: 80.2, vol: 0.06 }, 1);
+    await saveRating(w.db, 'a', 'blitz', { rating: 1530, rd: 75, vol: 0.06 }, 2);
+    expect(await loadRating(w.db, 'a', 'blitz')).toMatchObject({ rating: 1530 });
+    expect(w.raw.prepare("SELECT games FROM ratings WHERE sub = 'a'").get()).toMatchObject({ games: 2 });
+    const me = (await (await meGet({ request: await req('a', 'GET', '/api/me'), env: w.env })).json()) as { ratings: unknown[] };
+    expect(me.ratings).toEqual([{ speed: 'blitz', rating: 1530, rd: 75, games: 2 }]);
+    await meDelete({ request: await req('a', 'DELETE', '/api/me'), env: w.env });
+    expect(w.raw.prepare('SELECT COUNT(*) AS n FROM ratings').get()).toMatchObject({ n: 0 });
+  });
+  it('a rated game is refused for a player on a rated ban, and the Worker is told who is rated and what each player is rated', async () => {
+    const w = world();
+    const seen: { url: string; headers: Headers; body: string }[] = [];
+    const LIVE = { fetch: async (url: string, init?: RequestInit) => { seen.push({ url, headers: new Headers(init?.headers), body: String(init?.body ?? '') }); return new Response('{"status":"waiting"}'); } };
+    const call = async (sub: string, path: string, body: unknown) => live({ request: await req(sub, 'POST', `/api/live/${path}`, body), env: { ...w.env, LIVE }, params: { path: [path] } });
+    await saveRating(w.db, 'a', 'blitz', { rating: 1600, rd: 60, vol: 0.06 }, 1);
+    expect((await call('a', 'new', { base: 300, inc: 3, side: 'w', rated: true })).status).toBe(200);
+    expect(JSON.parse(seen[0].body)).toMatchObject({ rated: true });
+    expect(seen[0].headers.get('x-ratings')).toBe('blitz=1600:60');
+    expect((await call('a', 'seek', { base: 300, inc: 3, rated: true })).status).toBe(200);
+    expect(seen[1].url).toBe('https://live/lobby/seek');
+    w.raw.exec("UPDATE players SET rated_ban_until = " + (Date.now() + 60_000) + " WHERE sub = 'a'");
+    expect((await call('a', 'new', { base: 300, inc: 3, side: 'w', rated: true })).status).toBe(403);
+    expect((await call('a', 'seek', { base: 300, inc: 3, rated: true })).status).toBe(403);
+    expect((await call('a', 'new', { base: 300, inc: 3, side: 'w', rated: false })).status).toBe(200); // casual games are always allowed
+    expect((await call('a', 'seek', { cancel: true })).status).toBe(200); // and leaving the queue is always allowed
   });
 });

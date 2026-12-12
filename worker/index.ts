@@ -1,17 +1,24 @@
-// Shatranj live games: one Durable Object per game, talking to both players over WebSockets.
+// Shatranj live games: one Durable Object per game, talking to both players over WebSockets, plus one Lobby for quick pairing.
 // The rules live in src/live/game.ts; this file only stores the state, sends it, and wakes up for clocks.
 // Reachable only through the Pages site's service binding (workers_dev is off), which checks the player's session first.
 import type { D1Like } from '../functions/_lib/auth';
-import { abort, applyMove, declineDraw, isAllowedTc, join, newGame, nextWake, offerDraw, pgn, resign, roleOf, tick, view, type Color, type GameState, type Seat } from '../src/live/game';
+import { loadRating, saveRating } from '../functions/_lib/ratings';
+import { abort, applyMove, declineDraw, isAllowedTc, join, newGame, nextWake, offerDraw, pgn, resign, roleOf, speedOf, tick, view, type Color, type GameState, type Seat } from '../src/live/game';
+import { provisional, ratingFromHeader, rateGame } from '../src/live/glicko';
+import { LobbyCore } from '../src/live/lobby';
 
 interface Env {
   GAME: DurableObjectNamespace;
+  LOBBY: DurableObjectNamespace;
   DB: D1Like;
 }
 
 const KEEP_MS = 10 * 60_000; // a finished game stays in memory this long, for rematches and late reconnects
+const STRIKES_FOR_BAN = 3;
+const BAN_MS = 60 * 60_000; // an hour without rated games
 const ID = /^[a-z0-9]{8,24}$/;
 const randomId = (n = 12): string => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+const idHeaders = (s: Seat) => ({ 'x-sub': s.sub, 'x-username': s.username, 'x-name': encodeURIComponent(s.displayName), 'x-avatar': s.avatar });
 
 function seatFrom(request: Request): Seat | null {
   const sub = request.headers.get('x-sub');
@@ -23,6 +30,7 @@ function seatFrom(request: Request): Seat | null {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const [, kind, id, action] = new URL(request.url).pathname.split('/');
+    if (kind === 'lobby' && id === 'seek') return env.LOBBY.get(env.LOBBY.idFromName('main')).fetch('https://lobby/seek', { method: 'POST', headers: request.headers, body: await request.text() });
     if (kind !== 'game' || !ID.test(id ?? '') || !action) return new Response('not found', { status: 404 });
     const stub = env.GAME.get(env.GAME.idFromName(id));
     return stub.fetch(`https://game/${action}`, { method: request.method, headers: request.headers, body: request.method === 'POST' ? await request.text() : undefined });
@@ -40,7 +48,8 @@ export class Game {
   private load = () => this.ctx.storage.get<GameState>('g');
 
   /** Save, tell everyone, and set the next alarm. */
-  private async commit(s: GameState, now: number): Promise<void> {
+  private async commit(state: GameState, now: number): Promise<void> {
+    const s = state.status === 'ended' ? await this.settle(state, now) : state;
     await this.ctx.storage.put('g', s);
     const msg = JSON.stringify({ t: 'state', g: view(s, now) });
     for (const ws of this.ctx.getWebSockets()) ws.send(msg);
@@ -53,13 +62,36 @@ export class Game {
     }
   }
 
+  /** A rated game that finished with a result changes both ratings, once. Running out of time counts a strike against the loser. */
+  private async settle(s: GameState, now: number): Promise<GameState> {
+    if (!s.rated || s.result === null || !s.white || !s.black || (await this.ctx.storage.get<boolean>('settled'))) return s;
+    await this.ctx.storage.put('settled', true);
+    const db = this.env.DB;
+    const speed = speedOf(s.tc);
+    const [w, b] = await Promise.all([loadRating(db, s.white.sub, speed), loadRating(db, s.black.sub, speed)]);
+    const next = rateGame(s.result, w, b);
+    await Promise.all([saveRating(db, s.white.sub, speed, next.w, now), saveRating(db, s.black.sub, speed, next.b, now)]);
+    if (s.reason === 'timeout') {
+      const loser = s.result === '1-0' ? s.black : s.white;
+      await db.prepare('UPDATE players SET strikes = strikes + 1 WHERE sub = ?').bind(loser.sub).run();
+      await db.prepare('UPDATE players SET rated_ban_until = ?, strikes = 0 WHERE sub = ? AND strikes >= ?').bind(now + BAN_MS, loser.sub, STRIKES_FOR_BAN).run();
+    }
+    const r = (x: number) => Math.round(x);
+    return {
+      ...s,
+      white: { ...s.white, rating: r(next.w.rating), prov: provisional(next.w.rd) },
+      black: { ...s.black, rating: r(next.b.rating), prov: provisional(next.b.rd) },
+      ratingChange: { w: { from: r(w.rating), to: r(next.w.rating) }, b: { from: r(b.rating), to: r(next.b.rating) } },
+    };
+  }
+
   /** A finished game with a result is kept permanently. Aborted starts are not. */
   private async archive(s: GameState): Promise<void> {
     if (s.result === null || !s.white || !s.black || (await this.ctx.storage.get<boolean>('archived'))) return;
     await this.env.DB.prepare(
-      'INSERT OR IGNORE INTO games (id, white_sub, black_sub, white_username, black_username, white_name, black_name, tc_base, tc_inc, result, reason, pgn, plies, started_at, ended_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      'INSERT OR IGNORE INTO games (id, white_sub, black_sub, white_username, black_username, white_name, black_name, tc_base, tc_inc, result, reason, pgn, plies, started_at, ended_at, rated, rating_change) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     )
-      .bind(s.id, s.white.sub, s.black.sub, s.white.username, s.black.username, s.white.displayName, s.black.displayName, s.tc.base, s.tc.inc, s.result, s.reason, pgn(s), s.moves.length, s.startedAt ?? s.createdAt, s.endedAt ?? Date.now())
+      .bind(s.id, s.white.sub, s.black.sub, s.white.username, s.black.username, s.white.displayName, s.black.displayName, s.tc.base, s.tc.inc, s.result, s.reason, pgn(s), s.moves.length, s.startedAt ?? s.createdAt, s.endedAt ?? Date.now(), s.rated ? 1 : 0, s.ratingChange ? JSON.stringify(s.ratingChange) : null)
       .run();
     await this.ctx.storage.put('archived', true);
   }
@@ -69,13 +101,15 @@ export class Game {
     const seat = seatFrom(request);
     if (!seat) return new Response('no player', { status: 400 });
     const now = Date.now();
+    const ratings = request.headers.get('x-ratings');
 
     if (action === 'create' && request.method === 'POST') {
       if (await this.load()) return new Response('exists', { status: 409 });
-      const b = JSON.parse(await request.text()) as { id?: string; base?: number; inc?: number; side?: string; opponent?: Seat };
+      const b = JSON.parse(await request.text()) as { id?: string; base?: number; inc?: number; side?: string; rated?: boolean; opponent?: Seat; creatorRating?: { rating: number; prov: boolean } };
       if (!b.id || !isAllowedTc(b.base, b.inc)) return new Response('bad request', { status: 400 });
+      const tc = { base: b.base as number, inc: b.inc as number };
       const side: Color = b.side === 'w' || b.side === 'b' ? b.side : crypto.getRandomValues(new Uint8Array(1))[0] % 2 ? 'w' : 'b';
-      let s = newGame(b.id, { base: b.base as number, inc: b.inc as number }, seat, side, now);
+      let s = newGame(b.id, tc, { ...seat, ...(b.creatorRating ?? ratingFromHeader(ratings, speedOf(tc))) }, side, now, b.rated === true);
       if (b.opponent) {
         const j = join(s, b.opponent, now);
         if (j.ok) s = j.state;
@@ -87,7 +121,7 @@ export class Game {
     if (action === 'ws') {
       const loaded = await this.load();
       if (!loaded) return new Response('gone', { status: 404 });
-      const joined = join(tick(loaded, now), seat, now);
+      const joined = join(tick(loaded, now), { ...seat, ...ratingFromHeader(ratings, speedOf(loaded.tc)) }, now);
       if (!joined.ok) return new Response('full', { status: 409 });
       // A plain GET (no upgrade) is the browser's pre-flight: 204 means "you may connect", and any other status says why not.
       if (request.headers.get('upgrade') !== 'websocket') return new Response(null, { status: 204 });
@@ -128,7 +162,7 @@ export class Game {
     if (r.state !== loaded) await this.commit(r.state, now);
   }
 
-  /** Both players asking for a rematch starts a new game with the colours swapped. */
+  /** Both players asking for a rematch starts a new game with the colours swapped, rated or not like the first. */
   private async rematch(s: GameState, sub: string): Promise<void> {
     if (s.status !== 'ended' || s.result === null || !s.white || !s.black) return;
     const asked = ((await this.ctx.storage.get<string[]>('rematch')) ?? []).filter((x) => x !== sub).concat(sub);
@@ -139,8 +173,8 @@ export class Game {
     const host = s.black; // the old Black player takes White
     const res = await this.env.GAME.get(this.env.GAME.idFromName(id)).fetch('https://game/create', {
       method: 'POST',
-      headers: { 'x-sub': host.sub, 'x-username': host.username, 'x-name': encodeURIComponent(host.displayName), 'x-avatar': host.avatar },
-      body: JSON.stringify({ id, base: s.tc.base, inc: s.tc.inc, side: 'w', opponent: s.white }),
+      headers: idHeaders(host),
+      body: JSON.stringify({ id, base: s.tc.base, inc: s.tc.inc, side: 'w', rated: s.rated, opponent: s.white, creatorRating: { rating: host.rating ?? 1500, prov: host.prov ?? true } }),
     });
     if (res.ok) send({ t: 'rematch-go', id });
   }
@@ -155,5 +189,43 @@ export class Game {
       for (const ws of this.ctx.getWebSockets()) ws.close(1000, 'game over');
       await this.ctx.storage.deleteAll();
     }
+  }
+}
+
+/** One room where quick-pairing players wait. All the logic is in LobbyCore; this only wires it to the game objects and the database. */
+export class Lobby {
+  private core: LobbyCore;
+  constructor(_ctx: DurableObjectState, env: Env) {
+    this.core = new LobbyCore({
+      newId: randomId,
+      coin: () => crypto.getRandomValues(new Uint8Array(1))[0] % 2 === 0,
+      blockedAmong: async (subs) => {
+        const q = subs.map(() => '?').join(',');
+        const rows = (await env.DB.prepare(`SELECT blocker, blocked FROM blocks WHERE blocker IN (${q}) AND blocked IN (${q})`).bind(...subs, ...subs).all<{ blocker: string; blocked: string }>()).results;
+        return new Set(rows.flatMap((r) => [`${r.blocker}|${r.blocked}`, `${r.blocked}|${r.blocker}`]));
+      },
+      create: async (id, a, b, side, base, inc, rated) =>
+        (
+          await env.GAME.get(env.GAME.idFromName(id)).fetch('https://game/create', {
+            method: 'POST',
+            headers: idHeaders(a),
+            body: JSON.stringify({ id, base, inc, side, rated, opponent: b, creatorRating: { rating: a.rating ?? 1500, prov: a.prov ?? true } }),
+          })
+        ).ok,
+    });
+  }
+
+  async fetch(request: Request): Promise<Response> {
+    const seat = seatFrom(request);
+    if (!seat) return new Response('no player', { status: 400 });
+    const b = JSON.parse(await request.text()) as { base?: number; inc?: number; rated?: boolean; cancel?: boolean };
+    if (b.cancel) {
+      this.core.cancel(seat.sub);
+      return Response.json({ status: 'cancelled' });
+    }
+    if (!isAllowedTc(b.base, b.inc)) return new Response('bad request', { status: 400 });
+    const tc = { base: b.base as number, inc: b.inc as number };
+    const r = ratingFromHeader(request.headers.get('x-ratings'), speedOf(tc));
+    return Response.json(await this.core.seek({ seat: { ...seat, ...r }, base: tc.base, inc: tc.inc, rated: b.rated === true, rating: r.rating }, Date.now()));
   }
 }

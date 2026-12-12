@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Navigate, NavLink, Outlet, useLocation } from 'react-router';
+import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
@@ -69,9 +69,34 @@ function TopBar() {
           <span className="stat goal" role="img" aria-label={t('topbar.goal', { done: s.done, goal: s.goal })}>
             <GoalRing done={s.done} goal={s.goal} /> {s.done}/{s.goal}
           </span>
+          <Bell />
         </div>
       </div>
     </header>
+  );
+}
+
+/** Friend requests and challenges waiting for you. Looks every minute while the app is open and signed in. */
+function Bell() {
+  const { t } = useTranslation();
+  const { signedIn } = useAccount();
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!signedIn) return;
+    let live = true;
+    const load = () => {
+      if (document.visibilityState !== 'visible') return;
+      void fetch('/api/friends').then((r) => (r.ok ? r.json() : null)).then((j: { incoming: unknown[]; challenges: unknown[] } | null) => { if (live && j) setN(j.incoming.length + j.challenges.length); }).catch(() => undefined);
+    };
+    const first = setTimeout(load, 0);
+    const i = setInterval(load, 60_000);
+    return () => { live = false; clearTimeout(first); clearInterval(i); };
+  }, [signedIn]);
+  if (!signedIn) return null;
+  return (
+    <Link to="/play/friends" className="stat bell" aria-label={n ? t('topbar.bell', { count: n }) : t('topbar.bellNone')}>
+      <Icon name="ghanti" size={22} width={4} />{n > 0 && <span className="bell-n">{n}</span>}
+    </Link>
   );
 }
 

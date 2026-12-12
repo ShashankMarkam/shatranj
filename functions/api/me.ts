@@ -3,6 +3,7 @@
 // DELETE /api/me -> delete your account: the public record and the cloud copy; finished online games stay for the opponent but lose your link to them
 // Public by design (Shashank's decision, 2026-12-12): other players see the username, display name and avatar.
 import { readSession, reply, sameOrigin, type AuthEnv } from '../_lib/auth';
+import { ratingRows } from '../_lib/ratings';
 
 interface Ctx {
   request: Request;
@@ -25,7 +26,9 @@ const publicRow = (r: Row | null) => (r ? { username: r.username, displayName: r
 export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
   const sub = await readSession(request, env.SESSION_SECRET);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
-  return reply({ player: publicRow(await env.DB.prepare('SELECT username, display_name, avatar FROM players WHERE sub = ?').bind(sub).first<Row>()) });
+  const player = publicRow(await env.DB.prepare('SELECT username, display_name, avatar FROM players WHERE sub = ?').bind(sub).first<Row>());
+  const ratings = (await ratingRows(env.DB, sub)).map((r) => ({ speed: r.speed, rating: Math.round(r.rating), rd: Math.round(r.rd), games: r.games }));
+  return reply({ player, ratings });
 }
 
 export async function onRequestPut({ request, env }: Ctx): Promise<Response> {
@@ -67,6 +70,9 @@ export async function onRequestDelete({ request, env }: Ctx): Promise<Response> 
   await env.DB.prepare('DELETE FROM sync WHERE sub = ?').bind(sub).run();
   await env.DB.prepare('DELETE FROM friendships WHERE low = ? OR high = ?').bind(sub, sub).run();
   await env.DB.prepare('DELETE FROM challenges WHERE from_sub = ? OR to_sub = ?').bind(sub, sub).run();
+  await env.DB.prepare('DELETE FROM ratings WHERE sub = ?').bind(sub).run();
+  await env.DB.prepare('DELETE FROM blocks WHERE blocker = ? OR blocked = ?').bind(sub, sub).run();
+  await env.DB.prepare('DELETE FROM reports WHERE reporter = ? OR reported = ?').bind(sub, sub).run();
   // A finished game also belongs to the opponent's history, so it stays, with this player made anonymous.
   await env.DB.prepare("UPDATE games SET white_sub = NULL, white_username = 'deleted', white_name = '' WHERE white_sub = ?").bind(sub).run();
   await env.DB.prepare("UPDATE games SET black_sub = NULL, black_username = 'deleted', black_name = '' WHERE black_sub = ?").bind(sub).run();

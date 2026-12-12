@@ -7,7 +7,7 @@ import { RequireAccount } from './RequireAccount';
 
 interface Person { username: string; displayName: string; avatar: string; lastSeen: number }
 interface Challenge extends Person { gameId: string; base: number; inc: number }
-interface Data { friends: Person[]; incoming: Person[]; outgoing: Person[]; challenges: Challenge[]; at: number }
+interface Data { friends: Person[]; incoming: Person[]; outgoing: Person[]; challenges: Challenge[]; blocked: Person[]; acceptRequests: boolean; at: number }
 interface Found { username: string; displayName: string; avatar: string; relation: 'friend' | 'sent' | 'received' | null }
 
 const post = (body: unknown) => fetch('/api/friends', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -140,6 +140,29 @@ function FriendsBody() {
           </Row>
         ))}
       </div>
+
+      {data && data.blocked.length > 0 && (
+        <>
+          <h2>{t('friends.blocked')}</h2>
+          <div className="panel">
+            {data.blocked.map((p) => (
+              <Row key={p.username} p={p}>
+                <button type="button" className="btn secondary compact" onClick={() => void act({ action: 'unblock', username: p.username })}>{t('friends.unblock')}</button>
+              </Row>
+            ))}
+          </div>
+        </>
+      )}
+
+      {data && (
+        <label className="panel-row">
+          <input type="checkbox" checked={data.acceptRequests} onChange={(e) => void act({ action: 'setAccept', value: e.target.checked })} />
+          <span className="grow">
+            <strong>{t('friends.acceptReq')}</strong>
+            <span className="muted small block">{t('friends.acceptHint')}</span>
+          </span>
+        </label>
+      )}
 
       {data && data.outgoing.length > 0 && (
         <>

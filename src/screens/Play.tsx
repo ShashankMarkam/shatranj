@@ -94,6 +94,14 @@ export default function Play() {
               </span>
               <span className="go" aria-hidden="true">›</span>
             </Link>
+            <Link className="panel-row" to="/play/online">
+              <Icon name="patang" size={36} />
+              <span className="grow">
+                <strong>{t('online.title')}</strong>
+                <span className="muted small block">{t('online.sub')}</span>
+              </span>
+              <span className="go" aria-hidden="true">›</span>
+            </Link>
             <Link className="panel-row" to="/play/friends">
               <Icon name="person" size={36} />
               <span className="grow">

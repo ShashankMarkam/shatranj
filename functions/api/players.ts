@@ -16,9 +16,9 @@ export async function onRequestGet({ request, env }: { request: Request; env: Au
   if (!/^[a-z0-9_]{2,20}$/.test(q)) return reply({ players: [] });
   const found = (
     await env.DB.prepare(
-      "SELECT p.sub AS sub, p.username AS username, p.display_name AS display_name, CASE WHEN substr(p.avatar, 1, 5) = 'data:' THEN '/api/avatar/' || p.username ELSE p.avatar END AS avatar FROM players p WHERE p.username LIKE ? ESCAPE '\\' AND p.sub != ? ORDER BY p.username LIMIT 8",
+      "SELECT p.sub AS sub, p.username AS username, p.display_name AS display_name, CASE WHEN substr(p.avatar, 1, 5) = 'data:' THEN '/api/avatar/' || p.username ELSE p.avatar END AS avatar FROM players p WHERE p.username LIKE ? ESCAPE '\\' AND p.sub != ? AND p.accept_requests = 1 AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.blocker = ? AND b.blocked = p.sub) OR (b.blocker = p.sub AND b.blocked = ?)) ORDER BY p.username LIMIT 8",
     )
-      .bind(`${q.replace(/_/g, '\\_')}%`, sub)
+      .bind(`${q.replace(/_/g, '\\_')}%`, sub, sub, sub)
       .all<Found>()
   ).results;
   const mine = (

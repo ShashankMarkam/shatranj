@@ -8,9 +8,17 @@ workers_dev = false
 name = "GAME"
 class_name = "Game"
 
+[[durable_objects.bindings]]
+name = "LOBBY"
+class_name = "Lobby"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Game"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Lobby"]
 
 [[d1_databases]]
 binding = "DB"
