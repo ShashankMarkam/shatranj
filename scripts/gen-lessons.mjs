@@ -21,7 +21,7 @@ const review = new Set(hi._review ?? []);
 const defs = [];
 for (const f of readdirSync(srcDir).filter((x) => x.endsWith('.mjs')).sort()) {
   const mod = await import(pathToFileURL(join(srcDir, f)).href);
-  defs.push(...mod.lessons);
+  defs.push(...(mod.lessons ?? [])); // openings-i18n.mjs holds text, not lessons
 }
 
 const ids = new Set();
