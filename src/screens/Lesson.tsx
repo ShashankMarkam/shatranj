@@ -5,6 +5,7 @@ import { getLesson } from '../content/loadLesson';
 import { ExerciseView } from '../chess/exercise/ExerciseView';
 import type { ExerciseStatus } from '../chess/exercise/shared';
 import type { Exercise } from '../chess/exercise/types';
+import { useFitBoard } from '../ui/useFitBoard';
 import { lessonXp } from '../progress/xp';
 import { recordLesson } from '../progress/recordLesson';
 
@@ -60,6 +61,8 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
   const [shake, setShake] = useState(0);
   const [quitOpen, setQuitOpen] = useState(false);
   const timer = useRef<number | undefined>(undefined);
+  const root = useRef<HTMLDivElement>(null);
+  useFitBoard(root);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const item = queue[index];
@@ -127,7 +130,7 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
   }[feedback];
 
   return (
-    <div className="lesson split">
+    <div className="lesson split" ref={root}>
       <header className="lesson-top">
         <button type="button" className="icon-btn" aria-label={t('screen.lesson.close')} onClick={() => setQuitOpen(true)}>
           ✕
