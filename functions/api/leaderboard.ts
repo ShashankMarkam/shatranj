@@ -3,7 +3,7 @@
 // Players who switched off "strangers may find me" appear to friends only; blocked pairs never see each other.
 import { readSession, reply, type AuthEnv } from '../_lib/auth';
 
-const SPEEDS = ['bullet', 'blitz', 'rapid', 'classical'];
+const SPEEDS = ['bullet', 'blitz', 'rapid', 'classical', 'daily'];
 const MIN_GAMES = 5;
 const AVATAR = "CASE WHEN substr(p.avatar, 1, 5) = 'data:' THEN '/api/avatar/' || p.username ELSE p.avatar END AS avatar";
 const FRIENDS = "SELECT CASE WHEN low = ? THEN high ELSE low END FROM friendships WHERE status = 'accepted' AND (low = ? OR high = ?)";

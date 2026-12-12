@@ -76,7 +76,7 @@ function TopBar() {
   );
 }
 
-/** Friend requests and challenges waiting for you. Looks every minute while the app is open and signed in. */
+/** Friend requests, challenges and daily games waiting for your move. Looks every minute while the app is open and signed in. */
 function Bell() {
   const { t } = useTranslation();
   const { signedIn } = useAccount();
@@ -86,7 +86,7 @@ function Bell() {
     let live = true;
     const load = () => {
       if (document.visibilityState !== 'visible') return;
-      void fetch('/api/friends').then((r) => (r.ok ? r.json() : null)).then((j: { incoming: unknown[]; challenges: unknown[] } | null) => { if (live && j) setN(j.incoming.length + j.challenges.length); }).catch(() => undefined);
+      void fetch('/api/friends').then((r) => (r.ok ? r.json() : null)).then((j: { incoming: unknown[]; challenges: unknown[]; turns?: number } | null) => { if (live && j) setN(j.incoming.length + j.challenges.length + (j.turns ?? 0)); }).catch(() => undefined);
     };
     const first = setTimeout(load, 0);
     const i = setInterval(load, 60_000);

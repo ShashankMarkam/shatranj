@@ -6,7 +6,7 @@ export type Color = 'w' | 'b';
 export interface Seat { sub: string; username: string; displayName: string; avatar: string; /** rating at the time of sitting down, with a ? while it is still settling */ rating?: number; prov?: boolean }
 export interface TimeControl { base: number; inc: number } // seconds
 export type Result = '1-0' | '0-1' | '1/2-1/2';
-export type Speed = 'bullet' | 'blitz' | 'rapid' | 'classical';
+export type Speed = 'bullet' | 'blitz' | 'rapid' | 'classical' | 'daily';
 export interface RatingChange { w: { from: number; to: number }; b: { from: number; to: number } }
 export type Reason = 'checkmate' | 'resign' | 'timeout' | 'stalemate' | 'insufficient' | 'repetition' | 'fifty' | 'agreement' | 'aborted';
 
@@ -37,15 +37,21 @@ export interface GameState {
 
 export const TIME_CONTROLS: TimeControl[] = [
   { base: 60, inc: 0 }, { base: 180, inc: 2 }, { base: 300, inc: 3 }, { base: 600, inc: 0 }, { base: 900, inc: 10 }, { base: 1800, inc: 0 },
+  // daily (correspondence) games: each move gets this long, no increment. Kept last so the live controls keep their numbers.
+  { base: 86400, inc: 0 }, { base: 3 * 86400, inc: 0 }, { base: 7 * 86400, inc: 0 },
 ];
+export const isDaily = (tc: TimeControl): boolean => tc.base >= 86400;
 /** Lichess's rule: the game's estimated length (base plus 40 increments) decides the speed. */
 export const speedOf = (tc: TimeControl): Speed => {
+  if (isDaily(tc)) return 'daily';
   const t = tc.base + 40 * tc.inc;
   return t < 180 ? 'bullet' : t < 480 ? 'blitz' : t < 1500 ? 'rapid' : 'classical';
 };
 export const isAllowedTc = (base: unknown, inc: unknown): boolean => TIME_CONTROLS.some((t) => t.base === base && t.inc === inc);
 export const FIRST_MOVE_MS = 60_000; // each player's first move; after that the clocks run
-export const WAIT_MS = 60 * 60_000; // an invite nobody opens is dropped after an hour
+export const WAIT_MS = 60 * 60_000; // an invite nobody opens is dropped after an hour (three days for a daily game)
+export const firstMoveMs = (tc: TimeControl): number => (isDaily(tc) ? tc.base * 1000 : FIRST_MOVE_MS);
+export const waitMs = (tc: TimeControl): number => (isDaily(tc) ? 3 * 86400_000 : WAIT_MS);
 
 export type Outcome<T = GameState> = { ok: true; state: T } | { ok: false; error: string; state: GameState };
 const ok = (state: GameState): Outcome => ({ ok: true, state });
@@ -70,7 +76,7 @@ const other = (c: Color): Color => (c === 'w' ? 'b' : 'w');
 export function join(s: GameState, seat: Seat, now: number): Outcome {
   if (roleOf(s, seat.sub)) return ok(s);
   if (s.status !== 'waiting') return no(s, 'full');
-  const next = { ...s, white: s.white ?? seat, black: s.black ?? seat, status: 'playing' as const, startedAt: now, abortAt: now + FIRST_MOVE_MS };
+  const next = { ...s, white: s.white ?? seat, black: s.black ?? seat, status: 'playing' as const, startedAt: now, abortAt: now + firstMoveMs(s.tc) };
   return ok(next);
 }
 
@@ -108,9 +114,10 @@ export function applyMove(s: GameState, sub: string, uci: string, now: number): 
     return no(s, 'illegal');
   }
   const clock = { ...s.clock };
-  if (s.lastAt !== null) clock[me] = clock[me] - (now - s.lastAt) + s.tc.inc * 1000;
+  if (isDaily(s.tc)) clock[me] = s.tc.base * 1000; // a daily move gets its full time again
+  else if (s.lastAt !== null) clock[me] = clock[me] - (now - s.lastAt) + s.tc.inc * 1000;
   const moves = [...s.moves, uci];
-  let next: GameState = { ...s, moves, sans: [...s.sans, played.san], clock, drawOffer: null, lastAt: moves.length >= 2 ? now : null, abortAt: moves.length === 1 ? now + FIRST_MOVE_MS : null };
+  let next: GameState = { ...s, moves, sans: [...s.sans, played.san], clock, drawOffer: null, lastAt: moves.length >= 2 ? now : null, abortAt: moves.length === 1 ? now + firstMoveMs(s.tc) : null };
   if (chess.isCheckmate()) next = end(next, me === 'w' ? '1-0' : '0-1', 'checkmate', now);
   else if (chess.isStalemate()) next = end(next, '1/2-1/2', 'stalemate', now);
   else if (chess.isInsufficientMaterial()) next = end(next, '1/2-1/2', 'insufficient', now);
@@ -157,7 +164,7 @@ export function cannotMate(game: Chess, winner: Color): boolean {
 
 /** Apply anything the clock has decided: an aborted start, a forgotten invite, a flag. Returns the same object when nothing changed. */
 export function tick(s: GameState, now: number): GameState {
-  if (s.status === 'waiting') return now >= s.createdAt + WAIT_MS ? end(s, null, 'aborted', now) : s;
+  if (s.status === 'waiting') return now >= s.createdAt + waitMs(s.tc) ? end(s, null, 'aborted', now) : s;
   if (s.status !== 'playing') return s;
   if (s.abortAt !== null && now >= s.abortAt) return end(s, null, 'aborted', now);
   if (s.lastAt === null) return s;
@@ -170,7 +177,7 @@ export function tick(s: GameState, now: number): GameState {
 
 /** When the server should next wake up to call tick, or null when nothing is pending. */
 export function nextWake(s: GameState, now: number): number | null {
-  if (s.status === 'waiting') return s.createdAt + WAIT_MS;
+  if (s.status === 'waiting') return s.createdAt + waitMs(s.tc);
   if (s.status !== 'playing') return null;
   const times = [s.abortAt, s.lastAt === null ? null : now + remaining(s, turnOf(s), now)].filter((x): x is number => x !== null);
   return times.length ? Math.min(...times) : null;

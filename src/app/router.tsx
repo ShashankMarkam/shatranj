@@ -19,6 +19,7 @@ import Studies from '../screens/Studies';
 import Leaderboard from '../screens/Leaderboard';
 import Clubs from '../screens/Clubs';
 import Club from '../screens/Club';
+import MyGames from '../screens/MyGames';
 import Lesson from '../screens/Lesson';
 import LessonComplete from '../screens/LessonComplete';
 import PuzzleMode from '../screens/PuzzleMode';
@@ -94,6 +95,7 @@ export const router = createBrowserRouter([
       { path: 'play/friend', Component: PlayFriend },
       { path: 'play/leaderboard', Component: Leaderboard },
       { path: 'play/clubs', Component: Clubs },
+      { path: 'play/games', Component: MyGames },
       { path: 'play/clubs/:id', Component: Club },
       { path: 'play/friends', Component: Friends },
       { path: 'play/online', Component: PlayOnline },

@@ -5,7 +5,7 @@ import { Segmented } from '../ui/Segmented';
 import { TopBack } from '../ui/TopBack';
 import { RequireAccount } from './RequireAccount';
 
-type Speed = 'bullet' | 'blitz' | 'rapid' | 'classical';
+type Speed = 'bullet' | 'blitz' | 'rapid' | 'classical' | 'daily';
 type Scope = 'all' | 'friends';
 interface Entry { username: string; displayName: string; avatar: string; rating: number; games: number; you: boolean }
 interface Data { minGames: number; me: { rating: number; games: number } | null; players: Entry[] }
@@ -30,7 +30,7 @@ function Board() {
   return (
     <>
       <div className="seg-scroll">
-        <Segmented<Speed> label={t('lb.speed')} value={speed} onChange={setSpeed} options={(['bullet', 'blitz', 'rapid', 'classical'] as const).map((s) => ({ value: s, label: t(`ratings.m.${s}`) }))} />
+        <Segmented<Speed> label={t('lb.speed')} value={speed} onChange={setSpeed} options={(['bullet', 'blitz', 'rapid', 'classical', 'daily'] as const).map((s) => ({ value: s, label: t(`ratings.m.${s}`) }))} />
       </div>
       <Segmented<Scope> label={t('lb.scope')} value={scope} onChange={setScope} options={[{ value: 'all', label: t('lb.all') }, { value: 'friends', label: t('lb.friends') }]} />
       {data === undefined && <p className="muted center">{t('lb.loading')}</p>}

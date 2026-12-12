@@ -3,7 +3,7 @@
 // Reachable only through the Pages site's service binding (workers_dev is off), which checks the player's session first.
 import type { D1Like } from '../functions/_lib/auth';
 import { loadRating, saveRating } from '../functions/_lib/ratings';
-import { abort, applyMove, declineDraw, isAllowedTc, isChatPhrase, join, newGame, nextWake, offerDraw, pgn, resign, roleOf, speedOf, tick, view, type Color, type GameState, type Seat } from '../src/live/game';
+import { abort, applyMove, declineDraw, isAllowedTc, isChatPhrase, isDaily, turnOf, join, newGame, nextWake, offerDraw, pgn, resign, roleOf, speedOf, tick, view, type Color, type GameState, type Seat } from '../src/live/game';
 import { provisional, ratingFromHeader, rateGame } from '../src/live/glicko';
 import { LobbyCore } from '../src/live/lobby';
 
@@ -51,6 +51,7 @@ export class Game {
   private async commit(state: GameState, now: number): Promise<void> {
     const s = state.status === 'ended' ? await this.settle(state, now) : state;
     await this.ctx.storage.put('g', s);
+    await this.track(s);
     const msg = JSON.stringify({ t: 'state', g: view(s, now) });
     for (const ws of this.ctx.getWebSockets()) ws.send(msg);
     if (s.status === 'ended') {
@@ -60,6 +61,16 @@ export class Game {
       const w = nextWake(s, now);
       if (w !== null) await this.ctx.storage.setAlarm(w);
     }
+  }
+
+  /** A daily game is listed for both players (Play > Your games, and the bell) until it ends. A failure here must never stop the game. */
+  private async track(s: GameState): Promise<void> {
+    if (!isDaily(s.tc) || !s.white || !s.black) return;
+    try {
+      const db = this.env.DB;
+      if (s.status === 'ended') await db.prepare('DELETE FROM live_games WHERE id = ?').bind(s.id).run();
+      else await db.prepare('INSERT INTO live_games (id, white, black, white_name, black_name, tc_base, turn, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET turn = excluded.turn, updated_at = excluded.updated_at').bind(s.id, s.white.sub, s.black.sub, s.white.username, s.black.username, s.tc.base, turnOf(s), Date.now()).run();
+    } catch { /* the list is a convenience */ }
   }
 
   /** A rated game that finished with a result changes both ratings, once. Running out of time counts a strike against the loser. */
@@ -237,7 +248,7 @@ export class Lobby {
       this.core.cancel(seat.sub);
       return Response.json({ status: 'cancelled' });
     }
-    if (!isAllowedTc(b.base, b.inc)) return new Response('bad request', { status: 400 });
+    if (!isAllowedTc(b.base, b.inc) || (b.base as number) >= 86400) return new Response('bad request', { status: 400 });
     const tc = { base: b.base as number, inc: b.inc as number };
     const r = ratingFromHeader(request.headers.get('x-ratings'), speedOf(tc));
     return Response.json(await this.core.seek({ seat: { ...seat, ...r }, base: tc.base, inc: tc.inc, rated: b.rated === true, rating: r.rating }, Date.now()));

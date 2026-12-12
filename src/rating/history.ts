@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { START_RATING, expected } from '../puzzles/rating';
 
-export type RatingMode = 'puzzle' | 'bots' | 'bullet' | 'blitz' | 'rapid' | 'classical';
+export type RatingMode = 'puzzle' | 'bots' | 'bullet' | 'blitz' | 'rapid' | 'classical' | 'daily';
 export interface Point { at: string; rating: number }
 
 /** Log one online rating after a rated game. `key` is unique per game, so replays never double up. */

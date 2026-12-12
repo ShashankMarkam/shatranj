@@ -53,8 +53,10 @@ export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
     await env.DB.prepare(`SELECT p.username AS username, p.display_name AS display_name, ${AVATAR}, p.last_seen AS last_seen FROM blocks b JOIN players p ON p.sub = b.blocked WHERE b.blocker = ? ORDER BY b.created_at DESC`).bind(sub).all<Person>()
   ).results;
   const me = await env.DB.prepare('SELECT accept_requests AS a FROM players WHERE sub = ?').bind(sub).first<{ a: number }>();
+  const turns = (await env.DB.prepare("SELECT COUNT(*) AS n FROM live_games WHERE (white = ? AND turn = 'w') OR (black = ? AND turn = 'b')").bind(sub, sub).first<{ n: number }>())?.n ?? 0;
   return reply({
     acceptRequests: me?.a !== 0,
+    turns,
     blocked: blocked.map(out),
     friends: rows.filter((r) => r.status === 'accepted').sort((a, b) => b.last_seen - a.last_seen).map(out),
     incoming: rows.filter((r) => r.status === 'pending' && r.requester !== sub).map(out),

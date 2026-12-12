@@ -183,3 +183,36 @@ describe('chat phrases', () => {
     expect([-1, CHAT_PHRASES, 1.5, '1', null, undefined].some(isChatPhrase)).toBe(false);
   });
 });
+
+describe('daily games', () => {
+  const D = { base: 3 * 86400, inc: 0 };
+  const day = (n: number) => n * 86_400_000;
+  it('are their own speed, and only the listed lengths are allowed', async () => {
+    const { speedOf, isDaily } = await import('../../src/live/game');
+    expect(speedOf(D)).toBe('daily');
+    expect(isDaily(D)).toBe(true);
+    expect(isDaily({ base: 1800, inc: 0 })).toBe(false);
+    expect(isAllowedTc(86400, 0)).toBe(true);
+    expect(isAllowedTc(2 * 86400, 0)).toBe(false);
+  });
+
+  it('give every move its full time again, and flag only after a whole move time of silence', () => {
+    let g = newGame('d1', D, A, 'w', T0);
+    g = (join(g, B, T0) as { state: GameState }).state;
+    expect(g.abortAt).toBe(T0 + day(3)); // the first move may take the whole move time too
+    g = (applyMove(g, 'a', 'e2e4', T0 + day(1)) as { state: GameState }).state;
+    g = (applyMove(g, 'b', 'e7e5', T0 + day(2)) as { state: GameState }).state;
+    expect(g.lastAt).toBe(T0 + day(2));
+    g = (applyMove(g, 'a', 'g1f3', T0 + day(4.5)) as { state: GameState }).state; // 2.5 days of thinking: fine
+    expect(g.clock.w).toBe(day(3)); // reset, not the 0.5 days that were left
+    expect(tick(g, T0 + day(4.5) + day(3) - 1)).toBe(g);
+    expect(tick(g, T0 + day(4.5) + day(3))).toMatchObject({ status: 'ended', reason: 'timeout' });
+  });
+
+  it('keep an unopened invite for three days', () => {
+    const g = newGame('d2', D, A, 'w', T0);
+    expect(tick(g, T0 + day(3) - 1)).toBe(g);
+    expect(tick(g, T0 + day(3))).toMatchObject({ status: 'ended', reason: 'aborted' });
+    expect(nextWake(g, T0)).toBe(T0 + day(3));
+  });
+});

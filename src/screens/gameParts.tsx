@@ -3,6 +3,7 @@ import { Icon, type IconName } from '../app/Icon';
 
 export function fmtClock(ms: number): string {
   const s = Math.max(0, Math.ceil(ms / 1000));
+  if (s >= 86400) return `${Math.floor(s / 86400)}d ${Math.floor((s % 86400) / 3600)}h`; // a daily game: days and hours
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 

@@ -5,7 +5,7 @@ import { Segmented } from '../ui/Segmented';
 import { LineChart } from '../ui/LineChart';
 import { useSeries, type RatingMode } from '../rating/history';
 
-const MODES: RatingMode[] = ['puzzle', 'bots', 'bullet', 'blitz', 'rapid', 'classical'];
+const MODES: RatingMode[] = ['puzzle', 'bots', 'bullet', 'blitz', 'rapid', 'classical', 'daily'];
 
 /** Your rating over time, one graph per mode. Puzzles and bots come from this device; online modes are logged as you finish rated games. */
 export default function Ratings() {

@@ -4557,5 +4557,17 @@
   "club.join": "Join",
   "club.leave": "Leave",
   "club.delete": "Delete club",
-  "club.deleteSure": "Tap again to delete"
+  "club.deleteSure": "Tap again to delete",
+  "live.speed.daily": "Daily",
+  "ratings.m.daily": "Daily",
+  "ratings.empty.daily": "Finish a rated daily game against a player to start this graph.",
+  "mygames.title": "Your games",
+  "mygames.sub": "Daily games you are playing",
+  "mygames.none": "You have no daily games. Challenge a friend to one.",
+  "mygames.start": "Start a daily game",
+  "mygames.yourMove": "Your move",
+  "mygames.days_one": "{{count}} day a move",
+  "mygames.days_other": "{{count}} days a move",
+  "mygames.dayShort_one": "{{count}} day",
+  "mygames.dayShort_other": "{{count}} days"
 }

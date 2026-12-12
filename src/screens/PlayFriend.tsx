@@ -41,7 +41,7 @@ export default function PlayFriend() {
       <RequireAccount>
         <>
           {to && <p><strong>{t('live.challenging', { name: `@${to}` })}</strong></p>}
-          <TimeGrid value={tc} onChange={setTc} />
+          <TimeGrid value={tc} onChange={setTc} daily />
           <RatedChoice rated={rated} onChange={setRated} />
           <div className="field">
             <span className="field-label">{t('live.side')}</span>
