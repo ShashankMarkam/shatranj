@@ -4200,6 +4200,7 @@
     "puzzle.right",
     "puzzle.shown",
     "puzzle.skip",
+    "puzzle.solutionLine",
     "puzzle.streak",
     "puzzle.title",
     "puzzle.tryAgain",
@@ -9198,5 +9199,6 @@
   "race.drawShort": "दोनों {{you}} पर बराबर",
   "race.backRaces": "दौड़ों पर लौटें",
   "race.errMany": "आपकी पाँच दौड़ें खुली हैं। पहले एक पूरी करें।",
-  "race.errCreate": "दौड़ शुरू नहीं हो सकी। फिर कोशिश करें।"
+  "race.errCreate": "दौड़ शुरू नहीं हो सकी। फिर कोशिश करें।",
+  "puzzle.solutionLine": "हल: {{moves}}"
 }

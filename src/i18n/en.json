@@ -4595,5 +4595,6 @@
   "race.drawShort": "Drew {{you}} each",
   "race.backRaces": "Back to races",
   "race.errMany": "You have five open races. Finish one first.",
-  "race.errCreate": "Could not start the race. Try again."
+  "race.errCreate": "Could not start the race. Try again.",
+  "puzzle.solutionLine": "Solution: {{moves}}"
 }

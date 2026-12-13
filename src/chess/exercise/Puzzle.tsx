@@ -8,6 +8,7 @@ import type { ExerciseProps } from './shared';
 import type { PuzzleExercise, Square, Uci } from './types';
 
 const REPLY_DELAY_MS = 400;
+const SHOW_STEP_MS = 1000;
 
 interface PuzzleState {
   ply: number; // index in `line` of the player's next move
@@ -21,11 +22,19 @@ export function Puzzle({ exercise: ex, status, shake, onRight, onWrong, onIllega
   const { t } = useTranslation();
   const [s, setS] = useState<PuzzleState>({ ply: 0, fen: ex.fen, last: null, reply: null });
   const [busy, setBusy] = useState(false);
+  const [shown, setShown] = useState(0); // solution moves played out so far, once the answer is revealed
   // A wrong move is shown briefly, then taken back; the puzzle position itself never changes.
   const [wrong, setWrong] = useState<{ fen: string; uci: Uci } | null>(null);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
+  const rest = ex.line.slice(s.ply);
+  // Revealed: the solution plays out one move at a time, with one arrow for the move about to be played.
+  useEffect(() => {
+    if (status !== 'revealed') return;
+    const id = window.setInterval(() => setShown((n) => Math.min(n + 1, rest.length)), SHOW_STEP_MS);
+    return () => window.clearInterval(id);
+  }, [status, rest.length]);
 
   function handleMove(uci: Uci) {
     const verdict = checkPuzzleMove(ex, s.ply, s.fen, uci);
@@ -59,18 +68,19 @@ export function Puzzle({ exercise: ex, status, shake, onRight, onWrong, onIllega
     }, REPLY_DELAY_MS);
   }
 
-  // Revealed: show the rest of the line played out, with arrows for the moves.
   let fen = wrong ? wrong.fen : s.fen;
   let last = wrong ? { uci: wrong.uci, ok: false } : s.last;
   const arrows: { from: Square; to: Square; tone: 'right' | 'muted' }[] = [];
+  let solution = '';
   if (status === 'revealed') {
     fen = s.fen;
-    for (let i = s.ply; i < ex.line.length; i++) {
-      const { from, to } = parseUci(ex.line[i]);
-      arrows.push({ from, to, tone: i % 2 === 0 ? 'right' : 'muted' });
-      fen = fenAfter(fen, ex.line[i]) ?? fen;
-    }
-    last = { uci: ex.line[ex.line.length - 1], ok: true };
+    const sans: string[] = [];
+    let at = s.fen;
+    for (const m of rest) { sans.push(sanOf(at, m) ?? m); at = fenAfter(at, m) ?? at; }
+    solution = sans.join(' ');
+    last = null;
+    for (let i = 0; i < shown; i++) { fen = fenAfter(fen, rest[i]) ?? fen; last = { uci: rest[i], ok: true }; }
+    if (shown < rest.length) { const { from, to } = parseUci(rest[shown]); arrows.push({ from, to, tone: 'right' }); }
   }
 
   const highlights: Record<Square, HighlightKind[]> = {};
@@ -92,6 +102,7 @@ export function Puzzle({ exercise: ex, status, shake, onRight, onWrong, onIllega
         interactive={status === 'active' && !busy}
         shake={shake}
       />
+      {status === 'revealed' && solution && <p className="muted small" aria-live="polite">{t('puzzle.solutionLine', { moves: solution })}</p>}
       {s.reply && status === 'active' && (
         <p className="muted small" aria-live="polite">{t('screen.lesson.opponentMoved', { move: s.reply })}</p>
       )}
