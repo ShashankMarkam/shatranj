@@ -21,6 +21,7 @@ import Clubs from '../screens/Clubs';
 import Club from '../screens/Club';
 import MyGames from '../screens/MyGames';
 import Races from '../screens/Races';
+import SheruSheet from '../screens/SheruSheet';
 import Lesson from '../screens/Lesson';
 import LessonComplete from '../screens/LessonComplete';
 import PuzzleMode from '../screens/PuzzleMode';
@@ -80,6 +81,7 @@ export const router = createBrowserRouter([
       { path: 'train/endgames/:id', Component: EndgameDrill },
       { path: 'train/missed', Component: MissedPuzzles },
       { path: 'privacy', Component: Privacy },
+      { path: 'sheru', Component: SheruSheet },
       { path: 'credits', Component: Credits },
       { path: 'train/level/:level', Component: LevelPractice },
       { path: 'train/openings/drill', Component: OpeningTrainer },
