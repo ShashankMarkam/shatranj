@@ -126,6 +126,14 @@ export default function Play() {
               </span>
               <span className="go" aria-hidden="true">›</span>
             </Link>
+            <Link className="panel-row" to="/play/races">
+              <Icon name="patang" size={36} />
+              <span className="grow">
+                <strong>{t('race.title0')}</strong>
+                <span className="muted small block">{t('race.sub')}</span>
+              </span>
+              <span className="go" aria-hidden="true">›</span>
+            </Link>
             <Link className="panel-row" to="/play/clubs">
               <Icon name="kamal" size={36} />
               <span className="grow">
