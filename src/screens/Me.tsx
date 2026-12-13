@@ -5,9 +5,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { LanguagePicker } from '../app/LanguagePicker';
 import { Icon } from '../app/Icon';
-import { PreviewTag } from '../ui/PreviewTag';
 import { Segmented } from '../ui/Segmented';
-import { MOCK, RANKS } from '../preview/mock';
+import { RANKS, rankOf } from '../progress/rank';
 import { useInstallPrompt } from '../app/install';
 import { setThemeChoice, useThemeChoice, type ThemeChoice } from '../app/theme';
 import { replayIntro } from '../ui/Splash';
@@ -23,13 +22,14 @@ import { AccountPanel } from './AccountPanel';
 import { Avatar, useProfile } from '../profile/profile';
 import { signOut } from '../sync/account';
 
-/** Me: profile, stamps, badges, settings. Stats are placeholders; language and rating are real. */
+/** Me: profile, stamps, badges, settings. */
 export default function Me() {
   const { t } = useTranslation();
   const rating = useLiveQuery(() => db.rating.get('main'), []);
   const stats = useStats();
   const settings = useLiveQuery(() => db.settings.get('main'), []);
   const goal = settings?.dailyGoal ?? 1;
+  const rank = rankOf(stats.xp);
   const setGoal = (g: 1 | 3 | 5) => void updateSettings({ dailyGoal: g });
   const [showInstall, setShowInstall] = useState(false);
   const install = useInstallPrompt();
@@ -50,7 +50,7 @@ export default function Me() {
           <Avatar avatar={profile.avatar} />
           <div className="grow">
             <h1 id="screen-title">{profile.name || t('me.guest')}</h1>
-            <p className="muted">{profile.username ? `@${profile.username} · ` : ''}{t('me.rank', { rank: t(`rank.${RANKS[MOCK.rankIndex]}`) })} <PreviewTag /></p>
+            <p className="muted">{profile.username ? `@${profile.username} · ` : ''}{t('me.rank', { rank: t(`rank.${RANKS[rank.index]}`) })}</p>
           </div>
           <Link className="btn secondary compact" to="/me/profile">{t('me.editProfile')}</Link>
         </div>
@@ -96,12 +96,12 @@ export default function Me() {
         <div className="cell r2c1">
           <h2>{t('me.stamps')}</h2>
           <div className="card stack">
-            <div className="meter" role="img" aria-label={t('me.rankProgress', { pct: MOCK.rankProgress })}><i style={{ width: `${MOCK.rankProgress}%` }} /></div>
+            <div className="meter" role="img" aria-label={t('me.rankProgress', { pct: rank.pct })}><i style={{ width: `${rank.pct}%` }} /></div>
             <ul className="stamps">
               {RANKS.map((r, i) => (
-                <li key={r} className={i <= MOCK.rankIndex ? 'earned' : 'locked'}>
+                <li key={r} className={i <= rank.index ? 'earned' : 'locked'}>
                   <span className="stamp-card" aria-hidden="true">
-                    <Icon name={i <= MOCK.rankIndex ? 'ghoda' : 'lock'} size={34} width={2.6} />
+                    <Icon name={i <= rank.index ? 'ghoda' : 'lock'} size={34} width={2.6} />
                   </span>
                   <span className="eyebrow">{t(`rank.${r}`)}</span>
                 </li>

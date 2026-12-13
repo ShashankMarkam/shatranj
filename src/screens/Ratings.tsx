@@ -18,7 +18,7 @@ export default function Ratings() {
   const change = pts.length > 1 ? pts[pts.length - 1].rating - pts[0].rating : 0;
   return (
     <section className="stack">
-      <TopBack to="/me" title={t('ratings.title')} preview={false} />
+      <TopBack to="/me" title={t('ratings.title')} />
       <div className="seg-scroll">
         <Segmented<RatingMode> label={t('ratings.mode')} value={mode} onChange={setMode}
           options={MODES.map((m) => ({ value: m, label: t(`ratings.m.${m}`) }))} />

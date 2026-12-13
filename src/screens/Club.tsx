@@ -67,7 +67,7 @@ export default function Club() {
   const id = Number(useParams().id);
   return (
     <section className="stack">
-      <TopBack to="/play/clubs" title={t('club.title')} preview={false} />
+      <TopBack to="/play/clubs" title={t('club.title')} />
       <RequireAccount><ClubBody id={id} /></RequireAccount>
     </section>
   );

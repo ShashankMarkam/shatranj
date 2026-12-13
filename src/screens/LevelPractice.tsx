@@ -26,7 +26,7 @@ export default function LevelPractice() {
   if (failed) {
     return (
       <div className="fit-screen">
-        <TopBack to="/learn" title={title} preview={false} />
+        <TopBack to="/learn" title={title} />
         <div className="card stack">
           <p>{t('train.loadError')}</p>
           <button type="button" className="btn secondary" onClick={() => { setFailed(false); setAttempt((a) => a + 1); }}>{t('train.retry')}</button>
@@ -35,7 +35,7 @@ export default function LevelPractice() {
     );
   }
   if (!set) {
-    return <div className="fit-screen"><TopBack to="/learn" title={title} preview={false} /><p className="muted" role="status">{t('train.loading')}</p></div>;
+    return <div className="fit-screen"><TopBack to="/learn" title={title} /><p className="muted" role="status">{t('train.loading')}</p></div>;
   }
   return <Session key={`${level}-${round}`} backTo="/learn" title={title} set={set} onMore={() => { setSet(null); setRound((r) => r + 1); }} />;
 }

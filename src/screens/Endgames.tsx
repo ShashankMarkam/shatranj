@@ -13,7 +13,7 @@ export default function Endgames() {
   const done = doneDrills();
   return (
     <div className="stack">
-      <TopBack to="/train" title={t('endgames.title')} preview={false} />
+      <TopBack to="/train" title={t('endgames.title')} />
       <p className="muted">{t('endgames.intro')}</p>
       <div className="rows">
         {GROUPS.map((g) => (

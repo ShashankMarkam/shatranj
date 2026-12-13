@@ -41,16 +41,16 @@ export default function OpeningDetail() {
   if (failed) {
     return (
       <div className="fit-screen">
-        <TopBack to="/train/openings" title={t('train.openings')} preview={false} />
+        <TopBack to="/train/openings" title={t('train.openings')} />
         <div className="card stack"><p>{t('train.loadError')}</p><button type="button" className="btn secondary" onClick={retry}>{t('train.retry')}</button></div>
       </div>
     );
   }
-  if (!data) return <div className="fit-screen"><TopBack to="/train/openings" title={t('train.openings')} preview={false} /><p className="muted" role="status">{t('train.loading')}</p></div>;
+  if (!data) return <div className="fit-screen"><TopBack to="/train/openings" title={t('train.openings')} /><p className="muted" role="status">{t('train.loading')}</p></div>;
   if (!fam || !chosen || !rp) {
     return (
       <div className="fit-screen">
-        <TopBack to="/train/openings" title={t('train.openings')} preview={false} />
+        <TopBack to="/train/openings" title={t('train.openings')} />
         <div className="card stack center"><p>{t('openings.notFound')}</p><Link className="btn" to="/train/openings">{t('openings.title')}</Link></div>
       </div>
     );
@@ -76,7 +76,7 @@ export default function OpeningDetail() {
 
   return (
     <div className="op-detail">
-      <TopBack to="/train/openings" title={fam.name} preview={false} />
+      <TopBack to="/train/openings" title={fam.name} />
       <div className="op-detail-grid">
         <div className="op-board-col">
           <div className="op-board">

@@ -51,7 +51,7 @@ export default function Openings() {
 
   return (
     <section className="op-page" aria-labelledby="screen-title">
-      <TopBack to="/train" title={t('train.openings')} preview={false} />
+      <TopBack to="/train" title={t('train.openings')} />
       <div className="cat-banner" style={{ ['--wash' as string]: 'var(--pink)' }}>
         <Icon name="kitaab" size={56} />
         <div>

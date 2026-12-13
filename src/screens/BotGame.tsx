@@ -63,7 +63,7 @@ function Setup({ bot, value, onChange, onStart }: { bot: BotInfo; value: { colou
   useFitBoard(root);
   return (
     <div className="game setup-screen" style={{ ['--chrome' as string]: '340px' }} ref={root}>
-      <TopBack to="/play" title={t('game.title')} preview={false} />
+      <TopBack to="/play" title={t('game.title')} />
       <div className="game-grid">
         <div className="game-board">
           <PlayerBar icon="ghoda" name={t(`bot.${bot.id}`)} sub={String(bot.rating)} />
@@ -350,7 +350,7 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
 
   return (
     <div className="game" style={{ ['--chrome' as string]: '350px' }} ref={gameRoot}>
-      <TopBack to="/play" title={t('game.title')} preview={false} />
+      <TopBack to="/play" title={t('game.title')} />
       <div className="game-grid">
         <div className="game-board">
           <PlayerBar icon="ghoda" name={botName} sub={String(bot.rating)} clock={fmtClock(view[bots])} active={!over && turn === bots} low={lowOf(bots)} />

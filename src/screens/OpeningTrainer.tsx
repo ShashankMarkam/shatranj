@@ -46,13 +46,13 @@ export default function OpeningTrainer() {
   const back = famId ? `/train/openings/${famId}` : '/train/openings';
   const title = t('openings.trainer');
   if (failed) {
-    return <div className="fit-screen"><TopBack to={back} title={title} preview={false} /><div className="card stack"><p>{t('train.loadError')}</p><button type="button" className="btn secondary" onClick={retry}>{t('train.retry')}</button></div></div>;
+    return <div className="fit-screen"><TopBack to={back} title={title} /><div className="card stack"><p>{t('train.loadError')}</p><button type="button" className="btn secondary" onClick={retry}>{t('train.retry')}</button></div></div>;
   }
-  if (!data || !queue) return <div className="fit-screen"><TopBack to={back} title={title} preview={false} /><p className="muted" role="status">{t('train.loading')}</p></div>;
+  if (!data || !queue) return <div className="fit-screen"><TopBack to={back} title={title} /><p className="muted" role="status">{t('train.loading')}</p></div>;
   if (queue.length === 0) {
     return (
       <div className="fit-screen">
-        <TopBack to={back} title={title} preview={false} />
+        <TopBack to={back} title={title} />
         <div className="card stack center">
           <h2>{t('trainer.nothing')}</h2>
           <p className="muted">{t('trainer.nothingSub')}</p>
@@ -89,7 +89,7 @@ function Session({ data, initial, backTo, onMore }: { data: OpeningsData; initia
     const tomorrow = addDays(today(), 1);
     return (
       <div className="fit-screen">
-        <TopBack to={backTo} title={t('openings.trainer')} preview={false} />
+        <TopBack to={backTo} title={t('openings.trainer')} />
         <div className="card stack center">
           <h2>{t('trainer.doneTitle')}</h2>
           <p>{t('trainer.doneScore', { ok: stats.perfect, total: stats.done })}</p>

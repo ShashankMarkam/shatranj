@@ -23,7 +23,7 @@ export default function DailyPuzzle() {
     return () => { live = false; };
   }, []);
   const title = t('train.daily.title');
-  if (state === 'loading') return <div className="fit-screen"><TopBack to="/train" title={title} preview={false} /><p className="muted" role="status">{t('train.loading')}</p></div>;
-  if (state === 'failed') return <div className="fit-screen"><TopBack to="/train" title={title} preview={false} /><p>{t('train.loadError')}</p></div>;
+  if (state === 'loading') return <div className="fit-screen"><TopBack to="/train" title={title} /><p className="muted" role="status">{t('train.loading')}</p></div>;
+  if (state === 'failed') return <div className="fit-screen"><TopBack to="/train" title={title} /><p>{t('train.loadError')}</p></div>;
   return <Session backTo="/train" backLabel={t('puzzle.backTrain')} title={title} set={[state]} />;
 }

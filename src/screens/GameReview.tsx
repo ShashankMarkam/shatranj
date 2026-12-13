@@ -45,7 +45,7 @@ export default function GameReview() {
   if (!game) {
     return (
       <div className="game">
-        <TopBack to="/play" title={t('review.title')} preview={false} />
+        <TopBack to="/play" title={t('review.title')} />
         <div className="empty-state">
           <Icon name="board" size={64} />
           <h2>{t('review.noGame')}</h2>
@@ -176,7 +176,7 @@ function Review({ game }: { game: FinishedGame }) {
 
   return (
     <div className="game review" style={{ ['--chrome' as string]: '430px' }}>
-      <TopBack to="/play" title={t('review.title')} preview={false} />
+      <TopBack to="/play" title={t('review.title')} />
       <div className="game-grid">
         <div className="game-board">
           <div className="board-eval">

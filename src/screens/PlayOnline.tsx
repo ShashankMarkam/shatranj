@@ -77,7 +77,7 @@ export default function PlayOnline() {
   const { t } = useTranslation();
   return (
     <section className="stack">
-      <TopBack to="/play" title={t('online.title')} preview={false} />
+      <TopBack to="/play" title={t('online.title')} />
       <RequireAccount><OnlineBody /></RequireAccount>
     </section>
   );

@@ -50,7 +50,7 @@ export default function EditProfile() {
 
   return (
     <section className="stack edit-profile">
-      <TopBack to="/me" title={t('profile.title')} preview={false} />
+      <TopBack to="/me" title={t('profile.title')} />
       <div className="center"><Avatar avatar={avatar} size={96} /></div>
 
       <div className="field">

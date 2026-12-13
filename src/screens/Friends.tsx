@@ -184,7 +184,7 @@ export default function Friends() {
   const { t } = useTranslation();
   return (
     <section className="stack">
-      <TopBack to="/play" title={t('friends.title')} preview={false} />
+      <TopBack to="/play" title={t('friends.title')} />
       <RequireAccount><FriendsBody /></RequireAccount>
     </section>
   );

@@ -3,34 +3,46 @@ import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { Icon } from '../app/Icon';
-import { PreviewTag } from '../ui/PreviewTag';
 import { Scribble } from '../ui/Scribble';
-import { MOCK } from '../preview/mock';
+import { LEVELS } from '../content/levels';
+import { loadPath } from '../progress/facts';
+import { currentUnitId } from '../progress/unlocks';
+import { today as todayDate } from '../progress/clock';
 import { useProfile } from '../profile/profile';
 import { useStats } from '../progress/useStats';
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
-/** Today: the daily plan. Placeholder data until progress and the planner are built. */
+/** Today: the daily plan. A step counts as done from what you really did today (lessons, puzzles). */
 export default function Today() {
   const { t } = useTranslation();
   const profile = useProfile();
   const rating = useLiveQuery(() => db.rating.get('main'), []);
   const stats = useStats();
-  const next = MOCK.plan.find((p) => !p.done);
-  const doneMin = MOCK.plan.filter((p) => p.done).reduce((n, p) => n + p.min, 0);
-  const totalMin = MOCK.plan.reduce((n, p) => n + p.min, 0);
+  const path = useLiveQuery(loadPath, []);
+  const units = LEVELS.flatMap((l) => l.units);
+  const unitId = (path && currentUnitId(units, path.statuses, path.startLevel)) ?? units[0].id;
+  const day = useLiveQuery(() => db.daily.get(todayDate()), []);
+  const plan = [
+    { id: 'warm', min: 3, done: false },
+    { id: 'skill', min: 4, done: (day?.lessons ?? 0) > 0 },
+    { id: 'apply', min: 5, done: (day?.puzzles ?? 0) > 0 },
+    { id: 'game', min: 10, done: false },
+  ];
+  const next = plan.find((p) => !p.done);
+  const doneMin = plan.filter((p) => p.done).reduce((n, p) => n + p.min, 0);
+  const totalMin = plan.reduce((n, p) => n + p.min, 0);
 
   return (
     <section className="page today" aria-labelledby="screen-title">
       <div className="page-head">
         <div>
-          <p className="eyebrow">{(profile.name ? t('today.greeting', { name: profile.name }) : t('today.hello'))} <PreviewTag /></p>
+          <p className="eyebrow">{(profile.name ? t('today.greeting', { name: profile.name }) : t('today.hello'))}</p>
           <h1 id="screen-title" className="display">{t('today.title')}</h1>
           <Scribble />
           <p className="muted">{t('today.minutes', { done: doneMin, total: totalMin })}</p>
         </div>
-        <Link className="btn head-cta" to="/learn">{t('today.continue', { skill: t('unit.L3-U01.title') })}</Link>
+        <Link className="btn head-cta" to="/learn">{t('today.continue', { skill: t(`unit.${unitId}.title`) })}</Link>
       </div>
 
       <div className="today-grid">
@@ -52,7 +64,7 @@ export default function Today() {
         <div className="cell cell-plan">
           <h2>{t('today.steps')}</h2>
           <ol className="plan panel">
-            {MOCK.plan.map((p, i) => (
+            {plan.map((p, i) => (
               <li key={p.id} className={p.done ? 'done' : p === next ? 'next' : ''}>
                 <span className="plan-no">{p.done ? '✓' : String(i + 1).padStart(2, '0')}</span>
                 <span className="plan-body">
@@ -92,14 +104,14 @@ export default function Today() {
             <Link className="panel-row" to="/play/review">
               <Icon name="board" size={36} />
               <span className="grow">
-                <strong>{t('today.review.title')} <PreviewTag /></strong>
+                <strong>{t('today.review.title')}</strong>
                 <span className="muted small block">{t('today.review.sub')}</span>
               </span>
             </Link>
             <Link className="panel-row" to="/play/game">
               <Icon name="kamal" size={36} />
               <span className="grow">
-                <strong>{t('today.warm.title')} <PreviewTag /></strong>
+                <strong>{t('today.warm.title')}</strong>
                 <span className="muted small block">{t('today.warm.sub')}</span>
               </span>
             </Link>

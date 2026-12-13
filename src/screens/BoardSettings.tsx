@@ -32,7 +32,7 @@ export default function BoardSettings() {
 
   return (
     <section className="stack board-settings">
-      <TopBack to="/me" title={t('bset.title')} preview={false} />
+      <TopBack to="/me" title={t('bset.title')} />
       <div className="board-sticky">
         <div className="board-small">
           <Board fen={fen} onMove={(u) => setFen((f) => fenAfter(f, u) ?? f)} highlights={{}} />

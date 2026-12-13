@@ -31,7 +31,7 @@ export default function PlacementCheck() {
     return () => { live = false; };
   }, [attempt]);
 
-  const head = <TopBack to="/start" title={t('screen.check.title')} preview={false} />;
+  const head = <TopBack to="/start" title={t('screen.check.title')} />;
   if (failed) {
     return (
       <div className="fit-screen">
@@ -80,7 +80,7 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
   if (skipCheck) return <div className="fit-screen"><p className="muted" role="status">{t('train.loading')}</p></div>;
 
   const p: PuzzleItem | null = mode === 'six' ? six[index] ?? null : ten;
-  const back = <TopBack to="/start" title={t('screen.check.title')} preview={false} />;
+  const back = <TopBack to="/start" title={t('screen.check.title')} />;
 
   async function finish(level: number) {
     await updateSettings({ startLevel: level, onboarded: true });

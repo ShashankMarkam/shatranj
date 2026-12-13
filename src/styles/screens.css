@@ -4,11 +4,6 @@
 .row-between { display: flex; align-items: center; justify-content: space-between; gap: var(--space); }
 .right { text-align: right; }
 .block { display: block; }
-.preview-tag {
-  display: inline-block; vertical-align: middle; margin-left: 6px; padding: 1px 7px; border-radius: 99px;
-  font-family: var(--font-label); font-size: 9.5px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--text-2); border: 1px dashed var(--brand-2);
-}
 .btn.compact { min-height: 44px; padding-inline: calc(var(--space) * 1.5); width: auto; }
 .btn.danger { color: var(--hl-wrong); border-color: var(--hl-wrong); }
 a.card, .card.teaser { text-decoration: none; color: var(--text); }
@@ -256,7 +251,7 @@ body { transition: background-color 0.3s ease, color 0.3s ease; }
 }
 
 /* ---------- Panels: edges line up across columns ---------- */
-.panel { display: grid; grid-auto-rows: 1fr; gap: 0; margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.panel { display: grid; grid-auto-rows: auto; align-content: start; gap: 0; margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
 .panel > * { border-top: 1px solid var(--border); }
 .panel > *:first-child { border-top: 0; }
 .plan.panel li { border-width: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; background: transparent; min-height: 64px; }
@@ -272,6 +267,7 @@ body { transition: background-color 0.3s ease, color 0.3s ease; }
   .today-grid { align-items: stretch; }
   .cell { display: flex; flex-direction: column; }
   .cell > :not(h2) { flex: 1; }
+  .cell > .panel, .cell > .card.stack { flex: none; } /* a list or stack is only as tall as its content; stretching it left blank space (and showed the grey divider colour) */
   .cell-level > .card { display: flex; align-items: center; }
 }
 

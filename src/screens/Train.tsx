@@ -13,7 +13,7 @@ import { CATEGORY_ICON, CATEGORY_WASH, THEME_CATEGORIES, THEME_ICON } from '../p
 const SOON: { id: string; icon: IconName }[] = [
 ];
 
-/** Train: real puzzle themes from the Lichess database; the daily puzzle and missed-puzzles rows are still placeholders. */
+/** Train: real puzzle themes from the Lichess database. */
 export default function Train() {
   const { t } = useTranslation();
   const [index, setIndex] = useState<PuzzleIndex | null>(null);

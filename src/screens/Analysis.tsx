@@ -162,7 +162,7 @@ export default function Analysis() {
 
   return (
     <div className="game review" style={{ ['--chrome' as string]: '482px' }}>
-      <TopBack to="/train" title={t('analysis.title')} preview={false} />
+      <TopBack to="/train" title={t('analysis.title')} />
       <div className="game-grid">
         <div className="game-board">
           <div className="board-eval">

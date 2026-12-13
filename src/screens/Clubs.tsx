@@ -84,7 +84,7 @@ export default function Clubs() {
   const { t } = useTranslation();
   return (
     <section className="stack">
-      <TopBack to="/play" title={t('club.title')} preview={false} />
+      <TopBack to="/play" title={t('club.title')} />
       <RequireAccount><ClubsBody /></RequireAccount>
     </section>
   );

@@ -33,7 +33,7 @@ export default function PuzzlePlay() {
   if (failed) {
     return (
       <div className="fit-screen">
-        <TopBack to={`/train/${theme}`} title={t(`ptheme.${theme}`)} preview={false} />
+        <TopBack to={`/train/${theme}`} title={t(`ptheme.${theme}`)} />
         <div className="card stack">
           <p>{t('train.loadError')}</p>
           <button type="button" className="btn secondary" onClick={() => { setFailed(false); setAttempt((a) => a + 1); }}>{t('train.retry')}</button>
@@ -44,7 +44,7 @@ export default function PuzzlePlay() {
   if (!set) {
     return (
       <div className="fit-screen">
-        <TopBack to={`/train/${theme}`} title={t(`ptheme.${theme}`)} preview={false} />
+        <TopBack to={`/train/${theme}`} title={t(`ptheme.${theme}`)} />
         <p className="muted" role="status">{t('train.loading')}</p>
       </div>
     );
@@ -71,7 +71,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
   if (set.length === 0) {
     return (
       <div className="fit-screen">
-        <TopBack to={backTo} title={title} preview={false} />
+        <TopBack to={backTo} title={title} />
         <p className="muted">{t('train.noneAtLevel')}</p>
       </div>
     );
@@ -80,7 +80,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
   if (finished) {
     return (
       <div className="fit-screen">
-        <TopBack to={backTo} title={title} preview={false} />
+        <TopBack to={backTo} title={title} />
         <div className="card stack center">
           <h2>{t('puzzle.doneTitle')}</h2>
           <p>{t('puzzle.doneScore', { ok: firstTry, total: set.length })}</p>

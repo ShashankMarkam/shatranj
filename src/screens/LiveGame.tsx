@@ -80,7 +80,7 @@ export default function LiveGame() {
   if (link !== 'connecting' && link !== 'open' && link !== 'lost') {
     return (
       <section className="stack">
-        <TopBack to="/play" title={t('live.title')} preview={false} />
+        <TopBack to="/play" title={t('live.title')} />
         <div className="panel-card">
           <Icon name="chai" size={44} />
           <p>{t(`live.link.${link}`)}</p>
@@ -122,7 +122,7 @@ export default function LiveGame() {
 
   return (
     <div className="game" style={{ ['--chrome' as string]: waiting ? '470px' : ended ? '440px' : '392px' }}>
-      <TopBack to="/play" title={t('live.title')} preview={false} />
+      <TopBack to="/play" title={t('live.title')} />
       <div className="game-grid">
         <div className="game-board">
           <Bar seat={seatOf(them)} clock={left(them)} active={playing === true && turn === them} low={left(them) < 20_000 && playing === true} />

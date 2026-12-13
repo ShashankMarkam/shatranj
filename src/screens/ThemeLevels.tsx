@@ -26,7 +26,7 @@ export default function ThemeLevels() {
 
   return (
     <div className="fit-screen">
-      <TopBack to="/train" title={t(`ptheme.${theme}`)} preview={false} />
+      <TopBack to="/train" title={t(`ptheme.${theme}`)} />
       <div className="cat-banner" style={{ ['--wash' as string]: CATEGORY_WASH[THEME_CATEGORIES.find((c) => c.themes.includes(theme))?.id ?? 'tactics'] }}>
         <Icon name={THEME_ICON[theme] ?? 'board'} size={56} />
         <div>

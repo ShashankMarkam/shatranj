@@ -8,7 +8,7 @@ export default function Credits() {
   const { t } = useTranslation();
   return (
     <div className="stack doc">
-      <TopBack to="/me" title={t('credits.title')} preview={false} />
+      <TopBack to="/me" title={t('credits.title')} />
       <p className="muted">{t('credits.intro')}</p>
       <ul className="stack credits-list">
         {ITEMS.map((k) => (

@@ -67,7 +67,7 @@ export default function Leaderboard() {
   const { t } = useTranslation();
   return (
     <section className="stack">
-      <TopBack to="/play" title={t('lb.title')} preview={false} />
+      <TopBack to="/play" title={t('lb.title')} />
       <RequireAccount><Board /></RequireAccount>
     </section>
   );

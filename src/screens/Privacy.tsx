@@ -7,7 +7,7 @@ export default function Privacy() {
   const { t } = useTranslation();
   return (
     <div className="stack doc">
-      <TopBack to="/me" title={t('privacy.title')} preview={false} />
+      <TopBack to="/me" title={t('privacy.title')} />
       <p className="muted">{t('privacy.intro')}</p>
       {SECTIONS.map((k) => (
         <section key={k} className="card stack">

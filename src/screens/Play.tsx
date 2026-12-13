@@ -2,25 +2,26 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../app/Icon';
-import { PreviewTag } from '../ui/PreviewTag';
 import { Scribble } from '../ui/Scribble';
 import { Segmented } from '../ui/Segmented';
 import { MOCK } from '../preview/mock';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
+import { missedCount } from '../puzzles/missed';
 
 type Control = '5+3' | '10+5' | '15+10';
 
-/** Play: bots, warm-up and game review. Placeholder until the Play phase. */
+/** Play: bots, online play, friends and your games. */
 export default function Play() {
   const { t } = useTranslation();
   const [control, setControl] = useState<Control>('10+5');
   const games = useLiveQuery(() => db.games.count(), []) ?? 0;
+  const missed = useLiveQuery(missedCount, []) ?? 0;
   return (
     <section className="page" aria-labelledby="screen-title">
       <div className="page-head">
         <div>
-          <p className="eyebrow">{t('play.eyebrow')} <PreviewTag /></p>
+          <p className="eyebrow">{t('play.eyebrow')}</p>
           <h1 id="screen-title" className="display">{t('play.title')}</h1>
           <Scribble />
         </div>
@@ -90,7 +91,7 @@ export default function Play() {
               <Icon name="goti" size={36} />
               <span className="grow">
                 <strong>{t('train.missed')}</strong>
-                <span className="muted small block">{t('train.missed.sub', { count: 12 })}</span>
+                <span className="muted small block">{missed ? t('train.missed.sub', { count: missed }) : t('train.missed.none')}</span>
               </span>
               <span className="go" aria-hidden="true">›</span>
             </Link>

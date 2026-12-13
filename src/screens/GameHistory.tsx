@@ -25,7 +25,7 @@ export default function GameHistory() {
 
   return (
     <section className="stack">
-      <TopBack to="/play" title={t('hist.title')} preview={false} />
+      <TopBack to="/play" title={t('hist.title')} />
       {games && all.length === 0 ? (
         <div className="card stack center">
           <Icon name="board" size={64} />

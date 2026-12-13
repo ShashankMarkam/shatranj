@@ -37,7 +37,7 @@ export default function PlayFriend() {
 
   return (
     <section className="stack">
-      <TopBack to="/play" title={t('live.title')} preview={false} />
+      <TopBack to="/play" title={t('live.title')} />
       <RequireAccount>
         <>
           {to && <p><strong>{t('live.challenging', { name: `@${to}` })}</strong></p>}

@@ -39,7 +39,7 @@ export default function MyGames() {
   const { t } = useTranslation();
   return (
     <section className="stack">
-      <TopBack to="/play" title={t('mygames.title')} preview={false} />
+      <TopBack to="/play" title={t('mygames.title')} />
       <RequireAccount><Body /></RequireAccount>
     </section>
   );

@@ -17,11 +17,11 @@ export default function MissedPuzzles() {
     return () => { live = false; };
   }, [round]);
   const title = t('train.missed');
-  if (!set) return <div className="fit-screen"><TopBack to="/train" title={title} preview={false} /><p className="muted" role="status">{t('train.loading')}</p></div>;
+  if (!set) return <div className="fit-screen"><TopBack to="/train" title={title} /><p className="muted" role="status">{t('train.loading')}</p></div>;
   if (set.length === 0) {
     return (
       <div className="fit-screen">
-        <TopBack to="/train" title={title} preview={false} />
+        <TopBack to="/train" title={title} />
         <div className="card stack center"><h2>{t('train.missed.none')}</h2><p className="muted">{t('train.missed.noneSub')}</p></div>
         <div className="lesson-foot"><Link className="btn" to="/train">{t('puzzle.backTrain')}</Link></div>
       </div>

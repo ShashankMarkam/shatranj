@@ -17,7 +17,7 @@ export default function Insights() {
   );
   return (
     <section className="stack">
-      <TopBack to="/me" title={t('insights.title')} preview={false} />
+      <TopBack to="/me" title={t('insights.title')} />
       {games && r.total === 0 ? (
         <div className="card stack center">
           <p>{t('insights.empty')}</p>

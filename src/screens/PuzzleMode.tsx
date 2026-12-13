@@ -129,8 +129,8 @@ export default function PuzzleMode() {
   const title = t(`modes.${mode}.title`);
   const p = order?.[index % (order?.length || 1)];
 
-  if (failed) return <div className="fit-screen"><TopBack to={back} title={title} preview={false} /><p>{t('train.loadError')}</p></div>;
-  if (!order || !p) return <div className="fit-screen"><TopBack to={back} title={title} preview={false} /><p className="muted" role="status">{t('train.loading')}</p></div>;
+  if (failed) return <div className="fit-screen"><TopBack to={back} title={title} /><p>{t('train.loadError')}</p></div>;
+  if (!order || !p) return <div className="fit-screen"><TopBack to={back} title={title} /><p className="muted" role="status">{t('train.loading')}</p></div>;
 
   if (phase !== 'run') {
     const over = phase === 'over';
@@ -138,7 +138,7 @@ export default function PuzzleMode() {
     const raceLine = race && (race.result ? t(`race.${race.result}`, { you: race.mine, them: race.theirs, name: `@${race.opponent}` }) : race.waiting || over ? t('race.waiting', { name: `@${race.opponent}` }) : null);
     return (
       <div className="fit-screen">
-        <TopBack to={back} title={title} preview={false} />
+        <TopBack to={back} title={title} />
         <div className="card stack center">
           <Icon name={mode === 'storm' ? 'patang' : 'diya'} size={56} />
           {over || played ? (

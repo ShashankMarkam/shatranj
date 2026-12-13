@@ -54,7 +54,7 @@ export default function UnitTest() {
   }
   return (
     <div className="stack">
-      <TopBack to="/learn" title={t(testOut ? 'learn.testOut' : 'utest.title')} preview={false} />
+      <TopBack to="/learn" title={t(testOut ? 'learn.testOut' : 'utest.title')} />
       <div className="card center stack">
         <Icon name="kalash" size={64} />
         <h2>{t(unit.titleKey)}</h2>
