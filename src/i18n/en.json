@@ -4972,5 +4972,7 @@
   "update.0-14-0.title": "A review queue that remembers your mistakes",
   "update.0-14-0.1": "Anything you miss in a lesson now comes back in Train > Review, a little further apart each time you get it right.",
   "update.0-14-0.2": "Today's plan now ticks off from what you really did, including the review and a bot game, and each step is a link.",
-  "today.plan.warm.done": "All reviewed for today"
+  "today.plan.warm.done": "All reviewed for today",
+  "today.enough.title": "That is enough for today.",
+  "today.enough.body": "Rest your head. Tomorrow: {{skill}}."
 }

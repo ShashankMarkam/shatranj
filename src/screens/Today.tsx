@@ -84,6 +84,12 @@ export default function Today() {
               </li>
             ))}
           </ol>
+          {!next && (
+            <div className="card enough" role="status">
+              <Sheru pose="cheer" size={56} />
+              <p><strong>{t('today.enough.title')}</strong><span className="muted small block">{t('today.enough.body', { skill: t(`unit.${unitId}.title`) })}</span></p>
+            </div>
+          )}
         </div>
 
         <div className="cell cell-level">

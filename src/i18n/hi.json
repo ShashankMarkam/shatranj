@@ -4726,6 +4726,8 @@
     "theme.toDark",
     "theme.toLight",
     "today.continue",
+    "today.enough.body",
+    "today.enough.title",
     "today.greeting",
     "today.hello",
     "today.minutes",
@@ -9952,5 +9954,7 @@
   "update.0-14-0.title": "गलतियाँ याद रखने वाली दोहराने की कतार",
   "update.0-14-0.1": "पाठ में जो भी चूकते हैं वह अब अभ्यास > दोहराना में लौटता है, सही करने पर हर बार थोड़ा और दूर।",
   "update.0-14-0.2": "आज की योजना अब असल में किए काम से टिक होती है, दोहराना और बॉट खेल समेत, और हर कदम एक लिंक है।",
-  "today.plan.warm.done": "आज का सब दोहराया जा चुका"
+  "today.plan.warm.done": "आज का सब दोहराया जा चुका",
+  "today.enough.title": "आज के लिए इतना काफ़ी है।",
+  "today.enough.body": "दिमाग को आराम दीजिए। कल: {{skill}}।"
 }

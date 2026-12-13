@@ -789,3 +789,5 @@ textarea.input { resize: none; font: inherit; }
 
 .plan-link { color: inherit; text-decoration: none; }
 .plan-link:hover, .plan-link:focus-visible { text-decoration: underline; }
+.enough { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.enough p { margin: 0; }
