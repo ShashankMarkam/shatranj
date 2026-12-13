@@ -5,9 +5,10 @@ import type { LessonResult } from './Lesson';
 import { Icon } from '../app/Icon';
 import { StampArt } from '../stamps/StampArt';
 import { findUnit } from '../content/levels';
+import { Sheru } from '../ui/Sheru';
 
 export default function LessonComplete() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { lessonId = '' } = useParams();
   const result = useLocation().state as LessonResult | null;
   const next = nextLessonId(lessonId);
@@ -31,6 +32,12 @@ export default function LessonComplete() {
           {result.unlocked && <li>🔓 {t('screen.lessonComplete.unlocked', { name: t(findUnit(result.unlocked)?.titleKey ?? '') })}</li>}
           {result.levelBadge && <li>★ {t('screen.lessonComplete.levelBadge', { n: result.levelBadge })}</li>}
         </ul>
+      )}
+      {result?.unitDone && i18n.exists(`recap.${result.unitDone}`) && (
+        <div className="intro-say">
+          <Sheru pose="cheer" size={64} />
+          <div className="bubble"><p>{t('recap.lead')}</p><p>{t(`recap.${result.unitDone}`)}</p></div>
+        </div>
       )}
       {result?.newStamps && result.newStamps.length > 0 && (
         <div className="card stack center new-stamps" role="status">

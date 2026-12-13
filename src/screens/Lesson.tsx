@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { getLesson } from '../content/loadLesson';
 import { introUnitFor } from '../content/intros';
 import { LessonIntro } from './LessonIntro';
+import { LookFirst } from './LookFirst';
 import { ExerciseView } from '../chess/exercise/ExerciseView';
 import type { ExerciseStatus } from '../chess/exercise/shared';
 import type { Exercise } from '../chess/exercise/types';
@@ -65,6 +66,7 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
   const [missed, setMissed] = useState<Set<string>>(new Set());
   const [shake, setShake] = useState(0);
   const [quitOpen, setQuitOpen] = useState(false);
+  const [lookOpen, setLookOpen] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const root = useRef<HTMLDivElement>(null);
   useFitBoard(root);
@@ -186,6 +188,12 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
           )
         )}
 
+        {status === 'active' && (ex.type === 'makeMove' || ex.type === 'whichIsBetter') && (
+          <button type="button" className="btn secondary" onClick={() => setLookOpen(true)}>
+            {t('look.button')}
+          </button>
+        )}
+
         {status !== 'active' && (
           <div className={`explain-panel ${status}`}>
             <div className={`feedback fb-${feedback}`} aria-live="polite">
@@ -193,12 +201,15 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
               {feedbackText}
             </div>
             <p>{t(ex.explainKey)}</p>
+            {status === 'revealed' && <p className="muted">{t(`habit.${ex.type}`)}</p>}
             <button type="button" className="btn" disabled={!canContinue} onClick={next}>
               {t('screen.lesson.continue')}
             </button>
           </div>
         )}
       </div>
+
+      {lookOpen && <LookFirst fen={ex.fen} onClose={() => setLookOpen(false)} />}
 
       {quitOpen && (
         <div className="dialog-backdrop">

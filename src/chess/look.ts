@@ -1,0 +1,26 @@
+import { Chess } from 'chess.js';
+
+export interface Look {
+  /** What the other side could capture right now if it were their move. */
+  threats: { from: string; piece: string; to: string; target: string }[];
+  checks: string[];
+  captures: string[];
+  inCheck: boolean;
+}
+
+/** The first two of Sheru's three questions, answered from the position: what do they threaten, and what are my checks and captures. */
+export function lookFirst(fen: string): Look {
+  const me = new Chess(fen);
+  const moves = me.moves({ verbose: true });
+  const parts = fen.split(' ');
+  parts[1] = parts[1] === 'w' ? 'b' : 'w';
+  parts[3] = '-';
+  // shortcut: the other side's captures are read from the same board with the turn flipped; if our king is in check that board is not strictly legal, so we skip the king as a target
+  const them = new Chess(parts.join(' '), { skipValidation: true });
+  return {
+    threats: them.moves({ verbose: true }).filter((m) => m.captured && m.captured !== 'k').map((m) => ({ from: m.from, piece: m.piece, to: m.to, target: m.captured as string })),
+    checks: moves.filter((m) => /[+#]/.test(m.san)).map((m) => m.san),
+    captures: moves.filter((m) => m.captured).map((m) => m.san),
+    inCheck: me.inCheck(),
+  };
+}
