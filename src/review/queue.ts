@@ -1,0 +1,79 @@
+import { db } from '../progress/db';
+import { today } from '../progress/clock';
+import { INTERVALS, MAX_BOX, addDays } from '../openings/srs';
+import type { Exercise } from '../chess/exercise/types';
+
+/** One thing you got wrong, waiting to come back (Leitner boxes, like the opening trainer). */
+export interface ReviewCard {
+  /** The exercise's id, so a repeat miss updates the same card. */
+  id: string;
+  fen: string;
+  /** The answer: your move, then the reply, and so on. Always starts with your move. */
+  line: string[];
+  /** The unit it came from, so the screen can say why you are seeing it. */
+  unitId: string;
+  /** 0 = just missed, then 1 to 7. */
+  box: number;
+  due: string;
+  reps: number;
+  lapses: number;
+  added: string;
+}
+
+export const REVIEW_BATCH = 8;
+/** Cards reviewed in a day that make the day count for the streak. */
+export const REVIEWS_FOR_STREAK = 3;
+
+/** The answer line for an exercise, or null when it has no single move to replay (tap-the-squares). */
+export function lineOf(ex: Exercise): string[] | null {
+  if (ex.type === 'makeMove') return ex.correct.length ? [ex.correct[0]] : null;
+  if (ex.type === 'puzzle') return ex.line.length ? ex.line : null;
+  if (ex.type === 'whichIsBetter') return [ex.options[ex.correctIndex].move];
+  return null;
+}
+
+export const unitOfLesson = (lessonId: string): string => lessonId.split('-').slice(0, 2).join('-');
+
+/** A clean run moves the card up a box; one or two slips keep it and bring it back tomorrow; more send it back to today. */
+export function gradeCard(card: ReviewCard, mistakes: number, day: string): ReviewCard {
+  const base = { ...card, reps: card.reps + 1 };
+  if (mistakes === 0) {
+    const box = Math.min(card.box + 1, MAX_BOX);
+    return { ...base, box, due: addDays(day, INTERVALS[box]) };
+  }
+  if (mistakes <= 2) return { ...base, box: Math.max(card.box, 1), due: addDays(day, 1), lapses: card.lapses + 1 };
+  return { ...base, box: 0, due: day, lapses: card.lapses + 1 };
+}
+
+/** A missed exercise goes into the queue, due today. Missing it again restarts its box. Never throws. */
+export async function addMissed(ex: Exercise, unitId: string): Promise<void> {
+  try {
+    const line = lineOf(ex);
+    if (!line) return;
+    const day = today();
+    const old = await db.reviewCards.get(ex.id);
+    await db.reviewCards.put(old
+      ? { ...old, fen: ex.fen, line, box: 0, due: day, lapses: old.lapses + 1 }
+      : { id: ex.id, fen: ex.fen, line, unitId, box: 0, due: day, reps: 0, lapses: 0, added: day });
+  } catch { /* review is a nicety; never block a lesson */ }
+}
+
+export async function dueCards(limit = REVIEW_BATCH): Promise<ReviewCard[]> {
+  const rows = await db.reviewCards.where('due').belowOrEqual(today()).toArray();
+  return rows.sort((a, b) => a.due.localeCompare(b.due) || a.box - b.box).slice(0, limit);
+}
+
+export const dueCount = (): Promise<number> => db.reviewCards.where('due').belowOrEqual(today()).count();
+
+export async function saveGrade(card: ReviewCard, mistakes: number): Promise<void> {
+  try { await db.reviewCards.put(gradeCard(card, mistakes, today())); } catch { /* ignore */ }
+}
+
+/** One card reviewed: counts toward today, and the third one of the day keeps the streak. Never throws. */
+export async function recordReview(): Promise<void> {
+  try {
+    const { addDailyActivity } = await import('../progress/recordLesson');
+    const day = await db.daily.get(today());
+    await addDailyActivity({ reviews: 1 }, (day?.reviews ?? 0) + 1 >= REVIEWS_FOR_STREAK);
+  } catch { /* ignore */ }
+}

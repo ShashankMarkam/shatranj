@@ -14,6 +14,7 @@ import type { Exercise } from '../chess/exercise/types';
 import { useFitBoard } from '../ui/useFitBoard';
 import { lessonXp } from '../progress/xp';
 import { recordLesson } from '../progress/recordLesson';
+import { addMissed, unitOfLesson } from '../review/queue';
 
 const MIN_EXPLAIN_MS = 1200;
 
@@ -109,6 +110,7 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
     resolve('revealed', 'answer');
     if (!item.copy) {
       setMissed((m) => new Set(m).add(ex.id));
+      void addMissed(ex, unitOfLesson(lessonId));
       setQueue((q) => [...q, { ex, copy: true }]);
     }
   }

@@ -31,6 +31,7 @@ import Endgames from '../screens/Endgames';
 import EndgameDrill from '../screens/EndgameDrill';
 import DailyPuzzle from '../screens/DailyPuzzle';
 import MissedPuzzles from '../screens/MissedPuzzles';
+import Review from '../screens/Review';
 import Privacy from '../screens/Privacy';
 import Updates from '../screens/Updates';
 import WhatIsChess from '../screens/WhatIsChess';
@@ -85,6 +86,7 @@ export const router = createBrowserRouter([
       { path: 'train/endgames', Component: Endgames },
       { path: 'train/endgames/:id', Component: EndgameDrill },
       { path: 'train/missed', Component: MissedPuzzles },
+      { path: 'train/review', Component: Review },
       { path: 'privacy', Component: Privacy },
       { path: 'updates', Component: Updates },
       { path: 'what-is-chess', Component: WhatIsChess },

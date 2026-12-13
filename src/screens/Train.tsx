@@ -7,6 +7,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { loadIndex, type PuzzleIndex, type PuzzleItem } from '../puzzles/store';
 import { missedCount } from '../puzzles/missed';
+import { dueCount } from '../review/queue';
 import { loadDaily } from './DailyPuzzle';
 import { CATEGORY_ICON, CATEGORY_WASH, THEME_CATEGORIES, THEME_ICON } from '../puzzles/themes';
 
@@ -31,6 +32,7 @@ export default function Train() {
     return () => { live = false; };
   }, []);
   const missed = useLiveQuery(missedCount, []) ?? 0;
+  const due = useLiveQuery(dueCount, []) ?? 0;
   const dailySolved = useLiveQuery(async () => (daily ? (await db.puzzleLog.where('puzzleId').equals(daily.id).toArray()).some((r) => r.correct) : false), [daily?.id]) ?? false;
   const counts = new Map((index?.themes ?? []).map((th) => [th.id, th.count]));
 
@@ -55,6 +57,14 @@ export default function Train() {
                 <span className="muted small">{daily ? t('train.daily.sub', { n: daily.rating }) : t('train.loading')}</span>
               </span>
               <span className={dailySolved ? 'count-chip' : 'btn compact'}>{dailySolved ? `✓ ${t('train.daily.done')}` : t('train.solve')}</span>
+            </Link>
+            <Link className="panel-row" to="/train/review">
+              <Icon name="eye" size={36} />
+              <span className="grow">
+                <strong>{t('train.review')}</strong>
+                <span className="muted small block">{due ? t('train.review.sub', { n: due }) : t('train.review.none')}</span>
+              </span>
+              <span className="count-chip">{due}</span>
             </Link>
             <Link className="panel-row" to="/train/missed">
               <Icon name="goti" size={36} />

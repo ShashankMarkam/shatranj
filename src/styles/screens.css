@@ -786,3 +786,6 @@ textarea.input { resize: none; font: inherit; }
 .typed > button:last-child { grid-column: 1 / -1; }
 .typed-say { margin: 4px 0 0; font-size: 14px; color: var(--text-2); }
 .eval-toggle { justify-self: start; }
+
+.plan-link { color: inherit; text-decoration: none; }
+.plan-link:hover, .plan-link:focus-visible { text-decoration: underline; }

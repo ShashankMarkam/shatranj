@@ -18,7 +18,7 @@ export interface Recorded extends PathChange {
 const EMPTY: Recorded = { xp: 0, replay: false, newStamps: [], goalJustMet: false };
 
 /** Add today's activity to the daily row and the streak. `counts` is false for activity that must not extend the streak. */
-export async function addDailyActivity(add: { xp?: number; lessons?: number; puzzles?: number }, countsForStreak: boolean): Promise<{ goalJustMet: boolean }> {
+export async function addDailyActivity(add: { xp?: number; lessons?: number; puzzles?: number; reviews?: number }, countsForStreak: boolean): Promise<{ goalJustMet: boolean }> {
   const today = getToday();
   const settings = await db.settings.get('main');
   const goal = settings?.dailyGoal ?? 1;
@@ -30,7 +30,7 @@ export async function addDailyActivity(add: { xp?: number; lessons?: number; puz
     // Practice sets of 10 puzzles count as one toward the daily goal (brief section 17).
     const goalMet = lessons + Math.floor(puzzles / 10) >= goal;
     goalJustMet = goalMet && !day?.goalMet;
-    await db.daily.put({ date: today, xp: (day?.xp ?? 0) + (add.xp ?? 0), lessons, puzzles, goalMet });
+    await db.daily.put({ ...day, date: today, xp: (day?.xp ?? 0) + (add.xp ?? 0), lessons, puzzles, reviews: (day?.reviews ?? 0) + (add.reviews ?? 0), goalMet });
     if (countsForStreak) {
       const prev = await db.streak.get('main');
       await db.streak.put({ key: 'main', ...nextStreak(prev, today) });

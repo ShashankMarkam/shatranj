@@ -11,6 +11,7 @@ import { today as todayDate } from '../progress/clock';
 import { useProfile } from '../profile/profile';
 import { useStats } from '../progress/useStats';
 import { Sheru } from '../ui/Sheru';
+import { dueCount } from '../review/queue';
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
@@ -24,11 +25,15 @@ export default function Today() {
   const units = LEVELS.flatMap((l) => l.units);
   const unitId = (path && currentUnitId(units, path.statuses, path.startLevel)) ?? units[0].id;
   const day = useLiveQuery(() => db.daily.get(todayDate()), []);
+  const due = useLiveQuery(dueCount, []) ?? 0;
+  // A game counts from local midnight; the games table stores UTC times.
+  const gamesToday = useLiveQuery(() => db.games.where('at').aboveOrEqual(new Date(`${todayDate()}T00:00:00`).toISOString()).count(), []) ?? 0;
+  // The review step shows only when something is due, or was reviewed today.
   const plan = [
-    { id: 'warm', min: 3, done: false },
-    { id: 'skill', min: 4, done: (day?.lessons ?? 0) > 0 },
-    { id: 'apply', min: 5, done: (day?.puzzles ?? 0) > 0 },
-    { id: 'game', min: 10, done: false },
+    ...(due > 0 || (day?.reviews ?? 0) > 0 ? [{ id: 'warm', to: '/train/review', min: 3, done: due === 0 }] : []),
+    { id: 'skill', to: '/learn', min: 4, done: (day?.lessons ?? 0) > 0 },
+    { id: 'apply', to: '/train/puzzle', min: 5, done: (day?.puzzles ?? 0) > 0 },
+    { id: 'game', to: '/play/game', min: 10, done: gamesToday > 0 },
   ];
   const next = plan.find((p) => !p.done);
   const doneMin = plan.filter((p) => p.done).reduce((n, p) => n + p.min, 0);
@@ -46,7 +51,7 @@ export default function Today() {
           <p className="muted">{t('today.minutes', { done: doneMin, total: totalMin })}</p>
           </div>
         </div>
-        <Link className="btn head-cta" to="/learn">{t('today.continue', { skill: t(`unit.${unitId}.title`) })}</Link>
+        <Link className="btn head-cta" to={next?.to ?? '/learn'}>{next?.id === 'warm' ? t('today.reviewCta', { n: due }) : t('today.continue', { skill: t(`unit.${unitId}.title`) })}</Link>
       </div>
 
       <div className="today-grid">
@@ -72,8 +77,8 @@ export default function Today() {
               <li key={p.id} className={p.done ? 'done' : p === next ? 'next' : ''}>
                 <span className="plan-no">{p.done ? '✓' : String(i + 1).padStart(2, '0')}</span>
                 <span className="plan-body">
-                  <strong>{t(`today.plan.${p.id}`)}</strong>
-                  <span className="muted small">{t(`today.plan.${p.id}.sub`)}</span>
+                  <strong><Link className="plan-link" to={p.to}>{t(`today.plan.${p.id}`)}</Link></strong>
+                  <span className="muted small">{t(p.id === 'warm' && p.done ? 'today.plan.warm.done' : `today.plan.${p.id}.sub`, { n: due })}</span>
                 </span>
                 <span className="plan-min">{t('common.min', { n: p.min })}</span>
               </li>

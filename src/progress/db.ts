@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { Card as OpeningCard } from '../openings/srs';
+import type { ReviewCard } from '../review/queue';
 
 export interface SettingsRow {
   key: 'main';
@@ -66,6 +67,8 @@ export interface DailyRow {
   xp: number;
   lessons: number;
   puzzles: number;
+  /** Cards from the review queue reviewed today. */
+  reviews?: number;
   goalMet: boolean;
 }
 
@@ -163,6 +166,7 @@ export class ShalaDB extends Dexie {
   games!: EntityTable<GameRow, 'id'>;
   ratingLog!: EntityTable<RatingLogRow, 'key'>;
   studies!: EntityTable<StudyRow, 'id'>;
+  reviewCards!: EntityTable<ReviewCard, 'id'>;
 
   constructor(name = 'shatranj-shala') {
     super(name);
@@ -192,6 +196,10 @@ export class ShalaDB extends Dexie {
     });
     this.version(5).stores({
       studies: '++id, collection, at',
+    });
+    // The review queue: exercises you missed, coming back on a schedule.
+    this.version(6).stores({
+      reviewCards: 'id, due',
     });
   }
 }
