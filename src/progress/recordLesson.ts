@@ -6,6 +6,7 @@ import { getLesson } from '../content/loadLesson';
 import { awardStamps } from '../stamps/award';
 import { diffPath, loadPath, type PathChange } from './facts';
 import { updateSettings } from './settings';
+import { track } from '../analytics/track';
 
 export interface Recorded extends PathChange {
   xp: number;
@@ -59,6 +60,7 @@ export async function recordLesson(lessonId: string, mistakes: number): Promise<
       xp: (existing?.xp ?? 0) + xp,
     });
     const { goalJustMet } = await addDailyActivity({ xp, lessons: 1 }, true);
+    void track('lesson_done', lessonId);
     const change = await diffPath(before, await loadPath());
 
     // Ask the browser to keep our data once, after the first finished lesson (brief section 7.3).

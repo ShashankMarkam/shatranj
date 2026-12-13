@@ -4,6 +4,8 @@ import { TopBack } from '../ui/TopBack';
 import { Segmented } from '../ui/Segmented';
 import { Sheru } from '../ui/Sheru';
 import { usePrefs, type Prefs } from '../prefs/prefs';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../progress/db';
 import { updateSettings } from '../progress/settings';
 import { exportMyData } from '../progress/exportData';
 import { savePuzzlesOffline } from '../puzzles/offline';
@@ -27,6 +29,7 @@ export default function AccessSettings() {
   const [busy, setBusy] = useState(false);
   const [offline, setOffline] = useState<{ state: 'idle' | 'saving' | 'done' | 'fail'; done: number; total: number }>({ state: 'idle', done: 0, total: 0 });
   const set = (patch: Partial<Prefs>) => void updateSettings(patch);
+  const counts = useLiveQuery(() => db.settings.get('main'), [])?.analyticsOptIn ?? false;
   // Bytes the page has pulled over the network this visit (cached files count as zero).
   const kb = useMemo(() => Math.round(performance.getEntriesByType('resource').reduce((n, r) => n + ((r as PerformanceResourceTiming).transferSize || 0), 0) / 1024), []);
 
@@ -53,6 +56,7 @@ export default function AccessSettings() {
       <div className="panel">
         <Toggle label={t('acc.type')} sub={t('acc.type.sub')} on={p.typeMoves} onChange={(v) => set({ typeMoves: v })} />
         <Toggle label={t('nudge.label')} sub={t('nudge.sub')} on={p.nudge} onChange={(v) => set({ nudge: v })} />
+        <Toggle label={t('acc.counts')} sub={t('acc.counts.sub')} on={counts} onChange={(v) => void updateSettings({ analyticsOptIn: v })} />
         <Toggle label={t('acc.eval')} sub={t('acc.eval.sub')} on={p.showEval} onChange={(v) => set({ showEval: v })} />
       </div>
 

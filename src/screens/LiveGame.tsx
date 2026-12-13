@@ -13,6 +13,9 @@ import { GoogleButton } from './GoogleButton';
 import { useLiveGame } from '../live/useLiveGame';
 import { CHAT_PHRASES, speedOf, type Color, type GameView } from '../live/game';
 import { logRating } from '../rating/history';
+import { announce } from '../ui/announce';
+import { track } from '../analytics/track';
+import { describeMove } from '../chess/speak';
 import { MoveList, fmtClock } from './gameParts';
 import { ReportBlock } from './ReportBlock';
 import { looseAfter, type Loose } from '../chess/nudge';
@@ -74,10 +77,14 @@ export default function LiveGame() {
   useEffect(() => {
     if (!g) return;
     const p = prev.current;
-    if (g.moves.length === p.plies + 1 && you && (g.moves.length % 2 === 1 ? 'w' : 'b') !== you) playSound(moveKind(p.fen, g.fen) ?? 'move');
-    if (g.status === 'ended' && !p.ended) playSound('end');
+    if (g.moves.length === p.plies + 1 && you && (g.moves.length % 2 === 1 ? 'w' : 'b') !== you) {
+      playSound(moveKind(p.fen, g.fen) ?? 'move');
+      const uci = g.moves[g.moves.length - 1];
+      try { announce(describeMove(new Chess(p.fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }), t)); } catch { /* a missed announcement is not worth a crash */ }
+    }
+    if (g.status === 'ended' && !p.ended) { playSound('end'); void track('game_done', 'live'); }
     prev.current = { fen: g.fen, plies: g.moves.length, ended: g.status === 'ended' };
-  }, [g, you]);
+  }, [g, you, t]);
 
   // Keep your online rating for the graph on the Ratings screen (one point per game, so replays never double up)
   const after = g?.status === 'ended' && you ? g.ratingChange?.[you]?.to : undefined;

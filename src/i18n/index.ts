@@ -2,7 +2,6 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import en from './en.json';
-import hi from './hi.json';
 
 export const SUPPORTED_LANGUAGES = ['en', 'hi'] as const;
 export type Language = (typeof SUPPORTED_LANGUAGES)[number];
@@ -18,10 +17,9 @@ void i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources: {
-      en: { translation: strings(en) },
-      hi: { translation: strings(hi) },
-    },
+    // Hindi is the bigger file; it is fetched only for a player who uses it (see loadLanguage)
+    resources: { en: { translation: strings(en) } },
+    partialBundledLanguages: true,
     supportedLngs: [...SUPPORTED_LANGUAGES],
     nonExplicitSupportedLngs: true,
     fallbackLng: 'en',
@@ -36,6 +34,16 @@ void i18n
       caches: ['localStorage'],
     },
   });
+
+/** Fetch a language's strings if they are not in memory yet. Call it before switching to Hindi. */
+export async function loadLanguage(lng: string): Promise<void> {
+  if (lng.startsWith('hi') && !i18n.hasResourceBundle('hi', 'translation')) {
+    i18n.addResourceBundle('hi', 'translation', strings((await import('./hi.json')).default));
+  }
+}
+
+/** Resolves once the detected language is ready, so the first screen never flashes in the wrong language. */
+export const i18nReady: Promise<void> = loadLanguage(i18n.language ?? 'en').then(() => void i18n.changeLanguage(i18n.language));
 
 i18n.on('languageChanged', (lng) => {
   document.documentElement.lang = lng;

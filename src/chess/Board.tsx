@@ -87,6 +87,8 @@ export function Board({
   // Typed moves and "read the board" (for screen readers and low vision), switched on in Access and data.
   const showTyped = prefs.typeMoves && !!onMove && interactive && !onTapSquare && !free;
   const [typed, setTyped] = useState('');
+  // A keyboard or screen reader should tab through the board once, not 64 times: one square is the tab stop and the arrow keys move it.
+  const [stop, setStop] = useState<string | null>(null);
   const [say, setSay] = useState<{ fen: string; text: string } | null>(null);
   const sayText = say && say.fen === fen ? say.text : '';
 
@@ -202,7 +204,8 @@ export function Board({
       return (
         <div
           role="gridcell"
-          tabIndex={interactive ? 0 : -1}
+          tabIndex={interactive && square === (stop ?? selected ?? (orientation === 'black' ? 'e7' : 'e2')) ? 0 : -1}
+          onFocus={() => setStop(square)}
           aria-label={label(square)}
           aria-selected={selected === square || kinds.includes('pick')}
           aria-disabled={!interactive}
@@ -221,7 +224,10 @@ export function Board({
             const flip = orientation === 'black' ? -1 : 1;
             const file = 'abcdefgh'.indexOf(square[0]) + step[0] * flip;
             const rank = Number(square[1]) + step[1] * flip;
-            if (file >= 0 && file < 8 && rank >= 1 && rank <= 8) document.querySelector<HTMLElement>(`[data-testid="sq-${'abcdefgh'[file]}${rank}"]`)?.focus();
+            if (file < 0 || file > 7 || rank < 1 || rank > 8) return;
+            const next = `${'abcdefgh'[file]}${rank}`;
+            setStop(next); // also here, because a focus event is not sent while the window is in the background
+            document.querySelector<HTMLElement>(`[data-testid="sq-${next}"]`)?.focus();
           }}
         >
           {children}

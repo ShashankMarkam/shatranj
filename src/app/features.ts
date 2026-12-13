@@ -1,5 +1,5 @@
-/** Feature flags. Keep hearts and analytics off in v1 (brief sections 2 and 18.3). */
+/** Feature flags. `analytics` only means the code exists: nothing is sent unless the player opts in (Me > Access and data). */
 export const features = {
   hearts: false,
-  analytics: false,
+  analytics: true,
 } as const;

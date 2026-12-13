@@ -37,4 +37,5 @@ the product is now named Shatranj everywhere (it was briefly Shatranj Shala)). B
 - Project folder: `D:\SHATRANJ SHALA` (has a space; quote paths in scripts).
 - Puzzle data lives outside the repo in `D:\shatranj-shala-data\` and is never committed.
 - TypeScript is 6.0.x, not 7: typescript-eslint 8 supports only TypeScript < 6.1.
-- Feature flags in `src/app/features.ts`: `hearts` and `analytics` stay `false`.
+- Feature flags in `src/app/features.ts`: `hearts` stays `false`. `analytics` is `true` only in the sense that the code exists:
+  nothing is sent unless the player switches on "anonymous usage counts" (off by default; four event names, no identifiers).

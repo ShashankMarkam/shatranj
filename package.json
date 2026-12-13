@@ -18,7 +18,8 @@
     "validate": "node scripts/validate-lessons.mjs && node scripts/check-i18n.mjs",
     "puzzles": "node scripts/import-puzzles.mjs --in D:/shatranj-shala-data/lichess_db_puzzle.csv.zst && node scripts/build-placement.mjs",
     "fn:dev": "npm run build && wrangler pages dev dist",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "budget": "node scripts/budget.mjs"
   },
   "dependencies": {
     "chess.js": "^1.4.0",

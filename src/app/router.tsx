@@ -1,57 +1,17 @@
+import type { ComponentType } from 'react';
 import { createBrowserRouter } from 'react-router';
 import { Crash, NotFound } from '../screens/ErrorPages';
 import { AppShell, FullScreen, FullScreenWide } from './AppShell';
-import Welcome from '../screens/Welcome';
-import EditProfile from '../screens/EditProfile';
-import BoardSettings from '../screens/BoardSettings';
-import AccessSettings from '../screens/AccessSettings';
-import GameHistory from '../screens/GameHistory';
-import YourLevel from '../screens/YourLevel';
-import RatingImport from '../screens/RatingImport';
-import PlacementCheck from '../screens/PlacementCheck';
 import Today from '../screens/Today';
 import Learn from '../screens/Learn';
 import Train from '../screens/Train';
 import Play from '../screens/Play';
 import Me from '../screens/Me';
-import Ratings from '../screens/Ratings';
-import Insights from '../screens/Insights';
-import Studies from '../screens/Studies';
-import Leaderboard from '../screens/Leaderboard';
-import Clubs from '../screens/Clubs';
-import Club from '../screens/Club';
-import MyGames from '../screens/MyGames';
-import Races from '../screens/Races';
-import SheruSheet from '../screens/SheruSheet';
-import Lesson from '../screens/Lesson';
-import LessonComplete from '../screens/LessonComplete';
-import PuzzleMode from '../screens/PuzzleMode';
-import BoardEditor from '../screens/BoardEditor';
-import Endgames from '../screens/Endgames';
-import EndgameDrill from '../screens/EndgameDrill';
-import DailyPuzzle from '../screens/DailyPuzzle';
-import MissedPuzzles from '../screens/MissedPuzzles';
-import Review from '../screens/Review';
-import MiniGame from '../screens/MiniGame';
-import Privacy from '../screens/Privacy';
-import Updates from '../screens/Updates';
-import WhatIsChess from '../screens/WhatIsChess';
-import { ConceptIndex, Imbalances, StudyPlan } from '../screens/Guides';
-import Credits from '../screens/Credits';
-import ThemeLevels from '../screens/ThemeLevels';
-import PuzzlePlay from '../screens/PuzzlePlay';
-import LevelPractice from '../screens/LevelPractice';
-import PlayFriend from '../screens/PlayFriend';
-import Friends from '../screens/Friends';
-import PlayOnline from '../screens/PlayOnline';
-import LiveGame from '../screens/LiveGame';
-import BotGame from '../screens/BotGame';
-import Analysis from '../screens/Analysis';
-import GameReview from '../screens/GameReview';
-import UnitTest from '../screens/UnitTest';
-import Openings from '../screens/Openings';
-import OpeningDetail from '../screens/OpeningDetail';
-import OpeningTrainer from '../screens/OpeningTrainer';
+
+/** A route whose screen is fetched the first time it is opened, so the first load carries only what Today needs. */
+const page = (load: () => Promise<Record<string, unknown>>, name = 'default') => ({
+  lazy: async () => ({ Component: (await load())[name] as ComponentType }),
+});
 
 export const router = createBrowserRouter([
   {
@@ -68,59 +28,59 @@ export const router = createBrowserRouter([
   {
     Component: FullScreen,
     children: [
-      { path: 'welcome', Component: Welcome },
-      { path: 'me/profile', Component: EditProfile },
-      { path: 'me/board', Component: BoardSettings },
-      { path: 'me/access', Component: AccessSettings },
-      { path: 'me/ratings', Component: Ratings },
-      { path: 'me/insights', Component: Insights },
-      { path: 'play/history', Component: GameHistory },
-      { path: 'start', Component: YourLevel },
-      { path: 'start/import/:site', Component: RatingImport },
-      { path: 'start/check', Component: PlacementCheck },
-      { path: 'lesson/:lessonId', Component: Lesson },
-      { path: 'lesson/:lessonId/done', Component: LessonComplete },
-      { path: 'unit/:unitId/test', Component: UnitTest },
-      { path: 'train/puzzle', Component: DailyPuzzle },
-      { path: 'train/mode/:mode', Component: PuzzleMode },
-      { path: 'train/editor', Component: BoardEditor },
-      { path: 'train/endgames', Component: Endgames },
-      { path: 'train/endgames/:id', Component: EndgameDrill },
-      { path: 'train/missed', Component: MissedPuzzles },
-      { path: 'train/review', Component: Review },
-      { path: 'play/mini/:kind?', Component: MiniGame },
-      { path: 'privacy', Component: Privacy },
-      { path: 'updates', Component: Updates },
-      { path: 'what-is-chess', Component: WhatIsChess },
-      { path: 'concepts', Component: ConceptIndex },
-      { path: 'study-plan', Component: StudyPlan },
-      { path: 'imbalances', Component: Imbalances },
-      { path: 'sheru', Component: SheruSheet },
-      { path: 'credits', Component: Credits },
-      { path: 'train/level/:level', Component: LevelPractice },
-      { path: 'train/openings/drill', Component: OpeningTrainer },
-      { path: 'train/:theme', Component: ThemeLevels },
-      { path: 'train/:theme/:level', Component: PuzzlePlay },
+      { path: 'welcome', ...page(() => import('../screens/Welcome')) },
+      { path: 'me/profile', ...page(() => import('../screens/EditProfile')) },
+      { path: 'me/board', ...page(() => import('../screens/BoardSettings')) },
+      { path: 'me/access', ...page(() => import('../screens/AccessSettings')) },
+      { path: 'me/ratings', ...page(() => import('../screens/Ratings')) },
+      { path: 'me/insights', ...page(() => import('../screens/Insights')) },
+      { path: 'play/history', ...page(() => import('../screens/GameHistory')) },
+      { path: 'start', ...page(() => import('../screens/YourLevel')) },
+      { path: 'start/import/:site', ...page(() => import('../screens/RatingImport')) },
+      { path: 'start/check', ...page(() => import('../screens/PlacementCheck')) },
+      { path: 'lesson/:lessonId', ...page(() => import('../screens/Lesson')) },
+      { path: 'lesson/:lessonId/done', ...page(() => import('../screens/LessonComplete')) },
+      { path: 'unit/:unitId/test', ...page(() => import('../screens/UnitTest')) },
+      { path: 'train/puzzle', ...page(() => import('../screens/DailyPuzzle')) },
+      { path: 'train/mode/:mode', ...page(() => import('../screens/PuzzleMode')) },
+      { path: 'train/editor', ...page(() => import('../screens/BoardEditor')) },
+      { path: 'train/endgames', ...page(() => import('../screens/Endgames')) },
+      { path: 'train/endgames/:id', ...page(() => import('../screens/EndgameDrill')) },
+      { path: 'train/missed', ...page(() => import('../screens/MissedPuzzles')) },
+      { path: 'train/review', ...page(() => import('../screens/Review')) },
+      { path: 'play/mini/:kind?', ...page(() => import('../screens/MiniGame')) },
+      { path: 'privacy', ...page(() => import('../screens/Privacy')) },
+      { path: 'updates', ...page(() => import('../screens/Updates')) },
+      { path: 'what-is-chess', ...page(() => import('../screens/WhatIsChess')) },
+      { path: 'concepts', ...page(() => import('../screens/Guides'), 'ConceptIndex') },
+      { path: 'study-plan', ...page(() => import('../screens/Guides'), 'StudyPlan') },
+      { path: 'imbalances', ...page(() => import('../screens/Guides'), 'Imbalances') },
+      { path: 'sheru', ...page(() => import('../screens/SheruSheet')) },
+      { path: 'credits', ...page(() => import('../screens/Credits')) },
+      { path: 'train/level/:level', ...page(() => import('../screens/LevelPractice')) },
+      { path: 'train/openings/drill', ...page(() => import('../screens/OpeningTrainer')) },
+      { path: 'train/:theme', ...page(() => import('../screens/ThemeLevels')) },
+      { path: 'train/:theme/:level', ...page(() => import('../screens/PuzzlePlay')) },
     ],
   },
   {
     Component: FullScreenWide,
     children: [
-      { path: 'train/openings', Component: Openings },
-      { path: 'train/openings/:famId', Component: OpeningDetail },
-      { path: 'play/game', Component: BotGame },
-      { path: 'play/friend', Component: PlayFriend },
-      { path: 'play/leaderboard', Component: Leaderboard },
-      { path: 'play/clubs', Component: Clubs },
-      { path: 'play/games', Component: MyGames },
-      { path: 'play/races', Component: Races },
-      { path: 'play/clubs/:id', Component: Club },
-      { path: 'play/friends', Component: Friends },
-      { path: 'play/online', Component: PlayOnline },
-      { path: 'g/:id', Component: LiveGame },
-      { path: 'play/review', Component: GameReview },
-      { path: 'train/analysis', Component: Analysis },
-      { path: 'train/studies', Component: Studies },
+      { path: 'train/openings', ...page(() => import('../screens/Openings')) },
+      { path: 'train/openings/:famId', ...page(() => import('../screens/OpeningDetail')) },
+      { path: 'play/game', ...page(() => import('../screens/BotGame')) },
+      { path: 'play/friend', ...page(() => import('../screens/PlayFriend')) },
+      { path: 'play/leaderboard', ...page(() => import('../screens/Leaderboard')) },
+      { path: 'play/clubs', ...page(() => import('../screens/Clubs')) },
+      { path: 'play/games', ...page(() => import('../screens/MyGames')) },
+      { path: 'play/races', ...page(() => import('../screens/Races')) },
+      { path: 'play/clubs/:id', ...page(() => import('../screens/Club')) },
+      { path: 'play/friends', ...page(() => import('../screens/Friends')) },
+      { path: 'play/online', ...page(() => import('../screens/PlayOnline')) },
+      { path: 'g/:id', ...page(() => import('../screens/LiveGame')) },
+      { path: 'play/review', ...page(() => import('../screens/GameReview')) },
+      { path: 'train/analysis', ...page(() => import('../screens/Analysis')) },
+      { path: 'train/studies', ...page(() => import('../screens/Studies')) },
       { path: '*', Component: NotFound },
     ],
   },

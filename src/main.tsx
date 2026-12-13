@@ -6,7 +6,7 @@ import './styles/tokens.css';
 import './styles/global.css';
 import './styles/board.css';
 import './styles/screens.css';
-import './i18n';
+import { i18nReady } from './i18n';
 import { router } from './app/router';
 import { SketchDefs } from './app/Icon';
 import { applyTheme } from './app/theme';
@@ -18,13 +18,15 @@ import { registerSW } from 'virtual:pwa-register';
 import './app/install';
 import { UpdateToast, watchForUpdates } from './app/update';
 import { Tooltips } from './ui/Tooltips';
+import { track } from './analytics/track';
 
 applyTheme();
+void track('app_open');
 startAutoSync();
 registerSW({ immediate: true });
 watchForUpdates();
 
-createRoot(document.getElementById('root')!).render(
+void i18nReady.then(() => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <SketchDefs />
     <RouterProvider router={router} />
@@ -34,4 +36,4 @@ createRoot(document.getElementById('root')!).render(
     <StampToast />
     <Splash />
   </StrictMode>,
-);
+));

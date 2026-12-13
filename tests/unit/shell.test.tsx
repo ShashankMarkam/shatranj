@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import i18n from '../../src/i18n';
+import i18n, { loadLanguage } from '../../src/i18n';
 import Welcome from '../../src/screens/Welcome';
 
 describe('Welcome screen', () => {
@@ -10,7 +10,7 @@ describe('Welcome screen', () => {
     const router = createMemoryRouter([{ path: '/', Component: Welcome }]);
     render(<RouterProvider router={router} />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Shatranj');
-    await act(() => i18n.changeLanguage('hi'));
+    await act(async () => { await loadLanguage('hi'); await i18n.changeLanguage('hi'); });
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('शतरंज');
   });
 });

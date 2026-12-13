@@ -11,6 +11,9 @@ import { MOCK } from '../preview/mock';
 import { Engine } from '../engine/engine';
 import { botConfig, levelWords } from '../engine/bots';
 import { pickStyled, styleOf, thinkDelay } from '../engine/style';
+import { announce } from '../ui/announce';
+import { track } from '../analytics/track';
+import { describeMove } from '../chess/speak';
 import { looseAfter, type Loose } from '../chess/nudge';
 import { Nudge } from '../ui/Nudge';
 import { usePrefs } from '../prefs/prefs';
@@ -164,6 +167,7 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
     const result = o.winner === 'w' ? '1-0' : o.winner === 'b' ? '0-1' : '1/2-1/2';
     setLastGame({ moves: [...ucis.current], you, botId: bot.id, botRating: bot.rating, result });
     void saveGame({ moves: [...ucis.current], you, botId: bot.id, botRating: bot.rating, result, tc: control });
+    void track('game_done', 'bot');
   }, [you, bot.id, bot.rating, control]);
 
   const applyMove = useCallback((uci: string) => {
@@ -176,6 +180,7 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
     if (ucis.current.length >= 2) clocks.current[mover] += CONTROLS[control].inc * 1000;
     lastTick.current = performance.now();
     setSans((s) => [...s, m.san]);
+    announce(describeMove(m, t));
     setLast({ from: m.from, to: m.to });
     setHint(null);
     setNote(null);
@@ -187,7 +192,7 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
     else if (c.isThreefoldRepetition()) finish({ winner: null, reason: 'repetition' });
     else if (c.isDraw()) finish({ winner: null, reason: 'fifty' });
     return true;
-  }, [control, finish, setWarn]);
+  }, [control, finish, setWarn, t]);
 
   // Start the engine; stop it when the screen closes.
   useEffect(() => {
