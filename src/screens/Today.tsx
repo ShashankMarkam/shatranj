@@ -10,6 +10,7 @@ import { currentUnitId } from '../progress/unlocks';
 import { today as todayDate } from '../progress/clock';
 import { useProfile } from '../profile/profile';
 import { useStats } from '../progress/useStats';
+import { Sheru } from '../ui/Sheru';
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
@@ -36,11 +37,14 @@ export default function Today() {
   return (
     <section className="page today" aria-labelledby="screen-title">
       <div className="page-head">
-        <div>
+        <div className="head-row">
+          <Sheru pose="happy" size={64} />
+          <div>
           <p className="eyebrow">{(profile.name ? t('today.greeting', { name: profile.name }) : t('today.hello'))}</p>
           <h1 id="screen-title" className="display">{t('today.title')}</h1>
           <Scribble />
           <p className="muted">{t('today.minutes', { done: doneMin, total: totalMin })}</p>
+          </div>
         </div>
         <Link className="btn head-cta" to="/learn">{t('today.continue', { skill: t(`unit.${unitId}.title`) })}</Link>
       </div>

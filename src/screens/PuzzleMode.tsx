@@ -188,7 +188,7 @@ export default function PuzzleMode() {
         )}
       </div>
       <h1 className="prompt">{t(whiteToMove ? 'puzzle.whiteToMove' : 'puzzle.blackToMove')}</h1>
-      <Puzzle key={`${p.id}-${index}`} exercise={ex} status={status} shake={shake} onRight={onRight} onWrong={onWrong} onIllegal={() => undefined} />
+      <Puzzle key={`${p.id}-${index}`} look={false} exercise={ex} status={status} shake={shake} onRight={onRight} onWrong={onWrong} onIllegal={() => undefined} />
     </div>
   );
 }

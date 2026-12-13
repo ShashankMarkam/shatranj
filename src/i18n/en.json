@@ -4885,5 +4885,17 @@
   "update.0-10-0.title": "A better Sheru, and more guides",
   "update.0-10-0.1": "Sheru now always faces front: the side view is gone.",
   "update.0-10-0.2": "Look first opens by itself the first time a unit starts with a move, and Sheru tells you when you answered too fast.",
-  "update.0-10-0.3": "Three new guides under Learn: a concept index, a weekly study plan and the nine things to look at in any position."
+  "update.0-10-0.3": "Three new guides under Learn: a concept index, a weekly study plan and the nine things to look at in any position.",
+  "look.tip": "Ask the three questions about this position",
+  "topbar.brand": "Shatranj. Tap to go to Today.",
+  "topbar.streak.tip": "Day streak: how many days in a row you have practised.",
+  "topbar.xp.tip": "Experience points you have earned from lessons and puzzles.",
+  "topbar.goal.tip": "Today's goal: lessons done out of the lessons you set as your daily goal.",
+  "complete.sheru.perfect": "No mistakes. Well played!",
+  "complete.sheru.mistakes": "Good work. Mistakes are how we learn: the ones you missed come back for another try.",
+  "update.0-11-0.title": "A more consistent app",
+  "update.0-11-0.1": "Hover or long-press any icon, the logo, your streak, points and daily goal to see what it means.",
+  "update.0-11-0.2": "Sheru greets you on Today, cheers when you finish a lesson, and appears on every empty, sign-in and error page.",
+  "update.0-11-0.3": "Look first, Sheru's three questions, is now in puzzles, bot games and the analysis board, not only in lessons.",
+  "update.0-11-0.4": "Tab rows wrap instead of being cut off, and the logo takes you back to Today."
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Icon } from '../app/Icon';
+import { Empty } from '../ui/Empty';
 import { accountsEnabled, useAccount } from '../sync/account';
 import { GoogleButton } from './GoogleButton';
 
@@ -18,20 +18,18 @@ export function RequireAccount({ children }: { children: ReactNode }) {
   }, [signedIn]);
   if (!accountsEnabled || !signedIn) {
     return (
-      <div className="panel-card">
-        <Icon name="chai" size={44} />
+      <Empty>
         <p>{t('live.needAccount')}</p>
         {accountsEnabled && <GoogleButton />}
-      </div>
+      </Empty>
     );
   }
   if (hasName === false) {
     return (
-      <div className="panel-card">
-        <Icon name="kamal" size={44} />
+      <Empty pose="thoughtful">
         <p>{t('live.needUsername')}</p>
         <Link className="btn" to="/me/profile">{t('live.setUsername')}</Link>
-      </div>
+      </Empty>
     );
   }
   return hasName ? <>{children}</> : null;

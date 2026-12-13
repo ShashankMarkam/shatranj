@@ -751,3 +751,19 @@ textarea.input { resize: none; font: inherit; }
 .bubble { position: relative; flex: 1; min-width: 0; display: grid; gap: 4px; padding: var(--space) calc(var(--space) * 1.5); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
 .bubble p { margin: 0; }
 .intro-title { font-size: var(--step-1, 1.125rem); margin: 0; }
+
+/* Consistency pass: one empty-state look, one place for the puzzle helper, wrapping tab rows, a linked brand */
+.empty { display: grid; justify-items: center; gap: var(--space); text-align: center; padding: calc(var(--space) * 3) calc(var(--space) * 2); }
+.empty > * { margin: 0; }
+.empty .btn, .empty .google-btn { width: min(100%, 320px); }
+.head-row { display: flex; align-items: center; gap: calc(var(--space) * 1.5); }
+.head-row > svg { flex: none; }
+.puzzle-note-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space); min-height: 40px; }
+.puzzle-note-row .puzzle-note { margin: 0; flex: 1; min-width: 0; }
+.puzzle-note-row .btn { flex: none; width: auto; }
+.grid3.four { grid-template-columns: repeat(4, 1fr); }
+.grid3.four .btn { padding-inline: 4px; font-size: 13px; }
+.seg-scroll { overflow: visible; margin-inline: 0; padding-inline: 0; }
+.seg-scroll .segmented { display: flex; flex-wrap: wrap; }
+.seg-scroll .seg { flex: 1 1 auto; min-width: 0; padding-inline: 12px; }
+.topbar .brand { text-decoration: none; }

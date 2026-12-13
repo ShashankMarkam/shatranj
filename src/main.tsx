@@ -17,6 +17,7 @@ import { PrefsEffects } from './prefs/prefs';
 import { registerSW } from 'virtual:pwa-register';
 import './app/install';
 import { UpdateToast, watchForUpdates } from './app/update';
+import { Tooltips } from './ui/Tooltips';
 
 applyTheme();
 startAutoSync();
@@ -28,6 +29,7 @@ createRoot(document.getElementById('root')!).render(
     <SketchDefs />
     <RouterProvider router={router} />
     <PrefsEffects />
+    <Tooltips />
     <UpdateToast />
     <StampToast />
     <Splash />

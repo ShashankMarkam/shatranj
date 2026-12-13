@@ -33,10 +33,14 @@ export default function LessonComplete() {
           {result.levelBadge && <li>★ {t('screen.lessonComplete.levelBadge', { n: result.levelBadge })}</li>}
         </ul>
       )}
-      {result?.unitDone && i18n.exists(`recap.${result.unitDone}`) && (
+      {result && (
         <div className="intro-say">
-          <Sheru pose="cheer" size={64} />
-          <div className="bubble"><p>{t('recap.lead')}</p><p>{t(`recap.${result.unitDone}`)}</p></div>
+          <Sheru pose={result.perfect || result.unitDone ? 'cheer' : 'happy'} size={64} />
+          <div className="bubble">
+            {result.unitDone && i18n.exists(`recap.${result.unitDone}`)
+              ? <><p>{t('recap.lead')}</p><p>{t(`recap.${result.unitDone}`)}</p></>
+              : <p>{t(result.perfect ? 'complete.sheru.perfect' : 'complete.sheru.mistakes')}</p>}
+          </div>
         </div>
       )}
       {result?.newStamps && result.newStamps.length > 0 && (

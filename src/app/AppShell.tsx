@@ -55,18 +55,19 @@ function TopBar() {
   return (
     <header className="topbar">
       <div className="column">
-        <span className="brand">{t('app.name')}</span>
+        <Link className="brand" to="/" title={t('topbar.brand')}>{t('app.name')}</Link>
         <div className="stats">
           <span
             className={`stat streak${s.streak === 0 ? ' at-risk' : ''}`}
             aria-label={t('topbar.streak', { count: s.streak })}
+            title={t('topbar.streak.tip')}
           >
             <Icon name="diya" size={22} width={4} /> {s.streak}
           </span>
-          <span className="stat xp" aria-label={t('topbar.xp', { count: s.xp })}>
+          <span className="stat xp" aria-label={t('topbar.xp', { count: s.xp })} title={t('topbar.xp.tip')}>
             <Icon name="goti" size={20} width={4} /> {s.xp}
           </span>
-          <span className="stat goal" role="img" aria-label={t('topbar.goal', { done: s.done, goal: s.goal })}>
+          <span className="stat goal" role="img" aria-label={t('topbar.goal', { done: s.done, goal: s.goal })} title={t('topbar.goal.tip')}>
             <GoalRing done={s.done} goal={s.goal} /> {s.done}/{s.goal}
           </span>
           <Bell />

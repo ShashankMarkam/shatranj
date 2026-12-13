@@ -4,6 +4,7 @@ import { Avatar } from '../profile/profile';
 import { Segmented } from '../ui/Segmented';
 import { TopBack } from '../ui/TopBack';
 import { RequireAccount } from './RequireAccount';
+import { Empty } from '../ui/Empty';
 
 type Speed = 'bullet' | 'blitz' | 'rapid' | 'classical' | 'daily';
 type Scope = 'all' | 'friends' | 'week';
@@ -38,7 +39,7 @@ function Board() {
       {data && (
         <>
           {data.players.length === 0 ? (
-            <div className="card center"><p>{scope === 'week' ? t('lb.weekEmpty') : t('lb.empty', { count: data.minGames })}</p></div>
+            <Empty><p>{scope === 'week' ? t('lb.weekEmpty') : t('lb.empty', { count: data.minGames })}</p></Empty>
           ) : (
             <ol className="panel lb-list">
               {data.players.map((p, i) => (

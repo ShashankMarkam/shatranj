@@ -5,6 +5,7 @@ import { Icon } from '../app/Icon';
 import { Segmented } from '../ui/Segmented';
 import { TopBack } from '../ui/TopBack';
 import { RequireAccount } from './RequireAccount';
+import { Empty } from '../ui/Empty';
 
 interface Club { id: number; name: string; description: string; members: number; joined: boolean }
 const post = (body: unknown) => fetch('/api/clubs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -47,7 +48,7 @@ function ClubsBody() {
       <input className="input" type="search" value={q} maxLength={30} placeholder={t('club.search')} aria-label={t('club.search')} onChange={(e) => setQ(e.target.value)} />
       {clubs === undefined && <p className="muted center">{t('lb.loading')}</p>}
       {clubs === null && <p className="status bad" role="status">{t('friends.errGeneric')}</p>}
-      {clubs && clubs.length === 0 && <div className="card center"><p>{t(scope === 'mine' ? 'club.noneMine' : 'club.none')}</p></div>}
+      {clubs && clubs.length === 0 && <Empty><p>{t(scope === 'mine' ? 'club.noneMine' : 'club.none')}</p></Empty>}
       {clubs && clubs.length > 0 && (
         <div className="panel">
           {clubs.map((c) => (

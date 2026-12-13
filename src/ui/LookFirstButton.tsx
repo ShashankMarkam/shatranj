@@ -1,0 +1,15 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { LookFirst } from '../screens/LookFirst';
+
+/** The book's routine on demand: Sheru asks the three questions about the position on the board. */
+export function LookFirstButton({ fen, className = 'btn secondary compact', disabled }: { fen: string; className?: string; disabled?: boolean }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className={className} disabled={disabled} title={t('look.tip')} onClick={() => setOpen(true)}>{t('look.button')}</button>
+      {open && <LookFirst fen={fen} onClose={() => setOpen(false)} />}
+    </>
+  );
+}

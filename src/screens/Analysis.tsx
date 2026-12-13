@@ -11,6 +11,7 @@ import { ENGINE_NAME } from '../app/about';
 import { barShare, formatScore, toWhite, type Score } from '../engine/score';
 import { MoveList } from './gameParts';
 import { START, parseInput } from '../chess/parseInput';
+import { LookFirstButton } from '../ui/LookFirstButton';
 
 const FULL = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
 const MOVETIME = 700;
@@ -200,7 +201,8 @@ export default function Analysis() {
               <button type="button" className="btn secondary compact" aria-label={t('review.next')} disabled={shown === path.sans.length} onClick={() => setPly(shown + 1)}>›</button>
               <button type="button" className="btn secondary compact" aria-label={t('review.last')} disabled={shown === path.sans.length} onClick={() => setPly(path.sans.length)}>»</button>
             </div>
-            <div className="nav4 three">
+            <div className="nav4">
+              <LookFirstButton fen={fen} />
               <button type="button" className="btn secondary compact" onClick={() => setFlipped(!flipped)}>{t('analysis.flip')}</button>
               <button type="button" className="btn secondary compact" onClick={() => reset(START, [])}>{t('analysis.reset')}</button>
               <button type="button" className="btn secondary compact" disabled={!canSave} onClick={save}>{saved ? t('studies.saved') : t('studies.save')}</button>

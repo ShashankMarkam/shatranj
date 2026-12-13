@@ -5,6 +5,7 @@ import { Avatar } from '../profile/profile';
 import { Icon } from '../app/Icon';
 import { TopBack } from '../ui/TopBack';
 import { RequireAccount } from './RequireAccount';
+import { Empty } from '../ui/Empty';
 
 interface Race { id: number; opponent: string; mine: number | null; theirs: number | null; waiting: boolean; result: 'win' | 'loss' | 'draw' | null }
 interface Friend { username: string; displayName: string; avatar: string }
@@ -38,7 +39,7 @@ function Body() {
       {error && <p role="alert" className="error">{error}</p>}
       <h2 className="eyebrow">{t('race.new')}</h2>
       {friends.length === 0 ? (
-        <div className="card center"><p>{t('race.noFriends')}</p><Link className="btn" to="/play/friends">{t('race.findFriends')}</Link></div>
+        <Empty><p>{t('race.noFriends')}</p><Link className="btn" to="/play/friends">{t('race.findFriends')}</Link></Empty>
       ) : (
         <div className="panel">
           {friends.map((f) => (

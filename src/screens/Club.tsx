@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Avatar } from '../profile/profile';
 import { TopBack } from '../ui/TopBack';
 import { RequireAccount } from './RequireAccount';
+import { Empty } from '../ui/Empty';
 
 interface Detail { club: { id: number; name: string; description: string; owner: string }; mine: boolean; joined: boolean; members: { username: string; displayName: string; avatar: string; owner: boolean }[] }
 const post = (body: unknown) => fetch('/api/clubs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -34,7 +35,7 @@ function ClubBody({ id }: { id: number }) {
   }
 
   if (d === undefined) return <p className="muted center">{t('lb.loading')}</p>;
-  if (d === null) return <div className="card center"><p>{t('club.gone')}</p></div>;
+  if (d === null) return <Empty pose="worried"><p>{t('club.gone')}</p></Empty>;
   return (
     <>
       <div className="panel-card">

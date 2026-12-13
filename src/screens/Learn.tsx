@@ -13,6 +13,7 @@ import { canStartLesson } from '../progress/hearts';
 import type { Unit } from '../chess/exercise/types';
 import { LEVEL_ICON } from '../puzzles/themes';
 import { Sheru } from '../ui/Sheru';
+import { Empty } from '../ui/Empty';
 
 type NodeState = 'done' | 'current' | 'open' | 'locked';
 
@@ -102,12 +103,11 @@ export default function Learn() {
         </Link>
       )}
       {level.units.length === 0 ? (
-        <div className="card center stack">
-          <Icon name="kamal" size={48} />
+        <Empty>
           <p>{t('learn.soonLevel', { n: level.id })}</p>
           <Link className="btn" to={`/train/level/${level.id}`}>{t('learn.practiceLevel')}</Link>
           <button type="button" className="btn secondary" onClick={() => setLevelId(1)}>{t('learn.reviewLow')}</button>
-        </div>
+        </Empty>
       ) : (
         <div className="festive">
           <ol className="path" aria-label={t(level.nameKey)}>

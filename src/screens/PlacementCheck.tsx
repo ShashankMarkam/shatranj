@@ -155,6 +155,7 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
       <h1 className="prompt">{t(whiteToMove ? 'puzzle.whiteToMove' : 'puzzle.blackToMove')}</h1>
       <Puzzle
         key={p.id}
+        look={false}
         exercise={ex}
         status={status}
         shake={shake}

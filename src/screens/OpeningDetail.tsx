@@ -15,6 +15,7 @@ import { matchesQuery } from '../openings/filter';
 import { moveText, replay } from '../openings/replay';
 import { addLines, essentialLines, removeFamily, removeLine, setFamilySide } from '../openings/store';
 import { INTERVALS, type Card } from '../openings/srs';
+import { Empty } from '../ui/Empty';
 
 const NO_CARDS: Card[] = [];
 const PAGE = 30;
@@ -51,7 +52,7 @@ export default function OpeningDetail() {
     return (
       <div className="fit-screen">
         <TopBack to="/train/openings" title={t('train.openings')} />
-        <div className="card stack center"><p>{t('openings.notFound')}</p><Link className="btn" to="/train/openings">{t('openings.title')}</Link></div>
+        <Empty pose="worried"><p>{t('openings.notFound')}</p><Link className="btn" to="/train/openings">{t('openings.title')}</Link></Empty>
       </div>
     );
   }

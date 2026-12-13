@@ -16,6 +16,7 @@ import { useFitBoard } from '../ui/useFitBoard';
 import { setLastGame } from '../engine/lastGame';
 import { saveGame } from '../games/store';
 import { MoveList, PlayerBar, fmtClock } from './gameParts';
+import { LookFirstButton } from '../ui/LookFirstButton';
 
 type Colour = 'w' | 'b';
 type Reason = 'checkmate' | 'resign' | 'time' | 'stalemate' | 'repetition' | 'fifty' | 'material' | 'agreement';
@@ -372,7 +373,8 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
                 </div>
               </>
             ) : (
-              <div className="grid3">
+              <div className="grid3 four">
+                <LookFirstButton fen={fen} disabled={!myTurn} />
                 <button type="button" className="btn secondary compact" disabled={!myTurn} onClick={askHint}>{t('game.hint')}</button>
                 <button type="button" className="btn secondary compact" disabled={!myTurn || sans.length < 2} onClick={offerDraw}>{t('game.draw')}</button>
                 <button type="button" className={`btn secondary compact danger`} disabled={engineState === 'failed'} onClick={resign}>

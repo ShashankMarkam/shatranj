@@ -4,6 +4,7 @@ import { orientationFor } from '../moves';
 import { Board, type HighlightKind } from '../Board';
 import { fenAfter, parseUci, sanOf } from '../moves';
 import { whyWrong } from '../why';
+import { LookFirstButton } from '../../ui/LookFirstButton';
 import { checkPuzzleMove, puzzleDone } from './checkAnswer';
 import type { ExerciseProps } from './shared';
 import type { PuzzleExercise, Square, Uci } from './types';
@@ -18,7 +19,7 @@ interface PuzzleState {
   reply: string | null; // SAN of the site's last reply
 }
 
-export function Puzzle({ exercise: ex, status, shake, onRight, onWrong, onIllegal }: ExerciseProps<PuzzleExercise>) {
+export function Puzzle({ exercise: ex, status, shake, onRight, onWrong, onIllegal, look = true }: ExerciseProps<PuzzleExercise> & { look?: boolean }) {
   const orientation = orientationFor(ex.fen);
   const { t } = useTranslation();
   const [s, setS] = useState<PuzzleState>({ ply: 0, fen: ex.fen, last: null, reply: null });
@@ -104,9 +105,12 @@ export function Puzzle({ exercise: ex, status, shake, onRight, onWrong, onIllega
         shake={shake}
       />
       {/* always take the line's room, so the board never moves when the opponent's reply or the solution appears */}
-      <p className="muted small puzzle-note" aria-live="polite">
-        {status === 'revealed' && solution ? t('puzzle.solutionLine', { moves: solution }) : s.reply && status === 'active' ? t('screen.lesson.opponentMoved', { move: s.reply }) : ''}
-      </p>
+      <div className="puzzle-note-row">
+        <p className="muted small puzzle-note" aria-live="polite">
+          {status === 'revealed' && solution ? t('puzzle.solutionLine', { moves: solution }) : s.reply && status === 'active' ? t('screen.lesson.opponentMoved', { move: s.reply }) : ''}
+        </p>
+        {look && status === 'active' && <LookFirstButton fen={s.fen} disabled={busy} />}
+      </div>
     </div>
   );
 }
