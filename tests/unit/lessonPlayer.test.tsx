@@ -14,6 +14,7 @@ function renderLesson(id: string) {
     { initialEntries: [`/lesson/${id}`] },
   );
   render(<RouterProvider router={router} />);
+  if (/-01$/.test(id)) fireEvent.click(screen.getByRole('button', { name: "Let's go" }));
   return router;
 }
 
