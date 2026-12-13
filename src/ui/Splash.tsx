@@ -2,13 +2,15 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { buildTiles } from './splashTiles';
 
+import { saverOn } from '../prefs/device';
+
 const KEY = 'shala-splash-seen';
 const REPLAY_EVENT = 'shala-replay-intro';
 const SHOW_MS = 1150;
 const FADE_MS = 500;
 
 function seen(): boolean {
-  try { return localStorage.getItem(KEY) === '1'; } catch { return false; }
+  try { return localStorage.getItem(KEY) === '1' || saverOn(); } catch { return false; }
 }
 function markSeen() {
   try { localStorage.setItem(KEY, '1'); } catch { /* private mode */ }

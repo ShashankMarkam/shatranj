@@ -1,4 +1,5 @@
 import { parseInfo, toWhite, type Score } from './score';
+import { saverOn } from '../prefs/device';
 
 export interface SearchLine {
   uci: string;
@@ -76,7 +77,8 @@ export class Engine {
     return this.queue(async () => {
       await this.ready;
       const multiPv = opts.multiPv ?? 1;
-      const options = { MultiPV: multiPv, ...opts.options };
+      // Data saver and 2 GB phones: one thread and a small hash table keep the engine light.
+      const options = { MultiPV: multiPv, ...(saverOn() ? { Threads: 1, Hash: 16 } : {}), ...opts.options };
       for (const [k, v] of Object.entries(options)) this.send(`setoption name ${k} value ${v}`);
       await this.sync();
       const byPv = new Map<number, SearchLine>();

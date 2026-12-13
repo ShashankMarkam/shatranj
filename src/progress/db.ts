@@ -18,6 +18,13 @@ export interface SettingsRow {
   coords?: boolean;
   lastMove?: boolean;
   autoQueen?: boolean;
+  /** Access and data choices (device only). */
+  textSize?: 'normal' | 'large' | 'xlarge';
+  calm?: boolean;
+  contrast?: boolean;
+  dataSaver?: boolean;
+  showEval?: boolean;
+  typeMoves?: boolean;
   /** Profile the player edits; `avatar` is an icon name or a small data: image. */
   displayName?: string;
   username?: string;

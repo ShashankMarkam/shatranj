@@ -158,6 +158,14 @@ export default function Me() {
               </span>
               <span className="go" aria-hidden="true">›</span>
             </Link>
+            <Link className="panel-row" to="/me/access">
+              <Icon name="eye" size={36} />
+              <span className="grow">
+                <strong>{t('acc.title')}</strong>
+                <span className="muted small block">{t('acc.sub')}</span>
+              </span>
+              <span className="go" aria-hidden="true">›</span>
+            </Link>
           </div>
         </div>
 

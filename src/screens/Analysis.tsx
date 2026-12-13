@@ -12,6 +12,8 @@ import { barShare, formatScore, toWhite, type Score } from '../engine/score';
 import { MoveList } from './gameParts';
 import { START, parseInput } from '../chess/parseInput';
 import { LookFirstButton } from '../ui/LookFirstButton';
+import { usePrefs } from '../prefs/prefs';
+import { updateSettings } from '../progress/settings';
 
 const FULL = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
 const MOVETIME = 700;
@@ -20,6 +22,7 @@ const LINES = 3;
 /** Free analysis board: play both sides, load a PGN or FEN, and watch Stockfish's top lines and eval bar. */
 export default function Analysis() {
   const { t } = useTranslation();
+  const prefs = usePrefs();
   // /train/analysis?fen=... opens a position (from the board editor); anything unreadable falls back to the start
   const [params] = useSearchParams();
   const fromUrl = parseInput(params.get('fen') ?? '');
@@ -167,14 +170,17 @@ export default function Analysis() {
       <div className="game-grid">
         <div className="game-board">
           <div className="board-eval">
-            <div className="evalbar" role="img" aria-label={`${t('review.engine', { engine: ENGINE_NAME })} ${evalLabel}`}>
+            {prefs.showEval && (
+              <div className="evalbar" role="img" aria-label={`${t('review.engine', { engine: ENGINE_NAME })} ${evalLabel}`}>
               <div className="evalbar-white" style={{ height: `${share}%` }} />
               <span className={share >= 50 ? 'ev-low' : 'ev-high'}>{evalLabel}</span>
             </div>
+            )}
             <Board fen={fen} orientation={flipped ? 'black' : 'white'} onMove={play} highlights={highlights} arrows={arrows} />
           </div>
         </div>
         <aside className="game-side">
+          <button type="button" className="btn secondary compact eval-toggle" onClick={() => void updateSettings({ showEval: !prefs.showEval })}>{t(prefs.showEval ? 'eval.hide' : 'eval.show')}</button>
           <div className="panel-card" role="status">
             {failed ? (
               <p className="status bad">{t('analysis.fail')}</p>
@@ -184,7 +190,7 @@ export default function Analysis() {
               <ol className="enginelines" aria-label={t('analysis.lines')}>
                 {rows.map((r, i) => (
                   <li key={i}>
-                    <b>{r.score}</b> <span>{r.san}</span>
+                    {prefs.showEval && <><b>{r.score}</b>{' '}</>}<span>{r.san}</span>
                   </li>
                 ))}
               </ol>

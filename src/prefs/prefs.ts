@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { setSoundPrefs, type SoundTheme } from '../sound/sound';
+import { SAVER_KEY, isLowEnd } from './device';
 
 export interface Prefs {
   boardTheme: string;
@@ -12,11 +13,19 @@ export interface Prefs {
   coords: boolean;
   lastMove: boolean;
   autoQueen: boolean;
+  textSize: 'normal' | 'large' | 'xlarge';
+  calm: boolean;
+  contrast: boolean;
+  dataSaver: boolean;
+  /** The evaluation bar and engine scores. Off by default: a number early teaches people to follow it, not think. */
+  showEval: boolean;
+  typeMoves: boolean;
 }
 
 export const DEFAULT_PREFS: Prefs = {
   boardTheme: 'hawa', soundOn: true, soundTheme: 'soft', moveMethod: 'both',
   showLegal: true, coords: true, lastMove: true, autoQueen: false,
+  textSize: 'normal', calm: false, contrast: false, dataSaver: false, showEval: false, typeMoves: false,
 };
 
 /** Board colour themes. 'hawa' follows the app theme; the rest set their own squares (see board.css). */
@@ -28,6 +37,7 @@ export const BOARD_THEMES = [
   { id: 'rose', light: '#F6E3E8', dark: '#C58A9A' },
   { id: 'dusk', light: '#D8D2EE', dark: '#7466AE' },
   { id: 'marigold', light: '#F8E8C2', dark: '#D9A441' },
+  { id: 'contrast', light: '#FFFFFF', dark: '#8A9BB5' },
 ] as const;
 
 export const BOARD_KEY = 'shala-board';
@@ -43,6 +53,13 @@ export function usePrefs(): Prefs {
     coords: row?.coords ?? DEFAULT_PREFS.coords,
     lastMove: row?.lastMove ?? DEFAULT_PREFS.lastMove,
     autoQueen: row?.autoQueen ?? DEFAULT_PREFS.autoQueen,
+    textSize: row?.textSize ?? DEFAULT_PREFS.textSize,
+    calm: row?.calm ?? DEFAULT_PREFS.calm,
+    contrast: row?.contrast ?? DEFAULT_PREFS.contrast,
+    // A phone with 2 GB or less starts with the data saver on; the player can switch it off.
+    dataSaver: row?.dataSaver ?? isLowEnd(),
+    showEval: row?.showEval ?? DEFAULT_PREFS.showEval,
+    typeMoves: row?.typeMoves ?? DEFAULT_PREFS.typeMoves,
   };
 }
 
@@ -54,5 +71,14 @@ export function PrefsEffects() {
     try { localStorage.setItem(BOARD_KEY, p.boardTheme); } catch { /* storage blocked */ }
   }, [p.boardTheme]);
   useEffect(() => { setSoundPrefs({ on: p.soundOn, theme: p.soundTheme }); }, [p.soundOn, p.soundTheme]);
+  useEffect(() => {
+    const el = document.documentElement;
+    el.setAttribute('data-text', p.textSize);
+    for (const [attr, on] of [['data-calm', p.calm], ['data-contrast', p.contrast], ['data-saver', p.dataSaver]] as const) {
+      if (on) el.setAttribute(attr, '1');
+      else el.removeAttribute(attr);
+    }
+    try { localStorage.setItem(SAVER_KEY, p.dataSaver ? '1' : '0'); } catch { /* storage blocked */ }
+  }, [p.textSize, p.calm, p.contrast, p.dataSaver]);
   return null;
 }

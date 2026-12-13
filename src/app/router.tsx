@@ -4,6 +4,7 @@ import { AppShell, FullScreen, FullScreenWide } from './AppShell';
 import Welcome from '../screens/Welcome';
 import EditProfile from '../screens/EditProfile';
 import BoardSettings from '../screens/BoardSettings';
+import AccessSettings from '../screens/AccessSettings';
 import GameHistory from '../screens/GameHistory';
 import YourLevel from '../screens/YourLevel';
 import RatingImport from '../screens/RatingImport';
@@ -68,6 +69,7 @@ export const router = createBrowserRouter([
       { path: 'welcome', Component: Welcome },
       { path: 'me/profile', Component: EditProfile },
       { path: 'me/board', Component: BoardSettings },
+      { path: 'me/access', Component: AccessSettings },
       { path: 'me/ratings', Component: Ratings },
       { path: 'me/insights', Component: Insights },
       { path: 'play/history', Component: GameHistory },

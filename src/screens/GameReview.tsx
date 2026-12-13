@@ -12,6 +12,8 @@ import { barShare, formatScore, scoreToCp, toWhite, winPercent, type Score } fro
 import { CLASS_SYMBOL, averageAccuracy, classify, winLoss, type MoveClass } from '../engine/review';
 import { SAMPLE_GAME, getLastGame, type FinishedGame } from '../engine/lastGame';
 import { MoveList, type MoveItem } from './gameParts';
+import { usePrefs } from '../prefs/prefs';
+import { updateSettings } from '../progress/settings';
 
 const FULL = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
 const MOVETIME = 180;
@@ -63,6 +65,7 @@ export default function GameReview() {
 
 function Review({ game }: { game: FinishedGame }) {
   const { t } = useTranslation();
+  const prefs = usePrefs();
   const parsed = useMemo(() => parseGame(game.moves), [game]);
   const n = parsed.ucis.length;
   const [evals, setEvals] = useState<Score[]>([]);
@@ -180,15 +183,18 @@ function Review({ game }: { game: FinishedGame }) {
       <div className="game-grid">
         <div className="game-board">
           <div className="board-eval">
-            <div className="evalbar" role="img" aria-label={`${t('review.engine', { engine: ENGINE_NAME })} ${evalLabel}`}>
+            {prefs.showEval && (
+              <div className="evalbar" role="img" aria-label={`${t('review.engine', { engine: ENGINE_NAME })} ${evalLabel}`}>
               <div className="evalbar-white" style={{ height: `${share}%` }} />
               <span className={share >= 50 ? 'ev-low' : 'ev-high'}>{evalLabel}</span>
             </div>
+            )}
             <Board fen={fen} interactive={false} orientation={game.you === 'w' ? 'white' : 'black'} highlights={highlights} />
           </div>
-          <Graph evals={evals} total={n + 1} current={shown} onPick={setPly} label={t('review.graph')} />
+          {prefs.showEval && <Graph evals={evals} total={n + 1} current={shown} onPick={setPly} label={t('review.graph')} />}
         </div>
         <aside className="game-side">
+          <button type="button" className="btn secondary compact eval-toggle" onClick={() => void updateSettings({ showEval: !prefs.showEval })}>{t(prefs.showEval ? 'eval.hide' : 'eval.show')}</button>
           {state === 'running' && (
             <div className="panel-card" role="status">
               <p>{t('review.analysing', { n: Math.min(evals.length + 1, n + 1), total: n + 1 })}</p>

@@ -5,6 +5,7 @@ import { Chessboard, defaultArrowOptions, defaultPieces, type ChessboardOptions 
 import type { Square, Uci } from './exercise/types';
 import { legalTargets, moveKind, needsPromotion, sideToMove } from './moves';
 import { usePrefs } from '../prefs/prefs';
+import { parseTyped, piecesBySide } from './typed';
 import { playSound } from '../sound/sound';
 
 export type HighlightKind = 'selected' | 'target' | 'right' | 'wrong' | 'missing' | 'last' | 'pick';
@@ -82,6 +83,11 @@ export function Board({
   const pendingPromo = promo && promo.fen === fen ? promo : null;
   const targets = useMemo(() => (selected ? legalTargets(fen, selected) : []), [fen, selected]);
   const turn = sideToMove(fen);
+  // Typed moves and "read the board" (for screen readers and low vision), switched on in Access and data.
+  const showTyped = prefs.typeMoves && !!onMove && interactive && !onTapSquare && !free;
+  const [typed, setTyped] = useState('');
+  const [say, setSay] = useState<{ fen: string; text: string } | null>(null);
+  const sayText = say && say.fen === fen ? say.text : '';
 
   // A sound for every single legal move that changes the board (yours, the bot's, a puzzle reply).
   const shown = useRef(fen);
@@ -105,6 +111,24 @@ export function Board({
       else setPromo({ fen, from, to });
     } else onMove?.(from + to);
     return true;
+  }
+
+  function submitTyped() {
+    const u = parseTyped(fen, typed);
+    if (!u) {
+      setSay({ fen, text: t('board.typedBad') });
+      onIllegal?.();
+      return;
+    }
+    setTyped('');
+    if (u.length === 5) onMove?.(u);
+    else attempt(u.slice(0, 2), u.slice(2, 4));
+  }
+
+  function readAloud() {
+    const by = piecesBySide(fen);
+    const side = (c: 'w' | 'b') => t('board.readSide', { side: t(c === 'w' ? 'board.sideW' : 'board.sideB'), list: by[c].map((p) => `${t(`piece.${p.type}`)} ${p.square}`).join(', ') });
+    setSay({ fen, text: `${side('w')} ${side('b')}` });
   }
 
   function handleTap(sq: Square) {
@@ -146,7 +170,7 @@ export function Board({
     boardOrientation: orientation,
     allowDragging: interactive && !onTapSquare && !!onMove && !pendingPromo && prefs.moveMethod !== 'click',
     allowDrawingArrows: false,
-    animationDurationInMs: 220,
+    animationDurationInMs: prefs.calm || prefs.dataSaver ? 0 : 220,
     showNotation: prefs.coords,
     lightSquareStyle: { backgroundColor: 'var(--sq-light)' },
     darkSquareStyle: { backgroundColor: 'var(--sq-dark)' },
@@ -205,6 +229,15 @@ export function Board({
       <div className="board" role="grid" aria-label={t('board.label')}>
         <Chessboard options={options} />
       </div>
+
+      {showTyped && (
+        <form className="typed" onSubmit={(e) => { e.preventDefault(); submitTyped(); }}>
+          <input className="input" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t('board.typedHint')} aria-label={t('board.typedHint')} autoCapitalize="off" autoComplete="off" spellCheck={false} />
+          <button type="submit" className="btn compact" disabled={!typed.trim()}>{t('board.typedGo')}</button>
+          <button type="button" className="btn secondary compact" onClick={readAloud}>{t('board.readBoard')}</button>
+        </form>
+      )}
+      {prefs.typeMoves && <p className={sayText ? 'typed-say' : 'sr-only'} role="status" aria-live="polite">{sayText || t('board.turnIs', { side: t(turn === 'w' ? 'board.sideW' : 'board.sideB') })}</p>}
 
       {pendingPromo && (
         <div className="promo" role="dialog" aria-label={t('board.promote')}>
