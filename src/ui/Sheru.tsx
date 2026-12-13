@@ -2,14 +2,20 @@
  * Sheru, the white tiger who guides every lesson. Five poses redrawn as vector shapes from
  * Shashank's canvas character sheet (white_tiger_character_sheet_html5_canvas.html), same
  * coordinates and colours: happy, thoughtful with glasses, serene side view, playful wink and
- * confident side smirk. The outfit colours and a hat can be swapped; the shapes stay the same.
+ * confident side smirk, plus four more faces in the same style (surprised, worried, cheering, oops).
+ * Outfit colours, a hat, glasses, a scarf, a prop in the right paw and a gesture with the left can be
+ * mixed freely. Props and gestures use a torso and arms drawn in the older coordinates, scaled to fit.
  */
-export const POSES = ['happy', 'thoughtful', 'serene', 'playful', 'confident'] as const;
+export const POSES = ['happy', 'thoughtful', 'serene', 'playful', 'confident', 'surprised', 'worried', 'cheer', 'oops'] as const;
+export const PROPS = ['none', 'stick', 'pointer', 'scroll', 'wheel', 'bowl', 'magnifier', 'knight', 'book', 'lantern'] as const;
+export const HANDS = ['none', 'wave', 'thumbs', 'point'] as const;
 export const OUTFITS = ['chuba', 'scholar', 'saffron', 'winter', 'festival'] as const;
 export const HATS = ['none', 'cap', 'crown'] as const;
 export type Pose = (typeof POSES)[number];
 export type Outfit = (typeof OUTFITS)[number];
 export type Hat = (typeof HATS)[number];
+export type Prop = (typeof PROPS)[number];
+export type Hand = (typeof HANDS)[number];
 
 const INK = '#1E1E24';
 const FUR = '#FFFFFF';
@@ -198,7 +204,68 @@ function Confident({ p }: { p: Palette }) {
   );
 }
 
-const POSE_VIEW = { happy: Happy, thoughtful: Thoughtful, serene: Serene, playful: Playful, confident: Confident } as const;
+function Surprised({ p }: { p: Palette }) {
+  return (
+    <g>
+      <Collar p={p} />
+      <FrontHead />
+      <path d="M-34 -30 Q-22 -38 -10 -30 M34 -30 Q22 -38 10 -30" {...line(3.5)} />
+      <Eye cx={-22} cy={-6} rx={11} ry={13} />
+      <Eye cx={22} cy={-6} rx={11} ry={13} />
+      <ellipse cx={0} cy={36} rx={8} ry={11} fill={MOUTH} {...stroke(2.5)} />
+      <path d="M0 19 L0 25" {...line(3)} />
+      <Nose />
+    </g>
+  );
+}
+
+function Worried({ p }: { p: Palette }) {
+  return (
+    <g>
+      <Collar p={p} />
+      <FrontHead />
+      <path d="M-36 -16 Q-24 -22 -10 -30 M36 -16 Q24 -22 10 -30" {...line(3.5)} />
+      <Eye cx={-22} cy={-4} rx={10} ry={12} />
+      <Eye cx={22} cy={-4} rx={10} ry={12} />
+      <path d="M-14 36 Q0 26 14 36 M0 19 L0 27" {...line(3)} />
+      <Nose />
+    </g>
+  );
+}
+
+function Cheer({ p }: { p: Palette }) {
+  return (
+    <g>
+      <Collar p={p} />
+      <FrontHead />
+      <path d="M-32 -22 Q-22 -28 -12 -22 M32 -22 Q22 -28 12 -22" {...line(3.5)} />
+      <path d="M-33 -3 Q-22 -17 -11 -3 M11 -3 Q22 -17 33 -3" {...line(4)} />
+      <path d="M-20 22 Q0 26 20 22 Q18 48 0 48 Q-18 48 -20 22 Z" fill={MOUTH} {...stroke(2.5)} />
+      <path d="M-11 41 Q0 33 11 41 Q6 48 0 48 Q-6 48 -11 41 Z" fill={TONGUE} />
+      <path d="M-14 23 L-10 23 L-12 30 Z M14 23 L10 23 L12 30 Z" fill="#fff" />
+      <path d="M0 19 L0 24" {...line(3)} />
+      <Nose />
+    </g>
+  );
+}
+
+function Oops({ p }: { p: Palette }) {
+  return (
+    <g>
+      <Collar p={p} />
+      <FrontHead />
+      <path d="M-34 -22 Q-22 -16 -10 -22 M34 -22 Q22 -16 10 -22" {...line(3.5)} />
+      <path d="M-33 -8 Q-22 4 -11 -8 M11 -8 Q22 4 33 -8" {...line(4)} />
+      <path d="M-16 30 Q0 24 16 30 Q8 42 0 42 Q-8 42 -16 30 Z" fill={MOUTH} {...stroke(2.5)} />
+      <path d="M-9 31 L-6 31 L-7.5 36 Z M9 31 L6 31 L7.5 36 Z" fill="#fff" />
+      <path d="M0 19 L0 25" {...line(3)} />
+      <Nose />
+      <path d="M-62 -26 q6 10 0 16 q-6 -6 0 -16 Z" fill="#7CC4F0" {...stroke(2)} />
+    </g>
+  );
+}
+
+const POSE_VIEW = { happy: Happy, thoughtful: Thoughtful, serene: Serene, playful: Playful, confident: Confident, surprised: Surprised, worried: Worried, cheer: Cheer, oops: Oops } as const;
 
 /** A woolly cap or a crown, set on top of the head. */
 function HatArt({ hat, p }: { hat: Hat; p: Palette }) {
@@ -221,22 +288,189 @@ function HatArt({ hat, p }: { hat: Hat; p: Palette }) {
   return null;
 }
 
+/** Glasses for the front faces. */
+function Glasses() {
+  const lens = { fill: 'rgba(210, 240, 255, 0.25)', stroke: FRAME, strokeWidth: 3.5 } as const;
+  return (
+    <g>
+      <circle cx={-22} cy={-6} r={16} {...lens} />
+      <circle cx={22} cy={-6} r={16} {...lens} />
+      <path d="M-6 -7 Q0 -11 6 -7 M-38 -8 L-54 -14 M38 -8 L54 -14" fill="none" stroke={FRAME} strokeWidth={3.5} strokeLinecap="round" />
+    </g>
+  );
+}
+
+/* Torso, arms, paws, props and scarf. They were drawn on a 300 x 330 sheet with the head at (150, 130),
+   so they sit in a group that scales and moves that sheet onto the head's own coordinates. */
+const K = 0.72;
+const o = (w: number) => stroke(w / K);
+
+function Old({ children }: { children: React.ReactNode }) {
+  return <g transform={`scale(${K}) translate(-150 -130)`}>{children}</g>;
+}
+
+function Torso({ p }: { p: Palette }) {
+  return (
+    <Old>
+      <path d="M34 330 C34 258 90 226 150 216 C210 226 266 258 266 330 Z" fill={p.robe} {...o(3.6)} />
+      <path d="M40 296 L260 296 L262 316 L38 316 Z" fill={p.trim} {...o(3)} />
+    </Old>
+  );
+}
+
+function Scarf() {
+  return (
+    <Old>
+      <path d="M104 214 C126 232 174 232 196 214 L204 238 C176 252 124 252 96 238 Z" fill="#fff" {...o(3)} />
+      <path d="M160 242 L172 292 L148 288 Z" fill="#fff" {...o(3)} />
+      <path d="M104 214 C126 232 174 232 196 214" fill="none" stroke="#E3A83B" strokeWidth={3 / K} />
+    </Old>
+  );
+}
+
+const fur = { fill: FUR, ...o(3) } as const;
+
+/** A closed paw: four knuckle bumps, finger creases and a thumb. `up` raises the thumb or the index finger. */
+function Fist({ up }: { up?: 'thumb' | 'index' }) {
+  return (
+    <g>
+      {up === 'index' && <ellipse cx={-6} cy={-24} rx={6.5} ry={16} {...fur} />}
+      {[-12, -4, 4, 12].map((x, i) => (up === 'index' && i === 1 ? null : <circle key={x} cx={x} cy={-11} r={6.5} {...fur} />))}
+      <ellipse cx={0} cy={2} rx={20} ry={17} {...fur} />
+      {up === 'thumb' && <ellipse cx={-10} cy={-18} rx={7} ry={15} transform="rotate(-8 -10 -18)" {...fur} />}
+      <path d="M-8 -10 L-8 -2 M0 -12 L0 -2 M8 -10 L8 -2" stroke={INK} strokeWidth={1.8 / K} strokeLinecap="round" fill="none" />
+      {up !== 'thumb' && <ellipse cx={-14} cy={5} rx={6} ry={9} transform="rotate(20 -14 5)" {...fur} />}
+    </g>
+  );
+}
+
+/** An open paw for waving: four fingers fanned out, a thumb and pink pads. */
+function Palm() {
+  return (
+    <g>
+      {[-26, -9, 9, 26].map((deg) => <ellipse key={deg} cx={0} cy={-20} rx={6.5} ry={14} transform={`rotate(${deg} 0 2)`} {...fur} />)}
+      <ellipse cx={-17} cy={-2} rx={6.5} ry={12} transform="rotate(-52 -17 -2)" {...fur} />
+      <ellipse cx={0} cy={2} rx={21} ry={19} {...fur} />
+      <ellipse cx={0} cy={6} rx={9} ry={7} fill={NOSE} />
+      {[-13, -5, 5, 13].map((x, i) => <circle key={x} cx={x * 1.1} cy={-7 - (i === 1 || i === 2 ? 5 : 0)} r={3.6} fill={NOSE} />)}
+    </g>
+  );
+}
+
+/** A sleeve that widens towards the wrist, with a fold line and a cuff. The paw is drawn over its end. */
+function Arm({ from, to, p }: { from: [number, number]; to: [number, number]; p: Palette }) {
+  const [x1, y1] = from;
+  const [x2, y2] = to;
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+  const nx = -(y2 - y1) / len;
+  const ny = (x2 - x1) / len;
+  const at = (t: number, half: number): string => `${(x1 + (x2 - x1) * t + nx * half).toFixed(1)} ${(y1 + (y2 - y1) * t + ny * half).toFixed(1)}`;
+  return (
+    <g strokeLinejoin="round" strokeLinecap="round">
+      <path d={`M${at(0, 19)} L${at(1, 25)} L${at(1, -25)} L${at(0, -19)} Z`} fill={p.robe} {...o(3.2)} />
+      <path d={`M${at(0.1, -10)} L${at(0.6, -14)}`} stroke="#000" strokeOpacity={0.25} strokeWidth={4} fill="none" />
+      <path d={`M${at(0.74, 24)} L${at(1, 25)} L${at(1, -25)} L${at(0.74, -24)} Z`} fill={p.trim} {...o(2.8)} />
+    </g>
+  );
+}
+
+const HOLD: Record<Prop, [number, number]> = { none: [236, 292], stick: [242, 284], pointer: [240, 274], scroll: [238, 278], wheel: [238, 284], bowl: [236, 272], magnifier: [240, 282], knight: [238, 280], book: [236, 280], lantern: [238, 280] };
+
+/** The left arm, raised in a gesture. */
+function GestureArm({ hand, p }: { hand: Hand; p: Palette }) {
+  if (hand === 'none') return null;
+  return (
+    <Old>
+      <Arm from={[82, 262]} to={[54, 214]} p={p} />
+      <g transform="translate(50 192) rotate(-12) scale(1.25)">{hand === 'wave' ? <Palm /> : <Fist up={hand === 'thumbs' ? 'thumb' : 'index'} />}</g>
+    </Old>
+  );
+}
+
+/** The right arm: hangs at the side, or reaches out to the prop. Its paw is drawn after the prop so it grips it. */
+function HoldArm({ prop, p, mirror }: { prop: Prop; p: Palette; mirror?: boolean }) {
+  const [x, y] = HOLD[prop];
+  return (
+    <Old>
+      <g transform={mirror ? 'translate(300 0) scale(-1 1)' : undefined}><Arm from={[218, 258]} to={[x - 2, y - 8]} p={p} /></g>
+    </Old>
+  );
+}
+
+function HoldPaw({ prop }: { prop: Prop }) {
+  const [x, y] = HOLD[prop];
+  return (
+    <Old>
+      <g transform={`translate(${x} ${y + 6})`}>{prop === 'none' ? <ellipse cx={0} cy={0} rx={19} ry={17} {...fur} /> : <Fist />}</g>
+    </Old>
+  );
+}
+
+const wood = '#8A5A33';
+function PropArt({ prop }: { prop: Prop }) {
+  const st = o(3.2);
+  switch (prop) {
+    case 'stick':
+      return (<g transform="translate(236 248)"><path d="M-2 -150 C-10 -130 4 -110 -4 -90 C-12 -70 4 -50 -2 -20 L0 70 L10 70 L10 -20 C16 -50 2 -70 10 -90 C16 -110 4 -130 8 -150 Z" fill={wood} {...st} /><circle cx={4} cy={-150} r={8} fill={wood} {...st} /><path d="M2 -120 L8 -118 M0 -60 L8 -58" stroke="#5E3B1F" strokeWidth={2} /></g>);
+    case 'pointer':
+      return (<g transform="translate(236 244) rotate(32)"><rect x={-4} y={-120} width={8} height={130} rx={4} fill={wood} {...st} /><circle cx={0} cy={-122} r={6} fill="#D9467A" {...st} /></g>);
+    case 'scroll':
+      return (<g transform="translate(232 246) rotate(-12)"><rect x={-40} y={-24} width={80} height={48} rx={6} fill="#F4E2B6" {...st} /><ellipse cx={-40} cy={0} rx={8} ry={24} fill="#E2C98F" {...st} /><ellipse cx={40} cy={0} rx={8} ry={24} fill="#E2C98F" {...st} /><path d="M-24 -8 L20 -8 M-24 2 L26 2 M-24 12 L8 12" stroke="#8A6A2F" strokeWidth={3} strokeLinecap="round" /><path d="M-4 -24 L-4 24" stroke="#C8453B" strokeWidth={5} /></g>);
+    case 'wheel':
+      return (<g transform="translate(234 236)"><path d="M0 -4 L0 56" stroke={wood} strokeWidth={9} strokeLinecap="round" /><g transform="translate(0 -34)"><rect x={-18} y={-22} width={36} height={44} rx={8} fill="#E5B13A" {...st} /><path d="M-18 -8 L18 -8 M-18 6 L18 6" stroke={INK} strokeWidth={2.5} /><path d="M-12 -22 L0 -34 L12 -22 Z" fill="#E5B13A" {...st} /><circle cx={0} cy={0} r={5} fill="#C8453B" stroke={INK} strokeWidth={2} /></g><path d="M20 -34 Q36 -26 30 -10" fill="none" stroke={INK} strokeWidth={2.5} /><circle cx={32} cy={-8} r={5} fill="#C8453B" {...st} /></g>);
+    case 'bowl':
+      return (<g transform="translate(232 258)"><path d="M-34 -10 L34 -10 C32 24 12 34 0 34 C-12 34 -32 24 -34 -10 Z" fill="#9B6A3F" {...st} /><ellipse cx={0} cy={-10} rx={34} ry={8} fill="#C9A06A" {...st} /><ellipse cx={0} cy={-10} rx={24} ry={5} fill="#7A4A25" stroke="none" /></g>);
+    case 'magnifier':
+      return (<g transform="translate(234 244) rotate(24)"><path d="M0 6 L0 70" stroke={wood} strokeWidth={9} strokeLinecap="round" /><circle cx={0} cy={-26} r={30} fill="rgba(190,225,245,0.45)" stroke="#8A6A2F" strokeWidth={6} /><path d="M-16 -34 Q-10 -46 4 -46" fill="none" stroke="#fff" strokeWidth={4} strokeLinecap="round" /></g>);
+    case 'knight':
+      return (<g transform="translate(236 240)"><path d="M-22 40 L22 40 L20 28 L-20 28 Z" fill="#2B2D3A" {...st} /><path d="M-18 28 C-22 6 -14 -22 4 -34 L8 -46 L14 -34 C26 -26 24 -4 20 28 Z" fill="#2B2D3A" {...st} /><circle cx={6} cy={-24} r={3} fill="#fff" /><path d="M-12 -4 C-2 -6 4 -2 6 6" stroke="#fff" strokeWidth={2.5} fill="none" strokeLinecap="round" /></g>);
+    case 'book':
+      return (<g transform="translate(232 252) rotate(-8)"><rect x={-34} y={-30} width={68} height={60} rx={5} fill="#3A66B0" {...st} /><rect x={-34} y={-30} width={10} height={60} rx={3} fill="#2B4E8C" {...st} /><rect x={-14} y={-16} width={36} height={8} rx={2} fill="#F2C14B" /><path d="M-14 4 L22 4 M-14 14 L10 14" stroke="#F4E2B6" strokeWidth={3} strokeLinecap="round" /></g>);
+    case 'lantern':
+      return (<g transform="translate(234 244)"><path d="M0 -20 L0 -44" stroke={INK} strokeWidth={3} /><path d="M-26 -20 L26 -20 L20 -12 L-20 -12 Z" fill="#8C2430" {...st} /><rect x={-22} y={-12} width={44} height={50} rx={10} fill="#F6B53B" {...st} /><path d="M-22 6 L22 6 M-8 -12 L-8 38 M8 -12 L8 38" stroke="#C47A12" strokeWidth={2.5} /><path d="M-20 38 L20 38 L14 46 L-14 46 Z" fill="#8C2430" {...st} /></g>);
+    default:
+      return null;
+  }
+}
+
 export interface SheruProps {
   pose?: Pose;
   outfit?: Outfit;
   hat?: Hat;
+  /** Round glasses on the front faces (the thoughtful pose always has them). */
+  glasses?: boolean;
+  scarf?: boolean;
+  /** Held in the right paw. Adds a torso and arms. */
+  prop?: Prop;
+  /** A gesture with the left paw. Adds a torso and arms. */
+  hand?: Hand;
   /** Short description for screen readers; leave empty when Sheru is only decoration beside the text. */
   label?: string;
   size?: number;
   className?: string;
 }
 
-export function Sheru({ pose = 'happy', outfit = 'chuba', hat = 'none', label = '', size = 200, className }: SheruProps) {
+const GLASSES_POSES: readonly Pose[] = ['happy', 'surprised', 'worried', 'cheer', 'oops'];
+
+export function Sheru({ pose = 'happy', outfit = 'chuba', hat = 'none', glasses = false, scarf = false, prop = 'none', hand = 'none', label = '', size = 200, className }: SheruProps) {
   const p = PALETTE[outfit];
   const View = POSE_VIEW[pose];
+  const body = prop !== 'none' || hand !== 'none';
+  const behind = prop === 'stick' || prop === 'pointer' || prop === 'wheel';
+  const box = body ? { x: -100, h: 246, w: 200 } : { x: -80, h: 208, w: 160 };
   return (
-    <svg className={className} width={size} height={(size * 208) / 160} viewBox="-80 -94 160 208" role={label ? 'img' : undefined} aria-label={label || undefined} aria-hidden={label ? undefined : true} focusable="false">
+    <svg className={className} width={size} height={(size * box.h) / box.w} viewBox={`${box.x} -94 ${box.w} ${box.h}`} role={label ? 'img' : undefined} aria-label={label || undefined} aria-hidden={label ? undefined : true} focusable="false">
+      {body && <Torso p={p} />}
+      {body && behind && <Old><PropArt prop={prop} /></Old>}
+      {body && <HoldArm prop={prop} p={p} />}
+      {body && hand === 'none' && <HoldArm prop="none" p={p} mirror />}
+      <GestureArm hand={hand} p={p} />
       <View p={p} />
+      {glasses && GLASSES_POSES.includes(pose) && <Glasses />}
+      {scarf && <Scarf />}
+      {body && !behind && <Old><PropArt prop={prop} /></Old>}
+      {body && <HoldPaw prop={prop} />}
+      {body && hand === 'none' && <Old><g transform="translate(300 0) scale(-1 1)"><g transform={`translate(${HOLD.none[0]} ${HOLD.none[1] + 6})`}><ellipse cx={0} cy={0} rx={19} ry={17} {...fur} /></g></g></Old>}
       <HatArt hat={hat} p={p} />
     </svg>
   );
