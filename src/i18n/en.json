@@ -4703,5 +4703,12 @@
   "recap.L1-U09": "Check means the king is attacked: move it, block, or capture the attacker.",
   "recap.L1-U10": "Checkmate: the king is attacked and has no escape.",
   "recap.L1-U11": "Castling, en passant and promotion are special moves with their own rules.",
-  "recap.L1-U12": "A draw ends the game with no winner. Stalemate is one kind."
+  "recap.L1-U12": "A draw ends the game with no winner. Stalemate is one kind.",
+  "hint.more": "Another hint",
+  "hint.piece": "Move your {{piece}} on {{from}}.",
+  "hint.square": "It goes to {{to}}.",
+  "why.notCheck": "That isn't even check. You need a move that attacks the king.",
+  "why.checkNotMate": "That's check, but the king has a way out.",
+  "why.noCapture": "That move doesn't take anything.",
+  "why.hanging": "Their {{attacker}} can take your {{piece}} on {{square}}."
 }

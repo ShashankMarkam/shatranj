@@ -305,6 +305,9 @@
     "habit.puzzle",
     "habit.tapSquare",
     "habit.whichIsBetter",
+    "hint.more",
+    "hint.piece",
+    "hint.square",
     "hist.all",
     "hist.black",
     "hist.clear",
@@ -4708,7 +4711,11 @@
     "welcome.slide",
     "welcome.slides",
     "welcome.train.h",
-    "welcome.train.p"
+    "welcome.train.p",
+    "why.checkNotMate",
+    "why.hanging",
+    "why.noCapture",
+    "why.notCheck"
   ],
   "app.name": "शतरंज",
   "app.pitch": "छोटे-छोटे पाठों में, कदम-दर-कदम शतरंज सीखें।",
@@ -9414,5 +9421,12 @@
   "recap.L1-U09": "शह यानी राजा पर हमला: उसे हटाइए, रोकिए, या हमला करने वाले को मारिए।",
   "recap.L1-U10": "मात: राजा पर हमला है और वह बच नहीं सकता।",
   "recap.L1-U11": "कैसलिंग, आँ पासाँ और प्रमोशन के अपने ख़ास नियम हैं।",
-  "recap.L1-U12": "ड्रॉ में खेल बिना विजेता के ख़त्म होता है। स्टेलमेट उसका एक रूप है।"
+  "recap.L1-U12": "ड्रॉ में खेल बिना विजेता के ख़त्म होता है। स्टेलमेट उसका एक रूप है।",
+  "hint.more": "एक और संकेत",
+  "hint.piece": "अपना {{piece}} चलाइए, जो {{from}} पर है।",
+  "hint.square": "वह {{to}} पर जाता है।",
+  "why.notCheck": "यह शह भी नहीं है। ऐसी चाल चाहिए जो राजा पर हमला करे।",
+  "why.checkNotMate": "यह शह है, पर राजा के पास बचने का रास्ता है।",
+  "why.noCapture": "इस चाल से कुछ मारा नहीं जाता।",
+  "why.hanging": "उनका {{attacker}} {{square}} पर आपके {{piece}} को मार सकता है।"
 }

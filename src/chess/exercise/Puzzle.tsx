@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { orientationFor } from '../moves';
 import { Board, type HighlightKind } from '../Board';
 import { fenAfter, parseUci, sanOf } from '../moves';
+import { whyWrong } from '../why';
 import { checkPuzzleMove, puzzleDone } from './checkAnswer';
 import type { ExerciseProps } from './shared';
 import type { PuzzleExercise, Square, Uci } from './types';
@@ -46,7 +47,7 @@ export function Puzzle({ exercise: ex, status, shake, onRight, onWrong, onIllega
     if (verdict === 'wrong') {
       setWrong({ fen: after, uci });
       setBusy(true);
-      onWrong();
+      onWrong(whyWrong(s.fen, uci));
       later(() => {
         setWrong(null); // take it back, same position
         setBusy(false);

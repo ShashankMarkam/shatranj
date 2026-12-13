@@ -5,6 +5,8 @@ import { getLesson } from '../content/loadLesson';
 import { introUnitFor } from '../content/intros';
 import { LessonIntro } from './LessonIntro';
 import { LookFirst } from './LookFirst';
+import type { Why } from '../chess/why';
+import { hintStages } from '../chess/hints';
 import { ExerciseView } from '../chess/exercise/ExerciseView';
 import type { ExerciseStatus } from '../chess/exercise/shared';
 import type { Exercise } from '../chess/exercise/types';
@@ -61,7 +63,8 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
   const [tries, setTries] = useState(0);
   const [status, setStatus] = useState<ExerciseStatus>('active');
   const [feedback, setFeedback] = useState<Feedback>('none');
-  const [showHint, setShowHint] = useState(false);
+  const [hintsShown, setHintsShown] = useState(0);
+  const [why, setWhy] = useState<Why | null>(null);
   const [canContinue, setCanContinue] = useState(false);
   const [missed, setMissed] = useState<Set<string>>(new Set());
   const [shake, setShake] = useState(0);
@@ -87,13 +90,14 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
     resolve('solved', 'right');
   }
 
-  function onWrong() {
+  function onWrong(reason?: Why | null) {
     const n = tries + 1;
     setTries(n);
+    setWhy(reason ?? null);
     setShake((s) => s + 1);
     if (n === 1) {
       setFeedback('tryAgain');
-      setShowHint(true);
+      setHintsShown((h) => Math.max(h, 1));
       return;
     }
     // Second wrong try: show the answer, count a mistake, re-queue a copy once.
@@ -122,11 +126,14 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
     setTries(0);
     setStatus('active');
     setFeedback('none');
-    setShowHint(false);
+    setHintsShown(0);
+    setWhy(null);
     setCanContinue(false);
     setShake(0);
   }
 
+  const stages = hintStages(ex);
+  const whyText = why ? t(`why.${why.kind}`, { piece: why.piece ? t(`piece.${why.piece}`) : '', attacker: why.attacker ? t(`piece.${why.attacker}`) : '', square: why.square ?? '' }) : '';
   const done = index + (status === 'active' ? 0 : 1);
   const feedbackText = {
     none: '',
@@ -172,20 +179,24 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
           <div className={`feedback fb-${feedback}`} aria-live="polite">
             {feedback === 'tryAgain' && <span aria-hidden="true">✗ </span>}
             {feedbackText}
+            {feedback === 'tryAgain' && whyText && <span> {whyText}</span>}
           </div>
         )}
 
-        {status === 'active' && ex.hintKey && (
-          showHint ? (
-            <p className="hint">
-              <span className="hint-tag">{t('screen.lesson.hint')}</span>
-              {t(ex.hintKey)}
-            </p>
-          ) : (
-            <button type="button" className="btn secondary" onClick={() => setShowHint(true)}>
-              {t('screen.lesson.hint')}
-            </button>
-          )
+        {status === 'active' && stages.length > 0 && (
+          <>
+            {hintsShown > 0 && (
+              <p className="hint">
+                <span className="hint-tag">{t('screen.lesson.hint')}</span>
+                {t(stages[hintsShown - 1].key, { ...stages[hintsShown - 1].params, piece: t(`piece.${stages[hintsShown - 1].params?.piece ?? 'p'}`) })}
+              </p>
+            )}
+            {hintsShown < stages.length && (
+              <button type="button" className="btn secondary" onClick={() => setHintsShown(hintsShown + 1)}>
+                {hintsShown === 0 ? t('screen.lesson.hint') : t('hint.more')}
+              </button>
+            )}
+          </>
         )}
 
         {status === 'active' && (ex.type === 'makeMove' || ex.type === 'whichIsBetter') && (

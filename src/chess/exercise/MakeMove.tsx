@@ -3,6 +3,7 @@ import { orientationFor } from '../moves';
 import { Board, type HighlightKind } from '../Board';
 import { fenAfter, parseUci } from '../moves';
 import { checkMakeMove } from './checkAnswer';
+import { whyWrong } from '../why';
 import type { ExerciseProps } from './shared';
 import type { MakeMoveExercise, Square, Uci } from './types';
 
@@ -25,7 +26,7 @@ export function MakeMove({ exercise: ex, status, shake, onRight, onWrong, onIlle
       return;
     }
     setPlayed({ uci, ok: false });
-    onWrong();
+    onWrong(whyWrong(ex.fen, uci, ex.goal));
     timer.current = window.setTimeout(() => setPlayed(null), 700); // take it back
   }
 
