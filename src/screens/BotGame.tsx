@@ -9,7 +9,9 @@ import { Segmented } from '../ui/Segmented';
 import { Icon } from '../app/Icon';
 import { MOCK } from '../preview/mock';
 import { Engine } from '../engine/engine';
-import { botConfig, pickBotMove } from '../engine/bots';
+import { botConfig, levelWords, pickBotMove } from '../engine/bots';
+import { looseAfter, type Loose } from '../chess/nudge';
+import { Sheru } from '../ui/Sheru';
 import { scoreToCp, toWhite } from '../engine/score';
 import { classify, winLoss, type MoveClass } from '../engine/review';
 import { useFitBoard } from '../ui/useFitBoard';
@@ -31,6 +33,9 @@ const FULL_STRENGTH = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
 const COACH_KEY = 'shatranj-coach';
 const COACH_MS = 350;
 const coachWanted = () => localStorage.getItem(COACH_KEY) === '1';
+/** The blunder nudge is on unless you switch it off: before a move that gives a piece away, it asks once. */
+const NUDGE_KEY = 'shatranj-nudge';
+const nudgeWanted = () => localStorage.getItem(NUDGE_KEY) !== '0';
 
 /** Play a bot. Setup first (colour and time), then the game; Stockfish runs in a Web Worker. */
 export default function BotGame() {
@@ -60,6 +65,7 @@ type BotInfo = (typeof MOCK.bots)[number];
 function Setup({ bot, value, onChange, onStart }: { bot: BotInfo; value: { colour: 'w' | 'b' | 'r'; control: Control }; onChange: (v: { colour: 'w' | 'b' | 'r'; control: Control }) => void; onStart: () => void }) {
   const { t } = useTranslation();
   const [coach, setCoach] = useState(coachWanted);
+  const [nudge, setNudge] = useState(nudgeWanted);
   const root = useRef<HTMLDivElement>(null);
   useFitBoard(root);
   return (
@@ -75,7 +81,7 @@ function Setup({ bot, value, onChange, onStart }: { bot: BotInfo; value: { colou
           <div className="panel-card">
             <span className="avatar big setup-avatar"><Icon name="ghoda" size={44} width={2.8} /></span>
             <h2>{t('game.setup', { name: t(`bot.${bot.id}`) })}</h2>
-            <p className="muted small">{t(`bot.${bot.id}.style`)} · {t('game.setup.sub', { rating: bot.rating })}</p>
+            <p className="muted small">{t(`bot.level.${levelWords(bot.rating)}`)} · {t(`bot.${bot.id}.style`)} · {t('game.setup.sub', { rating: bot.rating })}</p>
             <p className="eyebrow">{t('game.colour')}</p>
             <Segmented
               label={t('game.colour')}
@@ -98,6 +104,14 @@ function Setup({ bot, value, onChange, onStart }: { bot: BotInfo; value: { colou
               options={[{ value: 'off', label: t('coach.off') }, { value: 'on', label: t('coach.on') }]}
             />
             <p className="muted small">{t('coach.sub')}</p>
+            <p className="eyebrow">{t('nudge.label')}</p>
+            <Segmented<'off' | 'on'>
+              label={t('nudge.label')}
+              value={nudge ? 'on' : 'off'}
+              onChange={(v) => { setNudge(v === 'on'); localStorage.setItem(NUDGE_KEY, v === 'on' ? '1' : '0'); }}
+              options={[{ value: 'off', label: t('coach.off') }, { value: 'on', label: t('coach.on') }]}
+            />
+            <p className="muted small">{t('nudge.sub')}</p>
           </div>
           <div className="lesson-foot">
             <button type="button" className="btn" onClick={onStart}>{t('game.start')}</button>
@@ -136,6 +150,8 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
   const [note, setNote] = useState<string | null>(null);
   const [hint, setHint] = useState<{ from: string; to: string } | null>(null);
   const [resignArmed, setResignArmed] = useState(false);
+  const [nudgeOn] = useState(nudgeWanted);
+  const [warn, setWarn] = useState<{ uci: string; loose: Loose } | null>(null);
   const bots = you === 'w' ? 'b' : 'w';
   const pos = useMemo(() => new Chess(fen), [fen]);
   const turn = pos.turn();
@@ -164,6 +180,7 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
     setLast({ from: m.from, to: m.to });
     setHint(null);
     setNote(null);
+    setWarn(null);
     setFen(c.fen());
     if (c.isCheckmate()) finish({ winner: mover, reason: 'checkmate' });
     else if (c.isStalemate()) finish({ winner: null, reason: 'stalemate' });
@@ -171,7 +188,7 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
     else if (c.isThreefoldRepetition()) finish({ winner: null, reason: 'repetition' });
     else if (c.isDraw()) finish({ winner: null, reason: 'fifty' });
     return true;
-  }, [control, finish]);
+  }, [control, finish, setWarn]);
 
   // Start the engine; stop it when the screen closes.
   useEffect(() => {
@@ -295,6 +312,13 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per move you make, keyed on the move count
   }, [sans.length]);
 
+  // Your move goes through the nudge first: if it gives a piece away, ask once before it sticks.
+  function tryMove(uci: string) {
+    const loose = nudgeOn ? looseAfter(chess.current.fen(), uci) : null;
+    if (loose) setWarn({ uci, loose });
+    else applyMove(uci);
+  }
+
   async function askHint() {
     if (!myTurn || !engine.current) return;
     const id = ++searchId.current;
@@ -355,11 +379,24 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
       <div className="game-grid">
         <div className="game-board">
           <PlayerBar icon="ghoda" name={botName} sub={String(bot.rating)} clock={fmtClock(view[bots])} active={!over && turn === bots} low={lowOf(bots)} />
-          <Board fen={fen} orientation={you === 'w' ? 'white' : 'black'} interactive={myTurn} onMove={applyMove} highlights={highlights} arrows={arrows} />
+          <Board fen={fen} orientation={you === 'w' ? 'white' : 'black'} interactive={myTurn && !warn} onMove={tryMove} highlights={highlights} arrows={arrows} />
           <PlayerBar icon="kamal" name={t('game.you')} clock={fmtClock(view[you])} active={!over && turn === you} low={lowOf(you)} />
         </div>
         <aside className="game-side">
-          <p className={`status${engineState === 'failed' ? ' bad' : ''}`} role="status">{status}</p>
+          {warn ? (
+            <div className="nudge" role="alert">
+              <Sheru pose="worried" size={52} />
+              <div className="stack">
+                <p><strong>{t('nudge.title')}</strong> {t('nudge.body', { attacker: t(`piece.${warn.loose.attacker}`), piece: t(`piece.${warn.loose.piece}`), square: warn.loose.square })}</p>
+                <div className="grid2">
+                  <button type="button" className="btn" onClick={() => setWarn(null)}>{t('nudge.undo')}</button>
+                  <button type="button" className="btn secondary" onClick={() => applyMove(warn.uci)}>{t('nudge.keep')}</button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <p className={`status${engineState === 'failed' ? ' bad' : ''}`} role="status">{status}</p>
+          )}
           {tip && <p className={`coach-tip ${tip.cls}`}>{t(`coach.${tip.cls}`, { san: tip.san })}</p>}
           <h2 className="side-h">{t('game.moves')}</h2>
           <MoveList moves={moves} label={t('game.moves')} empty={t('game.noMoves')} current={sans.length - 1} />

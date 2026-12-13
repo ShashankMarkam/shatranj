@@ -791,3 +791,8 @@ textarea.input { resize: none; font: inherit; }
 .plan-link:hover, .plan-link:focus-visible { text-decoration: underline; }
 .enough { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
 .enough p { margin: 0; }
+
+.nudge { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1.5px solid var(--text); border-radius: 10px; background: color-mix(in srgb, var(--brand-2) 22%, var(--surface)); box-shadow: 3px 3px 0 var(--brand-2); }
+.nudge p { margin: 0; }
+.moment { display: grid; gap: 4px; margin-bottom: 8px; }
+.moment p { margin: 0; color: var(--text-2); }

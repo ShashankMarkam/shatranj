@@ -77,3 +77,13 @@ export async function recordReview(): Promise<void> {
     await addDailyActivity({ reviews: 1 }, (day?.reviews ?? 0) + 1 >= REVIEWS_FOR_STREAK);
   } catch { /* ignore */ }
 }
+
+/** A key moment from a game review: the position before your slip and the move that was better. Never throws. */
+export async function addGameCard(fen: string, best: string): Promise<void> {
+  try {
+    const id = `g:${fen}`;
+    if (await db.reviewCards.get(id)) return;
+    const day = today();
+    await db.reviewCards.put({ id, fen, line: [best], unitId: 'game', box: 0, due: day, reps: 0, lapses: 0, added: day });
+  } catch { /* ignore */ }
+}

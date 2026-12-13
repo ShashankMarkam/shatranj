@@ -8,6 +8,7 @@ import { MOCK } from '../preview/mock';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { missedCount } from '../puzzles/missed';
+import { levelWords } from '../engine/bots';
 
 type Control = '5+3' | '10+5' | '15+10';
 
@@ -44,7 +45,7 @@ export default function Play() {
                 <span className="avatar" aria-hidden="true"><Icon name="ghoda" size={34} width={2.8} /></span>
                 <span className="grow">
                   <strong>{t(`bot.${b.id}`)} <span className="muted small">{b.rating}</span></strong>
-                  <span className="muted small block">{t(`bot.${b.id}.style`)}</span>
+                  <span className="muted small block">{t(`bot.level.${levelWords(b.rating)}`)} · {t(`bot.${b.id}.style`)}</span>
                 </span>
                 <span className="go" aria-hidden="true">›</span>
               </Link>

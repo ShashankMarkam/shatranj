@@ -109,7 +109,7 @@ function Cards({ set, title, onMore }: { set: ReviewCard[]; title: string; onMor
         </div>
       </header>
       <div className="row-between meta-row">
-        <span className="eyebrow">{t('review.from', { unit: t(`unit.${card.unitId}.title`) })}</span>
+        <span className="eyebrow">{card.unitId === 'game' ? t('review.fromGame') : t('review.from', { unit: t(`unit.${card.unitId}.title`) })}</span>
         <span className="muted small">{card.lapses > 0 ? t('review.again', { count: card.lapses }) : t('review.first')}</span>
       </div>
       <h1 className="prompt">{t(whiteToMove ? 'puzzle.whiteToMove' : 'puzzle.blackToMove')}</h1>

@@ -13,6 +13,8 @@ import { CLASS_SYMBOL, averageAccuracy, classify, winLoss, type MoveClass } from
 import { SAMPLE_GAME, getLastGame, type FinishedGame } from '../engine/lastGame';
 import { MoveList, type MoveItem } from './gameParts';
 import { usePrefs } from '../prefs/prefs';
+import { reasonFor } from '../chess/reason';
+import { addGameCard } from '../review/queue';
 import { updateSettings } from '../progress/settings';
 
 const FULL = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
@@ -132,7 +134,13 @@ function Review({ game }: { game: FinishedGame }) {
     return a === null ? t('rating.none') : `${Math.round(a)}%`;
   };
   const counts = CLASSES.map((c) => ({ id: c, n: rows.filter((r) => r.mover === game.you && r.cls === c).length }));
-  const swings = [...rows.map((r, i) => ({ ...r, i }))].filter((r) => r.mover === game.you && r.loss >= 10).sort((a, b) => b.loss - a.loss).slice(0, 3);
+  const swings = useMemo(
+    () => rows.map((r, i) => ({ ...r, i })).filter((r) => r.mover === game.you && r.loss >= 10 && bests[r.i]).sort((a, b) => b.loss - a.loss).slice(0, 3)
+      .map((s) => ({ ...s, reason: reasonFor(parsed.fens[s.i], parsed.ucis[s.i], bests[s.i]) })),
+    [rows, game.you, parsed, bests],
+  );
+  const [added, setAdded] = useState(0);
+  const reasonText = (r: (typeof swings)[number]['reason']) => t(`reason.${r.key}`, { ...r.params, ...(r.params.piece ? { piece: t(`piece.${r.params.piece}`) } : {}), ...(r.params.attacker ? { attacker: t(`piece.${r.params.attacker}`) } : {}) });
 
   const items: MoveItem[] = parsed.sans.map((san, i) => {
     const cls = rows[i]?.cls;
@@ -218,10 +226,16 @@ function Review({ game }: { game: FinishedGame }) {
                 <div className="swings">
                   <p className="eyebrow">{t('review.swings')}</p>
                   {swings.map((s) => (
-                    <button key={s.i} type="button" className="btn secondary compact" onClick={() => setPly(s.i + 1)}>
-                      {Math.floor(s.i / 2) + 1}{s.mover === 'w' ? '.' : '…'} {parsed.sans[s.i]} {CLASS_SYMBOL[s.cls]}
-                    </button>
+                    <div key={s.i} className="moment">
+                      <button type="button" className="btn secondary compact" onClick={() => setPly(s.i + 1)}>
+                        {Math.floor(s.i / 2) + 1}{s.mover === 'w' ? '.' : '…'} {parsed.sans[s.i]} {CLASS_SYMBOL[s.cls]}
+                      </button>
+                      <p className="small">{t('review.looksLike')} {reasonText(s.reason)}</p>
+                    </div>
                   ))}
+                  <button type="button" className="btn compact" disabled={added > 0} onClick={() => { void Promise.all(swings.map((s) => addGameCard(parsed.fens[s.i], bests[s.i]))).then(() => setAdded(swings.length)); }}>
+                    {added > 0 ? t('review.added', { count: added }) : t('review.addAll', { count: swings.length })}
+                  </button>
                 </div>
               )}
             </div>

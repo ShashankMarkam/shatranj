@@ -40,3 +40,8 @@ export function pickBotMove(cands: Candidate[], slipChance: number, rand: () => 
   const pool = ok.length ? ok : [cands[0]];
   return pool[Math.floor(rand() * pool.length) % pool.length].uci;
 }
+
+/** The bot's level in plain words; the i18n key is `bot.level.<name>`. */
+export function levelWords(rating: number): 'new' | 'basics' | 'club' | 'sharp' {
+  return rating < 900 ? 'new' : rating < 1250 ? 'basics' : rating < 1550 ? 'club' : 'sharp';
+}
