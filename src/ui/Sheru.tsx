@@ -24,6 +24,8 @@ const INK = '#1C1B22';
 const FUR = '#FFFFFF';
 const SHADE = '#E6ECF2';
 const PINK = '#E98B9E';
+const NOSE = '#C46F7E';
+const GREY = '#8C9AAB';
 const BLUE = '#4F9CD8';
 const W = 4; // outline width
 
@@ -40,7 +42,7 @@ const line = { stroke: INK, strokeWidth: W, strokeLinejoin: 'round', strokeLinec
 
 /* ---------- face ---------- */
 
-const HEAD = 'M150 52 C190 52 224 74 232 106 L250 122 L234 136 L250 154 L228 164 C214 196 184 214 150 214 C116 214 86 196 72 164 L50 154 L66 136 L50 122 L68 106 C76 74 110 52 150 52 Z';
+const HEAD = 'M150 52 C190 52 224 74 232 106 L250 122 L234 136 L250 154 L228 164 C222 200 190 216 150 216 C110 216 78 200 72 164 L50 154 L66 136 L50 122 L68 106 C76 74 110 52 150 52 Z';
 
 function Ear({ side }: { side: 1 | -1 }) {
   const f = (x: number) => (side === 1 ? x : 300 - x);
@@ -83,23 +85,26 @@ function Whiskers() {
 }
 
 function Nose() {
-  return <path d="M139 150 Q150 143 161 150 Q157 160 150 163 Q143 160 139 150 Z" fill={PINK} stroke={INK} strokeWidth={3} strokeLinejoin="round" />;
+  return <path d="M139 150 Q150 143 161 150 Q157 160 150 163 Q143 160 139 150 Z" fill={NOSE} stroke={INK} strokeWidth={3} strokeLinejoin="round" />;
 }
 
-/** Open eye: white, blue iris, pupil, two shines. `look` shifts the gaze (-1 left .. 1 right, up is negative y). */
-function Eye({ x, y = 128, r = 1, look = [0, 0] }: { x: number; y?: number; r?: number; look?: [number, number] }) {
+/** Open eye: narrow and heavy-lidded, blue iris, one small shine. `look` shifts the gaze. */
+function Eye({ x, y = 130, r = 1, look = [0, 0] }: { x: number; y?: number; r?: number; look?: [number, number] }) {
+  const side = x < 150 ? -1 : 1;
   return (
     <g>
-      <ellipse cx={x} cy={y} rx={18 * r} ry={20 * r} fill="#fff" stroke={INK} strokeWidth={3.5} />
-      <circle cx={x + look[0] * 4} cy={y + look[1] * 4} r={13 * r} fill={BLUE} />
-      <circle cx={x + look[0] * 5} cy={y + look[1] * 5} r={7 * r} fill="#12202C" />
-      <circle cx={x - 5 * r + look[0] * 3} cy={y - 6 * r + look[1] * 3} r={4.2 * r} fill="#fff" />
-      <circle cx={x + 5 * r + look[0] * 3} cy={y + 5 * r + look[1] * 3} r={2 * r} fill="#fff" />
+      <ellipse cx={x} cy={y} rx={14.5 * r} ry={12 * r} fill="#fff" stroke={INK} strokeWidth={3.5} />
+      <circle cx={x + look[0] * 3} cy={y + 1 + look[1] * 3} r={9 * r} fill={BLUE} />
+      <circle cx={x + look[0] * 3.5} cy={y + 1 + look[1] * 3.5} r={4.6 * r} fill="#12202C" />
+      <circle cx={x - 3 * r + look[0] * 2} cy={y - 3 * r + look[1] * 2} r={2.2 * r} fill="#fff" />
+      <path d={`M${x - 16 * r} ${y - 3 * r} Q${x} ${y - 17 * r} ${x + 16 * r} ${y - 3 * r}`} fill="none" stroke={INK} strokeWidth={5.5} strokeLinecap="round" />
+      <path d={`M${x - 11 * r} ${y + 12 * r} Q${x} ${y + 17 * r} ${x + 11 * r} ${y + 12 * r}`} fill="none" stroke="#8C9AAB" strokeWidth={2.4} strokeLinecap="round" />
+      <path d={`M${x + side * 17 * r} ${y - 2} L${x + side * 26 * r} ${y - 6} M${x + side * 17 * r} ${y + 3} L${x + side * 27 * r} ${y + 5}`} stroke="#8C9AAB" strokeWidth={2.2} strokeLinecap="round" />
     </g>
   );
 }
-const eyeShut = (x: number, up = true) => <path d={up ? `M${x - 15} 130 Q${x} 114 ${x + 15} 130` : `M${x - 15} 124 Q${x} 140 ${x + 15} 124`} fill="none" stroke={INK} strokeWidth={4} strokeLinecap="round" />;
-const brow = (d: string) => <path d={d} fill="none" stroke={INK} strokeWidth={4.5} strokeLinecap="round" />;
+const eyeShut = (x: number, up = true) => <path d={up ? `M${x - 15} 132 Q${x} 118 ${x + 15} 132` : `M${x - 15} 126 Q${x} 140 ${x + 15} 126`} fill="none" stroke={INK} strokeWidth={5.5} strokeLinecap="round" />;
+const brow = (d: string) => <path d={d} fill="none" stroke={INK} strokeWidth={8} strokeLinecap="round" />;
 
 const SMILE = 'M150 166 L150 172 M150 172 Q136 186 120 176 M150 172 Q164 186 180 176';
 const OPEN = 'M122 174 Q150 172 178 174 Q172 204 150 206 Q128 204 122 174 Z';
@@ -156,6 +161,38 @@ function Expression({ mood }: { mood: Mood }) {
   }
 }
 
+/** Laugh lines from the nose and two wrinkles across the brow: he is a wise old tiger. */
+function Wrinkles() {
+  const w = { fill: 'none', stroke: GREY, strokeWidth: 2.6, strokeLinecap: 'round' } as const;
+  return (
+    <g {...w}>
+      <path d="M128 158 Q116 172 120 190" /><path d="M172 158 Q184 172 180 190" />
+      <path d="M126 84 Q150 76 174 84" /><path d="M132 92 Q150 86 168 92" />
+    </g>
+  );
+}
+
+const MOUSTACHE = 'M150 163 C160 158 178 158 194 166 C206 172 210 182 204 190 C196 184 188 180 178 178 C166 176 156 174 150 172 Z';
+function Moustache() {
+  return (
+    <g>
+      <path d={MOUSTACHE} fill="#F4F6F9" stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
+      <path d="M150 163 C140 158 122 158 106 166 C94 172 90 182 96 190 C104 184 112 180 122 178 C134 176 144 174 150 172 Z" fill="#F4F6F9" stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
+      <path d="M160 166 Q180 168 196 180 M162 171 Q178 174 190 184 M140 166 Q120 168 104 180 M138 171 Q122 174 110 184" fill="none" stroke={GREY} strokeWidth={2} strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** A beard that hangs below the chin. Drawn before the head so only the part past the chin shows. */
+function Beard() {
+  return (
+    <g>
+      <path d="M108 188 C100 228 124 260 150 266 C176 260 200 228 192 188 Z" fill="#F4F6F9" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+      <path d="M126 222 Q130 240 138 252 M150 226 L150 258 M174 222 Q170 240 162 252" fill="none" stroke={GREY} strokeWidth={2.4} strokeLinecap="round" />
+    </g>
+  );
+}
+
 /* ---------- accessories ---------- */
 
 function GlassesOn() {
@@ -178,11 +215,11 @@ function Crown() {
 function Body({ p }: { p: Palette }) {
   return (
     <g>
-      <path d="M52 330 C52 262 94 226 150 216 C206 226 248 262 248 330 Z" fill={p.robe} {...line} />
-      <path d="M52 330 C52 300 60 280 72 266 L96 330 Z" fill={p.robeDark} stroke="none" />
+      <path d="M34 330 C34 258 90 226 150 216 C210 226 266 258 266 330 Z" fill={p.robe} {...line} />
+      <path d="M34 330 C34 296 48 276 66 262 L92 330 Z" fill={p.robeDark} stroke="none" />
       <path d="M112 218 L150 262 L188 218 Z" fill={p.inner} {...line} strokeWidth={3.5} />
       <path d="M96 232 L150 262 L214 330 L180 330 L124 270 Z" fill={p.trim} {...line} strokeWidth={3.5} />
-      <path d="M58 296 L242 296 L244 316 L56 316 Z" fill={p.sash} {...line} strokeWidth={3.5} />
+      <path d="M40 296 L260 296 L262 316 L38 316 Z" fill={p.sash} {...line} strokeWidth={3.5} />
       <path d="M170 316 L166 330 M180 316 L178 330 M190 316 L190 330" stroke={p.trim} strokeWidth={4} strokeLinecap="round" />
       <circle cx={172} cy={248} r={4} fill={p.trim} stroke={INK} strokeWidth={2.5} />
       {p.fur && <path d="M84 232 C100 216 124 214 150 224 C176 214 200 216 216 232 C200 246 176 246 150 240 C124 246 100 246 84 232 Z" fill="#fff" {...line} strokeWidth={3.5} />}
@@ -199,38 +236,64 @@ function Scarf() {
 function Paw({ x, y, rot = 0, children }: { x: number; y: number; rot?: number; children?: ReactNode }) {
   return <g transform={`translate(${x} ${y}) rotate(${rot})`}>{children}</g>;
 }
+const fur = { fill: FUR, ...line, strokeWidth: 3.5 } as const;
+
+/** A closed paw: four knuckle bumps, finger creases and a thumb that wraps the front. `up` raises the thumb or the index finger. */
+function Fist({ up }: { up?: 'thumb' | 'index' }) {
+  return (
+    <g>
+      {up === 'index' && <ellipse cx={-6} cy={-24} rx={6.5} ry={16} {...fur} />}
+      {[-12, -4, 4, 12].map((x, i) => (up === 'index' && i === 1 ? null : <circle key={x} cx={x} cy={-11} r={6.5} {...fur} />))}
+      <ellipse cx={0} cy={2} rx={20} ry={17} {...fur} />
+      {up === 'thumb' && <ellipse cx={-10} cy={-18} rx={7} ry={15} transform="rotate(-8 -10 -18)" {...fur} />}
+      <path d="M-8 -10 L-8 -2 M0 -12 L0 -2 M8 -10 L8 -2" stroke={INK} strokeWidth={2} strokeLinecap="round" fill="none" />
+      {!up && <ellipse cx={-14} cy={4} rx={6} ry={9} transform="rotate(20 -14 4)" {...fur} />}
+      {up === 'index' && <ellipse cx={-14} cy={6} rx={6} ry={8} transform="rotate(20 -14 6)" {...fur} />}
+    </g>
+  );
+}
+
+/** An open paw for waving: four fingers fanned out, a thumb, and pink pads. */
 const palm = (
   <g>
-    <ellipse cx={0} cy={0} rx={24} ry={22} fill={FUR} {...line} />
-    <ellipse cx={0} cy={5} rx={9} ry={7} fill={PINK} stroke="none" />
-    <circle cx={-12} cy={-9} r={4} fill={PINK} stroke="none" /><circle cx={0} cy={-13} r={4} fill={PINK} stroke="none" /><circle cx={12} cy={-9} r={4} fill={PINK} stroke="none" />
+    {[-26, -9, 9, 26].map((deg) => (
+      <ellipse key={deg} cx={0} cy={-20} rx={6.5} ry={14} transform={`rotate(${deg} 0 2)`} {...fur} />
+    ))}
+    <ellipse cx={-17} cy={-2} rx={6.5} ry={12} transform="rotate(-52 -17 -2)" {...fur} />
+    <ellipse cx={0} cy={2} rx={21} ry={19} {...fur} />
+    <ellipse cx={0} cy={6} rx={9} ry={7} fill={PINK} />
+    {[-13, -5, 5, 13].map((x, i) => <circle key={x} cx={x * 1.1} cy={-7 - (i === 1 || i === 2 ? 5 : 0)} r={3.6} fill={PINK} />)}
   </g>
 );
 
-/** An arm: an outlined capsule of robe colour from the shoulder to the paw, with a gold cuff at the wrist. */
+/**
+ * An arm: a sleeve that widens towards the wrist like the chuba's, with a fold line, ending in a gold cuff.
+ * It runs from the shoulder to the wrist; the paw is drawn over its end.
+ */
 function Arm({ from, to, p }: { from: [number, number]; to: [number, number]; p: Palette }) {
   const [x1, y1] = from;
   const [x2, y2] = to;
-  const t = 0.78;
-  const cx = x1 + (x2 - x1) * t;
-  const cy = y1 + (y2 - y1) * t;
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+  const nx = -(y2 - y1) / len;
+  const ny = (x2 - x1) / len;
+  const at = (t: number, half: number): string => `${(x1 + (x2 - x1) * t + nx * half).toFixed(1)} ${(y1 + (y2 - y1) * t + ny * half).toFixed(1)}`;
+  const sleeve = `M${at(0, 19)} L${at(1, 25)} L${at(1, -25)} L${at(0, -19)} Z`;
+  const cuff = `M${at(0.74, 24)} L${at(1, 25)} L${at(1, -25)} L${at(0.74, -24)} Z`;
   return (
-    <g strokeLinecap="round">
-      <path d={`M${x1} ${y1} L${x2} ${y2}`} stroke={INK} strokeWidth={46} />
-      <path d={`M${x1} ${y1} L${x2} ${y2}`} stroke={p.robe} strokeWidth={38} />
-      <path d={`M${cx} ${cy} L${x2} ${y2}`} stroke={INK} strokeWidth={46} />
-      <path d={`M${cx} ${cy} L${x2} ${y2}`} stroke={p.trim} strokeWidth={38} />
+    <g strokeLinejoin="round" strokeLinecap="round">
+      <path d={sleeve} fill={p.robe} stroke={INK} strokeWidth={W} />
+      <path d={`M${at(0.1, -10)} L${at(0.6, -14)}`} stroke={p.robeDark} strokeWidth={4} fill="none" />
+      <path d={cuff} fill={p.trim} stroke={INK} strokeWidth={3.5} />
     </g>
   );
 }
 
 function HandGesture({ hand, p }: { hand: Hand; p: Palette }) {
   if (hand === 'none') return null;
-  if (hand === 'wave')
-    return (<g><Arm from={[84, 262]} to={[56, 206]} p={p} /><Paw x={52} y={172} rot={-12}>{palm}</Paw></g>);
-  if (hand === 'thumbs')
-    return (<g><Arm from={[84, 262]} to={[56, 212]} p={p} /><Paw x={52} y={180} rot={-6}><ellipse cx={0} cy={4} rx={24} ry={20} fill={FUR} {...line} /><path d="M-8 -8 C-12 -30 4 -36 6 -18 L8 -8 Z" fill={FUR} {...line} strokeWidth={3.5} /><path d="M-18 6 L18 6 M-16 14 L16 14" stroke={INK} strokeWidth={2} strokeLinecap="round" /></Paw></g>);
-  return (<g><Arm from={[84, 262]} to={[56, 212]} p={p} /><Paw x={50} y={178} rot={-30}><ellipse cx={0} cy={4} rx={22} ry={19} fill={FUR} {...line} /><path d="M-4 -6 C-6 -30 10 -34 10 -14 L8 -4 Z" fill={FUR} {...line} strokeWidth={3.5} /></Paw></g>);
+  const arm = <Arm from={[82, 262]} to={[54, 214]} p={p} />;
+  if (hand === 'wave') return (<g>{arm}<Paw x={50} y={190} rot={-14}><g transform="scale(1.25)">{palm}</g></Paw></g>);
+  if (hand === 'thumbs') return (<g>{arm}<Paw x={50} y={196} rot={-8}><g transform="scale(1.25)"><Fist up="thumb" /></g></Paw></g>);
+  return (<g>{arm}<Paw x={50} y={196} rot={-12}><g transform="scale(1.25)"><Fist up="index" /></g></Paw></g>);
 }
 
 const wood = '#8A5A33';
@@ -266,10 +329,9 @@ function PropPaw({ prop, p }: { prop: Prop; p: Palette }) {
   const [x, y] = at[prop];
   return (
     <g>
-      <Arm from={[214, 258]} to={[x - 4, y - 6]} p={p} />
-      <Paw x={x} y={y}>
-        <ellipse cx={0} cy={0} rx={19} ry={17} fill={FUR} {...line} strokeWidth={3.5} />
-        {prop !== 'none' && <path d="M-8 -14 L-8 -2 M2 -16 L2 -2 M12 -14 L12 -2" stroke={INK} strokeWidth={2} strokeLinecap="round" />}
+      <Arm from={[218, 258]} to={[x - 2, y - 8]} p={p} />
+      <Paw x={x} y={y + 6}>
+        <Fist />
       </Paw>
     </g>
   );
@@ -302,12 +364,15 @@ export function Sheru({ mood = 'happy', outfit = 'chuba', glasses = 'none', hat 
       <PropPaw prop={prop} p={p} />
       {!propBehind && <PropArt prop={prop} />}
       <Ear side={-1} /><Ear side={1} />
+      <Beard />
       <path d={HEAD} fill={FUR} {...line} />
       <path d="M72 164 C86 190 112 206 150 208 C118 196 92 184 72 164 Z M228 164 C214 190 188 206 150 208 C182 196 208 184 228 164 Z" fill={SHADE} stroke="none" />
       <Stripes />
       <Whiskers />
       <Nose />
+      <Wrinkles />
       <Expression mood={mood} />
+      <Moustache />
       {glasses === 'on' && <GlassesOn />}
       {glasses === 'head' && <GlassesHead />}
       {hat === 'cap' && <Cap robe={p.robe} />}
