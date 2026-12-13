@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 /**
- * Sheru, the white tiger who guides every lesson. Drawn as vector shapes so every outfit,
+ * Sheru, the white tiger who guides every lesson: a confident man of about 25, strong jaw, light stubble. Drawn as vector shapes so every outfit,
  * accessory, expression and prop can be mixed freely, takes the page's size and can be animated.
  * Style: thick dark outlines, flat colour, white fur with black stripes, blue eyes (see the two
  * character sheets from Shashank). The art is 300 x 330, head and shoulders, with a gesturing paw
@@ -42,7 +42,7 @@ const line = { stroke: INK, strokeWidth: W, strokeLinejoin: 'round', strokeLinec
 
 /* ---------- face ---------- */
 
-const HEAD = 'M150 52 C190 52 224 74 232 106 L250 122 L234 136 L250 154 L228 164 C222 200 190 216 150 216 C110 216 78 200 72 164 L50 154 L66 136 L50 122 L68 106 C76 74 110 52 150 52 Z';
+const HEAD = 'M150 52 C190 52 224 74 232 106 L250 122 L234 136 L250 154 L228 164 L224 194 C216 210 190 220 150 220 C110 220 84 210 76 194 L72 164 L50 154 L66 136 L50 122 L68 106 C76 74 110 52 150 52 Z';
 
 function Ear({ side }: { side: 1 | -1 }) {
   const f = (x: number) => (side === 1 ? x : 300 - x);
@@ -106,7 +106,7 @@ function Eye({ x, y = 130, r = 1, look = [0, 0] }: { x: number; y?: number; r?: 
 const eyeShut = (x: number, up = true) => <path d={up ? `M${x - 15} 132 Q${x} 118 ${x + 15} 132` : `M${x - 15} 126 Q${x} 140 ${x + 15} 126`} fill="none" stroke={INK} strokeWidth={5.5} strokeLinecap="round" />;
 const brow = (d: string) => <path d={d} fill="none" stroke={INK} strokeWidth={8} strokeLinecap="round" />;
 
-const SMILE = 'M150 166 L150 172 M150 172 Q136 186 120 176 M150 172 Q164 186 180 176';
+const SMILE = 'M150 166 L150 172 M150 172 Q138 180 122 178 M150 172 Q166 184 184 170 M186 167 Q191 169 192 175';
 const OPEN = 'M122 174 Q150 172 178 174 Q172 204 150 206 Q128 204 122 174 Z';
 
 function Mouth({ kind }: { kind: 'smile' | 'open' | 'o' | 'flat' | 'frown' | 'grin' }) {
@@ -157,38 +157,18 @@ function Expression({ mood }: { mood: Mood }) {
     case 'oops':
       return (<g>{brow('M98 100 Q112 106 134 100')}{brow('M166 100 Q188 106 202 100')}{eyeShut(118, false)}{eyeShut(182, false)}<Mouth kind="grin" /><path d="M64 118 q4 8 0 12 q-4 -4 0 -12z" fill="#7CC4F0" stroke={INK} strokeWidth={2} /></g>);
     default:
-      return (<g>{brow('M98 106 Q116 98 134 106')}{brow('M166 106 Q184 98 202 106')}<Eye x={118} /><Eye x={182} /><Mouth kind="open" /></g>);
+      return (<g>{brow('M98 106 Q116 98 134 106')}{brow('M166 106 Q184 98 202 106')}<Eye x={118} /><Eye x={182} /><Mouth kind="smile" /></g>);
   }
 }
 
-/** Laugh lines from the nose and two wrinkles across the brow: he is a wise old tiger. */
-function Wrinkles() {
-  const w = { fill: 'none', stroke: GREY, strokeWidth: 2.6, strokeLinecap: 'round' } as const;
+/** Light stubble along the jaw and chin: a young man, not a cub. */
+const STUBBLE: [number, number][] = [[96, 186], [104, 194], [112, 200], [122, 205], [132, 208], [142, 210], [96, 176], [108, 184], [118, 192], [130, 197], [142, 200], [88, 182], [100, 190]];
+function Stubble() {
   return (
-    <g {...w}>
-      <path d="M128 158 Q116 172 120 190" /><path d="M172 158 Q184 172 180 190" />
-      <path d="M126 84 Q150 76 174 84" /><path d="M132 92 Q150 86 168 92" />
-    </g>
-  );
-}
-
-const MOUSTACHE = 'M150 163 C160 158 178 158 194 166 C206 172 210 182 204 190 C196 184 188 180 178 178 C166 176 156 174 150 172 Z';
-function Moustache() {
-  return (
-    <g>
-      <path d={MOUSTACHE} fill="#F4F6F9" stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
-      <path d="M150 163 C140 158 122 158 106 166 C94 172 90 182 96 190 C104 184 112 180 122 178 C134 176 144 174 150 172 Z" fill="#F4F6F9" stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
-      <path d="M160 166 Q180 168 196 180 M162 171 Q178 174 190 184 M140 166 Q120 168 104 180 M138 171 Q122 174 110 184" fill="none" stroke={GREY} strokeWidth={2} strokeLinecap="round" />
-    </g>
-  );
-}
-
-/** A beard that hangs below the chin. Drawn before the head so only the part past the chin shows. */
-function Beard() {
-  return (
-    <g>
-      <path d="M108 188 C100 228 124 260 150 266 C176 260 200 228 192 188 Z" fill="#F4F6F9" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
-      <path d="M126 222 Q130 240 138 252 M150 226 L150 258 M174 222 Q170 240 162 252" fill="none" stroke={GREY} strokeWidth={2.4} strokeLinecap="round" />
+    <g fill={GREY}>
+      {STUBBLE.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={1.5} />)}
+      {STUBBLE.map(([x, y]) => <circle key={`m${x}-${y}`} cx={300 - x} cy={y} r={1.5} />)}
+      <circle cx={150} cy={212} r={1.5} /><circle cx={150} cy={202} r={1.5} />
     </g>
   );
 }
@@ -364,15 +344,13 @@ export function Sheru({ mood = 'happy', outfit = 'chuba', glasses = 'none', hat 
       <PropPaw prop={prop} p={p} />
       {!propBehind && <PropArt prop={prop} />}
       <Ear side={-1} /><Ear side={1} />
-      <Beard />
       <path d={HEAD} fill={FUR} {...line} />
-      <path d="M72 164 C86 190 112 206 150 208 C118 196 92 184 72 164 Z M228 164 C214 190 188 206 150 208 C182 196 208 184 228 164 Z" fill={SHADE} stroke="none" />
+      <path d="M72 170 L76 194 C84 208 110 216 150 216 C118 206 92 194 72 170 Z M228 170 L224 194 C216 208 190 216 150 216 C182 206 208 194 228 170 Z" fill={SHADE} stroke="none" />
       <Stripes />
       <Whiskers />
       <Nose />
-      <Wrinkles />
+      <Stubble />
       <Expression mood={mood} />
-      <Moustache />
       {glasses === 'on' && <GlassesOn />}
       {glasses === 'head' && <GlassesHead />}
       {hat === 'cap' && <Cap robe={p.robe} />}
