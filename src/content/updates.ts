@@ -1,0 +1,20 @@
+/**
+ * The public update log, newest first. To record a release: add an entry at the top and its
+ * text under `update.<version with dashes>.title` and `.1` to `.n` in en.json and hi.json.
+ * The first entry is the version the app shows as current.
+ */
+export interface Update { version: string; date: string; items: number }
+
+export const UPDATES: Update[] = [
+  { version: '0.8.0', date: '2026-12-14', items: 4 },
+  { version: '0.7.0', date: '2026-12-13', items: 3 },
+  { version: '0.6.0', date: '2026-12-13', items: 3 },
+  { version: '0.5.0', date: '2026-12-13', items: 4 },
+  { version: '0.4.0', date: '2026-12-12', items: 3 },
+  { version: '0.3.0', date: '2026-12-12', items: 4 },
+  { version: '0.2.0', date: '2026-12-12', items: 4 },
+  { version: '0.1.0', date: '2026-12-11', items: 4 },
+];
+
+export const CURRENT_VERSION = UPDATES[0].version;
+export const updateKey = (version: string) => `update.${version.replaceAll('.', '-')}`;

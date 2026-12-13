@@ -30,6 +30,9 @@ the product is now named Shatranj everywhere (it was briefly Shatranj Shala)). B
    Inside npm scripts use cross-platform Node scripts, not bash.
 10. If something in the brief is wrong or outdated, say so, propose a fix, and ask. Don't guess silently.
 
+11. **Keep the public update log current.** When a push changes what players see, add an entry at the top of `src/content/updates.ts`
+    with its English and Hindi text (see the comment there). Players read it in Me > Settings > What's new.
+
 ## Project facts
 - Project folder: `D:\SHATRANJ SHALA` (has a space; quote paths in scripts).
 - Puzzle data lives outside the repo in `D:\shatranj-shala-data\` and is never committed.

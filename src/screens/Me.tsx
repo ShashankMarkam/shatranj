@@ -18,6 +18,7 @@ import { useStats } from '../progress/useStats';
 import { updateSettings } from '../progress/settings';
 import { RESET_WORD, resetAll, resetConfirmed } from '../progress/reset';
 import { SOURCE_URL } from '../app/about';
+import { CURRENT_VERSION } from '../content/updates';
 import { AccountPanel } from './AccountPanel';
 import { Avatar, useProfile } from '../profile/profile';
 import { signOut } from '../sync/account';
@@ -177,6 +178,11 @@ export default function Me() {
                 <strong>{t('me.credits')}</strong>
                 <span className="muted small block">{t('me.credits.sub')}</span>
               </span>
+              <span className="go" aria-hidden="true">›</span>
+            </Link>
+            <Link className="panel-row" to="/updates">
+              <Icon name="kitaab" size={36} />
+              <span className="grow"><strong>{t('me.updates')}</strong><span className="muted small block">{t('me.updates.sub', { version: CURRENT_VERSION })}</span></span>
               <span className="go" aria-hidden="true">›</span>
             </Link>
             <Link className="panel-row" to="/privacy">
