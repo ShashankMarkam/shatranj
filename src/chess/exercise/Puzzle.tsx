@@ -102,10 +102,10 @@ export function Puzzle({ exercise: ex, status, shake, onRight, onWrong, onIllega
         interactive={status === 'active' && !busy}
         shake={shake}
       />
-      {status === 'revealed' && solution && <p className="muted small" aria-live="polite">{t('puzzle.solutionLine', { moves: solution })}</p>}
-      {s.reply && status === 'active' && (
-        <p className="muted small" aria-live="polite">{t('screen.lesson.opponentMoved', { move: s.reply })}</p>
-      )}
+      {/* always take the line's room, so the board never moves when the opponent's reply or the solution appears */}
+      <p className="muted small puzzle-note" aria-live="polite">
+        {status === 'revealed' && solution ? t('puzzle.solutionLine', { moves: solution }) : s.reply && status === 'active' ? t('screen.lesson.opponentMoved', { move: s.reply }) : ''}
+      </p>
     </div>
   );
 }
