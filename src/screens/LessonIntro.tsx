@@ -1,0 +1,36 @@
+import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { Board } from '../chess/Board';
+import { INTROS } from '../content/intros';
+import { Sheru } from '../ui/Sheru';
+import { useFitBoard } from '../ui/useFitBoard';
+
+/** Sheru shows the idea of a unit before its first lesson: a short speech over one picture. */
+export function LessonIntro({ unit, onStart }: { unit: string; onStart: () => void }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const root = useRef<HTMLDivElement>(null);
+  useFitBoard(root);
+  const intro = INTROS[unit];
+  return (
+    <div className="lesson split" ref={root}>
+      <header className="lesson-top">
+        <button type="button" className="icon-btn" aria-label={t('screen.lesson.close')} onClick={() => navigate('/learn')}>
+          ✕
+        </button>
+      </header>
+      <div className="intro-say">
+        <Sheru pose={intro.pose} size={84} />
+        <div className="bubble">
+          <h1 className="intro-title">{t(`unit.${unit}.title`)}</h1>
+          {Array.from({ length: intro.lines }, (_, i) => <p key={i}>{t(`intro.${unit}.${i + 1}`)}</p>)}
+        </div>
+      </div>
+      <Board fen={intro.fen} free interactive={false} arrows={intro.arrows} highlights={intro.highlights} />
+      <div className="lesson-foot">
+        <button type="button" className="btn" autoFocus onClick={onStart}>{t('intro.start')}</button>
+      </div>
+    </div>
+  );
+}

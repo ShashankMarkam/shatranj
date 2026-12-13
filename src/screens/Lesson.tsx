@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { getLesson } from '../content/loadLesson';
+import { introUnitFor } from '../content/intros';
+import { LessonIntro } from './LessonIntro';
 import { ExerciseView } from '../chess/exercise/ExerciseView';
 import type { ExerciseStatus } from '../chess/exercise/shared';
 import type { Exercise } from '../chess/exercise/types';
@@ -35,6 +37,7 @@ export default function Lesson() {
   const { lessonId = '' } = useParams();
   const lesson = getLesson(lessonId);
   const { t } = useTranslation();
+  const [introSeen, setIntroSeen] = useState('');
 
   if (!lesson) {
     return (
@@ -44,6 +47,8 @@ export default function Lesson() {
       </section>
     );
   }
+  const unit = introUnitFor(lesson.id);
+  if (unit && introSeen !== lesson.id) return <LessonIntro unit={unit} onStart={() => setIntroSeen(lesson.id)} />;
   return <LessonPlayer key={lesson.id} lessonId={lesson.id} exercises={lesson.exercises} titleKey={lesson.titleKey} />;
 }
 
