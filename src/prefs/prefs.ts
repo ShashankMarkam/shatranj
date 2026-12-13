@@ -65,7 +65,7 @@ export function usePrefs(): Prefs {
     showEval: row?.showEval ?? DEFAULT_PREFS.showEval,
     typeMoves: row?.typeMoves ?? DEFAULT_PREFS.typeMoves,
     nudge: row?.nudge ?? DEFAULT_PREFS.nudge,
-    humanBots: row?.humanBots ?? DEFAULT_PREFS.humanBots,
+    humanBots: row?.humanBots ?? !isLowEnd(), // starts off on phones with 2 GB or less; a choice you make is always kept
   };
 }
 

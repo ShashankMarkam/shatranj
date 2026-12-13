@@ -5085,11 +5085,11 @@
   "update.0-19-0.3": "New and off by default: share anonymous usage counts, with no name or device id, in Me > Access and data.",
   "bot.human": "Plays like a person: its moves come from a network trained on real games, so it makes human mistakes. Downloads about 1.3 MB once.",
   "acc.human": "Bots play like people",
-  "acc.human.sub": "Bots near 1100 to 1700 use a network trained on real games. It downloads about 1.3 MB the first time, and is skipped when the data saver is on.",
+  "acc.human.sub": "Bots near 1100 to 1700 use a network trained on real games. It downloads about 1.3 MB the first time. It starts off on phones with little memory.",
   "credits.maia.name": "Maia chess networks",
   "credits.maia.licence": "GPL-3.0",
   "credits.maia.what": "Trained on millions of real games by the Maia Chess project (CSSLab, University of Toronto). They make the bots play like people. Runs on your device.",
   "update.0-20-0.title": "Bots that learned from people",
   "update.0-20-0.1": "Rohan, Dev and Anaya now play from networks trained on real human games, so they make the mistakes a person makes, not the ones an engine makes on purpose.",
-  "update.0-20-0.2": "The network downloads once (about 1.3 MB) and is skipped when the data saver is on. You can switch it off in Me > Access and data."
+  "update.0-20-0.2": "The network downloads once (about 1.3 MB). It starts off on phones with little memory, and you can switch it on or off in Me > Access and data."
 }

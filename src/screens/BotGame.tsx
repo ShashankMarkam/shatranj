@@ -85,7 +85,7 @@ function Setup({ bot, value, onChange, onStart }: { bot: BotInfo; value: { colou
             <span className="avatar big setup-avatar"><Icon name="ghoda" size={44} width={2.8} /></span>
             <h2>{t('game.setup', { name: t(`bot.${bot.id}`) })}</h2>
             <p className="muted small">{t(`bot.level.${levelWords(bot.rating)}`)} · {t(`bot.${bot.id}.style`)} · {t('game.setup.sub', { rating: bot.rating })}</p>
-            {maiaLevel(bot.rating) !== null && prefs.humanBots && !prefs.dataSaver && <p className="muted small">{t('bot.human')}</p>}
+            {maiaLevel(bot.rating) !== null && prefs.humanBots && <p className="muted small">{t('bot.human')}</p>}
             <p className="eyebrow">{t('game.colour')}</p>
             <Segmented
               label={t('game.colour')}
@@ -154,11 +154,11 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
   const [note, setNote] = useState<string | null>(null);
   const [hint, setHint] = useState<{ from: string; to: string } | null>(null);
   const [resignArmed, setResignArmed] = useState(false);
-  const { nudge: nudgeOn, humanBots, dataSaver } = usePrefs();
+  const { nudge: nudgeOn, humanBots } = usePrefs();
   const [warn, setWarn] = useState<{ uci: string; loose: Loose } | null>(null);
   // Bots near 1100 to 1700 play from a network trained on human games, when it can be downloaded; otherwise Stockfish plays for them.
   const level = maiaLevel(bot.rating);
-  const wantMaia = humanBots && !dataSaver && level !== null;
+  const wantMaia = humanBots && level !== null;
   const maia = useRef<Maia | null>(null);
   const [maiaState, setMaiaState] = useState<'off' | 'loading' | 'ready' | 'failed'>(wantMaia ? 'loading' : 'off');
   useEffect(() => {
