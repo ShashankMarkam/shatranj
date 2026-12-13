@@ -5064,5 +5064,8 @@
   "update.0-17-0.title": "Learn it, see it, play with it",
   "update.0-17-0.1": "Every lesson now starts with Sheru saying the idea, then helps with the first exercise. Tap a chess word, like fork or check, for its meaning.",
   "update.0-17-0.2": "New mini-games: collect five stars with a rook, bishop, knight, queen or king in as few moves as you can.",
-  "update.0-17-0.3": "You can save all puzzles for offline use, and the board now works with the arrow keys."
+  "update.0-17-0.3": "You can save all puzzles for offline use, and the board now works with the arrow keys.",
+  "update.0-18-0.title": "Bots that play like people",
+  "update.0-18-0.1": "Each bot now has its own style: Meera plays safe, Rohan goes for checks and captures, Dev tightens up in endgames, Anaya looks for tactics.",
+  "update.0-18-0.2": "Bots think for different lengths of time, answer quickly when they recapture, and rush when their clock is low. Games no longer all start the same way."
 }

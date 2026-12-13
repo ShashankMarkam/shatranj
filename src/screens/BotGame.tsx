@@ -9,7 +9,8 @@ import { Segmented } from '../ui/Segmented';
 import { Icon } from '../app/Icon';
 import { MOCK } from '../preview/mock';
 import { Engine } from '../engine/engine';
-import { botConfig, levelWords, pickBotMove } from '../engine/bots';
+import { botConfig, levelWords } from '../engine/bots';
+import { pickStyled, styleOf, thinkDelay } from '../engine/style';
 import { looseAfter, type Loose } from '../chess/nudge';
 import { Nudge } from '../ui/Nudge';
 import { usePrefs } from '../prefs/prefs';
@@ -29,7 +30,6 @@ interface Over { winner: Colour | null; reason: Reason }
 const CONTROLS = { '5+3': { base: 5, inc: 3 }, '10+5': { base: 10, inc: 5 }, '15+10': { base: 15, inc: 10 } } as const;
 type Control = keyof typeof CONTROLS;
 const isControl = (v: string | null): v is Control => v !== null && v in CONTROLS;
-const MIN_THINK_MS = 650;
 const FULL_STRENGTH = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
 /** The coach is a player preference kept on this device: after each of your moves it says how good it was. */
 const COACH_KEY = 'shatranj-coach';
@@ -217,17 +217,22 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
     const started = performance.now();
     let timer: ReturnType<typeof setTimeout> | undefined;
     setThinking(true);
-    engine.current?.search(chess.current.fen(), { movetime: cfg.movetime, multiPv: cfg.multiPv, options: cfg.options }).then((lines) => {
+    const fenNow = chess.current.fen();
+    const style = styleOf(bot.id);
+    const lowClock = clocks.current[bots] < 30000;
+    // three candidates at least, so the bot's style has real moves to choose between
+    engine.current?.search(fenNow, { movetime: cfg.movetime, multiPv: Math.max(3, cfg.multiPv), options: cfg.options }).then((lines) => {
       if (id !== searchId.current) return;
-      const uci = pickBotMove(lines.map((l) => ({ uci: l.uci, cp: scoreToCp(l.score) })), cfg.slipChance, Math.random);
+      const uci = pickStyled(fenNow, lines.map((l) => ({ uci: l.uci, cp: scoreToCp(l.score) })), cfg.slipChance, style, ucis.current.length, Math.random, lowClock);
+      const wait = thinkDelay(style, fenNow, uci, ucis.current.at(-1), Math.random, lowClock);
       timer = setTimeout(() => {
         if (id !== searchId.current) return;
         setThinking(false);
         if (uci) applyMove(uci);
-      }, Math.max(0, MIN_THINK_MS - (performance.now() - started)));
+      }, Math.max(0, wait - (performance.now() - started)));
     }, () => setEngineState('failed'));
     return () => clearTimeout(timer);
-  }, [engineState, fen, over, bots, cfg, applyMove]);
+  }, [engineState, fen, over, bots, cfg, applyMove, bot.id]);
 
   // Clocks.
   useEffect(() => {
