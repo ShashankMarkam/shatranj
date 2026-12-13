@@ -8,7 +8,7 @@ import { usePrefs } from '../prefs/prefs';
 import { parseTyped, piecesBySide } from './typed';
 import { playSound } from '../sound/sound';
 
-export type HighlightKind = 'selected' | 'target' | 'right' | 'wrong' | 'missing' | 'last' | 'pick';
+export type HighlightKind = 'selected' | 'target' | 'right' | 'wrong' | 'missing' | 'last' | 'pick' | 'star';
 
 export interface Arrow {
   from: Square;
@@ -41,6 +41,7 @@ const ARROW_COLOURS = { brand: '#3E6FB5', right: '#3F8A63', muted: 'rgba(35, 36,
 function squareStyle(kinds: HighlightKind[], occupied: boolean): CSSProperties {
   const layers: string[] = [];
   const style: CSSProperties = { width: '100%', height: '100%', position: 'relative' };
+  if (kinds.includes('star')) layers.push('linear-gradient(rgba(242,176,76,.32), rgba(242,176,76,.32))');
   if (kinds.includes('last')) layers.push('linear-gradient(rgba(242,176,76,.4), rgba(242,176,76,.4))');
   if (kinds.includes('selected') || kinds.includes('pick')) layers.push('linear-gradient(rgba(242,176,76,.6), rgba(242,176,76,.6))');
   if (kinds.includes('right')) layers.push('linear-gradient(rgba(63,138,99,.55), rgba(63,138,99,.55))');
@@ -211,12 +212,22 @@ export function Board({
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
               handleTap(square);
+              return;
             }
+            // arrow keys walk the squares, so a keyboard or a switch can play the whole board
+            const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+            if (!step) return;
+            e.preventDefault();
+            const flip = orientation === 'black' ? -1 : 1;
+            const file = 'abcdefgh'.indexOf(square[0]) + step[0] * flip;
+            const rank = Number(square[1]) + step[1] * flip;
+            if (file >= 0 && file < 8 && rank >= 1 && rank <= 8) document.querySelector<HTMLElement>(`[data-testid="sq-${'abcdefgh'[file]}${rank}"]`)?.focus();
           }}
         >
           {children}
           {kinds.includes('right') && <span className="mark" aria-hidden="true">✓</span>}
           {kinds.includes('wrong') && <span className="mark" aria-hidden="true">✗</span>}
+          {kinds.includes('star') && <span className="mark star" aria-hidden="true">★</span>}
         </div>
       );
     },

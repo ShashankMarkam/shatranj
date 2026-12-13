@@ -25,6 +25,9 @@ function stateOf(unit: Unit, path: PathState | undefined): NodeState {
   return unit.id === currentUnitId(LEVELS.flatMap((l) => l.units), path!.statuses, path!.startLevel) ? 'current' : 'open';
 }
 
+/** Units that teach one piece also have a mini-game with that piece. */
+const MINI: Record<string, string> = { 'L1-U02': 'rook', 'L1-U03': 'bishop', 'L1-U04': 'queen', 'L1-U05': 'knight', 'L1-U06': 'king' };
+
 const WIDE = '(min-width: 1100px)';
 /** True on wide screens, where the picked unit shows beside the path instead of in a sheet. */
 function useWide(): boolean {
@@ -188,6 +191,7 @@ function UnitBody({ unit, real, path }: { unit: Unit; real: Set<string>; path: P
           <button type="button" className="btn" disabled>{t('learn.lessonsSoon')}</button>
         )
       ) : null}
+      {st !== 'locked' && MINI[unit.id] && <Link className="btn secondary" to={`/play/mini/${MINI[unit.id]}`}>{t('mini.unitCta')}</Link>}
       <Link className="btn secondary" to={`/unit/${unit.id}/test`}>{st === 'locked' ? t('learn.testOut') : t('learn.unitTest')}</Link>
     </>
   );

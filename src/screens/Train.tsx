@@ -80,6 +80,13 @@ export default function Train() {
         <div className="cell r1c2">
           <h2>{t('train.more')}</h2>
           <div className="panel">
+            <Link className="panel-row" to="/play/mini">
+              <Icon name="patang" size={36} />
+              <span className="grow">
+                <strong>{t('mini.title')}</strong>
+                <span className="muted small block">{t('mini.sub')}</span>
+              </span>
+            </Link>
             <Link className="panel-row" to="/train/analysis">
               <Icon name="board" size={36} />
               <span className="grow">

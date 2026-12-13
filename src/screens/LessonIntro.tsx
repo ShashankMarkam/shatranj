@@ -5,6 +5,7 @@ import { Board } from '../chess/Board';
 import { INTROS } from '../content/intros';
 import { Sheru } from '../ui/Sheru';
 import { useFitBoard } from '../ui/useFitBoard';
+import { Explained } from '../ui/Explained';
 
 /** Sheru shows the idea of a unit before its first lesson: a short speech over one picture. */
 export function LessonIntro({ unit, onStart }: { unit: string; onStart: () => void }) {
@@ -24,7 +25,7 @@ export function LessonIntro({ unit, onStart }: { unit: string; onStart: () => vo
         <Sheru pose={intro.pose} size={84} />
         <div className="bubble">
           <h1 className="intro-title">{t(`unit.${unit}.title`)}</h1>
-          {Array.from({ length: intro.lines }, (_, i) => <p key={i}>{t(`intro.${unit}.${i + 1}`)}</p>)}
+          {Array.from({ length: intro.lines }, (_, i) => <p key={i}><Explained text={t(`intro.${unit}.${i + 1}`)} /></p>)}
         </div>
       </div>
       <Board fen={intro.fen} free interactive={false} arrows={intro.arrows} highlights={intro.highlights} />

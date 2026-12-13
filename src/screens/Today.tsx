@@ -43,12 +43,13 @@ export default function Today() {
     <section className="page today" aria-labelledby="screen-title">
       <div className="page-head">
         <div className="head-row">
-          <Sheru pose="happy" size={64} />
+          <Sheru pose={day?.goalMet ? 'cheer' : stats.streak > 0 && !stats.week[stats.todayIndex] ? 'worried' : 'happy'} size={64} />
           <div>
           <p className="eyebrow">{(profile.name ? t('today.greeting', { name: profile.name }) : t('today.hello'))}</p>
           <h1 id="screen-title" className="display">{t('today.title')}</h1>
           <Scribble />
           <p className="muted">{t('today.minutes', { done: doneMin, total: totalMin })}</p>
+          {stats.streak > 0 && !stats.week[stats.todayIndex] && <p className="muted small">{t('today.streakRisk')}</p>}
           </div>
         </div>
         <Link className="btn head-cta" to={next?.to ?? '/learn'}>{next?.id === 'warm' ? t('today.reviewCta', { n: due }) : t('today.continue', { skill: t(`unit.${unitId}.title`) })}</Link>

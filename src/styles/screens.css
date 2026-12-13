@@ -796,3 +796,8 @@ textarea.input { resize: none; font: inherit; }
 .nudge p { margin: 0; }
 .moment { display: grid; gap: 4px; margin-bottom: 8px; }
 .moment p { margin: 0; color: var(--text-2); }
+
+/* Tap-to-explain words */
+.term { font: inherit; color: var(--brand); background: none; border: 0; border-bottom: 1.5px dotted var(--brand); padding: 0; cursor: pointer; }
+.term[aria-expanded='true'] { background: color-mix(in srgb, var(--brand-2) 30%, transparent); }
+.term-def { display: block; margin-top: 6px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-size: 15px; color: var(--text); }

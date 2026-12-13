@@ -15,6 +15,8 @@ function renderLesson(id: string) {
   );
   render(<RouterProvider router={router} />);
   if (/-01$/.test(id)) fireEvent.click(screen.getByRole('button', { name: "Let's go" }));
+  // Watch: Sheru says the idea before the first exercise
+  fireEvent.click(screen.getByRole('button', { name: "Let's try it" }));
   return router;
 }
 

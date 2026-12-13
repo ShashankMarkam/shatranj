@@ -6,6 +6,7 @@ import { Sheru } from '../ui/Sheru';
 import { usePrefs, type Prefs } from '../prefs/prefs';
 import { updateSettings } from '../progress/settings';
 import { exportMyData } from '../progress/exportData';
+import { savePuzzlesOffline } from '../puzzles/offline';
 
 function Toggle({ label, sub, on, onChange }: { label: string; sub?: string; on: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -24,6 +25,7 @@ export default function AccessSettings() {
   const { t } = useTranslation();
   const p = usePrefs();
   const [busy, setBusy] = useState(false);
+  const [offline, setOffline] = useState<{ state: 'idle' | 'saving' | 'done' | 'fail'; done: number; total: number }>({ state: 'idle', done: 0, total: 0 });
   const set = (patch: Partial<Prefs>) => void updateSettings(patch);
   // Bytes the page has pulled over the network this visit (cached files count as zero).
   const kb = useMemo(() => Math.round(performance.getEntriesByType('resource').reduce((n, r) => n + ((r as PerformanceResourceTiming).transferSize || 0), 0) / 1024), []);
@@ -58,6 +60,10 @@ export default function AccessSettings() {
       <div className="panel">
         <Toggle label={t('acc.saver')} sub={t('acc.saver.sub')} on={p.dataSaver} onChange={(v) => set({ dataSaver: v })} />
         <div className="panel-row"><span className="grow muted small">{t('acc.used', { kb })}</span></div>
+        <div className="panel-row stacked">
+          <span className="muted small">{offline.state === 'saving' ? t('acc.offline.progress', offline) : offline.state === 'done' ? t('acc.offline.done') : offline.state === 'fail' ? t('acc.offline.fail') : t('acc.offline.sub')}</span>
+          <button type="button" className="btn secondary" disabled={offline.state === 'saving'} onClick={() => { setOffline({ state: 'saving', done: 0, total: 0 }); savePuzzlesOffline((done, total) => setOffline({ state: 'saving', done, total })).then(() => setOffline((o) => ({ ...o, state: 'done' })), () => setOffline((o) => ({ ...o, state: 'fail' }))); }}>{t('acc.offline')}</button>
+        </div>
       </div>
 
       <h2>{t('acc.mine')}</h2>

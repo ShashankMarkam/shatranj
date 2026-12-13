@@ -15,6 +15,10 @@ import { useFitBoard } from '../ui/useFitBoard';
 import { lessonXp } from '../progress/xp';
 import { recordLesson } from '../progress/recordLesson';
 import { addMissed, unitOfLesson } from '../review/queue';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../progress/db';
+import { Explained } from '../ui/Explained';
+import { LessonWatch } from './LessonWatch';
 
 const MIN_EXPLAIN_MS = 1200;
 
@@ -43,6 +47,9 @@ export default function Lesson() {
   const lesson = getLesson(lessonId);
   const { t } = useTranslation();
   const [introSeen, setIntroSeen] = useState('');
+  const [watchSeen, setWatchSeen] = useState('');
+  // Watch is for the first time through a lesson; 0 until the database answers, so a blocked database still shows it
+  const finishedBefore = useLiveQuery(() => db.progress.where('lessonId').equals(lessonId).count(), [lessonId], 0);
 
   if (!lesson) {
     return (
@@ -54,6 +61,7 @@ export default function Lesson() {
   }
   const unit = introUnitFor(lesson.id);
   if (unit && introSeen !== lesson.id) return <LessonIntro unit={unit} onStart={() => setIntroSeen(lesson.id)} />;
+  if (finishedBefore === 0 && watchSeen !== lesson.id && lesson.exercises[0]) return <LessonWatch ex={lesson.exercises[0]} titleKey={lesson.titleKey} onStart={() => setWatchSeen(lesson.id)} />;
   return <LessonPlayer key={lesson.id} lessonId={lesson.id} exercises={lesson.exercises} titleKey={lesson.titleKey} />;
 }
 
@@ -65,7 +73,8 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
   const [tries, setTries] = useState(0);
   const [status, setStatus] = useState<ExerciseStatus>('active');
   const [feedback, setFeedback] = useState<Feedback>('none');
-  const [hintsShown, setHintsShown] = useState(0);
+  // Together with Sheru: the first exercise starts with Sheru's help already open (the piece to move, when it has one)
+  const [hintsShown, setHintsShown] = useState(() => Math.min(2, hintStages(exercises[0]).length));
   const [why, setWhy] = useState<Why | null>(null);
   const [canContinue, setCanContinue] = useState(false);
   const [missed, setMissed] = useState<Set<string>>(new Set());
@@ -171,7 +180,7 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
       </header>
 
       <h1 className="visually-hidden">{t(titleKey)}</h1>
-      <p className="prompt">{t(ex.promptKey)}</p>
+      <p className="prompt"><Explained text={t(ex.promptKey)} /></p>
 
       <ExerciseView
         key={index}
@@ -196,8 +205,8 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
           <>
             {hintsShown > 0 && (
               <p className="hint">
-                <span className="hint-tag">{t('screen.lesson.hint')}</span>
-                {t(stages[hintsShown - 1].key, { ...stages[hintsShown - 1].params, piece: t(`piece.${stages[hintsShown - 1].params?.piece ?? 'p'}`) })}
+                <span className="hint-tag">{index === 0 && !item.copy ? t('watch.together') : t('screen.lesson.hint')}</span>
+                <Explained text={t(stages[hintsShown - 1].key, { ...stages[hintsShown - 1].params, piece: t(`piece.${stages[hintsShown - 1].params?.piece ?? 'p'}`) })} />
               </p>
             )}
             {hintsShown < stages.length && (
@@ -220,7 +229,7 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
               <span aria-hidden="true">{feedback === 'right' ? '✓ ' : '✗ '}</span>
               {feedbackText}
             </div>
-            <p>{t(ex.explainKey)}</p>
+            <p><Explained text={t(ex.explainKey)} /></p>
             {status === 'revealed' && <p className="muted">{t(rushed ? 'habit.rushing' : `habit.${ex.type}`)}</p>}
             <button type="button" className="btn" disabled={!canContinue} onClick={next}>
               {t('screen.lesson.continue')}

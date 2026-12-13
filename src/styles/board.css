@@ -33,3 +33,5 @@
 :root[data-board='rose'] { --sq-light: #F6E3E8; --sq-dark: #C58A9A; }
 :root[data-board='dusk'] { --sq-light: #D8D2EE; --sq-dark: #7466AE; }
 :root[data-board='marigold'] { --sq-light: #F8E8C2; --sq-dark: #D9A441; }
+
+.board .mark.star { inset: 0; top: 0; right: 0; display: grid; place-items: center; font-size: clamp(18px, 6vw, 34px); color: #B8761A; text-shadow: none; }
