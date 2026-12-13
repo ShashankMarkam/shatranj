@@ -20,12 +20,14 @@ export interface Prefs {
   /** The evaluation bar and engine scores. Off by default: a number early teaches people to follow it, not think. */
   showEval: boolean;
   typeMoves: boolean;
+  /** Sheru asks once before a move that gives a piece away. */
+  nudge: boolean;
 }
 
 export const DEFAULT_PREFS: Prefs = {
   boardTheme: 'hawa', soundOn: true, soundTheme: 'soft', moveMethod: 'both',
   showLegal: true, coords: true, lastMove: true, autoQueen: false,
-  textSize: 'normal', calm: false, contrast: false, dataSaver: false, showEval: false, typeMoves: false,
+  textSize: 'normal', calm: false, contrast: false, dataSaver: false, showEval: false, typeMoves: false, nudge: true,
 };
 
 /** Board colour themes. 'hawa' follows the app theme; the rest set their own squares (see board.css). */
@@ -60,6 +62,7 @@ export function usePrefs(): Prefs {
     dataSaver: row?.dataSaver ?? isLowEnd(),
     showEval: row?.showEval ?? DEFAULT_PREFS.showEval,
     typeMoves: row?.typeMoves ?? DEFAULT_PREFS.typeMoves,
+    nudge: row?.nudge ?? DEFAULT_PREFS.nudge,
   };
 }
 

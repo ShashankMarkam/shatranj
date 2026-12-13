@@ -25,3 +25,11 @@ describe('reason for a worse move', () => {
     expect(reasonFor('4k3/8/8/3n4/8/8/8/3RK3 w - - 0 1', 'e1f1', 'd1d5').key).toBe('winPiece');
   });
 });
+
+describe('reason from the position reader', () => {
+  it('says what the better move would have given you', () => {
+    const r = reasonFor('4k3/8/8/3p4/8/8/8/3RK3 w - - 0 1', 'e1f1', 'd1d5');
+    expect(r.key).toBe('gains');
+    expect(r.extra?.id).toBe('files');
+  });
+});

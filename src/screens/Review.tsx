@@ -7,7 +7,7 @@ import type { PuzzleExercise } from '../chess/exercise/types';
 import { TopBack } from '../ui/TopBack';
 import { Empty } from '../ui/Empty';
 import { Sheru } from '../ui/Sheru';
-import { dueCards, recordReview, saveGrade, type ReviewCard } from '../review/queue';
+import { dueCards, isSource, recordReview, saveGrade, type ReviewCard } from '../review/queue';
 import { playSound } from '../sound/sound';
 
 type Feedback = 'none' | 'tryAgain' | 'right' | 'answer' | 'illegal';
@@ -109,7 +109,7 @@ function Cards({ set, title, onMore }: { set: ReviewCard[]; title: string; onMor
         </div>
       </header>
       <div className="row-between meta-row">
-        <span className="eyebrow">{card.unitId === 'game' ? t('review.fromGame') : t('review.from', { unit: t(`unit.${card.unitId}.title`) })}</span>
+        <span className="eyebrow">{isSource(card.unitId) ? t(`review.from.${card.unitId}`) : t('review.from', { unit: t(`unit.${card.unitId}.title`) })}</span>
         <span className="muted small">{card.lapses > 0 ? t('review.again', { count: card.lapses }) : t('review.first')}</span>
       </div>
       <h1 className="prompt">{t(whiteToMove ? 'puzzle.whiteToMove' : 'puzzle.blackToMove')}</h1>

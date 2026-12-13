@@ -4997,5 +4997,14 @@
   "update.0-15-0.title": "A coach that speaks up before and after",
   "update.0-15-0.1": "Blunder nudge: before a move that gives a piece away in a bot game, Sheru asks once if you are sure. You can switch it off.",
   "update.0-15-0.2": "Game review now says in plain words why each of your three key moments went wrong, and can add them to your review.",
-  "update.0-15-0.3": "Bots now show their level in words, like Knows the basics."
+  "update.0-15-0.3": "Bots now show their level in words, like Knows the basics.",
+  "review.from.game": "From your game",
+  "review.from.opening": "From your opening practice",
+  "review.from.puzzle": "From a puzzle you missed",
+  "live.review": "Review this game",
+  "reason.gains": "{{san}} would have given you: {{what}}.",
+  "update.0-16-0.title": "One way of teaching, everywhere",
+  "update.0-16-0.1": "Look first and step-by-step hints now work in the opening trainer and the endgame drills too.",
+  "update.0-16-0.2": "Missed puzzles and opening slips now join your review, and the blunder nudge and Review this game work in online games.",
+  "update.0-16-0.3": "Game review reasons now use the same reading of the position as Look first."
 }

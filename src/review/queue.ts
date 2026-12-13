@@ -78,12 +78,20 @@ export async function recordReview(): Promise<void> {
   } catch { /* ignore */ }
 }
 
-/** A key moment from a game review: the position before your slip and the move that was better. Never throws. */
-export async function addGameCard(fen: string, best: string): Promise<void> {
+/** Where a card came from besides a lesson unit; the screen words it as "From your game" and so on. */
+export const SOURCES = ['game', 'opening', 'puzzle'] as const;
+export type Source = (typeof SOURCES)[number];
+export const isSource = (u: string): u is Source => (SOURCES as readonly string[]).includes(u);
+
+/** A position you got wrong in a game, an opening line or a puzzle, with the answer line. Never throws. */
+export async function addPositionCard(fen: string, line: string[], source: Source): Promise<void> {
   try {
-    const id = `g:${fen}`;
-    if (await db.reviewCards.get(id)) return;
+    if (!line.length) return;
+    const id = `${source[0]}:${fen}`;
     const day = today();
-    await db.reviewCards.put({ id, fen, line: [best], unitId: 'game', box: 0, due: day, reps: 0, lapses: 0, added: day });
+    const old = await db.reviewCards.get(id);
+    await db.reviewCards.put(old
+      ? { ...old, line, box: 0, due: day, lapses: old.lapses + 1 }
+      : { id, fen, line, unitId: source, box: 0, due: day, reps: 0, lapses: 0, added: day });
   } catch { /* ignore */ }
 }

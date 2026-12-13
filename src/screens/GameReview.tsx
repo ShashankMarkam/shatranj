@@ -14,7 +14,7 @@ import { SAMPLE_GAME, getLastGame, type FinishedGame } from '../engine/lastGame'
 import { MoveList, type MoveItem } from './gameParts';
 import { usePrefs } from '../prefs/prefs';
 import { reasonFor } from '../chess/reason';
-import { addGameCard } from '../review/queue';
+import { addPositionCard } from '../review/queue';
 import { updateSettings } from '../progress/settings';
 
 const FULL = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
@@ -140,7 +140,7 @@ function Review({ game }: { game: FinishedGame }) {
     [rows, game.you, parsed, bests],
   );
   const [added, setAdded] = useState(0);
-  const reasonText = (r: (typeof swings)[number]['reason']) => t(`reason.${r.key}`, { ...r.params, ...(r.params.piece ? { piece: t(`piece.${r.params.piece}`) } : {}), ...(r.params.attacker ? { attacker: t(`piece.${r.params.attacker}`) } : {}) });
+  const reasonText = (r: (typeof swings)[number]['reason']) => t(`reason.${r.key}`, { ...r.params, ...(r.params.piece ? { piece: t(`piece.${r.params.piece}`) } : {}), ...(r.params.attacker ? { attacker: t(`piece.${r.params.attacker}`) } : {}), ...(r.extra ? { what: t(r.extra.key, r.extra.params ?? {}) } : {}) });
 
   const items: MoveItem[] = parsed.sans.map((san, i) => {
     const cls = rows[i]?.cls;
@@ -233,7 +233,7 @@ function Review({ game }: { game: FinishedGame }) {
                       <p className="small">{t('review.looksLike')} {reasonText(s.reason)}</p>
                     </div>
                   ))}
-                  <button type="button" className="btn compact" disabled={added > 0} onClick={() => { void Promise.all(swings.map((s) => addGameCard(parsed.fens[s.i], bests[s.i]))).then(() => setAdded(swings.length)); }}>
+                  <button type="button" className="btn compact" disabled={added > 0} onClick={() => { void Promise.all(swings.map((s) => addPositionCard(parsed.fens[s.i], [bests[s.i]], 'game'))).then(() => setAdded(swings.length)); }}>
                     {added > 0 ? t('review.added', { count: added }) : t('review.addAll', { count: swings.length })}
                   </button>
                 </div>

@@ -11,7 +11,9 @@ import { MOCK } from '../preview/mock';
 import { Engine } from '../engine/engine';
 import { botConfig, levelWords, pickBotMove } from '../engine/bots';
 import { looseAfter, type Loose } from '../chess/nudge';
-import { Sheru } from '../ui/Sheru';
+import { Nudge } from '../ui/Nudge';
+import { usePrefs } from '../prefs/prefs';
+import { updateSettings } from '../progress/settings';
 import { scoreToCp, toWhite } from '../engine/score';
 import { classify, winLoss, type MoveClass } from '../engine/review';
 import { useFitBoard } from '../ui/useFitBoard';
@@ -33,9 +35,6 @@ const FULL_STRENGTH = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
 const COACH_KEY = 'shatranj-coach';
 const COACH_MS = 350;
 const coachWanted = () => localStorage.getItem(COACH_KEY) === '1';
-/** The blunder nudge is on unless you switch it off: before a move that gives a piece away, it asks once. */
-const NUDGE_KEY = 'shatranj-nudge';
-const nudgeWanted = () => localStorage.getItem(NUDGE_KEY) !== '0';
 
 /** Play a bot. Setup first (colour and time), then the game; Stockfish runs in a Web Worker. */
 export default function BotGame() {
@@ -65,7 +64,7 @@ type BotInfo = (typeof MOCK.bots)[number];
 function Setup({ bot, value, onChange, onStart }: { bot: BotInfo; value: { colour: 'w' | 'b' | 'r'; control: Control }; onChange: (v: { colour: 'w' | 'b' | 'r'; control: Control }) => void; onStart: () => void }) {
   const { t } = useTranslation();
   const [coach, setCoach] = useState(coachWanted);
-  const [nudge, setNudge] = useState(nudgeWanted);
+  const prefs = usePrefs();
   const root = useRef<HTMLDivElement>(null);
   useFitBoard(root);
   return (
@@ -107,8 +106,8 @@ function Setup({ bot, value, onChange, onStart }: { bot: BotInfo; value: { colou
             <p className="eyebrow">{t('nudge.label')}</p>
             <Segmented<'off' | 'on'>
               label={t('nudge.label')}
-              value={nudge ? 'on' : 'off'}
-              onChange={(v) => { setNudge(v === 'on'); localStorage.setItem(NUDGE_KEY, v === 'on' ? '1' : '0'); }}
+              value={prefs.nudge ? 'on' : 'off'}
+              onChange={(v) => void updateSettings({ nudge: v === 'on' })}
               options={[{ value: 'off', label: t('coach.off') }, { value: 'on', label: t('coach.on') }]}
             />
             <p className="muted small">{t('nudge.sub')}</p>
@@ -150,7 +149,7 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
   const [note, setNote] = useState<string | null>(null);
   const [hint, setHint] = useState<{ from: string; to: string } | null>(null);
   const [resignArmed, setResignArmed] = useState(false);
-  const [nudgeOn] = useState(nudgeWanted);
+  const { nudge: nudgeOn } = usePrefs();
   const [warn, setWarn] = useState<{ uci: string; loose: Loose } | null>(null);
   const bots = you === 'w' ? 'b' : 'w';
   const pos = useMemo(() => new Chess(fen), [fen]);
@@ -384,16 +383,7 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
         </div>
         <aside className="game-side">
           {warn ? (
-            <div className="nudge" role="alert">
-              <Sheru pose="worried" size={52} />
-              <div className="stack">
-                <p><strong>{t('nudge.title')}</strong> {t('nudge.body', { attacker: t(`piece.${warn.loose.attacker}`), piece: t(`piece.${warn.loose.piece}`), square: warn.loose.square })}</p>
-                <div className="grid2">
-                  <button type="button" className="btn" onClick={() => setWarn(null)}>{t('nudge.undo')}</button>
-                  <button type="button" className="btn secondary" onClick={() => applyMove(warn.uci)}>{t('nudge.keep')}</button>
-                </div>
-              </div>
-            </div>
+            <Nudge loose={warn.loose} onUndo={() => setWarn(null)} onKeep={() => applyMove(warn.uci)} />
           ) : (
             <p className={`status${engineState === 'failed' ? ' bad' : ''}`} role="status">{status}</p>
           )}

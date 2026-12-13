@@ -15,6 +15,10 @@ import { CHAT_PHRASES, speedOf, type Color, type GameView } from '../live/game';
 import { logRating } from '../rating/history';
 import { MoveList, fmtClock } from './gameParts';
 import { ReportBlock } from './ReportBlock';
+import { looseAfter, type Loose } from '../chess/nudge';
+import { Nudge } from '../ui/Nudge';
+import { usePrefs } from '../prefs/prefs';
+import { setLastGame } from '../engine/lastGame';
 
 const START = new Chess().fen();
 
@@ -44,6 +48,8 @@ export default function LiveGame() {
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(0);
   const [premove, setPremove] = useState<string | null>(null);
+  const prefs = usePrefs();
+  const [warn, setWarn] = useState<{ uci: string; loose: Loose; fen: string } | null>(null);
   const prev = useRef({ fen: START, plies: 0, ended: false });
 
   useEffect(() => { if (rematch.go) navigate(`/g/${rematch.go}`, { replace: true }); }, [rematch.go, navigate]);
@@ -104,6 +110,19 @@ export default function LiveGame() {
   const last = g?.moves.at(-1);
   const highlights = last ? { [last.slice(0, 2) as Square]: ['last' as const], [last.slice(2, 4) as Square]: ['last' as const] } : {};
   const invite = `${location.origin}/g/${id}`;
+  // a nudge belongs to one position: once the position changes, it is gone
+  const shownWarn = warn && g && warn.fen === g.fen ? warn : null;
+  function tryMove(uci: string) {
+    const loose = prefs.nudge && g ? looseAfter(g.fen, uci) : null;
+    if (loose && g) setWarn({ uci, loose, fen: g.fen });
+    else send({ t: 'move', uci });
+  }
+  function reviewIt() {
+    if (!g) return;
+    const opp = seatOf(them);
+    setLastGame({ moves: [...g.moves], you: you ?? 'w', botId: opp?.username ?? 'online', botRating: opp?.rating ?? 0, result: g.result ?? '*' });
+    navigate('/play/review');
+  }
   const premoveOn = playing === true && !myTurn && !!you;
   const boardFen = premoveOn && g && you ? asIfMyTurn(g.fen, you) : (g?.fen ?? START);
   const pre = premove && premoveOn ? { [premove.slice(0, 2) as Square]: ['pick' as const], [premove.slice(2, 4) as Square]: ['pick' as const] } : {};
@@ -121,16 +140,17 @@ export default function LiveGame() {
   const iOffered = playing && g?.drawOffer === you;
 
   return (
-    <div className="game" style={{ ['--chrome' as string]: waiting ? '470px' : ended ? '440px' : '392px' }}>
+    <div className="game" style={{ ['--chrome' as string]: waiting ? '470px' : ended ? '490px' : '392px' }}>
       <TopBack to="/play" title={t('live.title')} />
       <div className="game-grid">
         <div className="game-board">
           <Bar seat={seatOf(them)} clock={left(them)} active={playing === true && turn === them} low={left(them) < 20_000 && playing === true} />
-          <Board fen={boardFen} orientation={you === 'b' ? 'black' : 'white'} interactive={myTurn === true || premoveOn} onMove={(uci) => (myTurn ? send({ t: 'move', uci }) : setPremove(uci))} highlights={{ ...highlights, ...pre }} />
+          <Board fen={boardFen} orientation={you === 'b' ? 'black' : 'white'} interactive={(myTurn === true && !shownWarn) || premoveOn} onMove={(uci) => (myTurn ? tryMove(uci) : setPremove(uci))} highlights={{ ...highlights, ...pre }} />
           <Bar seat={seatOf(you ?? 'w')} clock={left(you ?? 'w')} active={playing === true && turn === (you ?? 'w')} low={left(you ?? 'w') < 20_000 && playing === true} />
         </div>
         <aside className="game-side">
           {premove && premoveOn && <button type="button" className="chip" onClick={() => setPremove(null)}>{t('live.cancelPremove')}</button>}
+          {shownWarn && <Nudge loose={shownWarn.loose} onUndo={() => setWarn(null)} onKeep={() => { send({ t: 'move', uci: shownWarn.uci }); setWarn(null); }} />}
           <p className={`status${error || link === 'lost' ? ' bad' : ''}`} role="status">{error ? t('live.errMove') : status}</p>
           {ended && g?.ratingChange && you && (() => {
             const c = g.ratingChange[you];
@@ -168,6 +188,7 @@ export default function LiveGame() {
                   {rematch.asked && rematch.asked !== you ? t('live.rematchTheir', { name: theirName }) : rematch.asked === you ? t('live.rematchAsked', { name: theirName }) : t('live.rematch')}
                 </button>
                 <Link className="btn secondary" to="/play">{t('live.backPlay')}</Link>
+                {g && g.moves.length > 1 && <button type="button" className="btn secondary" style={{ gridColumn: '1 / -1' }} onClick={reviewIt}>{t('live.review')}</button>}
                 {seatOf(them) && <div style={{ gridColumn: '1 / -1' }}><ReportBlock username={seatOf(them)!.username} gameId={id} /></div>}
               </div>
             ) : waiting ? (

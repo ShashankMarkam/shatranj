@@ -11,6 +11,9 @@ import { moveText, replay } from '../openings/replay';
 import { buildTree, bookMoves } from '../openings/tree';
 import { grade, pickSession, addDays, type Card } from '../openings/srs';
 import { loadCards, saveCard } from '../openings/store';
+import { LookFirstButton } from '../ui/LookFirstButton';
+import { addPositionCard } from '../review/queue';
+import { Chess } from 'chess.js';
 
 interface Item { card: Card; retry: boolean }
 type Phase = 'learn' | 'practice' | 'result';
@@ -133,6 +136,7 @@ function LineRun({ data, item, onDone }: { data: OpeningsData; item: Item; onDon
   const [wrongHere, setWrongHere] = useState(0);
   const [note, setNote] = useState<{ kind: 'wrong' | 'book' | 'right'; text: string } | null>(null);
   const [hint, setHint] = useState(false);
+  const [pieceHint, setPieceHint] = useState(false);
   const [shake, setShake] = useState(0);
   const [flash, setFlash] = useState<{ sq: string; kind: 'right' | 'wrong' } | null>(null);
   const [nextDue, setNextDue] = useState<string | null>(null);
@@ -175,7 +179,7 @@ function LineRun({ data, item, onDone }: { data: OpeningsData; item: Item; onDon
     if (phase !== 'practice' || !mine(at) || done) return;
     window.clearTimeout(timer.current);
     if (uci === line.uci[at]) {
-      setNote(null); setHint(false); setWrongHere(0); setFlash({ sq: uci.slice(2, 4), kind: 'right' });
+      setNote(null); setHint(false); setPieceHint(false); setWrongHere(0); setFlash({ sq: uci.slice(2, 4), kind: 'right' });
       timer.current = window.setTimeout(() => setFlash(null), 450);
       goTo(at + 1);
       return;
@@ -183,6 +187,8 @@ function LineRun({ data, item, onDone }: { data: OpeningsData; item: Item; onDon
     slipsRef.current += 1;
     setSlips(slipsRef.current);
     setWrongHere((n) => n + 1);
+    // the position you slipped in comes back in Train > Review, with the move the line wants
+    if (!bookMoves(tree, line.uci.slice(0, at)).includes(uci)) void addPositionCard(fen, [line.uci[at]], 'opening');
     setShake((n) => n + 1);
     setFlash({ sq: uci.slice(2, 4), kind: 'wrong' });
     timer.current = window.setTimeout(() => setFlash(null), 600);
@@ -195,6 +201,8 @@ function LineRun({ data, item, onDone }: { data: OpeningsData; item: Item; onDon
 
   function showHint() {
     if (hint) return;
+    // two steps: which piece first, then the arrow (the arrow counts as a slip)
+    if (!pieceHint) { setPieceHint(true); return; }
     setHint(true); slipsRef.current += 1; setSlips(slipsRef.current);
     setNote({ kind: 'wrong', text: t('trainer.hinted') });
   }
@@ -202,6 +210,8 @@ function LineRun({ data, item, onDone }: { data: OpeningsData; item: Item; onDon
   const currentName = nameAt(data, line.uci.slice(0, Math.max(at, phase === 'learn' ? 0 : at)));
   const idea = i18n.exists(`opening.idea.${fam.id}`) ? t(`opening.idea.${fam.id}`) : null;
   const yourTurn = phase === 'practice' && !done && mine(at);
+  const hintFrom = nextUci ? nextUci.slice(0, 2) : null;
+  const hintPiece = hintFrom ? new Chess(fen).get(hintFrom as never)?.type : undefined;
 
   return (
     <>
@@ -231,8 +241,10 @@ function LineRun({ data, item, onDone }: { data: OpeningsData; item: Item; onDon
                 : yourTurn ? t(side === 'w' ? 'trainer.yourTurnW' : 'trainer.yourTurnB') : t('trainer.opponent')}
             </p>
             <p className="muted small">{moveText(rp.sans.slice(0, at)) || t('trainer.startFresh')}</p>
+            {pieceHint && !hint && yourTurn && hintPiece && hintFrom && <p className="hint"><span className="hint-tag">{t('screen.lesson.hint')}</span>{t('hint.piece', { piece: t(`piece.${hintPiece}`), from: hintFrom })}</p>}
             <div className="trainer-btns">
-              <button type="button" className="btn secondary" disabled={!yourTurn || hint} onClick={showHint}>{t('trainer.hint')}</button>
+              <LookFirstButton fen={fen} disabled={!yourTurn} />
+              <button type="button" className="btn secondary" disabled={!yourTurn || hint} onClick={showHint}>{pieceHint ? t('hint.more') : t('trainer.hint')}</button>
               <span className="muted small trainer-slips">{t('trainer.slips', { count: slips })}</span>
             </div>
           </div>

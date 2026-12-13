@@ -10,6 +10,7 @@ import { scoreToCp } from '../engine/score';
 import { DRILLS, type Drill } from '../endgames/drills';
 import { HOLD_MOVES, judge, type Ended, type Verdict } from '../endgames/judge';
 import { markDone } from '../endgames/done';
+import { LookFirstButton } from '../ui/LookFirstButton';
 
 const FULL = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
 const THINK_MS = 500;
@@ -39,6 +40,7 @@ function Drill({ drill, onRetry }: { drill: Drill; onRetry: () => void }) {
   const [moves, setMoves] = useState(0);
   const [hint, setHint] = useState<Arrow[]>([]);
   const [failed, setFailed] = useState(false);
+  const [idea, setIdea] = useState(false);
   const alive = useRef(true);
 
   const finish = (v: NonNullable<Verdict>) => {
@@ -99,6 +101,8 @@ function Drill({ drill, onRetry }: { drill: Drill; onRetry: () => void }) {
   async function askHint() {
     const e = engine.current;
     if (!e || busy) return;
+    // the drill's idea first, then the engine's move
+    if (!idea) { setIdea(true); return; }
     setBusy(true);
     try {
       const lines = await e.search(chess.current.fen(), { movetime: 400, options: FULL });
@@ -118,7 +122,7 @@ function Drill({ drill, onRetry }: { drill: Drill; onRetry: () => void }) {
     : '';
 
   return (
-    <div className="fit-screen split" style={{ ['--chrome' as string]: result ? '440px' : '350px' }}>
+    <div className="fit-screen split" style={{ ['--chrome' as string]: result || idea ? '440px' : '350px' }}>
       <header className="lesson-top">
         <Link to="/train/endgames" className="icon-btn" aria-label={t('common.back')}>←</Link>
         <h1 className="grow">{t(`endgame.${drill.id}.title`)}</h1>
@@ -134,9 +138,11 @@ function Drill({ drill, onRetry }: { drill: Drill; onRetry: () => void }) {
       />
       <div className="lesson-foot stack">
         {!result && <p className="muted" role="status">{status}{drill.goal === 'draw' && !busy ? ` ${t('endgame.held', { n: moves, total: HOLD_MOVES })}` : ''}</p>}
+        {!result && idea && <p className="hint"><span className="hint-tag">{t('endgame.ideaLabel')}</span>{t(`endgame.${drill.id}.idea`)}</p>}
         {!result && (
-          <div className="trio two">
-            <button type="button" className="btn secondary compact" disabled={busy || !mine || failed} onClick={() => void askHint()}>{t('endgame.hint')}</button>
+          <div className="trio">
+            <LookFirstButton fen={fen} disabled={busy || !mine || failed} />
+            <button type="button" className="btn secondary compact" disabled={busy || !mine || failed} onClick={() => void askHint()}>{idea ? t('hint.more') : t('endgame.hint')}</button>
             <button type="button" className="btn secondary compact" onClick={onRetry}>{t('endgame.retry')}</button>
           </div>
         )}

@@ -10,6 +10,7 @@ import { recordPuzzleSolved } from '../progress/recordPuzzle';
 import { usePuzzleStats } from '../puzzles/rating';
 import { playSound } from '../sound/sound';
 import { Icon } from '../app/Icon';
+import { addPositionCard } from '../review/queue';
 
 type Feedback = 'none' | 'tryAgain' | 'right' | 'answer' | 'illegal';
 
@@ -120,6 +121,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
     setShake((s) => s + 1);
     if (n === 1) { setFeedback('tryAgain'); return; }
     void logPuzzle(p.id, false, p).then(setChange);
+    void addPositionCard(p.fen, p.solution, 'puzzle');
     playSound('wrong');
     resolve('revealed', 'answer');
   }
