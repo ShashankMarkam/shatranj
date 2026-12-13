@@ -12,6 +12,7 @@ import { Engine } from '../engine/engine';
 import { botConfig, levelWords } from '../engine/bots';
 import { pickStyled, styleOf, thinkDelay } from '../engine/style';
 import { announce } from '../ui/announce';
+import { Maia, historyOf, maiaLevel } from '../engine/maia/maia';
 import { track } from '../analytics/track';
 import { describeMove } from '../chess/speak';
 import { looseAfter, type Loose } from '../chess/nudge';
@@ -84,6 +85,7 @@ function Setup({ bot, value, onChange, onStart }: { bot: BotInfo; value: { colou
             <span className="avatar big setup-avatar"><Icon name="ghoda" size={44} width={2.8} /></span>
             <h2>{t('game.setup', { name: t(`bot.${bot.id}`) })}</h2>
             <p className="muted small">{t(`bot.level.${levelWords(bot.rating)}`)} · {t(`bot.${bot.id}.style`)} · {t('game.setup.sub', { rating: bot.rating })}</p>
+            {maiaLevel(bot.rating) !== null && prefs.humanBots && !prefs.dataSaver && <p className="muted small">{t('bot.human')}</p>}
             <p className="eyebrow">{t('game.colour')}</p>
             <Segmented
               label={t('game.colour')}
@@ -152,8 +154,20 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
   const [note, setNote] = useState<string | null>(null);
   const [hint, setHint] = useState<{ from: string; to: string } | null>(null);
   const [resignArmed, setResignArmed] = useState(false);
-  const { nudge: nudgeOn } = usePrefs();
+  const { nudge: nudgeOn, humanBots, dataSaver } = usePrefs();
   const [warn, setWarn] = useState<{ uci: string; loose: Loose } | null>(null);
+  // Bots near 1100 to 1700 play from a network trained on human games, when it can be downloaded; otherwise Stockfish plays for them.
+  const level = maiaLevel(bot.rating);
+  const wantMaia = humanBots && !dataSaver && level !== null;
+  const maia = useRef<Maia | null>(null);
+  const [maiaState, setMaiaState] = useState<'off' | 'loading' | 'ready' | 'failed'>(wantMaia ? 'loading' : 'off');
+  useEffect(() => {
+    if (!wantMaia || level === null) return;
+    let dead = false;
+    let m: Maia | undefined;
+    Maia.load(level).then((x) => { if (dead) x.destroy(); else { m = x; maia.current = x; setMaiaState('ready'); } }, () => { if (!dead) setMaiaState('failed'); });
+    return () => { dead = true; maia.current = null; m?.destroy(); };
+  }, [wantMaia, level]);
   const bots = you === 'w' ? 'b' : 'w';
   const pos = useMemo(() => new Chess(fen), [fen]);
   const turn = pos.turn();
@@ -217,7 +231,7 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
 
   // The bot's turn.
   useEffect(() => {
-    if (engineState !== 'ready' || over || chess.current.turn() !== bots) return;
+    if (engineState !== 'ready' || maiaState === 'loading' || over || chess.current.turn() !== bots) return;
     const id = ++searchId.current;
     const started = performance.now();
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -226,9 +240,12 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
     const style = styleOf(bot.id);
     const lowClock = clocks.current[bots] < 30000;
     // three candidates at least, so the bot's style has real moves to choose between
-    engine.current?.search(fenNow, { movetime: cfg.movetime, multiPv: Math.max(3, cfg.multiPv), options: cfg.options }).then((lines) => {
+    const fromStockfish = () =>
+      engine.current!.search(fenNow, { movetime: cfg.movetime, multiPv: Math.max(3, cfg.multiPv), options: cfg.options }).then((lines) =>
+        pickStyled(fenNow, lines.map((l) => ({ uci: l.uci, cp: scoreToCp(l.score) })), cfg.slipChance, style, ucis.current.length, Math.random, lowClock));
+    const pick = maia.current ? maia.current.move(historyOf(ucis.current), Math.random).then((u) => u ?? fromStockfish(), fromStockfish) : fromStockfish();
+    pick.then((uci) => {
       if (id !== searchId.current) return;
-      const uci = pickStyled(fenNow, lines.map((l) => ({ uci: l.uci, cp: scoreToCp(l.score) })), cfg.slipChance, style, ucis.current.length, Math.random, lowClock);
       const wait = thinkDelay(style, fenNow, uci, ucis.current.at(-1), Math.random, lowClock);
       timer = setTimeout(() => {
         if (id !== searchId.current) return;
@@ -237,7 +254,7 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
       }, Math.max(0, wait - (performance.now() - started)));
     }, () => setEngineState('failed'));
     return () => clearTimeout(timer);
-  }, [engineState, fen, over, bots, cfg, applyMove, bot.id]);
+  }, [engineState, maiaState, fen, over, bots, cfg, applyMove, bot.id]);
 
   // Clocks.
   useEffect(() => {

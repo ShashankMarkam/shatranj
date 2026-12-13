@@ -27,6 +27,7 @@ export interface SettingsRow {
   showEval?: boolean;
   typeMoves?: boolean;
   nudge?: boolean;
+  humanBots?: boolean;
   /** Profile the player edits; `avatar` is an icon name or a small data: image. */
   displayName?: string;
   username?: string;

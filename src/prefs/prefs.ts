@@ -22,12 +22,14 @@ export interface Prefs {
   typeMoves: boolean;
   /** Sheru asks once before a move that gives a piece away. */
   nudge: boolean;
+  /** Bots use a network trained on human games (Maia) when they can. */
+  humanBots: boolean;
 }
 
 export const DEFAULT_PREFS: Prefs = {
   boardTheme: 'hawa', soundOn: true, soundTheme: 'soft', moveMethod: 'both',
   showLegal: true, coords: true, lastMove: true, autoQueen: false,
-  textSize: 'normal', calm: false, contrast: false, dataSaver: false, showEval: false, typeMoves: false, nudge: true,
+  textSize: 'normal', calm: false, contrast: false, dataSaver: false, showEval: false, typeMoves: false, nudge: true, humanBots: true,
 };
 
 /** Board colour themes. 'hawa' follows the app theme; the rest set their own squares (see board.css). */
@@ -63,6 +65,7 @@ export function usePrefs(): Prefs {
     showEval: row?.showEval ?? DEFAULT_PREFS.showEval,
     typeMoves: row?.typeMoves ?? DEFAULT_PREFS.typeMoves,
     nudge: row?.nudge ?? DEFAULT_PREFS.nudge,
+    humanBots: row?.humanBots ?? DEFAULT_PREFS.humanBots,
   };
 }
 

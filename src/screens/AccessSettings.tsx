@@ -56,6 +56,7 @@ export default function AccessSettings() {
       <div className="panel">
         <Toggle label={t('acc.type')} sub={t('acc.type.sub')} on={p.typeMoves} onChange={(v) => set({ typeMoves: v })} />
         <Toggle label={t('nudge.label')} sub={t('nudge.sub')} on={p.nudge} onChange={(v) => set({ nudge: v })} />
+        <Toggle label={t('acc.human')} sub={t('acc.human.sub')} on={p.humanBots} onChange={(v) => set({ humanBots: v })} />
         <Toggle label={t('acc.counts')} sub={t('acc.counts.sub')} on={counts} onChange={(v) => void updateSettings({ analyticsOptIn: v })} />
         <Toggle label={t('acc.eval')} sub={t('acc.eval.sub')} on={p.showEval} onChange={(v) => set({ showEval: v })} />
       </div>
