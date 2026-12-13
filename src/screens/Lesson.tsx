@@ -7,6 +7,7 @@ import { LessonIntro } from './LessonIntro';
 import { LookFirst } from './LookFirst';
 import type { Why } from '../chess/why';
 import { hintStages } from '../chess/hints';
+import { shouldAutoLook } from '../chess/look';
 import { ExerciseView } from '../chess/exercise/ExerciseView';
 import type { ExerciseStatus } from '../chess/exercise/shared';
 import type { Exercise } from '../chess/exercise/types';
@@ -69,10 +70,13 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
   const [missed, setMissed] = useState<Set<string>>(new Set());
   const [shake, setShake] = useState(0);
   const [quitOpen, setQuitOpen] = useState(false);
-  const [lookOpen, setLookOpen] = useState(false);
+  const [lookOpen, setLookOpen] = useState(() => shouldAutoLook(lessonId, exercises[0]));
+  const shownAt = useRef(0);
+  const [rushed, setRushed] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const root = useRef<HTMLDivElement>(null);
   useFitBoard(root);
+  useEffect(() => { shownAt.current = Date.now(); }, []);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const item = queue[index];
@@ -94,6 +98,7 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
     const n = tries + 1;
     setTries(n);
     setWhy(reason ?? null);
+    if (Date.now() - shownAt.current < 3000) setRushed(true);
     setShake((s) => s + 1);
     if (n === 1) {
       setFeedback('tryAgain');
@@ -128,6 +133,8 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
     setFeedback('none');
     setHintsShown(0);
     setWhy(null);
+    setRushed(false);
+    shownAt.current = Date.now();
     setCanContinue(false);
     setShake(0);
   }
@@ -212,7 +219,7 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
               {feedbackText}
             </div>
             <p>{t(ex.explainKey)}</p>
-            {status === 'revealed' && <p className="muted">{t(`habit.${ex.type}`)}</p>}
+            {status === 'revealed' && <p className="muted">{t(rushed ? 'habit.rushing' : `habit.${ex.type}`)}</p>}
             <button type="button" className="btn" disabled={!canContinue} onClick={next}>
               {t('screen.lesson.continue')}
             </button>

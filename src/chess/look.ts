@@ -24,3 +24,12 @@ export function lookFirst(fen: string): Look {
     inCheck: me.inCheck(),
   };
 }
+
+/** The first time a unit's first lesson opens on a make-a-move exercise, Sheru runs the routine himself, once. */
+export function shouldAutoLook(lessonId: string, first: { type: string } | undefined): boolean {
+  if (!/-01$/.test(lessonId) || !first || (first.type !== 'makeMove' && first.type !== 'whichIsBetter')) return false;
+  const key = `look-seen:${lessonId}`;
+  if (localStorage.getItem(key)) return false;
+  localStorage.setItem(key, '1');
+  return true;
+}

@@ -11,7 +11,7 @@ const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const STEPS: { pose: Pose; fen: string; lines: number; arrows?: Arrow[] }[] = [
   { pose: 'happy', fen: START, lines: 2 },
   { pose: 'thoughtful', fen: START, lines: 2 },
-  { pose: 'confident', fen: START, lines: 2, arrows: [{ from: 'g1', to: 'f3', tone: 'right' }, { from: 'e2', to: 'e4', tone: 'right' }] },
+  { pose: 'happy', fen: START, lines: 2, arrows: [{ from: 'g1', to: 'f3', tone: 'right' }, { from: 'e2', to: 'e4', tone: 'right' }] },
   { pose: 'surprised', fen: 'R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1', lines: 3, arrows: [{ from: 'a8', to: 'g8', tone: 'muted' }] },
   { pose: 'cheer', fen: START, lines: 2 },
 ];

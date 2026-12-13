@@ -1,12 +1,12 @@
 /**
- * Sheru, the white tiger who guides every lesson. Five poses redrawn as vector shapes from
- * Shashank's canvas character sheet (white_tiger_character_sheet_html5_canvas.html), same
- * coordinates and colours: happy, thoughtful with glasses, serene side view, playful wink and
- * confident side smirk, plus four more faces in the same style (surprised, worried, cheering, oops).
+ * Sheru, the white tiger who guides every lesson, always facing front. Vector shapes redrawn from
+ * Shashank's canvas character sheet (white_tiger_character_sheet_html5_canvas.html), same coordinates
+ * and colours: happy, thoughtful with glasses and playful wink, plus four more faces in the same style
+ * (surprised, worried, cheering, oops).
  * Outfit colours, a hat, glasses, a scarf, a prop in the right paw and a gesture with the left can be
  * mixed freely. Props and gestures use a torso and arms drawn in the older coordinates, scaled to fit.
  */
-export const POSES = ['happy', 'thoughtful', 'serene', 'playful', 'confident', 'surprised', 'worried', 'cheer', 'oops'] as const;
+export const POSES = ['happy', 'thoughtful', 'playful', 'surprised', 'worried', 'cheer', 'oops'] as const;
 export const PROPS = ['none', 'stick', 'pointer', 'scroll', 'wheel', 'bowl', 'magnifier', 'knight', 'book', 'lantern'] as const;
 export const HANDS = ['none', 'wave', 'thumbs', 'point'] as const;
 export const OUTFITS = ['chuba', 'scholar', 'saffron', 'winter', 'festival'] as const;
@@ -75,15 +75,6 @@ function Collar({ p }: { p: Palette }) {
   );
 }
 
-function SideCollar({ p }: { p: Palette }) {
-  return (
-    <g>
-      <path d="M-25 60 L35 60 L48 92 Q10 104 -32 95 Z" fill={p.robe} {...stroke(3.5)} />
-      <path d="M-25 60 L35 60 L38 68 L-28 68 Z" fill={p.trim} {...stroke(3)} />
-    </g>
-  );
-}
-
 function FrontHead() {
   return (
     <g>
@@ -103,24 +94,6 @@ function FrontHead() {
         <path d="M52 -16 Q38 -12 30 -4 Q42 -8 54 -8" />
         <path d="M56 2 Q40 4 30 12 Q44 10 54 10" />
       </g>
-    </g>
-  );
-}
-
-function SideHead() {
-  return (
-    <g>
-      <path d="M5 -62 C35 -62 54 -40 52 -10 L60 -2 L50 8 L56 18 C45 42 20 54 -12 52 C-25 51 -34 45 -36 36 C-45 36 -50 28 -46 20 C-55 18 -58 8 -52 2 L-42 -15 C-36 -45 -18 -62 5 -62 Z" fill={FUR} {...stroke(4)} />
-      <path d="M10 -46 C12 -72 36 -74 34 -46 Z" fill={INK} {...stroke(3.5)} />
-      <path d="M14 -48 C16 -64 30 -66 29 -48 Z" fill={EAR} />
-      <g fill={INK}>
-        <path d="M-22 -42 Q-8 -40 -2 -34 Q-12 -34 -26 -36" />
-        <path d="M-12 -54 Q2 -50 8 -44 Q-2 -45 -16 -48" />
-        <path d="M48 -14 Q32 -12 24 -4 Q36 -4 50 -6" />
-        <path d="M50 6 Q34 8 24 16 Q36 16 52 14" />
-        <path d="M42 26 Q26 26 16 32 Q28 34 40 32" />
-      </g>
-      <path d="M-52 2 Q-44 2 -43 10 Q-50 13 -54 8 Z" fill={NOSE} {...stroke(2.5)} />
     </g>
   );
 }
@@ -162,18 +135,6 @@ function Thoughtful({ p }: { p: Palette }) {
   );
 }
 
-function Serene({ p }: { p: Palette }) {
-  return (
-    <g>
-      <SideCollar p={p} />
-      <SideHead />
-      <path d="M-28 -8 Q-18 0 -8 -8" {...line(3.5)} />
-      <path d="M-26 -20 Q-18 -25 -10 -20" {...line(3)} />
-      <path d="M-46 21 Q-32 25 -22 18" {...line(2.8)} />
-    </g>
-  );
-}
-
 function Playful({ p }: { p: Palette }) {
   return (
     <g>
@@ -187,19 +148,6 @@ function Playful({ p }: { p: Palette }) {
       <path d="M-5 25 L-1 25 L-3 30 Z M19 25 L15 25 L17 30 Z" fill="#fff" />
       <path d="M8 19 L8 24" {...line(2.5)} />
       <g transform="translate(8 0)"><Nose /></g>
-    </g>
-  );
-}
-
-function Confident({ p }: { p: Palette }) {
-  return (
-    <g transform="scale(-1 1)">
-      <SideCollar p={p} />
-      <SideHead />
-      <path d="M-30 -16 L-10 -22" {...line(4)} />
-      <Eye cx={-20} cy={-8} rx={6} ry={9} off={-2} />
-      <path d="M-46 21 Q-32 23 -20 18 Q-24 30 -44 28 Z" fill="#fff" {...stroke(2.5)} />
-      <path d="M-36 21 L-36 28 M-28 20 L-28 27" {...line(1.8)} />
     </g>
   );
 }
@@ -265,7 +213,7 @@ function Oops({ p }: { p: Palette }) {
   );
 }
 
-const POSE_VIEW = { happy: Happy, thoughtful: Thoughtful, serene: Serene, playful: Playful, confident: Confident, surprised: Surprised, worried: Worried, cheer: Cheer, oops: Oops } as const;
+const POSE_VIEW = { happy: Happy, thoughtful: Thoughtful, playful: Playful, surprised: Surprised, worried: Worried, cheer: Cheer, oops: Oops } as const;
 
 /** A woolly cap or a crown, set on top of the head. */
 function HatArt({ hat, p }: { hat: Hat; p: Palette }) {
