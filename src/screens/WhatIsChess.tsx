@@ -1,0 +1,53 @@
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, useNavigate } from 'react-router';
+import { Board, type Arrow } from '../chess/Board';
+import { Sheru, type Pose } from '../ui/Sheru';
+import { useFitBoard } from '../ui/useFitBoard';
+
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+/** Lesson 0 for someone who has never played: five short cards, then on to the first lesson. Texts are `what.<step>.<line>`. */
+const STEPS: { pose: Pose; fen: string; lines: number; arrows?: Arrow[] }[] = [
+  { pose: 'happy', fen: START, lines: 2 },
+  { pose: 'thoughtful', fen: START, lines: 2 },
+  { pose: 'confident', fen: START, lines: 2, arrows: [{ from: 'g1', to: 'f3', tone: 'right' }, { from: 'e2', to: 'e4', tone: 'right' }] },
+  { pose: 'surprised', fen: 'R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1', lines: 3, arrows: [{ from: 'a8', to: 'g8', tone: 'muted' }] },
+  { pose: 'cheer', fen: START, lines: 2 },
+];
+
+export default function WhatIsChess() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [step, setStep] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
+  useFitBoard(root);
+  const s = STEPS[step];
+  const last = step === STEPS.length - 1;
+  return (
+    <div className="lesson split" ref={root}>
+      <header className="lesson-top">
+        <button type="button" className="icon-btn" aria-label={t('screen.lesson.close')} onClick={() => navigate('/learn')}>✕</button>
+        <div className="progress" role="progressbar" aria-label={t('what.progress', { n: step + 1, total: STEPS.length })} aria-valuemin={0} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
+          <div className="progress-fill" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+        </div>
+      </header>
+      <div className="intro-say">
+        <Sheru pose={s.pose} size={84} />
+        <div className="bubble">
+          <h1 className="intro-title">{t(`what.${step + 1}.title`)}</h1>
+          {Array.from({ length: s.lines }, (_, i) => <p key={i}>{t(`what.${step + 1}.${i + 1}`)}</p>)}
+        </div>
+      </div>
+      <Board fen={s.fen} free interactive={false} arrows={s.arrows} />
+      <div className="lesson-foot">
+        {last ? (
+          <Link className="btn" to="/lesson/L1-U01-01" autoFocus>{t('what.start')}</Link>
+        ) : (
+          <button type="button" className="btn" autoFocus onClick={() => setStep(step + 1)}>{t('what.next')}</button>
+        )}
+        {step > 0 && <button type="button" className="btn secondary" onClick={() => setStep(step - 1)}>{t('what.back')}</button>}
+      </div>
+    </div>
+  );
+}

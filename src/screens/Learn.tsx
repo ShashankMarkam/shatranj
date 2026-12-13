@@ -12,6 +12,7 @@ import { currentUnitId } from '../progress/unlocks';
 import { canStartLesson } from '../progress/hearts';
 import type { Unit } from '../chess/exercise/types';
 import { LEVEL_ICON } from '../puzzles/themes';
+import { Sheru } from '../ui/Sheru';
 
 type NodeState = 'done' | 'current' | 'open' | 'locked';
 
@@ -53,6 +54,8 @@ export default function Learn() {
   const real = new Set(availableLessons().map((l) => l.id));
   const doneCount = level.units.filter((u) => stateOf(u, path) === 'done').length;
   const wide = useWide();
+  // Nothing finished yet: offer the story of what chess is, before the first lesson.
+  const newPlayer = levelId === 1 && !!path && [...path.statuses.values()].every((s) => s !== 'done' && s !== 'testedOut');
   const current = level.units.find((u) => stateOf(u, path) === 'current') ?? level.units[0];
   const selected = open && level.units.includes(open) ? open : current;
 
@@ -91,6 +94,13 @@ export default function Learn() {
       </div>
 
       <div className="learn-main">
+      {newPlayer && (
+        <Link className="panel-row card" to="/what-is-chess">
+          <Sheru pose="happy" size={44} />
+          <span className="grow"><strong>{t('what.card')}</strong><span className="muted small block">{t('what.card.sub')}</span></span>
+          <span className="go" aria-hidden="true">›</span>
+        </Link>
+      )}
       {level.units.length === 0 ? (
         <div className="card center stack">
           <Icon name="kamal" size={48} />

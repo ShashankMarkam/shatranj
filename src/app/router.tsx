@@ -32,6 +32,7 @@ import DailyPuzzle from '../screens/DailyPuzzle';
 import MissedPuzzles from '../screens/MissedPuzzles';
 import Privacy from '../screens/Privacy';
 import Updates from '../screens/Updates';
+import WhatIsChess from '../screens/WhatIsChess';
 import Credits from '../screens/Credits';
 import ThemeLevels from '../screens/ThemeLevels';
 import PuzzlePlay from '../screens/PuzzlePlay';
@@ -83,6 +84,7 @@ export const router = createBrowserRouter([
       { path: 'train/missed', Component: MissedPuzzles },
       { path: 'privacy', Component: Privacy },
       { path: 'updates', Component: Updates },
+      { path: 'what-is-chess', Component: WhatIsChess },
       { path: 'sheru', Component: SheruSheet },
       { path: 'credits', Component: Credits },
       { path: 'train/level/:level', Component: LevelPractice },
