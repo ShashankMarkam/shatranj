@@ -1,0 +1,44 @@
+import { Link } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../progress/db';
+import { Icon, type IconName } from '../app/Icon';
+import { Scribble } from '../ui/Scribble';
+
+/** Analyze: your games, the analysis board, saved analysis and the board editor, all in one place. */
+export default function Analyze() {
+  const { t } = useTranslation();
+  const games = useLiveQuery(() => db.games.count(), []) ?? 0;
+  const studies = useLiveQuery(() => db.studies.count(), []) ?? 0;
+  const rows: { to: string; icon: IconName; id: string; chip?: number; sub?: string }[] = [
+    { to: '/play/history', icon: 'kitaab', id: 'history', chip: games, sub: games ? t('play.history.sub', { count: games }) : t('play.history.none') },
+    { to: '/play/review', icon: 'board', id: 'review' },
+    { to: '/train/analysis', icon: 'eye', id: 'board' },
+    { to: '/train/studies', icon: 'goti', id: 'saved', chip: studies, sub: studies ? t('analyze.saved.sub', { count: studies }) : t('studies.sub') },
+    { to: '/train/editor', icon: 'pawn', id: 'editor' },
+    { to: '/play/games', icon: 'patang', id: 'online' },
+  ];
+  return (
+    <section className="page" aria-labelledby="screen-title">
+      <div className="page-head">
+        <div>
+          <p className="eyebrow">{t('analyze.eyebrow')}</p>
+          <h1 id="screen-title" className="display">{t('analyze.title')}</h1>
+          <Scribble />
+        </div>
+      </div>
+      <div className="panel">
+        {rows.map((r) => (
+          <Link key={r.id} className="panel-row" to={r.to}>
+            <Icon name={r.icon} size={36} />
+            <span className="grow">
+              <strong>{t(`analyze.${r.id}`)}</strong>
+              <span className="muted small block">{r.sub ?? t(`analyze.${r.id}.sub`)}</span>
+            </span>
+            {r.chip !== undefined ? <span className="count-chip">{r.chip}</span> : <span className="go" aria-hidden="true">›</span>}
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}

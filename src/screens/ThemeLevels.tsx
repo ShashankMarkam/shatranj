@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { TopBack } from '../ui/TopBack';
 import { Icon } from '../app/Icon';
 import { CATEGORY_WASH, LEVEL_ICON, THEME_CATEGORIES, THEME_ICON } from '../puzzles/themes';
-import { PUZZLE_BANDS, PUZZLE_LEVELS } from '../puzzles/levels';
+import { PUZZLE_BANDS, PUZZLE_LEVELS, puzzleLevelOf } from '../puzzles/levels';
+import { THEME_LESSONS } from '../content/themeLessons';
+import { useSelfRating } from '../rating/self';
 import { inLevel, loadTheme, solvedIds, type PuzzleItem } from '../puzzles/store';
 
 /** Pick a level for one puzzle theme. */
@@ -15,6 +17,8 @@ export default function ThemeLevels() {
   const [solved, setSolved] = useState<Set<string>>(new Set());
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const self = useSelfRating();
+  const startAt = puzzleLevelOf(self.rating);
 
   useEffect(() => {
     let live = true;
@@ -34,6 +38,13 @@ export default function ThemeLevels() {
           <p className="muted small">{items ? t('train.puzzlesN', { count: items.length }) : t('train.pickLevel')}</p>
         </div>
       </div>
+      {THEME_LESSONS[theme] && (
+        <Link className="panel-row card" to={`/train/${theme}/learn`}>
+          <Icon name="kitaab" size={36} />
+          <span className="grow"><strong>{t('tl.card', { theme: t(`ptheme.${theme}`) })}</strong><span className="muted small block">{t('tl.card.sub')}</span></span>
+          <span className="go" aria-hidden="true">›</span>
+        </Link>
+      )}
       <p className="muted">{t('train.pickLevel')}</p>
       {failed && (
         <div className="card stack">
@@ -57,11 +68,15 @@ export default function ThemeLevels() {
                 <span className="muted small">{list.length ? t('train.solvedOf', { done, total: list.length }) : t('train.noneAtLevel')}</span>
               </>
             );
-            return list.length ? (
-              <Link key={lv} className="tile level-tile" to={`/train/${theme}/${lv}`}>{inner}</Link>
+            const tile = list.length ? (
+              <Link key={lv} className={`tile level-tile${lv < startAt ? ' easier' : ''}${lv === startAt ? ' yours' : ''}`} to={`/train/${theme}/${lv}`}>{inner}</Link>
             ) : (
               <div key={lv} className="tile level-tile is-soon" aria-disabled="true">{inner}</div>
             );
+            // A divider marks where the rating you set says to begin; the levels before it are easier.
+            return lv === startAt
+              ? [<p key={`start-${lv}`} className="level-divider" role="separator"><span>{t('themes.startHere', { rating: self.rating })}</span></p>, tile]
+              : tile;
           })}
         </div>
       )}

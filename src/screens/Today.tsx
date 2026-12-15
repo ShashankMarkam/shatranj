@@ -12,6 +12,8 @@ import { useProfile } from '../profile/profile';
 import { useStats } from '../progress/useStats';
 import { Sheru } from '../ui/Sheru';
 import { dueCount } from '../review/queue';
+import { useSelfRating } from '../rating/self';
+import { usePuzzleStats } from '../puzzles/rating';
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
@@ -19,7 +21,8 @@ const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 export default function Today() {
   const { t } = useTranslation();
   const profile = useProfile();
-  const rating = useLiveQuery(() => db.rating.get('main'), []);
+  const self = useSelfRating();
+  const platform = usePuzzleStats()?.rating;
   const stats = useStats();
   const path = useLiveQuery(loadPath, []);
   const units = LEVELS.flatMap((l) => l.units);
@@ -95,23 +98,20 @@ export default function Today() {
 
         <div className="cell cell-level">
           <h2>{t('today.rating.title')}</h2>
-          {rating ? (
-            <div className="card row-between">
+          <div className="card stack">
+            <div className="row-between">
               <div>
-                <p className="muted small">{t(`site.${rating.site}`)} · {rating.username}</p>
-                <p className="rating-mid">{rating.used ? rating[rating.used]?.rating : t('rating.none')}</p>
+                <p className="muted small">{t('today.rating.yours', { site: t(`start.site.${self.site}`) })}</p>
+                <p className="rating-mid">{self.rating}</p>
               </div>
               <div className="right">
-                <p className="muted small">{t('today.rating.level')}</p>
-                <p className="level-chip">{rating.mappedLevel}</p>
+                <p className="muted small">{t('today.rating.platform')}</p>
+                <p className="rating-mid">{platform ?? '…'}</p>
               </div>
             </div>
-          ) : (
-            <Link className="card teaser" to="/start">
-              <Icon name="stamp" size={36} />
-              <span><strong>{t('today.rating.cta')}</strong><span className="muted small block">{t('today.rating.ctaSub')}</span></span>
-            </Link>
-          )}
+            <p className="muted small">{t('today.rating.level', { n: self.level })}</p>
+            <Link className="btn secondary compact" to="/start">{self.set ? t('today.rating.change') : t('today.rating.cta')}</Link>
+          </div>
         </div>
 
         <div className="cell cell-more">

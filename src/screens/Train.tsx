@@ -9,6 +9,8 @@ import { loadIndex, type PuzzleIndex, type PuzzleItem } from '../puzzles/store';
 import { missedCount } from '../puzzles/missed';
 import { dueCount } from '../review/queue';
 import { loadDaily } from './DailyPuzzle';
+import { puzzleLevelOf } from '../puzzles/levels';
+import { useSelfRating } from '../rating/self';
 import { CATEGORY_ICON, CATEGORY_WASH, THEME_CATEGORIES, THEME_ICON } from '../puzzles/themes';
 
 const SOON: { id: string; icon: IconName }[] = [
@@ -31,6 +33,8 @@ export default function Train() {
     loadDaily().then((p) => live && setDaily(p)).catch(() => undefined);
     return () => { live = false; };
   }, []);
+  const self = useSelfRating();
+  const yourLevel = puzzleLevelOf(self.rating);
   const missed = useLiveQuery(missedCount, []) ?? 0;
   const due = useLiveQuery(dueCount, []) ?? 0;
   const dailySolved = useLiveQuery(async () => (daily ? (await db.puzzleLog.where('puzzleId').equals(daily.id).toArray()).some((r) => r.correct) : false), [daily?.id]) ?? false;
@@ -57,6 +61,14 @@ export default function Train() {
                 <span className="muted small">{daily ? t('train.daily.sub', { n: daily.rating }) : t('train.loading')}</span>
               </span>
               <span className={dailySolved ? 'count-chip' : 'btn compact'}>{dailySolved ? `✓ ${t('train.daily.done')}` : t('train.solve')}</span>
+            </Link>
+            <Link className="panel-row" to={`/train/level/${yourLevel}`}>
+              <Icon name="goti" size={36} />
+              <span className="grow">
+                <strong>{t('train.forYou')}</strong>
+                <span className="muted small block">{t('train.forYou.sub', { n: yourLevel, rating: self.rating })}</span>
+              </span>
+              <span className="go" aria-hidden="true">›</span>
             </Link>
             <Link className="panel-row" to="/train/review">
               <Icon name="eye" size={36} />
@@ -87,32 +99,11 @@ export default function Train() {
                 <span className="muted small block">{t('mini.sub')}</span>
               </span>
             </Link>
-            <Link className="panel-row" to="/train/analysis">
-              <Icon name="board" size={36} />
-              <span className="grow">
-                <strong>{t('train.analysis')}</strong>
-                <span className="muted small block">{t('train.analysis.sub')}</span>
-              </span>
-            </Link>
-            <Link className="panel-row" to="/train/studies">
-              <Icon name="goti" size={36} />
-              <span className="grow">
-                <strong>{t('studies.title')}</strong>
-                <span className="muted small block">{t('studies.sub')}</span>
-              </span>
-            </Link>
             <Link className="panel-row" to="/train/endgames">
               <Icon name="ghoda" size={36} />
               <span className="grow">
                 <strong>{t('train.endgames')}</strong>
                 <span className="muted small block">{t('train.endgames.sub')}</span>
-              </span>
-            </Link>
-            <Link className="panel-row" to="/train/editor">
-              <Icon name="pawn" size={36} />
-              <span className="grow">
-                <strong>{t('train.editor')}</strong>
-                <span className="muted small block">{t('train.editor.sub')}</span>
               </span>
             </Link>
             {(['storm', 'streak'] as const).map((m) => (

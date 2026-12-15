@@ -24,12 +24,14 @@ export interface Prefs {
   nudge: boolean;
   /** Bots use a network trained on human games (Maia) when they can. */
   humanBots: boolean;
+  /** Write each square named in lesson text in its own colour and tint the same square on the board. */
+  squareColours: boolean;
 }
 
 export const DEFAULT_PREFS: Prefs = {
   boardTheme: 'hawa', soundOn: true, soundTheme: 'soft', moveMethod: 'both',
   showLegal: true, coords: true, lastMove: true, autoQueen: false,
-  textSize: 'normal', calm: false, contrast: false, dataSaver: false, showEval: false, typeMoves: false, nudge: true, humanBots: true,
+  textSize: 'normal', calm: false, contrast: false, dataSaver: false, showEval: false, typeMoves: false, nudge: true, humanBots: true, squareColours: true,
 };
 
 /** Board colour themes. 'hawa' follows the app theme; the rest set their own squares (see board.css). */
@@ -65,6 +67,7 @@ export function usePrefs(): Prefs {
     showEval: row?.showEval ?? DEFAULT_PREFS.showEval,
     typeMoves: row?.typeMoves ?? DEFAULT_PREFS.typeMoves,
     nudge: row?.nudge ?? DEFAULT_PREFS.nudge,
+    squareColours: row?.squareColours ?? DEFAULT_PREFS.squareColours,
     humanBots: row?.humanBots ?? !isLowEnd(), // starts off on phones with 2 GB or less; a choice you make is always kept
   };
 }

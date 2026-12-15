@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { fetchRating } from '../rating/fetchRating';
 import { chooseRating, type ChosenRating } from '../rating/mapRatingToLevel';
 import { saveRating } from '../rating/saveRating';
+import { updateSettings } from '../progress/settings';
 import { awardStamps } from '../stamps/award';
 import { announceStamps } from '../stamps/events';
 import { RatingError, type RatingErrorCode, type RatingResult, type Site } from '../rating/types';
@@ -52,8 +53,9 @@ export default function RatingImport() {
     }
   }
 
-  async function thatsMe(result: RatingResult) {
+  async function thatsMe(result: RatingResult, chosen: ChosenRating) {
     await saveRating(result);
+    await updateSettings({ selfRating: chosen.rating, selfSite: result.site });
     announceStamps(await awardStamps());
     navigate('/start/check');
   }
@@ -119,7 +121,7 @@ export default function RatingImport() {
             {state.chosen.fromBlitz && <p className="muted small">{t('import.blitzNote')}</p>}
             <h2>{t('import.level', { n: state.chosen.level, name: t(`level.${state.chosen.level}.name`) })}</h2>
           </div>
-          <button type="button" className="btn" onClick={() => void thatsMe(state.result)}>
+          <button type="button" className="btn" onClick={() => void thatsMe(state.result, state.chosen)}>
             {t('import.thatsMe')}
           </button>
           <button type="button" className="btn secondary" onClick={() => setState({ kind: 'idle' })}>

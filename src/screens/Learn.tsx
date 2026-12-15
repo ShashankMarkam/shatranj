@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { LEVELS } from '../content/levels';
+import { LEVELS, MAX_GUIDED_LEVEL } from '../content/levels';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { availableLessons } from '../content/loadLesson';
@@ -14,6 +14,7 @@ import type { Unit } from '../chess/exercise/types';
 import { LEVEL_ICON } from '../puzzles/themes';
 import { Sheru } from '../ui/Sheru';
 import { Empty } from '../ui/Empty';
+import { useSelfRating } from '../rating/self';
 
 type NodeState = 'done' | 'current' | 'open' | 'locked';
 
@@ -49,9 +50,11 @@ const OFFSETS = [0, 30, 44, 30, 0, -30, -44, -30];
 export default function Learn() {
   const { t } = useTranslation();
   const settings = useLiveQuery(() => db.settings.get('main'), []);
+  const self = useSelfRating();
   const [picked, setPicked] = useState<number | null>(null);
   const path = useLiveQuery(loadPath, []);
-  const levelId = picked ?? settings?.startLevel ?? 1;
+  const beyond = (settings?.startLevel ?? 1) > MAX_GUIDED_LEVEL;
+  const levelId = picked ?? Math.min(settings?.startLevel ?? 1, MAX_GUIDED_LEVEL);
   const setLevelId = setPicked;
   const [open, setOpen] = useState<Unit | null>(null);
   const level = LEVELS.find((l) => l.id === levelId) ?? LEVELS[2];
@@ -62,6 +65,18 @@ export default function Learn() {
   const newPlayer = levelId === 1 && !!path && [...path.statuses.values()].every((s) => s !== 'done' && s !== 'testedOut');
   const current = level.units.find((u) => stateOf(u, path) === 'current') ?? level.units[0];
   const selected = open && level.units.includes(open) ? open : current;
+  // On a wide screen the concept index, study plan and imbalances sit in the left panel; on a phone they follow the path.
+  const guides = (
+    <div className="panel">
+      {([['/concepts', 'kitaab', 'concepts'], ['/study-plan', 'chand', 'plan'], ['/imbalances', 'eye', 'imb']] as const).map(([to, icon, k]) => (
+        <Link key={to} className="panel-row" to={to}>
+          <Icon name={icon} size={36} />
+          <span className="grow"><strong>{t(`${k}.title`)}</strong><span className="muted small block">{t(`${k}.sub`)}</span></span>
+          <span className="go" aria-hidden="true">›</span>
+        </Link>
+      ))}
+    </div>
+  );
 
   return (
     <section className="learn" aria-labelledby="screen-title">
@@ -72,6 +87,7 @@ export default function Learn() {
           <p className="eyebrow">{t('learn.level', { n: level.id })}</p>
           <h1 id="screen-title" className="display">{t(level.nameKey)}</h1>
           <p className="muted small">{t(level.goalKey)}</p>
+          {level.id === Math.min(settings?.startLevel ?? 1, MAX_GUIDED_LEVEL) && <p className="count-chip">{t('learn.yours', { rating: self.rating })}</p>}
           {level.units.length > 0 && (
             <div className="meter" role="img" aria-label={t('learn.unitsDone', { done: doneCount, total: level.units.length })}>
               <i style={{ width: `${(doneCount / level.units.length) * 100}%` }} />
@@ -95,6 +111,8 @@ export default function Learn() {
         })}
       </div>
 
+      {wide && guides}
+
       </div>
 
       <div className="learn-main">
@@ -102,6 +120,13 @@ export default function Learn() {
         <Link className="panel-row card" to="/what-is-chess">
           <Sheru pose="happy" size={44} />
           <span className="grow"><strong>{t('what.card')}</strong><span className="muted small block">{t('what.card.sub')}</span></span>
+          <span className="go" aria-hidden="true">›</span>
+        </Link>
+      )}
+      {beyond && (
+        <Link className="panel-row card" to={`/train/level/${settings?.startLevel}`}>
+          <Icon name="goti" size={36} />
+          <span className="grow"><strong>{t('learn.beyond', { max: MAX_GUIDED_LEVEL })}</strong><span className="muted small block">{t('learn.beyond.sub', { n: settings?.startLevel })}</span></span>
           <span className="go" aria-hidden="true">›</span>
         </Link>
       )}
@@ -136,15 +161,7 @@ export default function Learn() {
         </div>
       )}
 
-      <div className="panel">
-        {([['/concepts', 'kitaab', 'concepts'], ['/study-plan', 'chand', 'plan'], ['/imbalances', 'eye', 'imb']] as const).map(([to, icon, k]) => (
-          <Link key={to} className="panel-row" to={to}>
-            <Icon name={icon} size={36} />
-            <span className="grow"><strong>{t(`${k}.title`)}</strong><span className="muted small block">{t(`${k}.sub`)}</span></span>
-            <span className="go" aria-hidden="true">›</span>
-          </Link>
-        ))}
-      </div>
+      {!wide && guides}
 
       </div>
 
@@ -179,8 +196,19 @@ function UnitBody({ unit, real, path }: { unit: Unit; real: Set<string>; path: P
       <ol className="lesson-list">
         {unit.lessonIds.map((id, i) => (
           <li key={id} className={doneIds.has(id) ? 'done' : ''}>
-            <span className="plan-no">{doneIds.has(id) ? '✓' : i + 1}</span>
-            <span>{t('learn.lesson', { n: i + 1 })}</span>
+            {st !== 'locked' && real.has(id) ? (
+              <Link className="lesson-row" to={`/lesson/${id}`}>
+                <span className="plan-no">{doneIds.has(id) ? '✓' : i + 1}</span>
+                <span className="grow">{t('learn.lesson', { n: i + 1 })}</span>
+                <span className="lesson-state">{doneIds.has(id) ? t('learn.lessonDone') : t('learn.lessonTodo')}</span>
+              </Link>
+            ) : (
+              <span className="lesson-row">
+                <span className="plan-no">{doneIds.has(id) ? '✓' : i + 1}</span>
+                <span className="grow">{t('learn.lesson', { n: i + 1 })}</span>
+                <span className="lesson-state">{doneIds.has(id) ? t('learn.lessonDone') : ''}</span>
+              </span>
+            )}
           </li>
         ))}
       </ol>

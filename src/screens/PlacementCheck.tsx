@@ -7,6 +7,7 @@ import type { ExerciseStatus } from '../chess/exercise/shared';
 import type { PuzzleExercise } from '../chess/exercise/types';
 import { db } from '../progress/db';
 import { updateSettings } from '../progress/settings';
+import { ratingOfLevel } from '../rating/self';
 import { TopBack } from '../ui/TopBack';
 import { loadPlacement, type PuzzleItem } from '../puzzles/store';
 import { levelAfterSix, pickSix, SIX, type PlacementPool } from '../placement/sixPuzzleCheck';
@@ -83,11 +84,12 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
   const back = <TopBack to="/start" title={t('screen.check.title')} />;
 
   async function finish(level: number) {
-    await updateSettings({ startLevel: level, onboarded: true });
+    await updateSettings({ startLevel: level, selfRating: ratingOfLevel(level), selfSite: 'other', onboarded: true });
     setResult(level);
   }
   async function skip() {
-    await updateSettings({ startLevel: mode === 'six' ? mapped : 1, onboarded: true });
+    const lv = mode === 'six' ? mapped : 1;
+    await updateSettings({ startLevel: lv, ...(mode === 'six' ? {} : { selfRating: ratingOfLevel(lv), selfSite: 'other' as const }), onboarded: true });
     navigate('/', { replace: true });
   }
 

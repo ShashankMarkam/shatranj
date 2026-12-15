@@ -5,6 +5,7 @@ import { AppShell, FullScreen, FullScreenWide } from './AppShell';
 import Today from '../screens/Today';
 import Learn from '../screens/Learn';
 import Train from '../screens/Train';
+import Analyze from '../screens/Analyze';
 import Play from '../screens/Play';
 import Me from '../screens/Me';
 
@@ -22,6 +23,7 @@ export const router = createBrowserRouter([
       { path: 'learn', Component: Learn },
       { path: 'train', Component: Train },
       { path: 'play', Component: Play },
+      { path: 'analyze', Component: Analyze },
       { path: 'me', Component: Me },
     ],
   },
@@ -60,6 +62,7 @@ export const router = createBrowserRouter([
       { path: 'train/level/:level', ...page(() => import('../screens/LevelPractice')) },
       { path: 'train/openings/drill', ...page(() => import('../screens/OpeningTrainer')) },
       { path: 'train/:theme', ...page(() => import('../screens/ThemeLevels')) },
+      { path: 'train/:theme/learn', ...page(() => import('../screens/ThemeLesson')) },
       { path: 'train/:theme/:level', ...page(() => import('../screens/PuzzlePlay')) },
     ],
   },

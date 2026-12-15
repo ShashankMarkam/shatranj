@@ -14,8 +14,9 @@ export function nextRating(r: number, p: number, solved: boolean, games: number)
   return { rating, delta: rating - r };
 }
 
-/** Where a new player starts: the middle of their placement level's puzzle band. */
-export function startRating(level: number | null): number {
+/** Where a new player starts: the rating they set themselves, else the middle of their placement level's puzzle band. */
+export function startRating(level: number | null, self?: number): number {
+  if (self) return Math.max(100, self);
   const band = level ? PUZZLE_BANDS[level - 1] : undefined;
   if (!band) return START_RATING;
   const lo = Math.max(band[0], 400); // Lichess puzzles start near 400
@@ -35,13 +36,13 @@ export function usePuzzleStats(): PuzzleStats | undefined {
   return useLiveQuery(async () => {
     const rows = await db.puzzleLog.orderBy('seq').reverse().limit(200).toArray();
     const rated = rows.find((r) => r.ratingAfter != null);
-    const level = rated ? null : (await db.settings.get('main'))?.startLevel ?? null;
+    const set = rated ? undefined : await db.settings.get('main');
     let streak = 0;
     for (const r of rows) {
       if (!r.correct) break;
       streak++;
     }
-    return { rating: rated?.ratingAfter ?? startRating(level), recent: rows.slice(0, 10).reverse().map((r) => r.correct), streak };
+    return { rating: rated?.ratingAfter ?? startRating(set?.startLevel ?? null, set?.selfRating), recent: rows.slice(0, 10).reverse().map((r) => r.correct), streak };
   }, []);
 }
 
@@ -49,6 +50,6 @@ export function usePuzzleStats(): PuzzleStats | undefined {
 export async function rateAttempt(puzzleRating: number, solved: boolean): Promise<{ rating: number; delta: number }> {
   const rated = await db.puzzleLog.filter((r) => r.ratingAfter != null).toArray();
   const last = rated.sort((x, y) => (x.seq ?? 0) - (y.seq ?? 0)).at(-1);
-  const level = last ? null : (await db.settings.get('main'))?.startLevel ?? null;
-  return nextRating(last?.ratingAfter ?? startRating(level), puzzleRating, solved, rated.length);
+  const set = last ? undefined : await db.settings.get('main');
+  return nextRating(last?.ratingAfter ?? startRating(set?.startLevel ?? null, set?.selfRating), puzzleRating, solved, rated.length);
 }

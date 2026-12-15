@@ -21,10 +21,6 @@
 }
 .promo-btn > svg { width: 100%; height: 100%; }
 
-@keyframes shake-a { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
-@keyframes shake-b { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
-.board-wrap.shake-0 { animation: shake-a 0.35s; }
-.board-wrap.shake-1 { animation: shake-b 0.35s; }
 
 /* Board colour themes (Settings > Board and sound). 'hawa' keeps the colours of the app theme. */
 :root[data-board='ocean'] { --sq-light: #DCE8F5; --sq-dark: #5B86B8; }

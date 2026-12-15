@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { TopBack } from '../ui/TopBack';
@@ -24,6 +24,7 @@ const ideaKey = (famId: string) => `opening.idea.${famId}`;
 /** One opening: a board you can step through, how to add it to your repertoire, and every variation with its thumbnail. */
 export default function OpeningDetail() {
   const { famId = '' } = useParams();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const { t, i18n } = useTranslation();
   const { data, failed, retry } = useOpenings();
@@ -70,6 +71,11 @@ export default function OpeningDetail() {
   const hasIdea = i18n.exists(ideaKey(fam.id));
   const visible = fam.lines.filter((l) => matchesQuery(l.name, l.eco, query));
 
+  async function addAndTrain(lines: OpeningLine[]) {
+    await addLines(fam!, side, lines);
+    navigate(`/train/openings/drill?fam=${fam!.id}`);
+  }
+
   async function toggleLine(l: OpeningLine) {
     if (byId.has(l.id)) await removeLine(fam!.id, l.id);
     else await addLines(fam!, side, [l]);
@@ -108,7 +114,13 @@ export default function OpeningDetail() {
               <p className="muted small">{t('openings.playAs')}</p>
               <Segmented<Side> label={t('openings.playAs')} value={side} onChange={setTrainSide}
                 options={[{ value: 'w', label: t('openings.white') }, { value: 'b', label: t('openings.black') }]} />
-              <button type="button" className="btn" onClick={() => void addLines(fam, side, essentialLines(fam))}>
+              <button type="button" className="btn" onClick={() => void addAndTrain(essentialLines(fam))}>
+                {t('openings.addTrain', { count: Math.min(fam.lines.length, essentialLines(fam).length) })}
+              </button>
+              {fam.lines.length > essentialLines(fam).length && (
+                <button type="button" className="btn" onClick={() => void addAndTrain(fam.lines)}>{t('openings.addAllTrain', { count: fam.lines.length })}</button>
+              )}
+              <button type="button" className="btn secondary" onClick={() => void addLines(fam, side, essentialLines(fam))}>
                 {t('openings.add', { count: Math.min(fam.lines.length, essentialLines(fam).length) })}
               </button>
               {fam.lines.length > essentialLines(fam).length && (

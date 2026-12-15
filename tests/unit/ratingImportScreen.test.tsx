@@ -8,6 +8,7 @@ import { RatingError, type RatingResult } from '../../src/rating/types';
 const mocked = vi.hoisted(() => ({ fetchRating: vi.fn(), saveRating: vi.fn() }));
 vi.mock('../../src/rating/fetchRating', () => ({ fetchRating: mocked.fetchRating }));
 vi.mock('../../src/rating/saveRating', () => ({ saveRating: mocked.saveRating }));
+vi.mock('../../src/progress/settings', async (orig) => ({ ...(await orig<object>()), updateSettings: vi.fn().mockResolvedValue(undefined) }));
 
 const settled = (rating: number): RatingResult => ({
   site: 'chesscom', username: 'someone', fetchedAt: '2026-12-11T10:00:00.000Z', via: 'browser',

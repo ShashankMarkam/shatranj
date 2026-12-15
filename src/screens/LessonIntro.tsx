@@ -24,6 +24,7 @@ export function LessonIntro({ unit, onStart }: { unit: string; onStart: () => vo
       <div className="intro-say">
         <Sheru pose={intro.pose} size={84} />
         <div className="bubble">
+          <p className="eyebrow">{t('intro.label')}</p>
           <h1 className="intro-title">{t(`unit.${unit}.title`)}</h1>
           {Array.from({ length: intro.lines }, (_, i) => <p key={i}><Explained text={t(`intro.${unit}.${i + 1}`)} /></p>)}
         </div>

@@ -1,40 +1,26 @@
-import { Fragment, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { TERMS, type Term } from '../content/terms';
-
-const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+import { Fragment, useEffect, useId, useMemo } from 'react';
+import { colourSquares, setSquareColours, SQUARE_RE } from '../chess/squareColours';
+import { usePrefs } from '../prefs/prefs';
 
 /**
- * A sentence where the first use of each chess word can be tapped for its meaning ("tap to explain").
- * shortcut: matches by word list per language, so a word the list lacks stays plain; add it to term.<id>.word.
+ * A line of lesson text. When "colour the squares" is on (Me > Board), each square it names, like e4 or d6, is written
+ * in its own colour and the same square is tinted on the board. The tap-for-meaning words were removed: they broke the layout.
  */
 export function Explained({ text }: { text: string }) {
-  const { t, i18n } = useTranslation();
-  const [open, setOpen] = useState<Term | null>(null);
-  const found = useMemo(() => {
-    const byWord = new Map<string, Term>();
-    for (const id of TERMS) for (const w of t(`term.${id}.word`).split('|')) if (w.trim()) byWord.set(w.trim().toLowerCase(), id);
-    const alts = [...byWord.keys()].sort((a, b) => b.length - a.length).map(esc).join('|');
-    try {
-      // lookbehind needs a recent browser; on an old one the text simply stays plain
-      return alts ? { re: new RegExp(`(?<![\\p{L}\\p{M}])(${alts})(?![\\p{L}\\p{M}])`, 'giu'), byWord } : null;
-    } catch {
-      return null;
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- t changes with the language
-  }, [i18n.language]);
-  if (!found) return <>{text}</>;
-  const seen = new Set<Term>();
+  const id = useId();
+  const { squareColours } = usePrefs();
+  const colours = useMemo(() => (squareColours ? colourSquares(text) : {}), [text, squareColours]);
+  useEffect(() => {
+    setSquareColours(id, colours);
+    return () => setSquareColours(id, null);
+  }, [id, colours]);
+  if (!Object.keys(colours).length) return <>{text}</>;
   return (
     <>
-      {text.split(found.re).map((part, i) => {
-        if (i % 2 === 0) return <Fragment key={i}>{part}</Fragment>;
-        const id = found.byWord.get(part.toLowerCase());
-        if (!id || seen.has(id)) return <Fragment key={i}>{part}</Fragment>;
-        seen.add(id);
-        return <button key={i} type="button" className="term" aria-expanded={open === id} onClick={() => setOpen(open === id ? null : id)}>{part}</button>;
-      })}
-      {open && <span className="term-def" role="note"><strong>{t(`term.${open}.word`).split('|')[0]}</strong> {t(`term.${open}.def`)}</span>}
+      {text.split(new RegExp(SQUARE_RE.source, 'g')).map((part, i) =>
+        i % 2 === 1 && colours[part]
+          ? <b key={i} className="sq-name" style={{ color: colours[part], ['--sq' as string]: colours[part] }}>{part}</b>
+          : <Fragment key={i}>{part}</Fragment>)}
     </>
   );
 }

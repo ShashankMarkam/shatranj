@@ -8,6 +8,9 @@ export interface SettingsRow {
   dailyGoal: 1 | 3 | 5;
   onboarded: boolean;
   startLevel: number | null;
+  /** The rating the player says they have (Chess.com, Lichess, FIDE or other). Drives where guided learning starts. */
+  selfRating?: number;
+  selfSite?: 'chesscom' | 'lichess' | 'fide' | 'other';
   installTipShown: boolean;
   analyticsOptIn: boolean;
   soundOn?: boolean;
@@ -34,6 +37,8 @@ export interface SettingsRow {
   avatar?: string;
   profileAt?: string;
   persisted?: boolean;
+  /** Colour each square named in a lesson's text, and the same square on the board. */
+  squareColours?: boolean;
 }
 
 export interface RatingRow {

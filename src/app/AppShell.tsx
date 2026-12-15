@@ -109,6 +109,7 @@ function TabBar() {
     { to: '/learn', end: false, icon: 'kitaab' as IconName, label: t('tab.learn') },
     { to: '/train', end: false, icon: 'goti' as IconName, label: t('tab.train') },
     { to: '/play', end: false, icon: 'patang' as IconName, label: t('tab.play') },
+    { to: '/analyze', end: false, icon: 'board' as IconName, label: t('tab.analyze') },
     { to: '/me', end: false, icon: 'person' as IconName, label: t('tab.me') },
   ];
   return (

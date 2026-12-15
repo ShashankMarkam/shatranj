@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Chess } from 'chess.js';
-import { Chessboard, defaultArrowOptions, defaultPieces, type ChessboardOptions } from 'react-chessboard';
+import { Chessboard, defaultPieces, type ChessboardOptions } from 'react-chessboard';
 import type { Square, Uci } from './exercise/types';
 import { legalTargets, moveKind, needsPromotion, sideToMove } from './moves';
 import { usePrefs } from '../prefs/prefs';
 import { parseTyped, piecesBySide } from './typed';
 import { playSound } from '../sound/sound';
+import { useSquareColours } from './squareColours';
 
 export type HighlightKind = 'selected' | 'target' | 'right' | 'wrong' | 'missing' | 'last' | 'pick' | 'star';
 
@@ -30,15 +31,15 @@ export interface BoardProps {
   interactive?: boolean;
   /** Board editor: show any arrangement, even one that is not a legal position (no kings, and so on). */
   free?: boolean;
-  /** Change this number to shake the board (wrong answer). */
+  /** Kept so callers compile; the board no longer shakes on a wrong answer. */
   shake?: number;
 }
 
 const PROMOTION_PIECES = ['q', 'r', 'b', 'n'] as const;
-const ARROW_COLOURS = { brand: '#3E6FB5', right: '#3F8A63', muted: 'rgba(35, 36, 44, 0.5)' } as const;
+const ARROW_COLOURS = { brand: '#3E6FB5', right: '#3F8A63', muted: '#6B7385' } as const;
 
 /** Layer each highlight kind as a background; later kinds paint over earlier ones. */
-function squareStyle(kinds: HighlightKind[], occupied: boolean): CSSProperties {
+function squareStyle(kinds: HighlightKind[], occupied: boolean, tint?: string): CSSProperties {
   const layers: string[] = [];
   const style: CSSProperties = { width: '100%', height: '100%', position: 'relative' };
   if (kinds.includes('star')) layers.push('linear-gradient(rgba(242,176,76,.32), rgba(242,176,76,.32))');
@@ -54,8 +55,31 @@ function squareStyle(kinds: HighlightKind[], occupied: boolean): CSSProperties {
     );
   }
   if (layers.length) style.backgroundImage = layers.join(', ');
+  if (tint) {
+    layers.push(`linear-gradient(${tint}8C, ${tint}8C)`);
+    style.boxShadow = `inset 0 0 0 3px ${tint}`;
+  }
   if (kinds.includes('missing')) style.boxShadow = 'inset 0 0 0 4px #3F8A63';
   return style;
+}
+
+/** One arrow, drawn inside its start square (a 1 by 1 box) so it sits above the squares and below every piece. */
+function ArrowSvg({ arrow, flip }: { arrow: Arrow; flip: 1 | -1 }) {
+  const dx = ('abcdefgh'.indexOf(arrow.to[0]) - 'abcdefgh'.indexOf(arrow.from[0])) * flip;
+  const dy = -(Number(arrow.to[1]) - Number(arrow.from[1])) * flip;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  const tip = [0.5 + dx - ux * 0.08, 0.5 + dy - uy * 0.08];
+  const neck = [tip[0] - ux * 0.32, tip[1] - uy * 0.32];
+  const colour = ARROW_COLOURS[arrow.tone ?? 'brand'];
+  const w = 0.19;
+  return (
+    <svg viewBox="0 0 1 1" aria-hidden="true" focusable="false" style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none', zIndex: 1 }}>
+      <line x1={0.5} y1={0.5} x2={neck[0]} y2={neck[1]} stroke={colour} strokeWidth={0.15} strokeLinecap="round" />
+      <polygon points={`${tip[0]},${tip[1]} ${neck[0] - uy * w},${neck[1] + ux * w} ${neck[0] + uy * w},${neck[1] - ux * w}`} fill={colour} />
+    </svg>
+  );
 }
 
 /**
@@ -72,10 +96,10 @@ export function Board({
   arrows = [],
   interactive = true,
   free = false,
-  shake = 0,
 }: BoardProps) {
   const { t } = useTranslation();
   const prefs = usePrefs();
+  const squareTints = useSquareColours();
   const position = useMemo(() => new Chess(fen, free ? { skipValidation: true } : undefined), [fen, free]);
   // Selection belongs to one position; a new FEN clears it without an effect.
   const [sel, setSel] = useState<{ fen: string; square: Square } | null>(null);
@@ -189,13 +213,6 @@ export function Board({
       return false; // the exercise decides what the board shows next
     },
     onSquareClick: ({ square }) => handleTap(square),
-    arrows: arrows.map((a) => ({ startSquare: a.from, endSquare: a.to, color: ARROW_COLOURS[a.tone ?? 'brand'] })),
-    arrowOptions: {
-      ...defaultArrowOptions,
-      colors: { default: ARROW_COLOURS.brand, shift: ARROW_COLOURS.brand, ctrl: ARROW_COLOURS.brand, alt: ARROW_COLOURS.brand, meta: ARROW_COLOURS.brand },
-      arrowWidthDenominator: 5,
-      opacity: 0.85,
-    },
     squareRenderer: ({ square, children }) => {
       const kinds: HighlightKind[] = (highlights[square] ?? []).filter((k) => prefs.lastMove || k !== 'last');
       if (selected === square) kinds.push('selected');
@@ -210,7 +227,7 @@ export function Board({
           aria-selected={selected === square || kinds.includes('pick')}
           aria-disabled={!interactive}
           data-testid={`sq-${square}`}
-          style={squareStyle(kinds, occupied)}
+          style={squareStyle(kinds, occupied, prefs.squareColours ? squareTints[square] : undefined)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
@@ -230,7 +247,8 @@ export function Board({
             document.querySelector<HTMLElement>(`[data-testid="sq-${next}"]`)?.focus();
           }}
         >
-          {children}
+          {arrows.filter((a) => a.from === square).map((a) => <ArrowSvg key={a.from + a.to} arrow={a} flip={orientation === 'black' ? -1 : 1} />)}
+          <div style={{ position: 'relative', zIndex: 2, width: '100%', height: '100%' }}>{children}</div>
           {kinds.includes('right') && <span className="mark" aria-hidden="true">✓</span>}
           {kinds.includes('wrong') && <span className="mark" aria-hidden="true">✗</span>}
           {kinds.includes('star') && <span className="mark star" aria-hidden="true">★</span>}
@@ -239,10 +257,8 @@ export function Board({
     },
   };
 
-  const shakeTotal = shake;
-
   return (
-    <div className={`board-wrap${shakeTotal > 0 ? ` shake-${shakeTotal % 2}` : ''}`}>
+    <div className="board-wrap">
       <div className="board" role="grid" aria-label={t('board.label')}>
         <Chessboard options={options} />
       </div>

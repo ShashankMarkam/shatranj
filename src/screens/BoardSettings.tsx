@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Board } from '../chess/Board';
 import { fenAfter } from '../chess/moves';
 import { TopBack } from '../ui/TopBack';
+import { Explained } from '../ui/Explained';
 import { Segmented } from '../ui/Segmented';
 import { BOARD_THEMES, usePrefs, type Prefs } from '../prefs/prefs';
 import { updateSettings } from '../progress/settings';
@@ -66,6 +67,8 @@ export default function BoardSettings() {
         <Toggle label={t('bset.coords')} on={p.coords} onChange={(v) => set({ coords: v })} />
         <Toggle label={t('bset.lastMove')} on={p.lastMove} onChange={(v) => set({ lastMove: v })} />
         <Toggle label={t('bset.autoQueen')} on={p.autoQueen} onChange={(v) => set({ autoQueen: v })} />
+        <Toggle label={t('bset.squareColours')} sub={t('bset.squareColours.sub')} on={p.squareColours} onChange={(v) => set({ squareColours: v })} />
+        {p.squareColours && <p className="panel-row"><Explained text={t('bset.squareDemo')} /></p>}
       </div>
 
       <h2>{t('me.sound')}</h2>

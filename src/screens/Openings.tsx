@@ -120,7 +120,7 @@ export default function Openings() {
           <ul className="op-grid">
             {view === 'openings' && list.fams.slice(0, shown).map((f) => (
               <li key={f.id}>
-                <Link className="op-card" to={`/train/openings/${f.id}`}>
+                <Link className={`op-card eco-${f.eco[0]}`} to={`/train/openings/${f.id}`}>
                   <span className="op-thumb"><MiniBoard board={f.base.board} flip={f.side === 'b'} /></span>
                   <strong className="op-name">{f.name}</strong>
                   <span className="op-meta">
@@ -135,7 +135,7 @@ export default function Openings() {
             ))}
             {view === 'variations' && list.lines.slice(0, shown).map(({ line, fam }) => (
               <li key={line.id}>
-                <Link className="op-card" to={`/train/openings/${fam.id}?line=${line.id}`}>
+                <Link className={`op-card eco-${line.eco[0]}`} to={`/train/openings/${fam.id}?line=${line.id}`}>
                   <span className="op-thumb"><MiniBoard board={line.board} flip={fam.side === 'b'} /></span>
                   <strong className="op-name">{line.name}</strong>
                   <span className="op-meta">

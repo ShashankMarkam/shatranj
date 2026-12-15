@@ -51,6 +51,9 @@ export const LEVELS: Level[] = [
 
 export const ALL_UNITS: Unit[] = LEVELS.flatMap((l) => l.units);
 
+/** The highest level that has lessons so far. A player rated above it starts guided learning here. */
+export const MAX_GUIDED_LEVEL = Math.max(...LEVELS.filter((l) => l.units.length > 0).map((l) => l.id));
+
 export function findUnit(unitId: string): Unit | undefined {
   return ALL_UNITS.find((u) => u.id === unitId);
 }
