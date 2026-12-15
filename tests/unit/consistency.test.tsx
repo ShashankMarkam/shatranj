@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { Tooltips } from '../../src/ui/Tooltips';
 import { Empty } from '../../src/ui/Empty';
+import { features } from '../../src/app/features';
 import '../../src/i18n';
 
 describe('tooltips', () => {
@@ -14,9 +15,9 @@ describe('tooltips', () => {
 });
 
 describe('Empty', () => {
-  it('puts Sheru above the message', () => {
+  it('shows the message, and Sheru above it only while the sheru flag is on', () => {
     const { container } = render(<Empty><p>Nothing here</p></Empty>);
-    expect(container.querySelector('svg')).toBeTruthy();
+    expect(!!container.querySelector('svg')).toBe(features.sheru);
     expect(screen.getByText('Nothing here')).toBeTruthy();
   });
 });

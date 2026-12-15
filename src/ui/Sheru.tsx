@@ -6,6 +6,8 @@
  * Outfit colours, a hat, glasses, a scarf, a prop in the right paw and a gesture with the left can be
  * mixed freely. Props and gestures use a torso and arms drawn in the older coordinates, scaled to fit.
  */
+import { features } from '../app/features';
+
 export const POSES = ['happy', 'thoughtful', 'playful', 'surprised', 'worried', 'cheer', 'oops'] as const;
 export const PROPS = ['none', 'stick', 'pointer', 'scroll', 'wheel', 'bowl', 'magnifier', 'knight', 'book', 'lantern'] as const;
 export const HANDS = ['none', 'wave', 'thumbs', 'point'] as const;
@@ -401,6 +403,7 @@ export interface SheruProps {
 const GLASSES_POSES: readonly Pose[] = ['happy', 'surprised', 'worried', 'cheer', 'oops'];
 
 export function Sheru({ pose = 'happy', outfit = 'chuba', hat = 'none', glasses = false, scarf = false, prop = 'none', hand = 'none', label = '', size = 200, className }: SheruProps) {
+  if (!features.sheru) return null;
   const p = PALETTE[outfit];
   const View = POSE_VIEW[pose];
   const body = prop !== 'none' || hand !== 'none';
