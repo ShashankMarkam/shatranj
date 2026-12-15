@@ -5253,5 +5253,19 @@
   "update.0-22-0.5": "Board arrows now sit above the squares and under the pieces, fully solid. The board no longer shakes on a mistake, and word tap-tips are gone.",
   "update.0-22-0.6": "Openings: brighter stamp cards, and a button to add lines and train them right away. Learn shows done lessons clearly, and on desktop the guides sit in a left panel.",
   "start.rating.less": "100 lower",
-  "start.rating.more": "100 higher"
+  "start.rating.more": "100 higher",
+  "welcome.start": "Get started",
+  "welcome.have": "Already have an account?",
+  "ob.who.title": "How well do you know chess?",
+  "ob.who.new": "I'm new",
+  "ob.who.new.sub": "Teach me from the start",
+  "ob.who.moves": "I know the moves",
+  "ob.who.moves.sub": "I have played a few games",
+  "ob.who.rated": "I have a rating",
+  "ob.who.rated.sub": "Chess.com, Lichess or FIDE",
+  "ob.who.test": "Not sure? Try 10 puzzles",
+  "ob.rating.title": "What is your rating?",
+  "ob.next": "Continue",
+  "ob.back": "Back",
+  "ob.import": "Or import it from my username"
 }

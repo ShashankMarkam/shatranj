@@ -830,25 +830,47 @@ a.lesson-row:hover { border-color: var(--brand); }
 .kinds .plan-no { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: var(--on-brand); font-size: 15px; font-weight: 600; min-width: 30px; }
 .theme-lesson .spot { border-left: 5px solid var(--brand-2); }
 
-/* Onboarding: your rating, one number */
-.rate { display: grid; gap: calc(var(--space) * 1.5); align-content: start; padding-top: var(--space); }
-.rate h1 { margin: 0; }
-.rate-hero { position: relative; display: flex; align-items: flex-end; gap: 5px; height: 150px; margin-top: calc(var(--space) * 3); }
+/* Onboarding */
+.ob { display: grid; gap: calc(var(--space) * 2); align-content: start; padding-top: var(--space); }
+.ob h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; }
+.ob-dots { display: flex; justify-content: center; gap: 8px; }
+.ob-dots span { width: 10px; height: 10px; border-radius: 5px; background: var(--mist); transition: width 0.3s, background 0.3s; }
+.ob-dots span.on { width: 28px; background: var(--brand); }
+.ob-back { justify-self: start; background: none; border: 0; padding: 4px 0; color: var(--brand); font: inherit; cursor: pointer; }
+.ob-cards { display: grid; gap: calc(var(--space) * 1.5); }
+.ob-card { display: flex; align-items: center; gap: calc(var(--space) * 1.5); width: 100%; padding: calc(var(--space) * 2); text-align: left; font: inherit; color: var(--text); background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); box-shadow: 3px 3px 0 var(--brand-2); cursor: pointer; animation: ob-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; animation-delay: calc(var(--i) * 90ms); }
+.ob-card:hover, .ob-card:focus-visible { border-color: var(--brand); }
+.ob-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--brand-2); }
+.ob-card strong { font-family: var(--font-display); font-size: var(--step-1); }
+.ob-card-art { display: grid; place-items: center; flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--mist); }
+.ob-card .go { font-size: 28px; color: var(--brand); }
+.ob-card:hover .ob-card-art { animation: rate-bob 0.8s ease-in-out infinite; }
+.ob-link { justify-self: center; padding: var(--space); color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+.ob-form { display: grid; gap: calc(var(--space) * 1.5); }
+.ob-number { width: 100%; text-align: center; font-family: var(--font-label); font-size: 3.5rem; font-weight: 600; line-height: 1.1; color: var(--text); background: transparent; border: 0; border-bottom: 3px solid var(--brand); padding: 4px 0; border-radius: 0; }
+.ob-number:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 2px; }
+.ob-slider { width: 100%; accent-color: var(--brand); height: 32px; }
+.ob-level { margin: 0; font-size: var(--step-1); }
+.ob-from { display: flex; align-items: center; justify-content: center; gap: var(--space); }
+.ob-from select { width: auto; }
+.rate-hero { position: relative; display: flex; align-items: flex-end; gap: 5px; height: 130px; margin-top: calc(var(--space) * 3); }
 .rate-bar { flex: 1; height: calc(18% + var(--i) * 8%); border-radius: 6px 6px 0 0; background: var(--mist); transform-origin: bottom; animation: rate-rise 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; animation-delay: calc(var(--i) * 55ms); transition: background 0.3s; }
 .rate-bar.past { background: color-mix(in srgb, var(--brand) 40%, var(--mist)); }
 .rate-bar.on { background: var(--brand); }
 .rate-piece { position: absolute; left: calc((var(--lv) - 0.5) * 10% - 22px); bottom: calc(18% + (var(--lv) - 1) * 8% + 6px); transition: left 0.5s cubic-bezier(0.3, 1.4, 0.5, 1), bottom 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
 .rate-piece > span { display: block; animation: rate-bob 1.6s ease-in-out infinite; }
-.rate-level { margin: 0; font-family: var(--font-display); font-size: var(--step-1); }
-.rate-form { display: grid; gap: var(--space); }
-.rate-stepper { display: grid; grid-template-columns: 56px 1fr 56px; gap: var(--space); align-items: center; }
-.rate-stepper .icon-btn { width: 56px; height: 56px; font-size: 28px; }
-.rate-input { text-align: center; font-family: var(--font-label); font-size: 2.25rem; font-weight: 600; height: 64px; }
-.rate-from { display: flex; align-items: center; justify-content: center; gap: var(--space); }
-.rate-from select { width: auto; }
-.rate-more summary { cursor: pointer; text-align: center; color: var(--brand); padding: var(--space); }
-.rate-more .stack { padding-top: var(--space); }
+/* Welcome */
+.welcome-lang { align-self: flex-end; display: flex; gap: 4px; padding: 4px; background: var(--mist); border-radius: 999px; }
+.welcome-lang button { border: 0; background: transparent; padding: 6px 14px; border-radius: 999px; font: inherit; font-size: 14px; color: var(--text); cursor: pointer; }
+.welcome-lang button.on { background: var(--brand); color: var(--on-brand); }
+.welcome-hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--space) * 1.5); }
+.welcome-hero h1, .welcome-hero p { margin: 0; }
+.welcome-hero h1 { font-size: 2.5rem; }
+.welcome-steps { display: flex; align-items: flex-end; gap: 10px; margin-bottom: var(--space); }
+.welcome-steps span { display: grid; place-items: center; width: 84px; padding: 14px 0; background: var(--mist); border-radius: 12px 12px 0 0; margin-bottom: calc(var(--i) * -1px); height: calc(80px + var(--i) * 28px); align-content: start; animation: rate-rise 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; animation-delay: calc(var(--i) * 150ms); transform-origin: bottom; }
+.welcome-steps span:nth-child(3) { background: var(--brand-2); }
+.welcome-steps span > svg { animation: rate-bob 2s ease-in-out infinite; animation-delay: calc(var(--i) * 250ms); }
 @keyframes rate-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes rate-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-.slide-art { display: inline-block; animation: rate-bob 2.4s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .rate-bar, .rate-piece > span, .slide-art { animation: none; } .rate-piece { transition: none; } }
+@keyframes ob-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rate-bar, .rate-piece > span, .ob-card, .ob-card-art, .welcome-steps span, .welcome-steps svg { animation: none !important; } .rate-piece { transition: none; } }
