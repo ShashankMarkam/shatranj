@@ -829,3 +829,26 @@ a.lesson-row:hover { border-color: var(--brand); }
 .kinds li { display: flex; gap: var(--space); align-items: flex-start; }
 .kinds .plan-no { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: var(--on-brand); font-size: 15px; font-weight: 600; min-width: 30px; }
 .theme-lesson .spot { border-left: 5px solid var(--brand-2); }
+
+/* Onboarding: your rating, one number */
+.rate { display: grid; gap: calc(var(--space) * 1.5); align-content: start; padding-top: var(--space); }
+.rate h1 { margin: 0; }
+.rate-hero { position: relative; display: flex; align-items: flex-end; gap: 5px; height: 150px; margin-top: calc(var(--space) * 3); }
+.rate-bar { flex: 1; height: calc(18% + var(--i) * 8%); border-radius: 6px 6px 0 0; background: var(--mist); transform-origin: bottom; animation: rate-rise 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; animation-delay: calc(var(--i) * 55ms); transition: background 0.3s; }
+.rate-bar.past { background: color-mix(in srgb, var(--brand) 40%, var(--mist)); }
+.rate-bar.on { background: var(--brand); }
+.rate-piece { position: absolute; left: calc((var(--lv) - 0.5) * 10% - 22px); bottom: calc(18% + (var(--lv) - 1) * 8% + 6px); transition: left 0.5s cubic-bezier(0.3, 1.4, 0.5, 1), bottom 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.rate-piece > span { display: block; animation: rate-bob 1.6s ease-in-out infinite; }
+.rate-level { margin: 0; font-family: var(--font-display); font-size: var(--step-1); }
+.rate-form { display: grid; gap: var(--space); }
+.rate-stepper { display: grid; grid-template-columns: 56px 1fr 56px; gap: var(--space); align-items: center; }
+.rate-stepper .icon-btn { width: 56px; height: 56px; font-size: 28px; }
+.rate-input { text-align: center; font-family: var(--font-label); font-size: 2.25rem; font-weight: 600; height: 64px; }
+.rate-from { display: flex; align-items: center; justify-content: center; gap: var(--space); }
+.rate-from select { width: auto; }
+.rate-more summary { cursor: pointer; text-align: center; color: var(--brand); padding: var(--space); }
+.rate-more .stack { padding-top: var(--space); }
+@keyframes rate-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes rate-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.slide-art { display: inline-block; animation: rate-bob 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .rate-bar, .rate-piece > span, .slide-art { animation: none; } .rate-piece { transition: none; } }

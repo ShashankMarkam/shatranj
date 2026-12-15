@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { Icon, type IconName } from '../app/Icon';
 import { SELF_MAX, SELF_MIN, SELF_SITES, clampSelf, levelForSelf, setSelfRating, useSelfRating, type SelfSite } from '../rating/self';
 
-/** The first step: say what your rating is. Guided learning, Train and Today then start from that level. */
+const STEP = 100;
+const PIECE: IconName[] = ['pawn', 'pawn', 'ghoda', 'ghoda', 'bishop', 'bishop', 'rook', 'rook', 'crown', 'crown'];
+
+/** The first step: say what your rating is. One number, one button; the other ways hide behind "More ways". */
 export default function YourLevel() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -14,7 +18,8 @@ export default function YourLevel() {
   const chosenSite = site ?? self.site;
   const n = Number(shown);
   const valid = Number.isFinite(n) && n >= SELF_MIN && n <= SELF_MAX;
-  const level = valid ? levelForSelf(clampSelf(n), chosenSite) : null;
+  const level = valid ? levelForSelf(clampSelf(n), chosenSite) : 1;
+  const bump = (d: number) => setText(String(clampSelf((valid ? n : self.rating) + d)));
 
   async function save(rating: number, s: SelfSite) {
     await setSelfRating(rating, s);
@@ -22,43 +27,41 @@ export default function YourLevel() {
   }
 
   return (
-    <section className="stack" aria-labelledby="screen-title">
-      <h1 id="screen-title">{t('start.rating.title')}</h1>
-      <p className="muted">{t('start.rating.intro')}</p>
-      <form className="stack" onSubmit={(e) => { e.preventDefault(); if (valid) void save(n, chosenSite); }}>
-        <label className="field">
-          <span className="field-label">{t('start.rating.label')}</span>
-          <input className="input" type="number" inputMode="numeric" min={SELF_MIN} max={SELF_MAX} step={50} value={shown} onChange={(e) => setText(e.target.value)} aria-invalid={!valid} />
-        </label>
-        <div className="field">
-          <span className="field-label" id="site-label">{t('start.rating.from')}</span>
-          <div role="group" aria-labelledby="site-label" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {SELF_SITES.map((s) => (
-              <button key={s} type="button" className="chip" aria-pressed={s === chosenSite} onClick={() => setSite(s)}>{t(`start.site.${s}`)}</button>
-            ))}
-          </div>
+    <section className="rate" aria-labelledby="screen-title">
+      <h1 id="screen-title" className="center">{t('start.rating.title')}</h1>
+
+      <div className="rate-hero" aria-hidden="true" style={{ ['--lv' as string]: level }}>
+        {Array.from({ length: 10 }, (_, i) => (
+          <span key={i} className={`rate-bar${i + 1 === level ? ' on' : i + 1 < level ? ' past' : ''}`} style={{ ['--i' as string]: i }} />
+        ))}
+        <span className="rate-piece"><span><Icon name={PIECE[level - 1]} size={44} /></span></span>
+      </div>
+      <p className="center rate-level" role="status">{valid ? t('start.rating.result', { level, name: t(`level.${level}.name`) }) : t('start.rating.invalid', { min: SELF_MIN, max: SELF_MAX })}</p>
+
+      <form className="rate-form" onSubmit={(e) => { e.preventDefault(); if (valid) void save(n, chosenSite); }}>
+        <div className="rate-stepper">
+          <button type="button" className="icon-btn" aria-label={t('start.rating.less')} onClick={() => bump(-STEP)}>−</button>
+          <input className="input rate-input" type="number" inputMode="numeric" min={SELF_MIN} max={SELF_MAX} step={STEP} value={shown} onChange={(e) => setText(e.target.value)} aria-label={t('start.rating.label')} aria-invalid={!valid} />
+          <button type="button" className="icon-btn" aria-label={t('start.rating.more')} onClick={() => bump(STEP)}>+</button>
         </div>
-        <p className="muted small" role="status">{valid ? t('start.rating.result', { level, name: t(`level.${level}.name`) }) : t('start.rating.invalid', { min: SELF_MIN, max: SELF_MAX })}</p>
+        <label className="rate-from">
+          <span className="muted small">{t('start.rating.from')}</span>
+          <select className="input" value={chosenSite} onChange={(e) => setSite(e.target.value as SelfSite)}>
+            {SELF_SITES.map((s) => <option key={s} value={s}>{t(`start.site.${s}`)}</option>)}
+          </select>
+        </label>
         <button type="submit" className="btn" disabled={!valid}>{t('start.rating.go')}</button>
-        <p className="muted small">{t('start.rating.both')}</p>
       </form>
-      <h2>{t('start.more')}</h2>
-      <Link className="choice" to="/start/import/chesscom">
-        <span className="choice-title">{t('screen.start.chesscom')}</span>
-        <span className="muted small">{t('screen.start.importHint')}</span>
-      </Link>
-      <Link className="choice" to="/start/import/lichess">
-        <span className="choice-title">{t('screen.start.lichess')}</span>
-        <span className="muted small">{t('screen.start.importHint')}</span>
-      </Link>
-      <Link className="choice" to="/start/check?mode=ten">
-        <span className="choice-title">{t('screen.start.test')}</span>
-        <span className="muted small">{t('screen.start.testHint')}</span>
-      </Link>
-      <button type="button" className="choice" onClick={() => void save(200, 'other')}>
-        <span className="choice-title">{t('screen.start.new')}</span>
-        <span className="muted small">{t('screen.start.newHint')}</span>
-      </button>
+
+      <details className="rate-more">
+        <summary>{t('start.more')}</summary>
+        <div className="stack">
+          <Link className="chip" to="/start/import/chesscom">{t('screen.start.chesscom')}</Link>
+          <Link className="chip" to="/start/import/lichess">{t('screen.start.lichess')}</Link>
+          <Link className="chip" to="/start/check?mode=ten">{t('screen.start.test')}</Link>
+          <button type="button" className="chip" onClick={() => void save(200, 'other')}>{t('screen.start.new')}</button>
+        </div>
+      </details>
     </section>
   );
 }
