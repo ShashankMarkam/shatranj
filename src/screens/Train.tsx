@@ -122,6 +122,15 @@ export default function Train() {
                 <span className="muted small block">{t('train.openings.sub')}</span>
               </span>
             </Link>
+            {([['woodpecker', '/train/woodpecker', 'patang'], ['calculation', '/train/calculation', 'eye'], ['vision', '/train/vision', 'board'], ['clock', '/train/clock', 'hourglass']] as const).map(([id, to, icon]) => (
+              <Link key={id} className="panel-row" to={to}>
+                <Icon name={icon} size={36} />
+                <span className="grow">
+                  <strong>{t(`train.${id}`)}</strong>
+                  <span className="muted small block">{t(`train.${id}.sub`)}</span>
+                </span>
+              </Link>
+            ))}
             {SOON.map((s) => (
               <div key={s.id} className="panel-row is-soon" aria-disabled="true">
                 <Icon name={s.icon} size={36} />

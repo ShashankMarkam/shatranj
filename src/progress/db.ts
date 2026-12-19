@@ -125,6 +125,8 @@ export interface GameRow {
   botRating: number;
   result: '1-0' | '0-1' | '1/2-1/2';
   tc: string;
+  /** Seconds each ply took, White's first. Only bot games record it (for the clock trainer). */
+  times?: number[];
 }
 
 /** One point on a rating graph. Online ratings are logged when a rated game ends; puzzles and bots are derived. */

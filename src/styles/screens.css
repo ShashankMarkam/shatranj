@@ -874,3 +874,12 @@ a.lesson-row:hover { border-color: var(--brand); }
 @keyframes rate-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 @keyframes ob-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .rate-bar, .rate-piece > span, .ob-card, .ob-card-art, .welcome-steps span, .welcome-steps svg { animation: none !important; } .rate-piece { transition: none; } }
+
+/* Train drills: board vision, calculation, clock trainer */
+.calc-cover { display: grid; place-items: center; border: 2px dashed var(--border); border-radius: var(--radius); background: var(--mist); color: var(--text-2); font-family: var(--font-label); }
+.calc-type { display: grid; gap: calc(var(--space) * 1.5); }
+.vision-pick { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space); }
+.time-bars { width: 100%; height: 96px; }
+.time-bars .bar { fill: var(--brand-2); }
+.time-bars .bar-hot { fill: var(--brand); }
+.calc-type .text-input { text-transform: none; letter-spacing: 0; }

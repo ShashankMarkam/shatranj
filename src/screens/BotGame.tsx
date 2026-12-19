@@ -140,6 +140,9 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
   const engine = useRef<Engine | null>(null);
   const searchId = useRef(0);
   const ucis = useRef<string[]>([]);
+  const times = useRef<number[]>([]);
+  const moveClock = useRef(0);
+  useEffect(() => { moveClock.current = performance.now(); }, []);
   const baseMs = CONTROLS[control].base * 60000;
   const clocks = useRef({ w: baseMs, b: baseMs });
   const lastTick = useRef(0);
@@ -179,8 +182,8 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
     setThinking(false);
     setOver(o);
     const result = o.winner === 'w' ? '1-0' : o.winner === 'b' ? '0-1' : '1/2-1/2';
-    setLastGame({ moves: [...ucis.current], you, botId: bot.id, botRating: bot.rating, result });
-    void saveGame({ moves: [...ucis.current], you, botId: bot.id, botRating: bot.rating, result, tc: control });
+    setLastGame({ moves: [...ucis.current], you, botId: bot.id, botRating: bot.rating, result, times: [...times.current] });
+    void saveGame({ moves: [...ucis.current], you, botId: bot.id, botRating: bot.rating, result, tc: control, times: [...times.current] });
     void track('game_done', 'bot');
   }, [you, bot.id, bot.rating, control]);
 
@@ -190,6 +193,9 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
     const m = playUci(c, uci);
     if (!m) return false;
     ucis.current.push(uci);
+    const tick = performance.now();
+    times.current.push(Math.round((tick - moveClock.current) / 100) / 10);
+    moveClock.current = tick;
     // The clock only runs once both sides have a move on the board, and the mover earns the increment.
     if (ucis.current.length >= 2) clocks.current[mover] += CONTROLS[control].inc * 1000;
     lastTick.current = performance.now();

@@ -33,6 +33,8 @@ export interface BoardProps {
   free?: boolean;
   /** Kept so callers compile; the board no longer shakes on a wrong answer. */
   shake?: number;
+  /** Overrides the player's choice of showing square names (the board-vision drill hides them). */
+  coords?: boolean;
 }
 
 const PROMOTION_PIECES = ['q', 'r', 'b', 'n'] as const;
@@ -96,6 +98,7 @@ export function Board({
   arrows = [],
   interactive = true,
   free = false,
+  coords,
 }: BoardProps) {
   const { t } = useTranslation();
   const prefs = usePrefs();
@@ -198,7 +201,7 @@ export function Board({
     allowDragging: interactive && !onTapSquare && !!onMove && !pendingPromo && prefs.moveMethod !== 'click',
     allowDrawingArrows: false,
     animationDurationInMs: prefs.calm || prefs.dataSaver ? 0 : 220,
-    showNotation: prefs.coords,
+    showNotation: coords ?? prefs.coords,
     lightSquareStyle: { backgroundColor: 'var(--sq-light)' },
     darkSquareStyle: { backgroundColor: 'var(--sq-dark)' },
     boardStyle: { borderRadius: 2, overflow: 'hidden', boxShadow: '0 0 0 1px var(--text), 4px 4px 0 var(--pink)' },

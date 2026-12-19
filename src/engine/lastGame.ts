@@ -9,6 +9,8 @@ export interface FinishedGame {
   botRating: number;
   /** Result from White's view: '1-0', '0-1' or '1/2-1/2'. */
   result: string;
+  /** Seconds each ply took, White's first. */
+  times?: number[];
 }
 
 let last: FinishedGame | null = null;
