@@ -60,6 +60,7 @@ export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
   return reply({
     acceptRequests: me?.a !== 0,
     turns,
+    races,
     blocked: blocked.map(out),
     friends: rows.filter((r) => r.status === 'accepted').sort((a, b) => b.last_seen - a.last_seen).map(out),
     incoming: rows.filter((r) => r.status === 'pending' && r.requester !== sub).map(out),

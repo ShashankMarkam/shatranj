@@ -24,7 +24,7 @@ import { logRating } from '../rating/history';
 import { announce } from '../ui/announce';
 import { track } from '../analytics/track';
 import { describeMove } from '../chess/speak';
-import { Ctl, GameNav, MoveList, OpeningRow, fenAt, fmtClock } from './gameParts';
+import { BoardCtls, Ctl, MoveList, OpeningRow, fenAt, fmtClock } from './gameParts';
 import { Icon } from '../app/Icon';
 import { ReportBlock } from './ReportBlock';
 import { usePrefs } from '../prefs/prefs';
@@ -196,7 +196,7 @@ export default function LiveGame() {
   const sign = (n: number) => (n > 0 ? `+${n}` : String(n));
 
   return (
-    <div className={`game${done ? ' done' : ''}`} style={{ ['--chrome' as string]: waiting ? '470px' : '420px' }} ref={root}>
+    <div className={`game${done ? ' done' : ''}`} style={{ ['--chrome' as string]: waiting ? '470px' : '350px' }} ref={root}>
       <LeaveGuard when={playing === true && !!g && !isDaily(g.tc)} allow={rematch.go ? '/g/' : undefined} title={t('go.leave')} body={t('go.leaveLive')} stay={t('go.stay')} leave={t('go.leaveYes')} />
       <h1 className="sr-only">{t('live.title')}</h1>
       {link === 'lost' && (
@@ -216,8 +216,8 @@ export default function LiveGame() {
             <>
               <div className="side-head">
                 <div className="side-tabs" role="tablist">
-                  {([['moves', 'game.moves', 'list'], ['chat', 'gm.chat', 'chat'], ['info', 'gm.info', 'info']] as const).filter(([k]) => k !== 'chat' || chatOn).map(([k, label, icon]) => (
-                    <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setHeard(said.length); }}><span className="tab-ico"><Ico name={icon} size={20} />{k === 'chat' && unread > 0 && <span className="dot" />}</span>{t(label)}</button>
+                  {([['moves', 'game.moves', 'scroll'], ['chat', 'gm.chat', 'chat'], ['info', 'gm.info', 'info']] as const).filter(([k]) => k !== 'chat' || chatOn).map(([k, label, icon]) => (
+                    <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setHeard(said.length); }}><span className="tab-ico"><Icon name={icon} size={26} />{k === 'chat' && unread > 0 && <span className="dot" />}</span>{t(label)}</button>
                   ))}
                 </div>
               </div>
@@ -270,13 +270,14 @@ export default function LiveGame() {
               </>
                   ) : null}
                 {!waiting && (
-                  <div className="ctls">
-                    {playing && <Ctl icon="draw" label={iOffered ? t('go.asked') : t('game.draw')} on={iOffered} disabled={iOffered || (g?.moves.length ?? 0) < 2} onClick={() => send({ t: 'draw' })} />}
-                    {playing && canBack && <Ctl icon="undo" label={iAskBack ? t('go.asked') : t('bs.undo')} on={iAskBack} disabled={iAskBack || (g?.moves.length ?? 0) < (myTurn ? 2 : 1)} onClick={() => send({ t: 'takeback' })} />}
-                    {playing && ((g?.moves.length ?? 0) < 2 ? <Ctl icon="x" bad label={t('live.abort')} onClick={() => send({ t: 'abort' })} /> : <Ctl icon="flag" bad label={t('game.resign')} onClick={() => setAsking(true)} />)}
-                    <Ctl icon="flip" label={t('gm.flip')} onClick={() => setFlipped((f) => !f)} />
-                    <GameNav n={g?.moves.length ?? 0} at={at} onAt={setAt} />
-                  </div>
+                  <>
+                  {playing && <div className="ctls" role="group" aria-label={t('gm.actions')}>
+                    <Ctl icon="draw" label={iOffered ? t('go.asked') : t('game.draw')} on={iOffered} disabled={iOffered || (g?.moves.length ?? 0) < 2} onClick={() => send({ t: 'draw' })} />
+                    {canBack && <Ctl icon="undo" label={iAskBack ? t('go.asked') : t('bs.undo')} on={iAskBack} disabled={iAskBack || (g?.moves.length ?? 0) < (myTurn ? 2 : 1)} onClick={() => send({ t: 'takeback' })} />}
+                    {((g?.moves.length ?? 0) < 2 ? <Ctl icon="close" bad label={t('live.abort')} onClick={() => send({ t: 'abort' })} /> : <Ctl icon="flag" bad label={t('game.resign')} onClick={() => setAsking(true)} />)}
+                  </div>}
+                  <BoardCtls n={g?.moves.length ?? 0} at={at} onAt={setAt} onFlip={() => setFlipped((f) => !f)} />
+                  </>
                 )}
               </div>
             </>

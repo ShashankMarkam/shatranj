@@ -1,3 +1,4 @@
+import { Ctl } from './gameParts';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -90,11 +91,11 @@ export default function OpeningDetail() {
             <Board fen={fen} orientation={side === 'w' ? 'white' : 'black'} interactive={false} highlights={highlights} arrows={arrows} />
           </div>
           <div className="op-controls" role="group" aria-label={t('openings.stepper')}>
-            <button type="button" className="icon-btn" aria-label={t('openings.first')} disabled={at === 0} onClick={() => setPly(0)}>⏮</button>
-            <button type="button" className="icon-btn" aria-label={t('openings.prev')} disabled={at === 0} onClick={() => setPly(Math.max(0, at - 1))}>◀</button>
+            <Ctl icon="first" label={t('openings.first')} disabled={at === 0} onClick={() => setPly(0)} />
+            <Ctl icon="prev" label={t('openings.prev')} disabled={at === 0} onClick={() => setPly(Math.max(0, at - 1))} />
             <span className="op-now" aria-live="polite">{posName ?? t('openings.startPos')}</span>
-            <button type="button" className="icon-btn" aria-label={t('openings.next')} disabled={at >= chosen.plies} onClick={() => setPly(Math.min(chosen.plies, at + 1))}>▶</button>
-            <button type="button" className="icon-btn" aria-label={t('openings.last')} disabled={at >= chosen.plies} onClick={() => setPly(chosen.plies)}>⏭</button>
+            <Ctl icon="fwd" label={t('openings.next')} disabled={at >= chosen.plies} onClick={() => setPly(Math.min(chosen.plies, at + 1))} />
+            <Ctl icon="last" label={t('openings.last')} disabled={at >= chosen.plies} onClick={() => setPly(chosen.plies)} />
           </div>
         </div>
 

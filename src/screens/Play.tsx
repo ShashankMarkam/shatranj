@@ -1,16 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Icon, type IconName } from '../app/Icon';
+import { Icon } from '../app/Icon';
 import { SHERU_IMG } from '../ui/Stage';
 import { TIME_CONTROLS } from '../live/game';
 import { PlayStage } from './PlayNav';
 import { QUICK, tcLabel } from './quick';
-
-const MORE: [string, IconName, string][] = [
-  ['/play/games', 'surya', 'dg.title'], ['/play/races', 'blast', 'race.title0'], ['/play/otb', 'board', 'otb.title'],
-  ['/play/leaderboard', 'crown', 'lb.title'], ['/play/history', 'kitaab', 'play.history'], ['/play/mini', 'goti', 'mini.title'],
-];
 
 /** Play: pick a time and start, or play Sheru, a bot or a friend. */
 export default function Play() {
@@ -29,9 +24,6 @@ export default function Play() {
           <Link className="big-row" to="/play/game?bot=rohan"><Icon name="ghoda" size={30} />{t('pl.bots')}</Link>
           <Link className="big-row" to="/play/friend"><Icon name="people" size={30} />{t('pl.friend')}</Link>
           <Link className="big-row" to="/play/online"><Icon name="clock" size={30} />{t('pl.custom')}</Link>
-        </div>
-        <div className="icon-tiles">
-          {MORE.map(([to, icon, label]) => <Link key={to} to={to}><Icon name={icon} size={34} /><span>{t(label)}</span></Link>)}
         </div>
       </PlayStage>
     </section>

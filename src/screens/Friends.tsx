@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Avatar, useProfile } from '../profile/profile';
+import { refreshInbox } from '../live/inbox';
 import { Ico } from '../ui/Ico';
 import { PlayStage } from './PlayNav';
 import { RequireAccount } from './RequireAccount';
@@ -71,6 +72,7 @@ function FriendsBody() {
     }
     setArmed('');
     await load();
+    void refreshInbox();
   }
 
   const ago = (ms: number): string => {

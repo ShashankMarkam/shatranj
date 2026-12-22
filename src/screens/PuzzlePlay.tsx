@@ -193,7 +193,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
       <div className="prompt"><Bubble><h1><Piece code={whiteToMove ? 'wK' : 'bK'} size={30} />{t(whiteToMove ? 'puzzle.whiteToMove' : 'puzzle.blackToMove')}</h1></Bubble></div>
       <Puzzle key={p.id} exercise={ex} status={status} shake={shake} onRight={onRight} onWrong={onWrong} onIllegal={() => setFeedback('illegal')}
         onHint={() => setHelped(true)}
-        tools={<Ctl icon="skip" label={t('puzzle.showAnswer')} onClick={giveUp} />}
+        tools={<Ctl icon="last" label={t('puzzle.showAnswer')} onClick={giveUp} />}
         foot={status === 'active' ? (
           text && <div className="explain-panel"><div className={`feedback fb-${feedback}`} aria-live="polite">{text}</div></div>
         ) : (

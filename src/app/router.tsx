@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import { createBrowserRouter } from 'react-router';
 import { Crash, NotFound } from '../screens/ErrorPages';
-import { AppShell, BoardPage, BoardPageWide, FullScreen, PlayPage, PlayPageWide, Boot, Root, TabPage, TabPageWide } from './AppShell';
+import { AppShell, Boot, FirstMinute, Inner, InnerWide, Root } from './AppShell';
 import Today from '../screens/Today';
 import Learn from '../screens/Learn';
 import Train from '../screens/Train';
@@ -31,7 +31,7 @@ export const router = createBrowserRouter([{ Component: Root, HydrateFallback: B
     ],
   },
   {
-    Component: FullScreen,
+    Component: FirstMinute,
     children: [
       { path: 'welcome', ...page(() => import('../screens/Welcome')) },
       { path: 'start', ...page(() => import('../screens/YourLevel')) },
@@ -43,7 +43,7 @@ export const router = createBrowserRouter([{ Component: Root, HydrateFallback: B
     ],
   },
   {
-    Component: TabPage,
+    Component: Inner,
     children: [
       { path: 'me/profile', ...page(() => import('../screens/EditProfile')) },
       { path: 'me/board', ...page(() => import('../screens/BoardSettings')) },
@@ -83,11 +83,6 @@ export const router = createBrowserRouter([{ Component: Root, HydrateFallback: B
       { path: 'sheru', ...page(() => import('../screens/SheruSheet')) },
       { path: 'credits', ...page(() => import('../screens/Credits')) },
       { path: 'train/:theme', ...page(() => import('../screens/ThemeLevels')) },
-    ],
-  },
-  {
-    Component: BoardPage,
-    children: [
       { path: 'lesson/:lessonId', ...page(() => import('../screens/Lesson')) },
       { path: 'lesson/:lessonId/done', ...page(() => import('../screens/LessonComplete')) },
       { path: 'train/puzzle', ...page(() => import('../screens/DailyPuzzle')) },
@@ -106,35 +101,20 @@ export const router = createBrowserRouter([{ Component: Root, HydrateFallback: B
       { path: 'train/openings/drill', ...page(() => import('../screens/OpeningTrainer')) },
       { path: 'train/:theme/learn', ...page(() => import('../screens/ThemeLesson')) },
       { path: 'train/:theme/:level', ...page(() => import('../screens/PuzzlePlay')) },
-    ],
-  },
-  {
-    Component: PlayPage,
-    children: [
       { path: 'unit/:unitId/test', ...page(() => import('../screens/UnitTest')) },
       { path: 'train/mode/:mode', ...page(() => import('../screens/PuzzleMode')) },
     ],
   },
   {
-    Component: TabPageWide,
+    Component: InnerWide,
     children: [
       { path: 'train/themes/:cat', ...page(() => import('../screens/ThemeCategory')) },
       { path: 'train/openings', ...page(() => import('../screens/Openings')) },
       { path: 'train/openings/mine', ...page(() => import('../screens/Repertoire')) },
       { path: 'train/openings/:famId', ...page(() => import('../screens/OpeningDetail')) },
       { path: '*', Component: NotFound },
-    ],
-  },
-  {
-    Component: BoardPageWide,
-    children: [
       { path: 'play/review', ...page(() => import('../screens/GameReview')) },
       { path: 'train/analysis', ...page(() => import('../screens/Analysis')) },
-    ],
-  },
-  {
-    Component: PlayPageWide,
-    children: [
       { path: 'play/game', ...page(() => import('../screens/BotGame')) },
       { path: 'g/:id', ...page(() => import('../screens/LiveGame')) },
     ],

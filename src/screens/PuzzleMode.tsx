@@ -9,6 +9,7 @@ import { useFitBoard } from '../ui/useFitBoard';
 import { TopBack } from '../ui/TopBack';
 import { Segmented } from '../ui/Segmented';
 import { SheruSays } from '../ui/bits';
+import { LeaveGuard } from '../ui/LeaveGuard';
 import { Ico } from '../ui/Ico';
 import { loadPlacement, type PuzzleItem } from '../puzzles/store';
 import { usePuzzleStats } from '../puzzles/rating';
@@ -188,6 +189,7 @@ export default function PuzzleMode() {
   const mm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   return (
     <div ref={root} className="fit-screen split" style={{ ['--chrome' as string]: '300px' }}>
+      <LeaveGuard when={running && seen > 0} title={t('modes.leave')} body={t('modes.leaveBody')} stay={t('modes.stay')} leave={t('go.leaveYes')} />
       <header className="lesson-top">
         <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate(back)}>✕</button>
         <strong className="grow">{title}</strong>

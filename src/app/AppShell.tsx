@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Link, Navigate, Outlet, useLocation, ScrollRestoration } from 'react-router';
+import { Suspense, lazy, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Link, Navigate, Outlet, useLocation, useNavigationType, ScrollRestoration } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
@@ -10,7 +11,18 @@ import { useAccount } from '../sync/account';
 import { Avatar, useProfile } from '../profile/profile';
 import { INTRO_KEY } from '../screens/Welcome';
 import { useOnline } from './install';
+import { dueCount } from '../review/queue';
 import { noteTab } from './back';
+import { inboxCount, useInbox } from '../live/inbox';
+
+const Notifications = lazy(() => import('../screens/Notifications'));
+
+/** Set on the menu's own links: only a switch between main tabs plays the entry motion. */
+const FROM_MENU = { menu: true };
+function useEnter(): string {
+  const { state } = useLocation();
+  return useNavigationType() === 'PUSH' && (state as typeof FROM_MENU | null)?.menu ? ' enter' : '';
+}
 
 function GoalRing({ done, goal }: { done: number; goal: number }) {
   const r = 9;
@@ -82,27 +94,23 @@ function TopBar() {
   );
 }
 
-/** Friend requests, challenges and daily games waiting for your move. Looks every minute while the app is open and signed in. */
+/** What is waiting for you: requests, challenges, games and reviews. Opens the list. */
 function Bell() {
   const { t } = useTranslation();
   const { signedIn } = useAccount();
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    if (!signedIn) return;
-    let live = true;
-    const load = () => {
-      if (document.visibilityState !== 'visible') return;
-      void fetch('/api/friends').then((r) => (r.ok ? r.json() : null)).then((j: { incoming: unknown[]; challenges: unknown[]; turns?: number } | null) => { if (live && j) setN(j.incoming.length + j.challenges.length + (j.turns ?? 0)); }).catch(() => undefined);
-    };
-    const first = setTimeout(load, 0);
-    const i = setInterval(load, 60_000);
-    return () => { live = false; clearTimeout(first); clearInterval(i); };
-  }, [signedIn]);
-  if (!signedIn) return null;
+  const inbox = useInbox(signedIn);
+  const due = useLiveQuery(dueCount, []) ?? 0;
+  const [open, setOpen] = useState(false);
+  const n = inboxCount(inbox) + (due > 0 ? 1 : 0);
+  const label = n ? t('topbar.bell', { count: n }) : t('topbar.bellNone');
   return (
-    <Link to="/play/friends" className="stat bell" aria-label={n ? t('topbar.bell', { count: n }) : t('topbar.bellNone')}>
-      <Icon name="ghanti" size={22} width={4} />{n > 0 && <span className="bell-n">{n}</span>}
-    </Link>
+    <>
+      <button type="button" className="stat bell" aria-label={label} title={label} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <Icon name="ghanti" size={22} width={4} />{n > 0 && <span className="bell-n">{n > 9 ? '9+' : n}</span>}
+      </button>
+      {/* outside the bar, which would otherwise keep the sheet under the bottom tabs */}
+      {open && createPortal(<Suspense fallback={null}><Notifications inbox={inbox} due={due} signedIn={signedIn} onClose={() => setOpen(false)} /></Suspense>, document.body)}
+    </>
   );
 }
 
@@ -144,7 +152,7 @@ function TabBar() {
         {tabs.map((tab) => {
           const on = tab.id === here || (tab.id === 'play' && here === 'friends');
           return (
-            <Link key={tab.id} to={tab.to} aria-label={tab.label} aria-current={on ? 'page' : undefined} className={`tab${on ? ' active' : ''}`}>
+            <Link key={tab.id} to={tab.to} state={FROM_MENU} aria-label={tab.label} aria-current={on ? 'page' : undefined} className={`tab${on ? ' active' : ''}`}>
               <NavIcon id={tab.id} size={30} />
             </Link>
           );
@@ -162,7 +170,7 @@ function SideNav() {
   return (
     <nav className="sidenav" aria-label={t('app.name')}>
       <Link className="sidenav-brand" to="/"><img src="/icons/logo.svg" alt="" width="32" height="32" /><span>{t('app.name')}</span></Link>
-      {items.map(([id, to]) => <Link key={id} className="sidenav-item" to={to} aria-current={id === here ? 'page' : undefined}><NavIcon id={id} size={26} />{t(id === 'friends' ? 'nav.friends' : `tab.${id}`)}</Link>)}
+      {items.map(([id, to]) => <Link key={id} className="sidenav-item" to={to} state={FROM_MENU} aria-current={id === here ? 'page' : undefined}><NavIcon id={id} size={26} />{t(id === 'friends' ? 'nav.friends' : `tab.${id}`)}</Link>)}
       <Stats />
     </nav>
   );
@@ -185,6 +193,7 @@ export function AppShell() {
   const { signedIn } = useAccount();
   const settings = useLiveQuery(async () => (await db.settings.get('main')) ?? null, []);
   const online = useOnline();
+  const enter = useEnter();
   const { t } = useTranslation();
   let seen = '1';
   try { seen = localStorage.getItem(INTRO_KEY) ?? ''; } catch { /* storage blocked: skip the intro */ }
@@ -194,7 +203,7 @@ export function AppShell() {
     <div className="app-frame has-side has-tabs">
       <SideNav />
       <TopBar />
-      <main className="app-main">
+      <main className={`app-main${enter}`}>
         <div className="column">
           {!online && <p className="offline-note" role="status">{t('offline.note')}</p>}
           <Outlet />
@@ -205,26 +214,24 @@ export function AppShell() {
   );
 }
 
-/**
- * Frame for inner pages. `nav`: 'tabs' keeps the bottom tabs; 'tall' keeps them only when the phone is tall enough
- * for the board and the tabs; 'side' is a game or exam (menu on wide screens only); 'none' is the first minute.
- */
-function Frame({ nav, wide = false }: { nav: 'tabs' | 'tall' | 'side' | 'none'; wide?: boolean }) {
+/** Frame for inner pages: the same menus as the main tabs. Only the first minute, before a level is chosen, goes without. */
+function Frame({ wide = false, bare = false }: { wide?: boolean; bare?: boolean }) {
+  const enter = useEnter();
   return (
-    <div className={`app-frame${nav === 'none' ? '' : ' has-side'}${nav === 'tabs' ? ' has-tabs' : nav === 'tall' ? ' tall-tabs' : ''}`}>
-      {nav !== 'none' && <SideNav />}
-      <main className={wide ? 'column' : 'column narrow'}>
+    <div className={`app-frame${bare ? '' : ' has-side has-tabs'}`}>
+      {!bare && <SideNav />}
+      {!bare && <TopBar />}
+      <main className={`column${wide ? '' : ' narrow'}${enter}`}>
         <Outlet />
       </main>
-      {(nav === 'tabs' || nav === 'tall') && <TabBar />}
+      {!bare && <TabBar />}
     </div>
   );
 }
 
-export const FullScreen = () => <Frame nav="none" />;
-export const TabPage = () => <Frame nav="tabs" />;
-export const TabPageWide = () => <Frame nav="tabs" wide />;
-export const BoardPage = () => <Frame nav="tall" />;
-export const BoardPageWide = () => <Frame nav="tall" wide />;
-export const PlayPage = () => <Frame nav="side" />;
-export const PlayPageWide = () => <Frame nav="side" wide />;
+export function FirstMinute() {
+  const settings = useLiveQuery(async () => (await db.settings.get('main')) ?? null, []);
+  return <Frame bare={!settings?.onboarded} />;
+}
+export const Inner = () => <Frame />;
+export const InnerWide = () => <Frame wide />;

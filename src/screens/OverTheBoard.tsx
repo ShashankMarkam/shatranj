@@ -47,10 +47,10 @@ export default function OverTheBoard() {
       <TopBack to="/play" title={t('otb.title')} />
       <div className="game-grid">
         <div className="game-board">
-          <div className="row-between"><span className="badge">{status}</span></div>
           <Board fen={path.fen} orientation={flipped ? 'black' : 'white'} onMove={(u) => setMoves([...moves, u])} highlights={highlights} />
         </div>
         <aside className="game-side">
+          <p className="status" role="status"><strong>{status}</strong></p>
           {moves.length === 0 && <p className="muted small" style={{ margin: 0 }}>{t('otb.intro')}</p>}
           <OpeningRow moves={moves} />
           <MoveList moves={path.sans.map((san) => ({ san }))} label={t('game.moves')} empty={t('otb.empty')} current={path.sans.length - 1} />

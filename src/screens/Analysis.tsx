@@ -169,7 +169,7 @@ export default function Analysis() {
   const items = path.sans.map((san) => ({ san }));
 
   return (
-    <div className="game review" style={{ ['--chrome' as string]: showEval ? '506px' : '420px' }}>
+    <div className="game review" style={{ ['--chrome' as string]: showEval ? '470px' : '350px' }}>
       <TopBack to="/analyze" title={t('analysis.title')} />
       <div className="game-grid">
         <div className="game-board">
@@ -221,9 +221,9 @@ export default function Analysis() {
             <div className="ctls">
               <LookFirstButton fen={fen} className="ctl" />
               <Ctl icon="flip" label={t('analysis.flip')} onClick={() => setFlipped(!flipped)} />
-              <Ctl icon="refresh" label={t('analysis.reset')} onClick={() => reset(START, [])} />
-              <Ctl icon="clipboard" label={t('analysis.paste')} on={pasting} onClick={() => setPasting(!pasting)} />
-              <Ctl icon={saved ? 'check' : 'save'} label={saved ? t('studies.saved') : t('studies.save')} disabled={!canSave} onClick={save} />
+              <Ctl icon="redo" label={t('analysis.reset')} onClick={() => reset(START, [])} />
+              <Ctl icon="paste" label={t('analysis.paste')} on={pasting} onClick={() => setPasting(!pasting)} />
+              <Ctl icon={saved ? 'tick' : 'save'} label={saved ? t('studies.saved') : t('studies.save')} disabled={!canSave} onClick={save} />
             </div>
           </div>
         </aside>

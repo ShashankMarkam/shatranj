@@ -126,7 +126,7 @@ function Cards({ set, title, onMore }: { set: ReviewCard[]; title: string; onMor
       <h1 className="prompt">{t(whiteToMove ? 'puzzle.whiteToMove' : 'puzzle.blackToMove')}</h1>
       <Puzzle key={card.id} exercise={ex} status={status} shake={shake} onRight={onRight} onWrong={onWrong} onIllegal={() => setFeedback('illegal')}
         onHint={() => setTries((n) => Math.max(1, n))}
-        tools={<Ctl icon="skip" label={t('puzzle.showAnswer')} onClick={reveal} />}
+        tools={<Ctl icon="last" label={t('puzzle.showAnswer')} onClick={reveal} />}
         look={false}
         foot={status === 'active' ? (
           text ? <div className="explain-panel"><div className={`feedback fb-${feedback}`} aria-live="polite">{text}</div></div> : <p className="muted small" style={{ margin: 0 }}>{t('rv.how')}</p>

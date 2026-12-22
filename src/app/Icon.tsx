@@ -44,6 +44,23 @@ const PATHS = {
   scroll: { spot: '#F6D58B', d: ['M14 10h34v36c0 6-4 9-9 9H20c5 0 8-3 8-9H14z'], line: ['M14 46H6c0 6 4 9 9 9h8', 'M22 20h18M22 28h18'] },
   code: { spot: '#9DB596', d: ['M6 12h52v40H6z'], line: ['M22 24l-8 8 8 8', 'M42 24l8 8-8 8', 'M36 20l-8 24'] },
   replay: { spot: '#E4793A', d: ['M32 6a26 26 0 1 0 .1 0z'], line: ['M26 21l18 11-18 11z'] },
+  undo: { spot: '#F2B04C', d: ['M7 25L26 8v10c19 0 31 9 31 36-6-13-15-17-31-17v10z'], line: [] },
+  bulb: { spot: '#F6D58B', d: ['M32 6a19 19 0 0 0-11 34c3 2 4 5 4 8h14c0-3 1-6 4-8A19 19 0 0 0 32 6z'], line: ['M26 54h12', 'M29 59h6', 'M32 48V34M26 29l6 5 6-5'] },
+  flip: { spot: '#C7D8EC', d: ['M19 7l13 15h-7v30H13V22H6z', 'M45 57L32 42h7V12h12v30h7z'], line: [] },
+  draw: { spot: '#F6D58B', d: ['M17 20l13-4 17 5v18l-13 11c-3 2-6 1-8-2l-9-10z'], line: ['M4 16l13 4v18L4 41', 'M60 16l-13 5v18l13 2', 'M31 17l-9 11c3 4 8 3 12-1l13 12', 'M34 40l5 5M40 35l5 5'] },
+  flag: { spot: '#EE7F6A', d: ['M16 10c10-6 18 5 34 0v25c-16 5-24-6-34 0z'], line: ['M16 6v52'] },
+  close: { spot: '#EDA9B9', d: ['M12 19l7-7 13 13 13-13 7 7-13 13 13 13-7 7-13-13-13 13-7-7 13-13z'], line: [] },
+  first: { spot: '#C7D8EC', d: ['M52 10v44L22 32z'], line: ['M13 10v44'] },
+  prev: { spot: '#C7D8EC', d: ['M45 10v44L15 32z'], line: [] },
+  fwd: { spot: '#C7D8EC', d: ['M19 10v44l30-22z'], line: [] },
+  last: { spot: '#C7D8EC', d: ['M12 10v44l30-22z'], line: ['M51 10v44'] },
+  redo: { spot: '#9DB596', d: ['M33 12V3l17 14-17 14v-9a13 13 0 1 0 13 14h10a23 23 0 1 1-23-24z'], line: [] },
+  paste: { spot: '#F6D58B', d: ['M12 12h40v46H12z'], line: ['M23 6h18v11H23z', 'M21 28h22M21 38h22M21 48h13'] },
+  save: { spot: '#9DB596', d: ['M8 8h38l10 10v38H8z'], line: ['M19 8v15h23V8', 'M18 56V37h28v19'] },
+  bot: { spot: '#C7D8EC', d: ['M10 23h44v31H10z'], line: ['M32 23V10M26 10h12', 'M23 33v6M41 33v6', 'M25 46h14', 'M4 33v11M60 33v11'] },
+  plus: { spot: '#9DB596', d: ['M26 8h12v18h18v12H38v18H26V38H8V26h18z'], line: [] },
+  chat: { spot: '#C7D8EC', d: ['M8 10h48v34H30L17 56V44H8z'], line: ['M18 22h28M18 32h18'] },
+  info: { spot: '#C7D8EC', d: ['M32 6a26 26 0 1 0 .1 0z'], line: ['M32 29v17M32 18v1'] },
 } as const;
 
 export type IconName = keyof typeof PATHS;

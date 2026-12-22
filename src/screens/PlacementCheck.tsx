@@ -142,7 +142,7 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
         <Link to="/start" className="icon-btn" aria-label={t('common.back')}>←</Link>
         <StepChip n={3} />
       </header>
-      <div className="cv" style={{ paddingTop: 4, gap: 12, minHeight: 'calc(100dvh - 76px)', ['--board-cap' as string]: 'calc(100dvh - 476px)' }}>
+      <div className="cv" style={{ paddingTop: 4, gap: 12, minHeight: 'calc(100dvh - var(--bars, 0px) - 76px)', ['--board-cap' as string]: 'calc(100dvh - var(--bars, 0px) - 476px)' }}>
         <h1 className="display">{t('check1.title')}</h1>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div className="progress" style={{ flex: 1 }} role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={index} aria-label={t('check.progress', { n: index + 1, total })}>

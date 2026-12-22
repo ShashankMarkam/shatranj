@@ -18,7 +18,7 @@ export default function RulesCheck() {
         <Link to="/start" className="icon-btn" aria-label={t('common.back')}>←</Link>
         <span style={{ flex: 1 }} />
       </header>
-      <div className="cv" style={{ paddingTop: 0, gap: 10, minHeight: 'calc(100dvh - 60px)' }}>
+      <div className="cv" style={{ paddingTop: 0, gap: 10, minHeight: 'calc(100dvh - var(--bars, 0px) - 60px)' }}>
         <p className="eyebrow">
           {t('rules.eyebrow')}
           <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: -2, marginLeft: 6 }}><circle cx="8" cy="9" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M8 9V6.5M6.5 1.8h3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>

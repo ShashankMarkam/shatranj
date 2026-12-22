@@ -16,7 +16,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { Confirm } from '../ui/Confirm';
 import { LeaveGuard } from '../ui/LeaveGuard';
-import { Toggle } from '../ui/Toggle';
+import { Icon, type IconName } from '../app/Icon';
 import { GameOver } from './GameOver';
 import { pickStyled, styleOf, thinkDelay } from '../engine/style';
 import { announce } from '../ui/announce';
@@ -32,7 +32,7 @@ import { classify, winLoss, type MoveClass } from '../engine/review';
 import { useFitBoard } from '../ui/useFitBoard';
 import { setLastGame } from '../engine/lastGame';
 import { saveGame } from '../games/store';
-import { Ctl, GameNav, MoveList, OpeningRow, PlayerBar, fenAt, fmtClock, useOpeningName } from './gameParts';
+import { BoardCtls, Ctl, MoveList, OpeningRow, PlayerBar, fenAt, fmtClock, useOpeningName } from './gameParts';
 import { seeMove, type Seen } from '../chess/comment';
 import { Bubble, PlayerTag, SHERU_IMG, Stage } from '../ui/Stage';
 import { Piece } from '../ui/Piece';
@@ -104,8 +104,9 @@ function Setup({ bot, start, colour, control, options, onBot, onColour, onContro
         ))}
       </div>
       {isSheru && (
-        <label className="field"><span className="row-between"><span className="field-label">{t('bs.strength')}</span><b className="num">{bot.rating}</b></span>
-          <input type="range" min={1} max={SHERU_LEVELS} value={bot.level} aria-label={t('bs.slider')} aria-valuetext={t('bs.level', { n: bot.level, rating: bot.rating })} style={{ width: '100%', accentColor: 'var(--brand)', height: 32 }} onChange={(e) => onBot({ level: e.target.value })} />
+        <label className="str-row"><span className="field-label">{t('bs.strength')}</span>
+          <input type="range" min={1} max={SHERU_LEVELS} value={bot.level} aria-label={t('bs.slider')} aria-valuetext={t('bs.level', { n: bot.level, rating: bot.rating })} onChange={(e) => onBot({ level: e.target.value })} />
+          <b className="num">{bot.rating}</b>
         </label>
       )}
       <div className="col-row" role="group" aria-label={t('game.colour')}>
@@ -114,15 +115,20 @@ function Setup({ bot, start, colour, control, options, onBot, onColour, onContro
         ))}
       </div>
       <Segmented label={t('game.time')} value={control} onChange={onControl} options={(Object.keys(CONTROLS) as Control[]).map((c) => ({ value: c, label: c === 'none' ? '∞' : c }))} />
-      <div className="panel">
-        <Toggle label={t('coach.label')} on={coach} onChange={(v) => { setCoach(v); localStorage.setItem(COACH_KEY, v ? '1' : '0'); }} />
-        <Toggle label={t('bs.hints')} on={options.hints} onChange={(hints) => onOptions({ ...options, hints })} />
-        <Toggle label={t('bs.takeback')} on={options.takeback} onChange={(takeback) => onOptions({ ...options, takeback })} />
-        <Toggle label={t('nudge.label')} on={prefs.nudge} onChange={(v) => void updateSettings({ nudge: v })} />
-        {!start && lines > 0 && <Toggle label={t('bs.rep')} on={options.repertoire} onChange={(repertoire) => onOptions({ ...options, repertoire })} />}
+      <div className="opt-row" role="group" aria-label={t('bs.options')}>
+        <Opt icon="chat" label={t('coach.label')} on={coach} onChange={(v) => { setCoach(v); localStorage.setItem(COACH_KEY, v ? '1' : '0'); }} />
+        <Opt icon="bulb" label={t('bs.hints')} on={options.hints} onChange={(hints) => onOptions({ ...options, hints })} />
+        <Opt icon="undo" label={t('bs.takeback')} on={options.takeback} onChange={(takeback) => onOptions({ ...options, takeback })} />
+        <Opt icon="shield" label={t('nudge.label')} on={prefs.nudge} onChange={(v) => void updateSettings({ nudge: v })} />
+        {!start && lines > 0 && <Opt icon="kitaab" label={t('bs.rep')} on={options.repertoire} onChange={(repertoire) => onOptions({ ...options, repertoire })} />}
       </div>
     </Stage>
   );
+}
+
+/** An on or off choice as a picture tile: coloured when on. */
+function Opt({ icon, label, on, onChange }: { icon: IconName; label: string; on: boolean; onChange: (on: boolean) => void }) {
+  return <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)}><Icon name={icon} size={30} /><span>{label}</span></button>;
 }
 
 function kingSquare(chess: Chess, colour: Colour): string | null {
@@ -443,7 +449,7 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
     if (!talk.length) talk.push(t(you === 'w' ? 'cm.hiW' : 'cm.hiB'));
   }
   return (
-    <div className={`game${done ? ' done' : ''}`} style={{ ['--chrome' as string]: '330px' }} ref={gameRoot}>
+    <div className={`game${done ? ' done' : ''}`} style={{ ['--chrome' as string]: '300px' }} ref={gameRoot}>
       <LeaveGuard when={!over && sans.length > 1} title={t('go.leave')} body={t('go.leaveBody')} stay={t('go.stay')} leave={t('go.leaveYes')} />
       <h1 className="sr-only">{t('bs.title', { name: botName })}</h1>
       <div className="game-grid">
@@ -470,15 +476,16 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
               </div>
               <div className="side-foot">
                 {over && <button type="button" className="btn" onClick={() => setSeeBoard(false)}>{t('go.back')}</button>}
-                <div className="ctls">
-                  {!over && options.takeback && <Ctl icon="undo" label={t('bs.undo')} disabled={sans.length < 1 || (myTurn && sans.length < 2) || engineState !== 'ready'} onClick={takeBack} />}
-                  {!over && options.hints && <Ctl icon="bulb" label={t('game.hint')} disabled={!myTurn} onClick={askHint} />}
-                  {!over && <LookFirstButton fen={fen} disabled={!myTurn} className="ctl" />}
-                  <Ctl icon="flip" label={t('gm.flip')} onClick={() => setFlipped((f) => !f)} />
-                  {!over && <Ctl icon="draw" label={t('game.draw')} disabled={!myTurn || sans.length < 2} onClick={offerDraw} />}
-                  {!over && <Ctl icon="flag" bad label={t('game.resign')} onClick={() => (sans.length < 2 ? navigate('/play') : setAsking(true))} />}
-                  <GameNav n={sans.length} at={at} onAt={setAt} />
-                </div>
+                {!over && (
+                  <div className="ctls" role="group" aria-label={t('gm.actions')}>
+                    {options.takeback && <Ctl icon="undo" label={t('bs.undo')} disabled={sans.length < 1 || (myTurn && sans.length < 2) || engineState !== 'ready'} onClick={takeBack} />}
+                    {options.hints && <Ctl icon="bulb" label={t('game.hint')} disabled={!myTurn} onClick={askHint} />}
+                    <LookFirstButton fen={fen} disabled={!myTurn} className="ctl" />
+                    <Ctl icon="draw" label={t('game.draw')} disabled={!myTurn || sans.length < 2} onClick={offerDraw} />
+                    <Ctl icon="flag" bad label={t('game.resign')} onClick={() => (sans.length < 2 ? navigate('/play') : setAsking(true))} />
+                  </div>
+                )}
+                <BoardCtls n={sans.length} at={at} onAt={setAt} onFlip={() => setFlipped((f) => !f)} />
               </div>
             </>
           )}

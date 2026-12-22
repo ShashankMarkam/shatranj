@@ -3,6 +3,7 @@
 :root {
   --sq-light: #F4EFE3;
   --sq-dark: #AEC0DE;
+  --sheru-bg: #DCE8F5; /* the one background behind Sheru, light and dark */
   --breeze-l: #EEF1F5; --breeze-d: #AEC0DE; /* Breeze's sample in Board and sound, whichever board is on */
   --hl-selected: rgba(242, 176, 76, 0.55);
   --hl-target: rgba(35, 36, 44, 0.22);

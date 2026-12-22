@@ -5,7 +5,6 @@ import { Chess } from 'chess.js';
 import { playUci } from '../chess/moves';
 import { nameAt } from '../openings/data';
 import { useOpenings } from '../openings/useOpenings';
-import { Ico, type IcoName } from '../ui/Ico';
 import { useTranslation } from 'react-i18next';
 import { Icon, type IconName } from '../app/Icon';
 import { usePrefs } from '../prefs/prefs';
@@ -93,8 +92,8 @@ export function OpeningRow({ moves }: { moves: string[] }) {
 }
 
 /** A control with only a picture: its name shows on hover and is read aloud. */
-export function Ctl({ icon, label, bad, on, disabled, onClick, className = '' }: { icon: IcoName; label: string; bad?: boolean; on?: boolean; disabled?: boolean; onClick: () => void; className?: string }) {
-  return <button type="button" className={`ctl${bad ? ' bad' : ''} ${className}`} aria-label={label} title={label} aria-pressed={on} disabled={disabled} onClick={onClick}><Ico name={icon} size={24} /></button>;
+export function Ctl({ icon, label, bad, on, disabled, onClick, className = '' }: { icon: IconName; label: string; bad?: boolean; on?: boolean; disabled?: boolean; onClick: () => void; className?: string }) {
+  return <button type="button" className={`ctl${bad ? ' bad' : ''} ${className}`} aria-label={label} title={label} aria-pressed={on} disabled={disabled} onClick={onClick}><Icon name={icon} size={28} /></button>;
 }
 
 /** The position after `ply` moves, or null for the live one. */
@@ -106,16 +105,22 @@ export function fenAt(moves: string[], ply: number | null, start?: string): stri
 }
 
 /** Look back through the game: first, previous, next, last. `at` is how many moves are shown; null is the live position. */
-export function GameNav({ n, at, onAt }: { n: number; at: number | null; onAt: (at: number | null) => void }) {
+function GameNav({ n, at, onAt }: { n: number; at: number | null; onAt: (at: number | null) => void }) {
   const { t } = useTranslation();
   const cur = at ?? n;
   const go = (x: number) => onAt(x >= n ? null : Math.max(0, x));
   return (
     <>
-      <Ctl icon="first" className="wide-only" label={t('gm.first')} disabled={cur === 0} onClick={() => go(0)} />
+      <Ctl icon="first" label={t('gm.first')} disabled={cur === 0} onClick={() => go(0)} />
       <Ctl icon="prev" label={t('gm.prev')} disabled={cur === 0} onClick={() => go(cur - 1)} />
       <Ctl icon="fwd" label={t('gm.next')} disabled={at === null} onClick={() => go(cur + 1)} />
-      <Ctl icon="last" className="wide-only" label={t('gm.last')} disabled={at === null} onClick={() => onAt(null)} />
+      <Ctl icon="last" label={t('gm.last')} disabled={at === null} onClick={() => onAt(null)} />
     </>
   );
+}
+
+/** The second row of a game's controls: turn the board, and look back through the moves. */
+export function BoardCtls({ onFlip, ...nav }: { n: number; at: number | null; onAt: (at: number | null) => void; onFlip: () => void }) {
+  const { t } = useTranslation();
+  return <div className="ctls" role="group" aria-label={t('gm.look')}><GameNav {...nav} /><Ctl icon="flip" label={t('gm.flip')} onClick={onFlip} /></div>;
 }
