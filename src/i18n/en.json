@@ -5964,5 +5964,7 @@
   "update.0-41-0.title": "Today on a big screen",
   "update.0-41-0.1": "On a computer, Today now shows your plan on the left, and your streak, path, week and next focus on the right.",
   "update.0-42-0.title": "Better on tablets, plus fixes",
-  "update.0-42-0.1": "Tablets now use the full width. Bots always follow your saved openings when you ask them to. Going back after an online game no longer starts a new search."
+  "update.0-42-0.1": "Tablets now use the full width. Bots always follow your saved openings when you ask them to. Going back after an online game no longer starts a new search.",
+  "update.0-43-0.title": "Take-backs in friendly online games",
+  "update.0-43-0.1": "Made a slip in a casual online game? Ask to take the move back. Your opponent decides. Rated games do not allow it."
 }
