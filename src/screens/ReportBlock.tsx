@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Ico } from '../ui/Ico';
 import { useTranslation } from 'react-i18next';
 
-const REASONS = ['cheating', 'abuse', 'offensive', 'other'] as const;
+const REASONS = ['cheating', 'abuse', 'leaving', 'offensive', 'other'] as const;
 
 /** After a game: report the opponent, or block them (two taps). */
 export function ReportBlock({ username, gameId, startOpen = false }: { username: string; gameId: string; startOpen?: boolean }) {

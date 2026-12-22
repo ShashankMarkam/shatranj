@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { TopBack } from '../ui/TopBack';
+import { Ico } from '../ui/Ico';
 import { Icon } from '../app/Icon';
 import { AVATAR_ICONS, Avatar, NAME_MAX, saveProfile, validUsername } from '../profile/profile';
 import { PhotoCrop } from '../profile/PhotoCrop';
@@ -49,7 +50,7 @@ export default function EditProfile() {
   };
 
   return (
-    <section className="stack edit-profile">
+    <section className="pg edit-profile">
       <TopBack to="/me" title={t('profile.title')} />
       <div className="center"><Avatar avatar={avatar} size={96} /></div>
 
@@ -84,7 +85,7 @@ export default function EditProfile() {
       </label>
       {cropping && <PhotoCrop file={cropping} onCancel={() => setCropping(null)} onDone={(url) => { setAvatar(url); setCropping(null); setError(''); }} />}
       {error && <p role="alert" className="error">{error}</p>}
-      <div className="sticky-actions"><button type="button" className="btn" onClick={() => void save()}>{t('profile.save')}</button></div>
+      <div className="pg-foot"><button type="button" className="btn btn-ico" onClick={() => void save()}><Ico name="save" /><span>{t('profile.save')}</span></button></div>
     </section>
   );
 }

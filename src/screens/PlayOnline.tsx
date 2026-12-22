@@ -75,7 +75,7 @@ function OnlineBody() {
       <TimeGrid value={tc} onChange={setTc} />
       <div className="card row-between"><span className="muted small">{t('qm.rating', { speed: t(`live.speed.${speedOf(TIME_CONTROLS[tc])}`) })}</span><b className="num">{near}</b></div>
       <div className="panel"><Toggle label={t('live.rated')} sub={t(rated ? 'live.ratedNote' : 'live.friendly')} on={rated} onChange={setRated} /></div>
-      <p className="muted tiny">{t('online.unrated')}</p>
+      {!row && <p className="muted tiny">{t('online.unrated')}</p>}
       {error && <p role="alert" className="error">{error}</p>}
       <div className="pg-foot"><button type="button" className="btn btn-ico" onClick={() => { setError(''); setSeeking(true); }}><Ico name="search" /><span>{t('online.find')}</span></button></div>
     </>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../profile/profile';
 import { Segmented } from '../ui/Segmented';
@@ -70,6 +71,7 @@ export default function Leaderboard() {
     <section className="stack">
       <TopBack to="/play" title={t('lb.title')} />
       <RequireAccount><Board /></RequireAccount>
+      <p className="muted small">{t('lb.shown')} <Link to="/me/privacy">{t('me.privacy')}</Link></p>
     </section>
   );
 }

@@ -1,8 +1,8 @@
-// POST /api/report -> { username, reason: 'cheating' | 'abuse' | 'offensive' | 'other', gameId? }
+// POST /api/report -> { username, reason: 'cheating' | 'abuse' | 'leaving' | 'offensive' | 'other', gameId? }
 // Reports are only stored. The owner reads the `reports` table in the Cloudflare dashboard; nothing happens to the reported player automatically.
 import { readSession, reply, sameOrigin, type AuthEnv } from '../_lib/auth';
 
-const REASONS = new Set(['cheating', 'abuse', 'offensive', 'other']);
+const REASONS = new Set(['cheating', 'abuse', 'leaving', 'offensive', 'other']);
 const PER_DAY = 10;
 
 export async function onRequestPost({ request, env }: { request: Request; env: AuthEnv }): Promise<Response> {

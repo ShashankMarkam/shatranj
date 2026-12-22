@@ -18,7 +18,7 @@ export default function DataSettings() {
   const kb = useMemo(() => Math.round(performance.getEntriesByType('resource').reduce((n, r) => n + ((r as PerformanceResourceTiming).transferSize || 0), 0) / 1024), []);
   return (
     <section className="stack">
-      <TopBack to="/me" title={t('dt.title')} />
+      <TopBack to="/me?tab=settings" title={t('dt.title')} />
       <h2>{t('acc.dataH')}</h2>
       <div className="panel">
         <Toggle label={t('acc.saver')} sub={t('acc.saver.sub')} on={p.dataSaver} onChange={(v) => set({ dataSaver: v })} />

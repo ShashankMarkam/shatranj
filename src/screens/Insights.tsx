@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { TopBack } from '../ui/TopBack';
+import { StatCard } from '../ui/bits';
 import { insightsOf, type Tally } from '../games/insights';
 
 const pct = (t: Tally) => (t.n ? Math.round(((t.won + t.drew / 2) / t.n) * 100) : 0);
@@ -12,8 +13,8 @@ export default function Insights() {
   const { t } = useTranslation();
   const games = useLiveQuery(() => db.games.toArray(), []);
   const r = insightsOf(games ?? []);
-  const row = (label: string, x: Tally) => (
-    <div className="panel-row"><span className="grow">{label}</span><span className="muted small">{t('insights.record', { won: x.won, drew: x.drew, lost: x.lost })}</span><b>{pct(x)}%</b></div>
+  const row = (label: string, x: Tally, c: 'w' | 'b') => (
+    <div className="panel-row"><span aria-hidden="true" style={{ width: 24, height: 24, flex: 'none', borderRadius: '50%', border: '2px solid var(--edge)', background: c === 'w' ? '#fff' : '#23242C' }} /><span className="grow"><strong>{label}</strong><span className="bar" style={{ display: 'block', marginTop: 6 }}><i style={{ width: `${pct(x)}%`, background: 'var(--hl-right)' }} /></span></span><span className="num small" aria-label={t('insights.record', { won: x.won, drew: x.drew, lost: x.lost })}>{x.won} · {x.drew} · {x.lost}</span></div>
   );
   return (
     <section className="stack">
@@ -25,13 +26,9 @@ export default function Insights() {
         </div>
       ) : (
         <>
-          <div className="tiles three">
-            <div className="tile"><b>{r.total}</b><span className="eyebrow">{t('insights.games')}</span></div>
-            <div className="tile"><b>{pct(r.all)}%</b><span className="eyebrow">{t('insights.score')}</span></div>
-            <div className="tile"><b>{r.avgMoves}</b><span className="eyebrow">{t('insights.avgMoves')}</span></div>
-          </div>
+          <div className="grid3">{([['insights.games', r.total], ['insights.score', `${pct(r.all)}%`], ['insights.avgMoves', r.avgMoves]] as const).map(([k, v]) => <StatCard key={k} label={t(k)} value={v} />)}</div>
           <h2>{t('insights.byColour')}</h2>
-          <div className="panel">{row(t('hist.white'), r.white)}{row(t('hist.black'), r.black)}</div>
+          <div className="panel">{row(t('hist.white'), r.white, 'w')}{row(t('hist.black'), r.black, 'b')}</div>
           {r.openings.length > 0 && (
             <>
               <h2>{t('insights.firstMove')}</h2>

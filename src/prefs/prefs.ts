@@ -28,12 +28,20 @@ export interface Prefs {
   squareColours: boolean;
   /** Quick phrases during online games. */
   chat: boolean;
+  /** Show a plain word in place of a name until an online game ends. */
+  hideNames: boolean;
+  moveNames: 'letters' | 'words';
+  /** Read each move of a game out loud. */
+  speakMoves: boolean;
+  /** Blue and orange in place of green and red. */
+  safeColours: boolean;
+  readFont: boolean;
 }
 
 export const DEFAULT_PREFS: Prefs = {
   boardTheme: 'hawa', soundOn: true, soundTheme: 'soft', moveMethod: 'both',
   showLegal: true, coords: true, lastMove: true, autoQueen: false,
-  textSize: 'normal', calm: false, contrast: false, dataSaver: false, showEval: false, typeMoves: false, nudge: true, humanBots: true, squareColours: true, chat: true,
+  textSize: 'normal', calm: false, contrast: false, dataSaver: false, showEval: false, typeMoves: false, nudge: true, humanBots: true, squareColours: true, chat: true, hideNames: false, moveNames: 'letters', speakMoves: false, safeColours: false, readFont: false,
 };
 
 /** Board colour themes. 'hawa' follows the app theme; the rest set their own squares (see board.css). */
@@ -58,6 +66,11 @@ export function usePrefs(): Prefs {
     soundTheme: row?.soundTheme ?? DEFAULT_PREFS.soundTheme,
     moveMethod: row?.moveMethod ?? DEFAULT_PREFS.moveMethod,
     showLegal: row?.showLegal ?? DEFAULT_PREFS.showLegal,
+    hideNames: row?.hideNames ?? false,
+    moveNames: row?.moveNames ?? 'letters',
+    speakMoves: row?.speakMoves ?? false,
+    safeColours: row?.safeColours ?? false,
+    readFont: row?.readFont ?? false,
     chat: row?.chat ?? DEFAULT_PREFS.chat,
     coords: row?.coords ?? DEFAULT_PREFS.coords,
     lastMove: row?.lastMove ?? DEFAULT_PREFS.lastMove,
@@ -86,11 +99,11 @@ export function PrefsEffects() {
   useEffect(() => {
     const el = document.documentElement;
     el.setAttribute('data-text', p.textSize);
-    for (const [attr, on] of [['data-calm', p.calm], ['data-contrast', p.contrast], ['data-saver', p.dataSaver]] as const) {
+    for (const [attr, on] of [['data-calm', p.calm], ['data-contrast', p.contrast], ['data-saver', p.dataSaver], ['data-speak', p.speakMoves], ['data-safe', p.safeColours], ['data-readfont', p.readFont]] as const) {
       if (on) el.setAttribute(attr, '1');
       else el.removeAttribute(attr);
     }
     try { localStorage.setItem(SAVER_KEY, p.dataSaver ? '1' : '0'); } catch { /* storage blocked */ }
-  }, [p.textSize, p.calm, p.contrast, p.dataSaver]);
+  }, [p.textSize, p.calm, p.contrast, p.dataSaver, p.speakMoves, p.safeColours, p.readFont]);
   return null;
 }

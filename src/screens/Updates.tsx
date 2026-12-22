@@ -7,7 +7,7 @@ export default function Updates() {
   const day = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' });
   return (
     <div className="stack doc">
-      <TopBack to="/me" title={t('updates.title')} />
+      <TopBack to="/me?tab=settings" title={t('updates.title')} />
       <p className="muted">{t('updates.intro', { version: CURRENT_VERSION })}</p>
       {UPDATES.map((u) => (
         <section key={u.version} className="card stack">

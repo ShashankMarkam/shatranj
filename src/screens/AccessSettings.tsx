@@ -17,7 +17,7 @@ export default function AccessSettings() {
 
   return (
     <section className="stack">
-      <TopBack to="/me" title={t('acc.title')} />
+      <TopBack to="/me?tab=settings" title={t('acc.title')} />
       <div className="intro-say">
         <Sheru pose="happy" size={64} />
         <p>{t('acc.intro')}</p>

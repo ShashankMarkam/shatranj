@@ -118,6 +118,7 @@ export async function signOut(): Promise<void> {
 /** Erase everything held about you on the server (public profile, cloud copy); progress on this device stays. */
 export async function deleteCloudCopy(): Promise<boolean> {
   const res = await api('/api/me', 'DELETE').catch(() => null);
+  if (res?.ok) await signOut(); // still signed in, the next sync would upload everything again
   return Boolean(res?.ok);
 }
 

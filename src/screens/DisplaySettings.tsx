@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { TopBack } from '../ui/TopBack';
 import { Segmented } from '../ui/Segmented';
@@ -14,7 +15,7 @@ export default function DisplaySettings() {
   const set = (patch: Partial<Prefs>) => void updateSettings(patch);
   return (
     <section className="stack">
-      <TopBack to="/me" title={t('ds.title')} />
+      <TopBack to="/me?tab=settings" title={t('ds.title')} />
       <h2>{t('acc.text')}</h2>
       <div className="panel">
         <div className="panel-row">
@@ -32,9 +33,11 @@ export default function DisplaySettings() {
       <h2>{t('ds.look')}</h2>
       <div className="panel">
         <Toggle label={t('acc.contrast')} sub={t('acc.contrast.sub')} on={p.contrast} onChange={(v) => set(v ? { contrast: true, boardTheme: 'contrast' } : { contrast: false, boardTheme: 'hawa' })} />
+        <Toggle label={t('ds.safe')} sub={t('ds.safe.sub')} on={p.safeColours} onChange={(v) => set({ safeColours: v })} />
+        <Toggle label={t('ds.font')} sub={t('ds.font.sub')} on={p.readFont} onChange={(v) => set({ readFont: v })} />
         <Toggle label={t('acc.calm')} sub={t('acc.calm.sub')} on={p.calm} onChange={(v) => set({ calm: v })} />
       </div>
-      <p className="muted small">{t('ds.foot')}</p>
+      <Link className="small" to="/me/board">{t('bset.title')} ›</Link>
     </section>
   );
 }

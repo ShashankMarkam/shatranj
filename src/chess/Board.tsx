@@ -74,7 +74,9 @@ function ArrowSvg({ arrow, flip }: { arrow: Arrow; flip: 1 | -1 }) {
   const uy = dy / len;
   const tip = [0.5 + dx - ux * 0.08, 0.5 + dy - uy * 0.08];
   const neck = [tip[0] - ux * 0.32, tip[1] - uy * 0.32];
-  const colour = ARROW_COLOURS[arrow.tone ?? 'brand'];
+  const tone = arrow.tone ?? 'brand';
+  const safe = document.documentElement.hasAttribute('data-safe') && (tone === 'right' ? '#1F6FB2' : tone === 'wrong' ? '#B4540A' : null);
+  const colour = safe || ARROW_COLOURS[tone];
   const w = 0.19;
   return (
     <svg viewBox="0 0 1 1" aria-hidden="true" focusable="false" style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none', zIndex: 1 }}>

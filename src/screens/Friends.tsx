@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Avatar } from '../profile/profile';
-import { TopBack } from '../ui/TopBack';
+import { Avatar, useProfile } from '../profile/profile';
+import { Ico } from '../ui/Ico';
+import { PlayNav } from './PlayNav';
 import { RequireAccount } from './RequireAccount';
 
 interface Person { username: string; displayName: string; avatar: string; lastSeen: number }
@@ -29,6 +30,7 @@ function Row({ p, sub, children }: { p: Person; sub?: ReactNode; children?: Reac
 function FriendsBody() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const { username } = useProfile();
   const [data, setData] = useState<Data | null>(null);
   const [q, setQ] = useState('');
   const [found, setFound] = useState<Found[]>([]);
@@ -81,6 +83,7 @@ function FriendsBody() {
 
   return (
     <>
+      <a className="btn btn-ico" href={`https://wa.me/?text=${encodeURIComponent(t('fr.waText', { url: location.origin, name: username }))}`} target="_blank" rel="noreferrer"><Ico name="send" /><span>{t('fr.wa')}</span></a>
       <label className="field">
         <span className="field-label">{t('friends.find')}</span>
         <input className="input" value={q} placeholder={t('friends.findHint')} autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(e) => setQ(e.target.value)} />
@@ -141,29 +144,6 @@ function FriendsBody() {
         ))}
       </div>
 
-      {data && data.blocked.length > 0 && (
-        <>
-          <h2>{t('friends.blocked')}</h2>
-          <div className="panel">
-            {data.blocked.map((p) => (
-              <Row key={p.username} p={p}>
-                <button type="button" className="btn secondary compact" onClick={() => void act({ action: 'unblock', username: p.username })}>{t('friends.unblock')}</button>
-              </Row>
-            ))}
-          </div>
-        </>
-      )}
-
-      {data && (
-        <label className="panel-row">
-          <input type="checkbox" checked={data.acceptRequests} onChange={(e) => void act({ action: 'setAccept', value: e.target.checked })} />
-          <span className="grow">
-            <strong>{t('friends.acceptReq')}</strong>
-            <span className="muted small block">{t('friends.acceptHint')}</span>
-          </span>
-        </label>
-      )}
-
       {data && data.outgoing.length > 0 && (
         <>
           <h2>{t('friends.sent')}</h2>
@@ -184,8 +164,10 @@ export default function Friends() {
   const { t } = useTranslation();
   return (
     <section className="stack">
-      <TopBack to="/play" title={t('friends.title')} />
+      <h1 className="sr-only">{t('friends.title')}</h1>
+      <PlayNav at="friends" />
       <RequireAccount><FriendsBody /></RequireAccount>
+      <p className="muted small">{t('fr.note')} <Link to="/me/privacy">{t('me.privacy')}</Link></p>
     </section>
   );
 }

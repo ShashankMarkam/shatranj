@@ -1,6 +1,7 @@
 import { Link, Navigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { TopBack } from '../ui/TopBack';
+import { Ico } from '../ui/Ico';
 import { Icon } from '../app/Icon';
 import { THEME_ICON } from '../puzzles/themes';
 import { THEME_LESSONS } from '../content/themeLessons';
@@ -12,7 +13,7 @@ export default function ThemeLesson() {
   const kinds = THEME_LESSONS[theme];
   if (!kinds) return <Navigate to={`/train/${theme}`} replace />;
   return (
-    <div className="stack theme-lesson">
+    <div className="pg theme-lesson">
       <TopBack to={`/train/${theme}`} title={t(`ptheme.${theme}`)} />
       <div className="cat-banner" style={{ ['--wash' as string]: '#C7D8EC' }}>
         <Icon name={THEME_ICON[theme] ?? 'board'} size={56} />
@@ -40,7 +41,7 @@ export default function ThemeLesson() {
         <h2 id="tl-spot">{t('tl.spot')}</h2>
         <p>{t(`tl.${theme}.spot`)}</p>
       </section>
-      <Link className="btn" to={`/train/${theme}`}>{t('tl.go')}</Link>
+      <div className="pg-foot"><Link className="btn btn-ico" to={`/train/${theme}`}><Ico name="play" /><span>{t('tl.go')}</span></Link></div>
     </div>
   );
 }

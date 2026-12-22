@@ -1,5 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Icon, type IconName } from '../app/Icon';
+import { usePrefs } from '../prefs/prefs';
+import { sanWords } from '../chess/speak';
 
 export function fmtClock(ms: number): string {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -28,6 +31,8 @@ export interface MoveItem {
 /** Numbered move list. One horizontal line on a phone, a wrapped grid on a wide screen (see CSS).
  *  `current` is the index of the highlighted ply; `onPick` makes the moves tappable. */
 export function MoveList({ moves, current, onPick, empty, label, followEnd = true }: { moves: MoveItem[]; current?: number; onPick?: (ply: number) => void; empty?: ReactNode; label: string; followEnd?: boolean }) {
+  const { t } = useTranslation();
+  const words = usePrefs().moveNames === 'words';
   const ref = useRef<HTMLOListElement>(null);
   useEffect(() => {
     const el = ref.current?.querySelector('[aria-current="true"]') as HTMLElement | null;
@@ -48,7 +53,7 @@ export function MoveList({ moves, current, onPick, empty, label, followEnd = tru
         disabled={!onPick}
         onClick={() => onPick?.(i)}
       >
-        {moves[i].san}{moves[i].mark && <b>{moves[i].mark}</b>}
+        {words ? sanWords(moves[i].san, t) : moves[i].san}{moves[i].mark && <b>{moves[i].mark}</b>}
       </button>
     );
   return (

@@ -353,3 +353,19 @@ button.td-row + .td-row, .td-row + button.td-row { border-top: 1px solid var(--b
 .rv-line button { position: absolute; top: -8px; width: 24px; height: 24px; border: 4px solid transparent; background-clip: padding-box !important; border-radius: 50%; padding: 0; cursor: pointer; }
 @media (max-width: 899px) { .rv-summary .game-board, .rv-practise .game-board { display: none; } }
 @media (min-width: 900px) { .rv .game-side { height: auto; } .chat-chips { flex-wrap: wrap; } }
+
+/* ---------- access choices ---------- */
+:root[data-safe] { --hl-right: #1F6FB2; --hl-wrong: #B4540A; }
+:root[data-safe][data-theme='dark'] { --hl-right: #6DB3F2; --hl-wrong: #F2A154; }
+:root[data-readfont] { --font-display: Verdana, 'Mukta', sans-serif; }
+:root[data-readfont] body, :root[data-readfont] :is(button, input, select, textarea) { font-family: Verdana, 'Mukta', sans-serif; letter-spacing: .01em; }
+.panel-row > .grow > .muted { display: block; font-weight: 400; }
+
+.btn.secondary.selected { background: var(--mist); border: 2px solid var(--brand); }
+main input[type='checkbox'], main input[type='radio'] { width: 20px; height: 20px; accent-color: var(--brand); flex: none; }
+.doc a, .credits-src a { overflow-wrap: anywhere; }
+.panel-row > .segmented { flex: 1; min-width: 0; }
+.lesson-top h1 { font-size: 18px; line-height: 1.25; }
+:root[data-theme='dark'] :is(.link-btn, a.small, .btn.secondary:not(.danger-outline), .act svg) { color: #8DBBF7; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) :is(.link-btn, a.small, .btn.secondary:not(.danger-outline), .act svg) { color: #8DBBF7; } }
+:root[data-theme='dark'] .act.bad svg { color: var(--hl-wrong); }

@@ -39,6 +39,11 @@ export interface SettingsRow {
   persisted?: boolean;
   /** Colour each square named in a lesson's text, and the same square on the board. */
   chat?: boolean;
+  hideNames?: boolean;
+  moveNames?: 'letters' | 'words';
+  speakMoves?: boolean;
+  safeColours?: boolean;
+  readFont?: boolean;
   squareColours?: boolean;
   /** Hours a week the player plans to practise, a rating goal with a date, and the highest stage exam passed. */
   weeklyHours?: number;
@@ -118,6 +123,8 @@ export interface PuzzleLogRow {
   /** Your puzzle rating after this attempt, and the change it caused. */
   ratingAfter?: number;
   delta?: number;
+  /** The puzzle's themes, for the skill map. Missing on answers logged before it existed. */
+  themes?: string[];
 }
 
 /** A finished bot game. Saved on this device only: never uploaded, never synced (CLAUDE.md rule 7). */

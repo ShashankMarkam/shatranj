@@ -15,3 +15,16 @@ export function describeMove(m: Played, t: TFunction): string {
   else s = t('say.move', { side, piece, square: m.to });
   return m.san.endsWith('#') ? `${s} ${t('say.mate')}` : m.san.endsWith('+') ? `${s} ${t('say.check')}` : s;
 }
+
+/** A written move with full piece names: "Nf3" becomes "Knight f3". */
+export function sanWords(san: string, t: TFunction): string {
+  if (san.startsWith('O-O-O')) return t('words.castleLong') + san.slice(5);
+  if (san.startsWith('O-O')) return t('words.castleShort') + san.slice(3);
+  const m = /^([KQRBN]?)([a-h]?[1-8]?)(x?)([a-h][1-8])(?:=([QRBN]))?([+#]?)$/.exec(san);
+  if (!m) return san;
+  const [, p, from, takes, to, promo, end] = m;
+  const piece = t(`piece.${(p || 'p').toLowerCase()}`);
+  const who = p && from ? `${piece} ${from}` : piece;
+  const text = `${takes ? t('words.takes', { piece: who, square: to }) : `${who} ${to}`}${promo ? `=${t(`piece.${promo.toLowerCase()}`)}` : ''}${end}`;
+  return text[0].toUpperCase() + text.slice(1);
+}

@@ -2,23 +2,17 @@ import { useTranslation } from 'react-i18next';
 import { TopBack } from '../ui/TopBack';
 import { ENGINE_NAME, ENGINE_SOURCE_URL, SOURCE_URL } from '../app/about';
 
-const ITEMS = ['stockfish', 'maia', 'puzzles', 'openings', 'chessboard', 'chessjs', 'fonts', 'art'] as const;
+const ITEMS = ['stockfish', 'maia', 'puzzles', 'openings', 'chessboard', 'chessjs', 'fonts', 'lucide', 'art'] as const;
 
 export default function Credits() {
   const { t } = useTranslation();
   return (
     <div className="stack doc">
-      <TopBack to="/me" title={t('credits.title')} />
+      <TopBack to="/me?tab=settings" title={t('credits.title')} />
       <p className="muted">{t('credits.intro')}</p>
-      <ul className="stack credits-list">
-        {ITEMS.map((k) => (
-          <li key={k} className="card">
-            <strong>{t(`credits.${k}.name`)}</strong>
-            <span className="muted small block">{t(`credits.${k}.licence`)}</span>
-            <span className="small block">{t(`credits.${k}.what`)}</span>
-          </li>
-        ))}
-      </ul>
+      <div className="panel">
+        {ITEMS.map((k) => <div key={k} className="panel-row"><span className="grow"><strong>{t(`credits.${k}.name`)}</strong><span className="muted small">{t(`credits.${k}.licence`)} · {t(`credits.${k}.what`)}</span></span></div>)}
+      </div>
       <section className="card stack">
         <h2>{t('credits.source')}</h2>
         <p className="small">{t('credits.source.p')}</p>

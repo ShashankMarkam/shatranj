@@ -123,7 +123,7 @@ export default function LiveGame() {
   const myTurn = playing && you === turn;
   const them: Color = you === 'b' ? 'w' : 'b';
   const seatOf = (c: Color) => (g ? (c === 'w' ? g.white : g.black) : null);
-  const theirName = seatOf(them)?.displayName || seatOf(them)?.username || '';
+  const theirName = prefs.hideNames && playing ? t('live.opponent') : seatOf(them)?.displayName || seatOf(them)?.username || '';
   const last = g?.moves.at(-1);
   const highlights = last ? { [last.slice(0, 2) as Square]: ['last' as const], [last.slice(2, 4) as Square]: ['last' as const] } : {};
   const invite = `${location.origin}/g/${id}`;
@@ -187,7 +187,7 @@ export default function LiveGame() {
   }
 
   return (
-    <div className="game" style={{ ['--chrome' as string]: waiting ? '470px' : '430px' }} ref={root}>
+    <div className="game" style={{ ['--chrome' as string]: waiting ? '470px' : '432px' }} ref={root}>
       <LeaveGuard when={playing === true && !!g && !isDaily(g.tc)} allow={rematch.go ? '/g/' : undefined} title={t('go.leave')} body={t('go.leaveLive')} stay={t('go.stay')} leave={t('go.leaveYes')} />
       <div className="row-between live-top">
         <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Link to="/play" className="icon-btn ico-link" aria-label={t('common.back')}>←</Link><h1 className="sr-only">{t('live.title')}</h1>
@@ -202,7 +202,7 @@ export default function LiveGame() {
       )}
       <div className="game-grid">
         <div className="game-board" style={link === 'lost' ? { opacity: 0.6 } : undefined}>
-          <Bar seat={opp} clock={left(them)} active={playing === true && turn === them} low={left(them) < 20_000 && playing === true} />
+          <Bar seat={opp && prefs.hideNames && playing ? { ...opp, username: theirName, displayName: theirName, avatar: '' } : opp} clock={left(them)} active={playing === true && turn === them} low={left(them) < 20_000 && playing === true} />
           <Board fen={boardFen} orientation={you === 'b' ? 'black' : 'white'} interactive={link !== 'lost' && ((myTurn === true && !shownWarn) || premoveOn)} onMove={(uci) => (myTurn ? tryMove(uci) : setPremove(uci))} highlights={{ ...highlights, ...pre }} />
           <Bar seat={seatOf(you ?? 'w')} clock={left(you ?? 'w')} active={playing === true && turn === (you ?? 'w')} low={left(you ?? 'w') < 20_000 && playing === true} />
         </div>
@@ -218,10 +218,10 @@ export default function LiveGame() {
           {chat && g && <p className="chat-line" role="status"><strong>{(chat.c === you ? t('game.you') : theirName) || t('game.you')}:</strong> {t(`chat.phrase${chat.k}`)}</p>}
           {waiting ? (
             <div className="panel-card">
-              <h2 className="side-h">{t('live.inviteTitle')}</h2>
+              <h2 className="h3" style={{ margin: 0 }}>{t('live.inviteTitle')}</h2>
               <input className="input" readOnly value={invite} aria-label={t('live.inviteTitle')} onFocus={(e) => e.currentTarget.select()} />
               <a className="btn btn-ico" href={`https://wa.me/?text=${encodeURIComponent(t('live.waText', { url: invite }))}`} target="_blank" rel="noreferrer"><Ico name="send" /><span>{t('live.wa')}</span></a>
-              <div className="grid2">
+              <div className={typeof navigator.share === 'function' ? 'grid2' : undefined}>
                 <button type="button" className="btn secondary btn-ico" onClick={() => void copy()}><Ico name={copied ? 'check' : 'file'} /><span>{copied ? t('live.copied') : t('live.copy')}</span></button>
                 {typeof navigator.share === 'function' && <button type="button" className="btn secondary btn-ico" onClick={() => void navigator.share({ url: invite }).catch(() => undefined)}><Ico name="share" /><span>{t('live.share')}</span></button>}
               </div>
@@ -232,7 +232,7 @@ export default function LiveGame() {
               <MoveList moves={(g?.sans ?? []).map((san) => ({ san }))} label={t('game.moves')} empty={t('game.noMoves')} current={(g?.sans.length ?? 0) - 1} />
             </>
           )}
-          {playing && chatOn && (
+          {playing && chatOn && link !== 'lost' && (
             <div className="chips chat-chips" role="group" aria-label={t('chat.label')}>
               {Array.from({ length: CHAT_PHRASES }, (_, k) => (
                 <button key={k} type="button" className="chip" onClick={() => send({ t: 'chat', k })}>{t(`chat.phrase${k}`)}</button>

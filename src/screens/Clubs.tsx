@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../app/Icon';
 import { Segmented } from '../ui/Segmented';
-import { TopBack } from '../ui/TopBack';
+import { Ico } from '../ui/Ico';
+import { PlayNav } from './PlayNav';
 import { RequireAccount } from './RequireAccount';
 import { Empty } from '../ui/Empty';
 
@@ -75,7 +76,7 @@ function ClubsBody() {
           </div>
         </div>
       ) : (
-        <button type="button" className="btn secondary" onClick={() => setMaking(true)}>{t('club.new')}</button>
+        <button type="button" className="btn secondary btn-ico" onClick={() => setMaking(true)}><Ico name="plus" /><span>{t('club.new')}</span></button>
       )}
     </>
   );
@@ -85,7 +86,8 @@ export default function Clubs() {
   const { t } = useTranslation();
   return (
     <section className="stack">
-      <TopBack to="/play" title={t('club.title')} />
+      <h1 className="sr-only">{t('club.title')}</h1>
+      <PlayNav at="clubs" />
       <RequireAccount><ClubsBody /></RequireAccount>
     </section>
   );

@@ -85,7 +85,7 @@ export async function logPuzzle(puzzleId: string, correct: boolean, puzzle?: Puz
   try {
     if (puzzle && !correct) await saveMissed(puzzle);
     const change = puzzle ? await rateAttempt(puzzle.rating, correct) : null;
-    await db.puzzleLog.add({ puzzleId, at: new Date().toISOString(), correct, ...(change ? { ratingAfter: change.rating, delta: change.delta } : {}) });
+    await db.puzzleLog.add({ puzzleId, at: new Date().toISOString(), correct, ...(puzzle && { themes: puzzle.themes }), ...(change ? { ratingAfter: change.rating, delta: change.delta } : {}) });
     return change;
   } catch {
     return null; /* progress is a nicety; never block the puzzle */
