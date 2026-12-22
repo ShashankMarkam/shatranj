@@ -169,7 +169,8 @@ function SideNav() {
 }
 
 /** Around every screen: a new page opens at its top, and Back returns to where you were. */
-export const Root = () => <><ScrollRestoration /><Outlet /></>;
+// every fresh page load has the key 'default', so keep those positions apart by address
+export const Root = () => <><ScrollRestoration getKey={(l) => (l.key === 'default' ? l.pathname : l.key)} /><Outlet /></>;
 
 /** Frame for Home, Practice and Profile: top bar, content column, bottom tabs. */
 /** What index.html shows before the app starts, kept up while the first page is fetched. */
