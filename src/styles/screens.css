@@ -664,7 +664,7 @@ textarea.input { resize: none; font: inherit; }
 }
 .swatch { width: 100%; min-height: 44px; display: grid; gap: 6px; justify-items: center; padding: 8px 4px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
 .swatch[aria-pressed='true'] { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand); }
-.swatch-board { box-shadow: 0 0 0 1px var(--border); --l: var(--sq-light); --d: var(--sq-dark); width: 40px; height: 40px; border-radius: 4px; background: conic-gradient(var(--d) 25%, var(--l) 0 50%, var(--d) 0 75%, var(--l) 0); }
+.swatch-board { box-shadow: 0 0 0 1px var(--border); --l: var(--breeze-l); --d: var(--breeze-d); width: 40px; height: 40px; border-radius: 4px; background: conic-gradient(var(--d) 25%, var(--l) 0 50%, var(--d) 0 75%, var(--l) 0); }
 
 /* Puzzle rating and streak bar */
 .streak-bar { display: inline-flex; align-items: center; gap: 4px; }
