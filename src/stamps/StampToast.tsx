@@ -4,7 +4,7 @@ import { router } from '../app/router';
 import { onStampsEarned } from './events';
 import { StampArt } from './StampArt';
 
-/** A small card that appears when a stamp is earned outside a lesson (rating import, theme, language). */
+/** A small card that appears when a stamp is earned outside a lesson or a few at once. */
 export function StampToast() {
   const { t } = useTranslation();
   const [queue, setQueue] = useState<string[]>([]);
@@ -12,9 +12,9 @@ export function StampToast() {
   const id = queue[0];
   useEffect(() => {
     if (!id) return;
-    const timer = window.setTimeout(() => setQueue((q) => q.slice(1)), 4200);
+    const timer = window.setTimeout(() => setQueue([]), 4800);
     return () => window.clearTimeout(timer);
-  }, [id]);
+  }, [id, queue.length]);
   if (!id) return null;
   return (
     <div className="stamp-toast" role="status" key={id}>
@@ -22,6 +22,7 @@ export function StampToast() {
       <span className="stamp-toast-text">
         <span className="eyebrow">{t('stamp.new')}</span>
         <strong>{t(`stamp.${id}.name`)}</strong>
+        {queue.length > 1 && <span className="muted small">{t('stamp.more', { count: queue.length - 1 })}</span>}
       </span>
       <button type="button" className="btn secondary compact" onClick={() => { setQueue([]); void router.navigate('/me'); }}>
         {t('stamp.view')}

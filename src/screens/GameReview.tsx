@@ -1,3 +1,5 @@
+import { grantEventStamp } from '../stamps/award';
+import { announceStamps } from '../stamps/events';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -48,6 +50,7 @@ function parseGame(moves: string[], start?: string): Parsed {
 export default function GameReview() {
   const { t } = useTranslation();
   const [game, setGame] = useState<FinishedGame | null>(() => getLastGame());
+  useEffect(() => { if (getLastGame()) void grantEventStamp('first-review').then(announceStamps); }, []);
   if (!game) {
     return (
       <div className="pg fin" style={{ justifyContent: 'center', alignItems: 'center' }}>

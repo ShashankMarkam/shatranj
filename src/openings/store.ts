@@ -1,3 +1,4 @@
+import { checkStamps } from '../stamps/award';
 import { db } from '../progress/db';
 import { today } from '../progress/clock';
 import { countCards, newCard, type Card, type Counts } from './srs';
@@ -50,6 +51,7 @@ export async function loadCards(): Promise<Card[]> {
 
 export async function saveCard(card: Card): Promise<void> {
   await db.openingCards.put(card);
+  void checkStamps();
 }
 
 export async function openingCounts(): Promise<Counts> {

@@ -1,3 +1,5 @@
+import { checkStamps } from '../stamps/award';
+
 const KEY = 'shatranj-endgames-done';
 
 export function doneDrills(): Set<string> {
@@ -7,4 +9,5 @@ export function markDone(id: string) {
   const s = doneDrills();
   s.add(id);
   try { localStorage.setItem(KEY, JSON.stringify([...s])); } catch { /* storage full or blocked: the tick just isn't kept */ }
+  void checkStamps();
 }

@@ -1,3 +1,4 @@
+import { checkStamps } from '../stamps/award';
 import { addDailyActivity } from './recordLesson';
 import { db } from './db';
 import { today } from './clock';
@@ -15,6 +16,7 @@ export async function recordPuzzleSolved(): Promise<void> {
     const day = await db.daily.get(today());
     const solvedAfter = (day?.puzzles ?? 0) + 1;
     await addDailyActivity({ xp: XP.practicePuzzle, puzzles: 1 }, solvedAfter >= PUZZLES_FOR_STREAK);
+    void checkStamps();
   } catch {
     /* progress is a nicety; never block the puzzle */
   }

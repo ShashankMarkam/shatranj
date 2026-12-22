@@ -21,10 +21,13 @@ import './app/install';
 import { UpdateToast, watchForUpdates } from './app/update';
 import { Tooltips } from './ui/Tooltips';
 import { repairStartLevel } from './rating/self';
+import { checkStamps } from './stamps/award';
 import { track } from './analytics/track';
 
 applyTheme();
 void repairStartLevel().catch(() => undefined);
+// stamps added in an update, for things already done; after the first screen is up
+setTimeout(() => void checkStamps(), 4000);
 void track('app_open');
 startAutoSync();
 registerSW({ immediate: true });

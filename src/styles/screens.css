@@ -153,12 +153,11 @@ body { transition: background-color 0.3s ease, color 0.3s ease; }
 
 /* Stamps */
 .stamp-art { position: relative; display: inline-block; flex: none; }
-.stamp-art .stamp-icon { position: absolute; inset: 0 0 18% 0; display: grid; place-items: center; }
-.stamp-art.locked { opacity: 0.7; }
+.stamp-art.locked { filter: grayscale(1); opacity: 0.38; }
 .stamp-art.earned { filter: drop-shadow(2px 3px 0 color-mix(in srgb, var(--text) 18%, transparent)); transform: rotate(-2deg); }
 .stamp-art.thump { animation: thump 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 @keyframes thump { 0% { opacity: 0; transform: scale(1.9) rotate(-14deg); } 55% { opacity: 1; transform: scale(0.93) rotate(1deg); } 100% { opacity: 1; transform: scale(1) rotate(-2deg); } }
-.album { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space) 4px; }
+.album { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--space) 4px; }
 .album-item { display: grid; justify-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 6px 2px; background: transparent; border: 0; border-radius: var(--radius); font: inherit; color: var(--text); cursor: pointer; text-align: center; }
 .album-item:focus-visible { outline: 3px solid var(--brand-2); }
 .album-item:hover .stamp-art { transform: rotate(0deg) scale(1.04); transition: transform 0.15s; }
@@ -216,7 +215,6 @@ body { transition: background-color 0.3s ease, color 0.3s ease; }
   .app-main { padding-top: calc(var(--space) * 2); }
   .cols { grid-template-columns: 1fr 1fr; gap: calc(var(--space) * 4); align-items: start; }
   .cols .grid2 { grid-template-columns: repeat(3, 1fr); }
-  .cols .album { grid-template-columns: repeat(4, 1fr); }
   .learn { grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); gap: 20px 28px; align-items: start; }
   .learn-head { grid-column: 1 / -1; }
   .learn-head .level-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
@@ -305,7 +303,6 @@ a.tile:hover { background: var(--mist); }
 }
 @media (max-width: 899px) { .tiles.three { grid-template-columns: 1fr; } }
 @media (min-width: 900px) {
-  .rows .album { grid-template-columns: repeat(4, 1fr); }
 }
 
 /* ---------- Puzzle themes and levels ---------- */
@@ -888,3 +885,14 @@ a.lesson-row:hover { border-color: var(--brand); }
 
 .panel-row.link-btn { width: 100%; text-align: left; background: none; border: 0; border-radius: 0; font: inherit; color: inherit; cursor: pointer; }
 .field { display: grid; gap: 6px; }
+
+/* Me: ranks in a row, stamps in sets */
+.rank-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 6px; }
+@media (min-width: 640px) { .rank-row { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.rank-row li { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.rank-disc { width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; background: #E9EEF6; border: 2px solid transparent; }
+.rank-row .earned .rank-disc { background: #FBE3B8; }
+.rank-row .here .rank-disc { background: #FBE3B8; border-color: var(--brand-2); }
+.rank-row .locked .rank-disc img { opacity: 0.4; }
+.album-h { margin: 6px 0 0; font-size: 15px; color: var(--text-2); font-weight: 600; }
+.stamp-why { font-size: 17px; line-height: 1.5; text-align: center; margin: 4px 0; }

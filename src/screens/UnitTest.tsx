@@ -1,3 +1,4 @@
+import { checkStamps } from '../stamps/award';
 import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -124,6 +125,7 @@ function Runner({ unitId, questions, testOut, onAgain }: { unitId: string; quest
     }
     const scored = scoreTest(answers);
     const rec = await recordUnitTest(unitId, scored.score, scored.passed, testOut);
+    void checkStamps();
     setResult({ ...rec, ...scored });
   }
 

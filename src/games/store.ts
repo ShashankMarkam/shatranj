@@ -1,3 +1,4 @@
+import { checkStamps } from '../stamps/award';
 import { Chess } from 'chess.js';
 import { db, type GameRow } from '../progress/db';
 import { playUci } from '../chess/moves';
@@ -26,6 +27,7 @@ export async function saveGame(g: Omit<GameRow, 'id' | 'at'>): Promise<void> {
     await db.games.add({ ...g, at: new Date().toISOString() });
     const extra = (await db.games.count()) - KEEP_GAMES;
     if (extra > 0) await db.games.bulkDelete(await db.games.orderBy('at').limit(extra).primaryKeys());
+    void checkStamps();
   } catch {
     /* history is a nicety; never block the game */
   }

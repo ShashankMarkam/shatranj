@@ -1,3 +1,4 @@
+import { checkStamps } from '../stamps/award';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -76,6 +77,7 @@ export default function PuzzleMode() {
         .catch(() => undefined);
     }
     const isBest = saveBest(mode, score);
+    void checkStamps();
     setNewBest(isBest);
     setBest(loadBest());
   }

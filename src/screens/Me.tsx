@@ -3,13 +3,12 @@ import { Link, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
-import { Icon } from '../app/Icon';
 import { Segmented } from '../ui/Segmented';
-import { RANKS, rankOf } from '../progress/rank';
+import { RANKS, RANK_XP, rankOf } from '../progress/rank';
 import { useInstallPrompt } from '../app/install';
 import { replayIntro } from '../ui/Splash';
 import { Sheet } from '../ui/Sheet';
-import { STAMPS, findStamp } from '../stamps/catalog';
+import { STAMPS, STAMP_SETS } from '../stamps/catalog';
 import { StampArt } from '../stamps/StampArt';
 import { DebugClock } from '../ui/DebugClock';
 import { useStats } from '../progress/useStats';
@@ -21,6 +20,8 @@ import { useAccount } from '../sync/account';
 import { loadSkills, nextFocus } from '../progress/skills';
 import { stageOf } from '../progress/stages';
 import { useSelfRating } from '../rating/self';
+
+const RANK_PIECE = ['pawn', 'knight', 'rook', 'bishop', 'queen', 'king'];
 
 /** Me: profile, stamps, badges, settings. */
 export default function Me() {
@@ -45,8 +46,8 @@ export default function Me() {
   const setTab = (v: 'stats' | 'settings') => setParams(v === 'settings' ? { tab: v } : {}, { replace: true });
   const self = useSelfRating();
   const stage = stageOf(self.rating);
-  // Four stamps up front: the ones you have, then the next ones to earn.
-  const shown = [...STAMPS.filter((st) => earnedMap.has(st.id)), ...STAMPS.filter((st) => !earnedMap.has(st.id))].slice(0, 4);
+  // Four stamps up front: your newest ones, then the next ones to earn.
+  const shown = [...STAMPS.filter((st) => earnedMap.has(st.id)).sort((a, b) => (earnedMap.get(b.id) ?? '').localeCompare(earnedMap.get(a.id) ?? '')).slice(0, 3), ...STAMPS.filter((st) => !earnedMap.has(st.id))].slice(0, 4);
 
   return (
     <section className="page" aria-labelledby="screen-title">
@@ -91,43 +92,39 @@ export default function Me() {
         <Link className="panel-row slim" to="/me/streak"><span className="grow"><strong>{t('streak.title')}</strong></span><span className="chev" aria-hidden="true">›</span></Link>
         <Link className="panel-row slim" to={rating ? `/start/import/${rating.site}` : '/start'}><span className="grow"><strong>{t(rating ? 'me.reimport' : 'me.findLevel')}</strong>{rating && <span className="muted tiny">{t(`site.${rating.site}`)} · {rating.username} · {t('me.readOn', { date: new Date(rating.readAt).toLocaleDateString(i18n.language) })}</span>}</span><span className="chev" aria-hidden="true">›</span></Link>
       </div>
-      <div className="rows">
-        <div className="cell r2c1">
-          <h2>{t('me.stamps')}</h2>
-          <div className="card stack">
-            <div className="meter" role="img" aria-label={t('me.rankProgress', { pct: rank.pct })}><i style={{ width: `${rank.pct}%` }} /></div>
-            <ul className="stamps">
-              {RANKS.map((r, i) => (
-                <li key={r} className={i <= rank.index ? 'earned' : 'locked'}>
-                  <span className="stamp-card" aria-hidden="true">
-                    <Icon name={i <= rank.index ? 'ghoda' : 'lock'} size={34} width={2.6} />
-                  </span>
-                  <span className="eyebrow">{t(`rank.${r}`)}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <div className="cell r2c2">
-          <h2>{t('stamp.album')}</h2>
-          <div className="card stack">
-            <p className="muted small">{t('stamp.count', { earned: STAMPS.filter((st) => earnedMap.has(st.id)).length, total: STAMPS.length })}</p>
+      <h2>{t('me.stamps')}</h2>
+      <div className="card stack">
+        <div className="meter" role="img" aria-label={t('me.rankProgress', { pct: rank.pct })}><i style={{ width: `${rank.pct}%` }} /></div>
+        <ul className="rank-row">
+          {RANKS.map((r, i) => (
+            <li key={r} className={i === rank.index ? 'here' : i < rank.index ? 'earned' : 'locked'}>
+              <span className="rank-disc" aria-hidden="true"><img src={`/art/rank-${RANK_PIECE[i]}.svg`} alt="" width="40" height="40" /></span>
+              <strong className="small">{t(`rank.${r}`)}</strong>
+              <span className="muted tiny num">{t('rank.from', { n: RANK_XP[i] })}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="row-between"><h2 style={{ margin: 0 }}>{t('stamp.album')}</h2><span className="muted small num">{t('stamp.count', { earned: STAMPS.filter((st) => earnedMap.has(st.id)).length, total: STAMPS.length })}</span></div>
+      <div className="card stack">
+        {STAMP_SETS.map((set) => (
+          <section key={set} className="stack" aria-label={t(`stamp.set.${set}`)}>
+            <h3 className="album-h">{t(`stamp.set.${set}`)}</h3>
             <ul className="album">
-              {STAMPS.map((st) => {
+              {STAMPS.filter((st) => st.set === set).map((st) => {
                 const got = earnedMap.has(st.id);
                 return (
                   <li key={st.id}>
                     <button type="button" className="album-item" onClick={() => setOpenStamp(st.id)} aria-label={`${t(`stamp.${st.id}.name`)}, ${got ? t('me.earned') : t('me.locked')}`}>
-                      <StampArt id={st.id} earned={got} size={92} />
+                      <StampArt id={st.id} earned={got} size={84} />
                       <span className="small">{t(`stamp.${st.id}.name`)}</span>
                     </button>
                   </li>
                 );
               })}
             </ul>
-          </div>
-        </div>
+          </section>
+        ))}
       </div>
       </>
       ) : (
@@ -163,12 +160,13 @@ export default function Me() {
 
       {openStamp && (
         <Sheet title={t(`stamp.${openStamp}.name`)} onClose={() => setOpenStamp(null)}>
-          <div className="center"><StampArt id={openStamp} earned={earnedMap.has(openStamp)} size={120} /></div>
+          <div className="center"><StampArt id={openStamp} earned={earnedMap.has(openStamp)} size={168} thump={earnedMap.has(openStamp)} /></div>
+          <p className="stamp-why">{t(`stamp.${openStamp}.why`)}</p>
           <p className="muted"><strong>{t('stamp.how')}</strong> {t(`stamp.${openStamp}.how`)}</p>
           <p className="small">
             {earnedMap.has(openStamp)
               ? t('stamp.earnedOn', { date: new Date(earnedMap.get(openStamp) ?? '').toLocaleDateString() })
-              : findStamp(openStamp)?.soon ? t('stamp.soon') : t('stamp.locked')}
+              : t('stamp.locked')}
           </p>
         </Sheet>
       )}

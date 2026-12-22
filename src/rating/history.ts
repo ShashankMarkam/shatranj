@@ -1,3 +1,4 @@
+import { checkStamps } from '../stamps/award';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { START_RATING, expected } from '../puzzles/rating';
@@ -8,6 +9,7 @@ export interface Point { at: string; rating: number }
 /** Log one online rating after a rated game. `key` is unique per game, so replays never double up. */
 export async function logRating(mode: string, key: string, rating: number): Promise<void> {
   await db.ratingLog.put({ key, mode, at: new Date().toISOString(), rating });
+  void checkStamps();
 }
 
 /** Elo estimate from your bot games alone: starts at 800 and moves by the bot's rating. Stays on this device. */

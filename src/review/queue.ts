@@ -1,3 +1,4 @@
+import { checkStamps } from '../stamps/award';
 import { db } from '../progress/db';
 import { today } from '../progress/clock';
 import { INTERVALS, MAX_BOX, addDays } from '../openings/srs';
@@ -75,6 +76,7 @@ export async function recordReview(): Promise<void> {
     const { addDailyActivity } = await import('../progress/recordLesson');
     const day = await db.daily.get(today());
     await addDailyActivity({ reviews: 1 }, (day?.reviews ?? 0) + 1 >= REVIEWS_FOR_STREAK);
+    void checkStamps();
   } catch { /* ignore */ }
 }
 
