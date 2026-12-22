@@ -1,3 +1,4 @@
+import { Icon } from '../app/Icon';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -111,7 +112,7 @@ function Session({ data, initial, backTo, onMore }: { data: OpeningsData; initia
   return (
     <div className="fit-screen split" style={{ ['--chrome' as string]: '330px' }}>
       <header className="lesson-top">
-        <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate(backTo)}>✕</button>
+        <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate(backTo)}><Icon name="close" size={20} /></button>
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={pos}
           aria-label={t('puzzle.progress', { n: pos + 1, total: queue.length })}>
           <div className="progress-fill" style={{ width: `${(pos / queue.length) * 100}%` }} />

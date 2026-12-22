@@ -1,3 +1,4 @@
+import { Icon } from '../app/Icon';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -23,7 +24,7 @@ export function Sheet({ title, onClose, children, tall = false }: { title: strin
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sheet-grab" aria-hidden="true" />
-        <button type="button" className="sheet-close icon-btn" aria-label={t('common.close')} onClick={onClose}>✕</button>
+        <button type="button" className="sheet-close icon-btn" aria-label={t('common.close')} onClick={onClose}><Icon name="close" size={20} /></button>
         <h2>{title}</h2>
         {children}
       </div>

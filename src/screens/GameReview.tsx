@@ -1,3 +1,4 @@
+import { Icon } from '../app/Icon';
 import { grantEventStamp } from '../stamps/award';
 import { announceStamps } from '../stamps/events';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -210,7 +211,7 @@ function Review({ game }: { game: FinishedGame }) {
     <div className={`game rv rv-${view}`} style={{ ['--chrome' as string]: '430px' }} ref={root}>
       {back ? <TopBack to={back} title={t('review.title')} /> : (
         <header className="topback">
-          <button type="button" className="icon-btn" aria-label={t('common.back')} onClick={() => { endTry(); setView('summary'); }}>←</button>
+          <button type="button" className="icon-btn" aria-label={t('common.back')} onClick={() => { endTry(); setView('summary'); }}><Icon name="back" size={22} /></button>
           <h1>{view === 'moment' && m ? `${t('rv.moveN', { n: Math.floor(m.i / 2) + 1 })} · ${t(`moment.${m.reason.key}`)}` : view === 'practise' ? t('rv.practise') : t('game.moves')}</h1>
         </header>
       )}

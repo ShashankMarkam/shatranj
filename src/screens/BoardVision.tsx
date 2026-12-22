@@ -1,3 +1,4 @@
+import { Icon } from '../app/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Board } from '../chess/Board';
@@ -99,7 +100,7 @@ export default function BoardVision() {
   return (
     <div ref={root} className="fit-screen split" style={{ ['--chrome' as string]: '270px' }}>
       <header className="lesson-top">
-        <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => { setNewBest(saveBest(bestKey, scoreRef.current)); setPhase('over'); }}>✕</button>
+        <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => { setNewBest(saveBest(bestKey, scoreRef.current)); setPhase('over'); }}><Icon name="close" size={20} /></button>
         <strong className="grow">{t('vision.title')}</strong>
         <span className={`clock run${left <= 15 ? ' low' : ''}`} role="timer" aria-label={t('modes.timeLeft', { time: mm })}>{mm}</span>
       </header>

@@ -1,3 +1,4 @@
+import { Waiting } from '../ui/Waiting';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +18,7 @@ function Body() {
     void fetch('/api/games').then((r) => (r.ok ? (r.json() as Promise<{ games: G[] }>) : null)).catch(() => null).then((d) => live && setGames(d ? [...d.games].sort((a, b) => Number(b.yourMove) - Number(a.yourMove)) : null));
     return () => { live = false; };
   }, []);
-  if (games === undefined) return <p className="muted center">{t('lb.loading')}</p>;
+  if (games === undefined) return <Waiting />;
   if (games === null) return <p className="status bad" role="status">{t('friends.errGeneric')}</p>;
   if (games.length === 0) return <Empty><p>{t('mygames.none')}</p></Empty>;
   return (

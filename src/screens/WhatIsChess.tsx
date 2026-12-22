@@ -1,3 +1,4 @@
+import { Icon } from '../app/Icon';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
@@ -28,7 +29,7 @@ export default function WhatIsChess() {
   return (
     <div className="lesson split" ref={root}>
       <header className="lesson-top">
-        <button type="button" className="icon-btn" aria-label={t('screen.lesson.close')} onClick={() => navigate('/learn')}>✕</button>
+        <button type="button" className="icon-btn" aria-label={t('screen.lesson.close')} onClick={() => navigate('/learn')}><Icon name="close" size={20} /></button>
         <div className="progress" role="progressbar" aria-label={t('what.progress', { n: step + 1, total: STEPS.length })} aria-valuemin={0} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
           <div className="progress-fill" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
         </div>

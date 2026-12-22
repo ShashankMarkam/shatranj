@@ -1,3 +1,4 @@
+import { Icon } from '../app/Icon';
 import { Ctl } from './gameParts';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -115,7 +116,7 @@ function Cards({ set, title, onMore }: { set: ReviewCard[]; title: string; onMor
   return (
     <div ref={root} className="fit-screen split pz" style={{ ['--chrome' as string]: '345px' }}>
       <header className="lesson-top">
-        <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate('/train')}>✕</button>
+        <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate('/train')}><Icon name="close" size={20} /></button>
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={set.length} aria-valuenow={index} aria-label={t('puzzle.progress', { n: index + 1, total: set.length })}>
           <div className="progress-fill" style={{ width: `${(index / set.length) * 100}%` }} />
         </div>

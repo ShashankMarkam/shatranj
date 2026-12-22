@@ -1,3 +1,5 @@
+import { useProfile } from '../profile/profile';
+import { Waiting } from '../ui/Waiting';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -5,17 +7,21 @@ import { Empty } from '../ui/Empty';
 import { accountsEnabled, useAccount } from '../sync/account';
 import { GoogleButton } from './GoogleButton';
 
+let confirmed = false; // the server knows this account's username; forgotten on sign-out
+
 /** Shows its children only to a signed-in player who has chosen a username; otherwise says what is missing and how to fix it. */
 export function RequireAccount({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const { signedIn } = useAccount();
-  const [hasName, setHasName] = useState<boolean | null>(null);
+  const saved = useProfile().username !== '';
+  const [checked, setChecked] = useState<boolean | null>(confirmed || null);
+  const hasName = checked ?? (saved || null); // a name saved on this device is good enough to start with
   useEffect(() => {
-    if (!signedIn) return;
+    if (!signedIn) { confirmed = false; return; }
     let live = true;
-    void fetch('/api/me').then((r) => r.json()).then((j: { player?: unknown }) => live && setHasName(Boolean(j.player))).catch(() => live && setHasName(false));
+    void fetch('/api/me').then((r) => (r.ok ? (r.json() as Promise<{ player?: unknown }>) : Promise.reject(new Error('failed')))).then((j) => { confirmed = Boolean(j.player); if (live) setChecked(confirmed); }).catch(() => live && setChecked(saved));
     return () => { live = false; };
-  }, [signedIn]);
+  }, [signedIn, saved]);
   if (!accountsEnabled || !signedIn) {
     return (
       <Empty>
@@ -32,5 +38,5 @@ export function RequireAccount({ children }: { children: ReactNode }) {
       </Empty>
     );
   }
-  return hasName ? <>{children}</> : null;
+  return hasName ? <>{children}</> : <Waiting />;
 }

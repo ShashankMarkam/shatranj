@@ -1,3 +1,4 @@
+import { Icon } from '../app/Icon';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -19,7 +20,7 @@ export function LessonIntro({ unit, onStart }: { unit: string; onStart: () => vo
     <div className="lesson split" ref={root}>
       <header className="lesson-top">
         <button type="button" className="icon-btn" aria-label={t('screen.lesson.close')} onClick={() => navigate('/learn')}>
-          ✕
+          <Icon name="close" size={20} />
         </button>
       </header>
       <div className="intro-say">

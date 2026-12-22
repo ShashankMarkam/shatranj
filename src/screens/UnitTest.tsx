@@ -156,7 +156,7 @@ function Runner({ unitId, questions, testOut, onAgain }: { unitId: string; quest
     <div className="lesson split" ref={root}>
       <LeaveGuard when title={t('utest.quitTitle')} body={t('utest.quitBody')} stay={t('screen.lesson.quitCancel')} leave={t('screen.lesson.quitConfirm')} />
       <header className="lesson-top">
-        <button type="button" className="icon-btn" aria-label={t('screen.lesson.close')} onClick={() => navigate('/learn')}>✕</button>
+        <button type="button" className="icon-btn" aria-label={t('screen.lesson.close')} onClick={() => navigate('/learn')}><Icon name="close" size={20} /></button>
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={done} aria-label={t('utest.question', { n: index + 1, total: questions.length })}>
           <div className="progress-fill" style={{ width: `${(done / questions.length) * 100}%` }} />
         </div>

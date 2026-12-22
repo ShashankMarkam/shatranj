@@ -1,3 +1,4 @@
+import { Icon } from '../app/Icon';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -74,7 +75,7 @@ export default function RatingImport() {
   return (
     <section className="cv" style={{ padding: 0, gap: 0 }} aria-labelledby="screen-title">
       <header className="cv-top">
-        <Link to="/start" className="icon-btn" aria-label={t('common.back')}>←</Link>
+        <Link to="/start" className="icon-btn" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>
         <StepChip n={3} />
       </header>
       <form className="cv ri" onSubmit={(e) => void run(e)}>

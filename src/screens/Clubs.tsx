@@ -7,9 +7,13 @@ import { Ico } from '../ui/Ico';
 import { PlayStage } from './PlayNav';
 import { RequireAccount } from './RequireAccount';
 import { Empty } from '../ui/Empty';
+import { Waiting } from '../ui/Waiting';
+import { useProfile } from '../profile/profile';
 
 interface Club { id: number; name: string; description: string; members: number; joined: boolean }
 const post = (body: unknown) => fetch('/api/clubs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+const seen = new Map<string, Club[]>(); // lists already read, shown at once and then refreshed
 
 /** Find a club, or start your own. */
 function ClubsBody() {
@@ -17,19 +21,20 @@ function ClubsBody() {
   const navigate = useNavigate();
   const [scope, setScope] = useState<'all' | 'mine'>('all');
   const [q, setQ] = useState('');
-  const [got, setGot] = useState<{ key: string; clubs: Club[] | null } | null>(null);
+  const me = useProfile().username;
+  const [got, setGot] = useState<Club[] | null | undefined>();
   const [making, setMaking] = useState(false);
   const [name, setName] = useState('');
   const [about, setAbout] = useState('');
   const [error, setError] = useState('');
-  const key = `${scope}/${q.trim().toLowerCase()}`;
+  const key = `${me}/${scope}/${q.trim().toLowerCase()}`;
   const load = useCallback(() => {
     void fetch(`/api/clubs?q=${encodeURIComponent(q.trim())}${scope === 'mine' ? '&mine=1' : ''}`)
       .then((r) => (r.ok ? (r.json() as Promise<{ clubs: Club[] }>) : null))
       .catch(() => null)
-      .then((d) => setGot({ key, clubs: d?.clubs ?? null }));
+      .then((d) => { if (d) seen.set(key, d.clubs); setGot(d?.clubs ?? null); });
   }, [q, scope, key]);
-  useEffect(() => { const w = setTimeout(load, 250); return () => clearTimeout(w); }, [load]);
+  useEffect(() => { const w = setTimeout(load, q ? 250 : 0); return () => clearTimeout(w); }, [load, q]);
 
   async function create() {
     setError('');
@@ -41,13 +46,13 @@ function ClubsBody() {
       setError(t('friends.errGeneric'));
     }
   }
-  const clubs = got?.key === key ? got.clubs : undefined;
+  const clubs = seen.get(key) ?? got; // until a new search answers, the last list stays
 
   return (
     <>
       <Segmented<'all' | 'mine'> label={t('club.title')} value={scope} onChange={setScope} options={[{ value: 'all', label: t('lb.all') }, { value: 'mine', label: t('club.mine') }]} />
       <input className="input" type="search" value={q} maxLength={30} placeholder={t('club.search')} aria-label={t('club.search')} onChange={(e) => setQ(e.target.value)} />
-      {clubs === undefined && <p className="muted center">{t('lb.loading')}</p>}
+      {clubs === undefined && <Waiting />}
       {clubs === null && <p className="status bad" role="status">{t('friends.errGeneric')}</p>}
       {clubs && clubs.length === 0 && <Empty><p>{t(scope === 'mine' ? 'club.noneMine' : 'club.none')}</p></Empty>}
       {clubs && clubs.length > 0 && (

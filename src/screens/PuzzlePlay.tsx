@@ -172,7 +172,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
   return (
     <div ref={root} className="fit-screen split pz" style={{ ['--chrome' as string]: '345px' }}>
       <header className="lesson-top">
-        <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate(backTarget(backTo))}>✕</button>
+        <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate(backTarget(backTo))}><Icon name="close" size={20} /></button>
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={set.length} aria-valuenow={index}
           aria-label={t('puzzle.progress', { n: index + 1, total: set.length })}>
           <div className="progress-fill" style={{ width: `${(index / set.length) * 100}%` }} />

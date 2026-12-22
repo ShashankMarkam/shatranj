@@ -1,3 +1,4 @@
+import { Waiting } from '../ui/Waiting';
 import { Flair } from '../profile/Flair';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -33,7 +34,7 @@ function Body() {
     setError(t(r?.status === 429 ? 'race.errMany' : 'race.errCreate'));
   }
 
-  if (races === undefined) return <p className="muted center">{t('lb.loading')}</p>;
+  if (races === undefined) return <Waiting />;
   if (races === null) return <p className="status bad" role="status">{t('friends.errGeneric')}</p>;
   return (
     <>

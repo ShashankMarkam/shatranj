@@ -50,6 +50,7 @@ const PATHS = {
   draw: { spot: '#F6D58B', d: ['M17 20l13-4 17 5v18l-13 11c-3 2-6 1-8-2l-9-10z'], line: ['M4 16l13 4v18L4 41', 'M60 16l-13 5v18l13 2', 'M31 17l-9 11c3 4 8 3 12-1l13 12', 'M34 40l5 5M40 35l5 5'] },
   flag: { spot: '#EE7F6A', d: ['M16 10c10-6 18 5 34 0v25c-16 5-24-6-34 0z'], line: ['M16 6v52'] },
   close: { spot: '#EDA9B9', d: ['M12 19l7-7 13 13 13-13 7 7-13 13 13 13-7 7-13-13-13 13-7-7 13-13z'], line: [] },
+  back: { spot: '#C7D8EC', d: ['M30 9v14h27v18H30v14L6 32z'], line: [] },
   first: { spot: '#C7D8EC', d: ['M52 10v44L22 32z'], line: ['M13 10v44'] },
   prev: { spot: '#C7D8EC', d: ['M45 10v44L15 32z'], line: [] },
   fwd: { spot: '#C7D8EC', d: ['M19 10v44l30-22z'], line: [] },

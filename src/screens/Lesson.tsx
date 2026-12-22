@@ -1,3 +1,4 @@
+import { Icon } from '../app/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -170,7 +171,7 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
     <div className="lesson split" ref={root} style={{ ['--chrome' as string]: ex.type === 'tapSquare' ? '376px' : undefined }}>
       <header className="lesson-top">
         <button type="button" className="icon-btn" aria-label={t('screen.lesson.close')} onClick={() => navigate('/learn')}>
-          ✕
+          <Icon name="close" size={20} />
         </button>
         <div
           className="progress"

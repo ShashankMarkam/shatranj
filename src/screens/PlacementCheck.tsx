@@ -1,3 +1,4 @@
+import { Icon } from '../app/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { StepChip } from '../ui/StepChip';
@@ -139,7 +140,7 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
   return (
     <div className="cv" style={{ padding: 0, gap: 0 }}>
       <header className="cv-top">
-        <Link to="/start" className="icon-btn" aria-label={t('common.back')}>←</Link>
+        <Link to="/start" className="icon-btn" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>
         <StepChip n={3} />
       </header>
       <div className="cv" style={{ paddingTop: 4, gap: 12, minHeight: 'calc(100dvh - var(--bars, 0px) - 76px)', ['--board-cap' as string]: 'calc(100dvh - var(--bars, 0px) - 476px)' }}>

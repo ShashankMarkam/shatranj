@@ -1,3 +1,4 @@
+import { Waiting } from '../ui/Waiting';
 import { Flair } from '../profile/Flair';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
@@ -35,7 +36,7 @@ function ClubBody({ id }: { id: number }) {
     load();
   }
 
-  if (d === undefined) return <p className="muted center">{t('lb.loading')}</p>;
+  if (d === undefined) return <Waiting />;
   if (d === null) return <Empty pose="worried"><p>{t('club.gone')}</p></Empty>;
   return (
     <>

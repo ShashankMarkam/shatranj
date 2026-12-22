@@ -1,3 +1,4 @@
+import { Icon } from '../app/Icon';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -32,7 +33,7 @@ export default function YourPlan() {
   return (
     <div className="cv" style={{ padding: 0, gap: 0 }}>
       <header className="cv-top">
-        <Link to={`/start/result?l=${level}`} className="icon-btn" aria-label={t('common.back')}>←</Link>
+        <Link to={`/start/result?l=${level}`} className="icon-btn" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>
         <StepChip n={3} label={t('plan1.step')} />
       </header>
       <div className="cv" style={{ paddingTop: 8, gap: 16, minHeight: 'calc(100dvh - var(--bars, 0px) - 76px)' }}>

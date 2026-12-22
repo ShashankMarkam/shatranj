@@ -1,16 +1,15 @@
 import { Flair } from '../profile/Flair';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Avatar, useProfile } from '../profile/profile';
-import { refreshInbox } from '../live/inbox';
+import { refreshInbox, useInbox, type InboxPerson } from '../live/inbox';
+import { Waiting } from '../ui/Waiting';
 import { Ico } from '../ui/Ico';
 import { PlayStage } from './PlayNav';
 import { RequireAccount } from './RequireAccount';
 
-interface Person { username: string; displayName: string; avatar: string; flair?: string; lastSeen: number }
-interface Challenge extends Person { gameId: string; base: number; inc: number }
-interface Data { friends: Person[]; incoming: Person[]; outgoing: Person[]; challenges: Challenge[]; blocked: Person[]; acceptRequests: boolean; at: number }
+type Person = InboxPerson & { lastSeen?: number };
 interface Found { username: string; displayName: string; avatar: string; flair?: string; relation: 'friend' | 'sent' | 'received' | null }
 
 const post = (body: unknown) => fetch('/api/friends', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -33,24 +32,19 @@ function FriendsBody() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { username } = useProfile();
-  const [data, setData] = useState<Data | null>(null);
+  const data = useInbox(true); // the bell's copy, so it is usually here already
   const [q, setQ] = useState('');
   const [found, setFound] = useState<Found[]>([]);
   const [armed, setArmed] = useState('');
   const [error, setError] = useState('');
+  const [failed, setFailed] = useState(false);
 
-  const load = useCallback(async () => {
-    try {
-      const r = await fetch('/api/friends');
-      if (r.ok) setData({ ...((await r.json()) as Omit<Data, 'at'>), at: Date.now() });
-    } catch { /* offline: keep what is on screen */ }
-  }, []);
   // the list refreshes itself while the screen is open, so a new request or challenge shows up
   useEffect(() => {
-    const first = setTimeout(() => void load(), 0);
-    const i = setInterval(() => { if (document.visibilityState === 'visible') void load(); }, 20_000);
-    return () => { clearTimeout(first); clearInterval(i); };
-  }, [load]);
+    void refreshInbox().then((ok) => setFailed(!ok));
+    const i = setInterval(() => void refreshInbox().then((ok) => setFailed(!ok)), 20_000);
+    return () => clearInterval(i);
+  }, []);
 
   const term = q.trim().toLowerCase().replace(/^@/, '');
   useEffect(() => {
@@ -71,12 +65,11 @@ function FriendsBody() {
       setError(t('friends.errGeneric'));
     }
     setArmed('');
-    await load();
-    void refreshInbox();
+    await refreshInbox();
   }
 
-  const ago = (ms: number): string => {
-    const m = Math.max(0, Math.round((data!.at - ms) / 60_000));
+  const ago = (ms = 0): string => {
+    const m = Math.max(0, Math.round(((data?.at ?? 0) - ms) / 60_000));
     if (ms === 0) return t('friends.longAgo');
     if (m < 10) return t('friends.online');
     const rtf = new Intl.RelativeTimeFormat(i18n.language, { numeric: 'auto' });
@@ -96,7 +89,7 @@ function FriendsBody() {
         <div className="panel">
           {shown.length === 0 && <p className="muted small panel-row">{t('friends.noResults')}</p>}
           {shown.map((p) => (
-            <Row key={p.username} p={{ ...p, lastSeen: 0 }}>
+            <Row key={p.username} p={p}>
               {p.relation === null && <button type="button" className="ico-btn" aria-label={t('friends.add')} title={t('friends.add')} onClick={() => void act({ action: 'request', username: p.username })}><Ico name="addlist" size={22} /></button>}
               {p.relation === 'received' && <button type="button" className="ico-btn" aria-label={t('friends.accept')} title={t('friends.accept')} onClick={() => void act({ action: 'accept', username: p.username })}><Ico name="check" size={22} /></button>}
               {p.relation === 'sent' && <span className="muted small">{t('friends.requested')}</span>}
@@ -135,9 +128,9 @@ function FriendsBody() {
       )}
 
       <h2>{t('friends.title')}</h2>
-      <div className="panel">
-        {data && data.friends.length === 0 && <p className="muted small panel-row">{t('friends.none')}</p>}
-        {data?.friends.map((p) => (
+      {!data ? (failed ? <p className="muted small" role="status">{t('friends.errGeneric')}</p> : <Waiting />) : <div className="panel">
+        {!data.friends?.length && <p className="muted small panel-row">{t('friends.none')}</p>}
+        {data.friends?.map((p) => (
           <Row key={p.username} p={p} sub={ago(p.lastSeen)}>
             <Link className="ico-btn" to={`/play/friend?to=${encodeURIComponent(p.username)}`} aria-label={t('friends.challenge')} title={t('friends.challenge')}><Ico name="swords" size={22} /></Link>
             {armed === p.username
@@ -145,9 +138,9 @@ function FriendsBody() {
               : <button type="button" className="ico-btn" aria-label={t('friends.remove')} title={t('friends.remove')} onClick={() => setArmed(p.username)}><Ico name="x" size={20} /></button>}
           </Row>
         ))}
-      </div>
+      </div>}
 
-      {data && data.outgoing.length > 0 && (
+      {data?.outgoing && data.outgoing.length > 0 && (
         <>
           <h2>{t('friends.sent')}</h2>
           <div className="panel">

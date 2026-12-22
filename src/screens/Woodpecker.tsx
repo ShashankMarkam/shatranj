@@ -1,3 +1,4 @@
+import { Icon } from '../app/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -105,7 +106,7 @@ export default function Woodpecker() {
     return (
       <div ref={root} className="fit-screen split" style={{ ['--chrome' as string]: '300px' }}>
         <header className="lesson-top">
-          <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate('/train')}>✕</button>
+          <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate('/train')}><Icon name="close" size={20} /></button>
           <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={set.items.length} aria-valuenow={index}>
             <div className="progress-fill" style={{ width: `${(index / set.items.length) * 100}%` }} />
           </div>

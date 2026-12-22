@@ -32,7 +32,7 @@ import { classify, winLoss, type MoveClass } from '../engine/review';
 import { useFitBoard } from '../ui/useFitBoard';
 import { setLastGame } from '../engine/lastGame';
 import { saveGame } from '../games/store';
-import { Act, BoardCtls, Ctl, MoveStrip, OptRow, MoveList, OpeningRow, PlayerBar, fenAt, fmtClock, useOpeningName } from './gameParts';
+import { Act, BoardCtls, Ctl, MoveStrip, OptRow, Turn, MoveList, OpeningRow, PlayerBar, fenAt, fmtClock, useOpeningName } from './gameParts';
 import { seeMove, type Seen } from '../chess/comment';
 import { Bubble, PlayerTag, SHERU_IMG, Stage } from '../ui/Stage';
 import { Piece } from '../ui/Piece';
@@ -480,18 +480,19 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
               <div className="side-body">
                 {warn ? <Nudge loose={warn.loose} onUndo={() => setWarn(null)} onKeep={() => applyMove(warn.uci)} />
                   : speaks ? <Bubble live>{words}</Bubble>
-                  : <p className={`status${engineState === 'failed' ? ' bad' : engineState === 'ready' && !note ? ' quiet' : ''}`} role="status">{status}</p>}
+                  : <Turn white={turn === 'w'} className={engineState === 'failed' ? 'bad' : engineState === 'ready' && !note ? 'quiet' : ''}>{status}</Turn>}
                 <OpeningRow moves={uciList} />
                 <MoveStrip n={sans.length} at={at} onAt={setAt}>
-                  <MoveList moves={moves} label={t('game.moves')} empty={t('game.noMoves')} current={(at ?? sans.length) - 1} onPick={(i) => setAt(i + 1 >= sans.length ? null : i + 1)} />
+                  <MoveList moves={moves} label={t('game.moves')} empty={<span className="phone-only">{t('game.noMoves')}</span>} current={(at ?? sans.length) - 1} onPick={(i) => setAt(i + 1 >= sans.length ? null : i + 1)} />
                 </MoveStrip>
               </div>
               <div className="side-foot">
                 {over && <button type="button" className="btn" onClick={() => setSeeBoard(false)}>{t('go.back')}</button>}
                 {!over && (
                   <div className="ctls wide-only" role="group" aria-label={t('gm.actions')}>
-                    {options.takeback && <Ctl icon="undo" label={t('bs.undo')} disabled={sans.length < 1 || (myTurn && sans.length < 2) || engineState !== 'ready'} onClick={takeBack} />}
-                    {options.hints && <Ctl icon="bulb" label={t('game.hint')} disabled={!myTurn} onClick={askHint} />}
+                    {/* always five, switched off ones greyed, so both rows line up */}
+                    <Ctl icon="undo" label={t('bs.undo')} disabled={!options.takeback || sans.length < 1 || (myTurn && sans.length < 2) || engineState !== 'ready'} onClick={takeBack} />
+                    <Ctl icon="bulb" label={t('game.hint')} disabled={!options.hints || !myTurn} onClick={askHint} />
                     <LookFirstButton fen={fen} disabled={!myTurn} className="ctl" />
                     <Ctl icon="draw" label={t('game.draw')} disabled={!myTurn || sans.length < 2} onClick={offerDraw} />
                     <Ctl icon="flag" bad label={t('game.resign')} onClick={() => (sans.length < 2 ? navigate('/play') : setAsking(true))} />

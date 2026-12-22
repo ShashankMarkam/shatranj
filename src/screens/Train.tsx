@@ -1,3 +1,4 @@
+import { Scribble } from '../ui/Scribble';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -45,11 +46,14 @@ export default function Train() {
   ];
   return (
     <section className="page train" aria-labelledby="screen-title">
-      <div className="row-between"><h1 id="screen-title" className="display">{t('train.title')}</h1><span className="badge num">{self.rating}</span></div>
+      <header className="page-title">
+        <h1 id="screen-title" className="display">{t('train.title')}<Scribble /></h1>
+        <span className="pz-rate" title={t('puzzle.yourRating', { n: self.rating })}><Icon name="goti" size={28} /><b className="num">{self.rating}</b></span>
+      </header>
       {sections.map((s) => (
         <section key={s.h} className="tile-sec">
           <h2>{t(s.h)}</h2>
-          <div className="big-tiles" style={{ ['--n' as string]: s.tiles.length }}>
+          <div className="big-tiles low" style={{ ['--n' as string]: s.tiles.length }}>
             {s.tiles.map((x) => (
               <Link key={x.to} to={x.to}>
                 <Icon name={x.icon} size={48} /><strong>{x.label}</strong>

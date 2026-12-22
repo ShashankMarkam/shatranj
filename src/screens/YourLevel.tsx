@@ -1,3 +1,4 @@
+import { Icon } from '../app/Icon';
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -35,7 +36,7 @@ export default function YourLevel() {
   return (
     <div className="cv" style={{ padding: 0, gap: 0 }}>
       <header className="cv-top">
-        <Link to="/welcome" className="icon-btn" aria-label={t('common.back')}>←</Link>
+        <Link to="/welcome" className="icon-btn" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>
         <StepChip n={2} />
       </header>
       <div className="cv" style={{ paddingTop: 4, gap: 10, overflowX: 'clip', minHeight: 'calc(100dvh - var(--bars, 0px) - 76px)' }}>

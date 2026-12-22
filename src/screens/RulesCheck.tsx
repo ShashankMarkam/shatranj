@@ -1,3 +1,4 @@
+import { Icon } from '../app/Icon';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
@@ -15,7 +16,7 @@ export default function RulesCheck() {
   return (
     <div className="cv" style={{ padding: 0, gap: 0 }}>
       <header className="cv-top" style={{ paddingBottom: 0 }}>
-        <Link to="/start" className="icon-btn" aria-label={t('common.back')}>←</Link>
+        <Link to="/start" className="icon-btn" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>
         <span style={{ flex: 1 }} />
       </header>
       <div className="cv" style={{ paddingTop: 0, gap: 10, minHeight: 'calc(100dvh - var(--bars, 0px) - 60px)' }}>

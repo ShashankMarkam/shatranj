@@ -1,3 +1,4 @@
+import { Icon } from '../app/Icon';
 import { checkStamps } from '../stamps/award';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
@@ -191,7 +192,7 @@ export default function PuzzleMode() {
     <div ref={root} className="fit-screen split" style={{ ['--chrome' as string]: '300px' }}>
       <LeaveGuard when={running && seen > 0} title={t('modes.leave')} body={t('modes.leaveBody')} stay={t('modes.stay')} leave={t('go.leaveYes')} />
       <header className="lesson-top">
-        <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate(back)}>✕</button>
+        <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate(back)}><Icon name="close" size={20} /></button>
         <strong className="grow">{title}</strong>
         {mode === 'storm' && <span className={`clock run${left <= 20 ? ' low' : ''}`} role="timer" aria-label={t('modes.timeLeft', { time: mm })}>{mm}</span>}
       </header>

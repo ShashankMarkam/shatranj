@@ -24,7 +24,7 @@ import { logRating } from '../rating/history';
 import { announce } from '../ui/announce';
 import { track } from '../analytics/track';
 import { describeMove } from '../chess/speak';
-import { Act, BoardCtls, Ctl, MoveStrip, OptRow, MoveList, OpeningRow, fenAt, fmtClock } from './gameParts';
+import { Act, BoardCtls, Ctl, MoveStrip, OptRow, Turn, MoveList, OpeningRow, fenAt, fmtClock } from './gameParts';
 import { Icon } from '../app/Icon';
 import { ReportBlock } from './ReportBlock';
 import { usePrefs } from '../prefs/prefs';
@@ -242,7 +242,7 @@ export default function LiveGame() {
               </div>
               <div className="side-body">
                 {link === 'lost' ? <p className="status bad" role="status">{t('live.lostTitle')} {t('live.lostClock')}</p>
-                  : <p className={`status${error ? ' bad' : playing ? ' quiet' : ''}`} role="status">{error ? t('live.errMove') : status}</p>}
+                  : <Turn white={turn === 'w'} className={error ? 'bad' : playing ? 'quiet' : ''}>{error ? t('live.errMove') : status}</Turn>}
                 {premove && premoveOn && <button type="button" className="chip" onClick={() => setPremove(null)}>{t('live.cancelPremove')}</button>}
                 {waiting ? (
             <div className="panel-card">

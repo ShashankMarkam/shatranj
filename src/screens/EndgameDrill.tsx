@@ -1,3 +1,4 @@
+import { Icon } from '../app/Icon';
 import { Ctl } from './gameParts';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
@@ -138,7 +139,7 @@ function Drill({ drill, onRetry }: { drill: Drill; onRetry: () => void }) {
   return (
     <div ref={root} className="fit-screen split" style={{ ['--chrome' as string]: '350px' }}>
       <header className="lesson-top">
-        <Link to="/train/endgames" className="icon-btn" aria-label={t('common.back')}>←</Link>
+        <Link to="/train/endgames" className="icon-btn" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>
         <h1 className="grow">{t(`endgame.${drill.id}.title`)}</h1>
       </header>
       <div className="row-between meta-row"><span className="badge">{drill.goal === 'draw' ? t('endgame.held', { n: moves, total: HOLD_MOVES }) : t('eg.move', { n: moves + (result ? 0 : 1) })}</span><span className="muted small">{t(`endgames.goal.${drill.goal}`, { n: HOLD_MOVES })}</span></div>

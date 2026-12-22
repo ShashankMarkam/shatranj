@@ -1,7 +1,12 @@
 import { useSyncExternalStore } from 'react';
 
 export interface InboxPerson { username: string; displayName: string; avatar: string; flair?: string }
+export interface Friend extends InboxPerson { lastSeen: number }
+/** Everything /api/friends sends, with when it was read. The bell and the Friends page share it. */
 export interface Inbox {
+  friends?: Friend[];
+  outgoing?: InboxPerson[];
+  at?: number;
   incoming: InboxPerson[];
   challenges: (InboxPerson & { gameId: string; base: number; inc: number })[];
   /** Daily games and puzzle races waiting for you, together (`races` says how many of them are races). */
@@ -15,15 +20,16 @@ let data: Inbox | null = null;
 let timer: ReturnType<typeof setInterval> | undefined;
 const subs = new Set<() => void>();
 
-/** Look again now: after you answer something, or every minute while the app is open. */
-export async function refreshInbox(): Promise<void> {
-  if (!subs.size || document.visibilityState !== 'visible') return;
+/** Look again now: after you answer something, or every minute while the app is open. False when it could not be read. */
+export async function refreshInbox(): Promise<boolean> {
+  if (!subs.size || document.visibilityState !== 'visible') return true;
   try {
     const r = await fetch('/api/friends');
-    if (!r.ok) return;
-    data = (await r.json()) as Inbox;
+    if (!r.ok) return false;
+    data = { ...((await r.json()) as Inbox), at: Date.now() };
     subs.forEach((f) => f());
-  } catch { /* offline: keep the last list */ }
+    return true;
+  } catch { return false; /* offline: keep the last list */ }
 }
 
 function subscribe(f: () => void): () => void {

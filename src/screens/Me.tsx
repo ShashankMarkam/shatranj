@@ -58,10 +58,12 @@ export default function Me() {
       <Segmented label={t('me.tabs')} value={tab} options={[{ value: 'stats', label: t('me.tab.stats') }, { value: 'settings', label: t('me.settings') }]} onChange={setTab} />
       {tab === 'stats' ? (
       <>
-      <div className="stat4 card">
-        {([['me.streak', stats.streak, 'diya'], ['me.xp', stats.xp, 'goti'], ['me.lessons', stats.lessons, 'kitaab'], ['me.bestStreak', stats.best, 'crown']] as const).map(([k, v, icon]) => <span key={k}><Icon name={icon} size={28} /><b className="num">{v}</b><span className="muted tiny">{t(k)}</span></span>)}
-      </div>
-      <div className="big-tiles" style={{ ['--n' as string]: 8 }}>
+      <dl className="me-stats">
+        {([['me.streak', stats.streak, 'diya'], ['me.bestStreak', stats.best, 'crown'], ['me.xp', stats.xp, 'goti'], ['me.lessons', stats.lessons, 'kitaab']] as const).map(([k, v, icon]) => (
+          <div key={k}><span className="me-stat-ico"><Icon name={icon} size={30} /></span><dt>{t(k)}</dt><dd className="num">{v}</dd></div>
+        ))}
+      </dl>
+      <div className="big-tiles low" style={{ ['--n' as string]: 8 }}>
         {([['/me/skills', 'eye', 'sk.title'], ['/me/ratings', 'patang', 'me.c.rating'], ['/me/week', 'surya', 'me.c.week'], ['/me/path', 'up', 'me.c.path'], ['/me/insights', 'board', 'insights.link'], ['/me/plan', 'chand', 'plan.title'], ['/me/streak', 'diya', 'streak.title'], [rating ? `/start/import/${rating.site}` : '/start', 'cloud', rating ? 'me.reimport' : 'me.findLevel']] as const).map(([to, icon, k]) => (
           <Link key={to} to={to}><Icon name={icon} size={40} /><strong>{t(k)}</strong></Link>
         ))}

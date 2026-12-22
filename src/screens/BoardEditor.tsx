@@ -1,6 +1,7 @@
-import { backTarget } from '../app/back';
+import { TopBack } from '../ui/TopBack';
+import { Icon } from '../app/Icon';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { defaultPieces } from 'react-chessboard';
 import { Board } from '../chess/Board';
@@ -48,15 +49,12 @@ export default function BoardEditor() {
 
   return (
     <div className="fit-screen split" style={{ ['--chrome' as string]: '440px' }}>
-      <header className="lesson-top">
-        <Link to={backTarget('/analyze')} className="icon-btn" aria-label={t('common.back')}>←</Link>
-        <h1 className="grow">{t('editor.title')}</h1>
-      </header>
+      <TopBack to="/analyze" title={t('editor.title')} />
       <Board fen={fen} free orientation={flipped ? 'black' : 'white'} onTapSquare={place} />
       <div className="lesson-foot stack">
         <div className="tools" role="group" aria-label={t('editor.palette')}>
           {WHITE.map((p) => piece(p))}
-          <button type="button" className="tool erase" aria-pressed={tool === 'x'} aria-label={t('editor.erase')} title={t('editor.erase')} onClick={() => setTool('x')}>✕</button>
+          <button type="button" className="tool erase" aria-pressed={tool === 'x'} aria-label={t('editor.erase')} title={t('editor.erase')} onClick={() => setTool('x')}><Icon name="close" size={20} /></button>
           {WHITE.map((p) => piece(p.toLowerCase()))}
         </div>
         <Segmented label={t('editor.turn')} value={turn} onChange={setTurn}

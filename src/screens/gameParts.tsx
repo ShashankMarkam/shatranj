@@ -1,3 +1,4 @@
+import { Piece } from '../ui/Piece';
 import { Avatar } from '../profile/profile';
 import { Flair } from '../profile/Flair';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
@@ -89,6 +90,11 @@ export function OpeningRow({ moves }: { moves: string[] }) {
   const { t } = useTranslation();
   const o = useOpeningName(moves);
   return <p className="op-row"><Icon name="kitaab" size={22} /><span>{o?.name ?? t('gm.start')}</span>{o?.book && <span className="op-book">{t('gm.book')}</span>}</p>;
+}
+
+/** Whose move it is, lined up with the opening's name below it. */
+export function Turn({ white, className = '', children }: { white: boolean; className?: string; children: ReactNode }) {
+  return <p className={`status turn ${className}`} role="status"><Piece code={white ? 'wP' : 'bP'} size={22} /><span>{children}</span></p>;
 }
 
 /** A control with only a picture: its name shows on hover and is read aloud. */

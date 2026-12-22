@@ -1,3 +1,4 @@
+import { Scribble } from '../ui/Scribble';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -33,7 +34,7 @@ export default function Analyze() {
     <section aria-labelledby="screen-title">
       <Stage
         fen={fen} to="/train/analysis" label={t('analyze.board')}
-        head={<h1 id="screen-title" className="side-title"><Icon name="board" size={28} />{t('analyze.title')}</h1>}
+        head={<h1 id="screen-title" className="side-title"><Icon name="board" size={28} /><span>{t('analyze.title')}<Scribble /></span></h1>}
         foot={<Link className="btn btn-ico" to="/train/analysis"><Ico name="search" /><span>{t('analyze.board')}</span></Link>}
       >
         <div className="list-rows">

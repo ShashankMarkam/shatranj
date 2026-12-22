@@ -7,7 +7,7 @@ import { playUci } from '../chess/moves';
 import { LeaveGuard } from '../ui/LeaveGuard';
 import { useFitBoard } from '../ui/useFitBoard';
 import { TopBack } from '../ui/TopBack';
-import { Ctl, MoveList, OpeningRow } from './gameParts';
+import { Ctl, MoveList, OpeningRow, Turn } from './gameParts';
 import { setLastGame } from '../engine/lastGame';
 
 /** Over-the-board companion: tap the moves of a real game as you play it, then review it. */
@@ -50,7 +50,7 @@ export default function OverTheBoard() {
           <Board fen={path.fen} orientation={flipped ? 'black' : 'white'} onMove={(u) => setMoves([...moves, u])} highlights={highlights} />
         </div>
         <aside className="game-side">
-          <p className="status" role="status"><strong>{status}</strong></p>
+          <Turn white={path.turn === 'w'}>{status}</Turn>
           <OpeningRow moves={moves} />
           <MoveList moves={path.sans.map((san) => ({ san }))} label={t('game.moves')} empty={t('otb.empty')} current={path.sans.length - 1} />
           <div className="lesson-foot">

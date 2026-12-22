@@ -1,3 +1,4 @@
+import { Waiting } from '../ui/Waiting';
 import { Flair } from '../profile/Flair';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -36,7 +37,7 @@ function Board() {
         <Segmented<Speed> label={t('lb.speed')} value={speed} onChange={setSpeed} options={(['bullet', 'blitz', 'rapid', 'classical', 'daily'] as const).map((s) => ({ value: s, label: t(`ratings.m.${s}`) }))} />
       </div>
       <Segmented<Scope> label={t('lb.scope')} value={scope} onChange={setScope} options={[{ value: 'all', label: t('lb.all') }, { value: 'friends', label: t('lb.friends') }, { value: 'week', label: t('lb.week') }]} />
-      {data === undefined && <p className="muted center">{t('lb.loading')}</p>}
+      {data === undefined && <Waiting />}
       {data === null && <p className="status bad" role="status">{t('friends.errGeneric')}</p>}
       {data && (
         <>

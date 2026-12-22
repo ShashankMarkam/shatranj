@@ -1,3 +1,4 @@
+import { Icon } from '../app/Icon';
 import { Link, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ratingOfLevel } from '../rating/self';
@@ -24,7 +25,7 @@ export default function PlacementResult() {
   const name = t(`stage.${stage.key}`);
   return (
     <div className="cv" style={{ padding: 0, gap: 0 }}>
-      <header className="pr-top"><Link to="/start/check" className="icon-btn" aria-label={t('common.back')}>←</Link></header>
+      <header className="pr-top"><Link to="/start/check" className="icon-btn" aria-label={t('common.back')}><Icon name="back" size={22} /></Link></header>
       <div className="cv" style={{ padding: '76px 24px 28px', gap: 14, textAlign: 'center', alignItems: 'center', minHeight: 'calc(100dvh - var(--bars, 0px))' }}>
         <div className="st-wrap">
           <div className="st">
