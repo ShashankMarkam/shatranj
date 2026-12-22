@@ -1,0 +1,69 @@
+/* Shatranj design system v2, from the canvas (ff2192d5). Loaded last so it wins over the older layers.
+   Colours of the dark theme stay as the app has them; shape, type and buttons follow the canvas. */
+:root, [data-theme='light'] { --bg: #f5f6f8; --sq-light: #eef1f5; --border: #dcdfe4; --hl-right: #2f7a54; }
+:root, [data-theme='light'], [data-theme='dark'] {
+  --font-body: "Plus Jakarta Sans", "Mukta", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Baloo 2", "Mukta", system-ui, sans-serif;
+  --font-label: "Plus Jakarta Sans", "Mukta", system-ui, sans-serif;
+  --font-ui: "Plus Jakarta Sans", "Mukta", system-ui, sans-serif;
+  --font: var(--font-body);
+  --r-sm: 8px; --r: 12px; --r-seg: 9px; --r-sheet: 16px; --r-pill: 999px; --radius: 12px;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
+  --edge: #848E9F; --edge-soft: #DCDFE4; --hint-edge: #5F80B8; --pill-text: #7A4E0A;
+  --e-brand: 0 4px 0 #F2B04C; --e-1: 0 1px 3px rgba(35,36,44,.10); --e-overlay: 0 -8px 24px rgba(20,26,40,.14);
+  --focus: var(--brand);
+}
+h1, h2, h3, .display { font-weight: 800; letter-spacing: -.02em; }
+.card strong, .panel-row strong { letter-spacing: -.01em; }
+
+/* shape: radius scale 8 / 12 / 16 / 999 */
+.card, .panel, .choice, .option, .input, .hint, .explain-panel, .clock, .segmented, .notice, .btn, .btn.compact { border-radius: var(--r); }
+.seg { border-radius: var(--r-seg); }
+.badge, .chip, .chip-tag, .stamp-s { border-radius: var(--r-sm); }
+.sheet { border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: var(--e-overlay); border-top: 1px solid var(--border); padding-top: 8px; }
+.sheet-grab { width: 36px; height: 4px; border-radius: 2px; background: #D5D9DE; margin: 0 auto 4px; }
+.sheet-backdrop { background: rgba(20, 26, 40, .45); }
+.card, .panel { border: 1px solid var(--edge); }
+.card { padding: 16px 18px; }
+.explain-panel { box-shadow: var(--e-overlay); }
+
+/* buttons: sentence case, no tracking, icon plus label */
+.btn { font-family: var(--font-label); font-weight: 700; font-size: 15px; letter-spacing: 0; text-transform: none; min-height: 48px; }
+.btn.compact { font-size: 14px; min-height: 44px; }
+.btn.secondary { background: #fff; border: 1px solid var(--edge); box-shadow: none; }
+.btn:active { transform: translateY(2px); }
+.btn.btn-ico { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 56px; min-height: 56px; padding: 0 20px; font-size: 16px; line-height: 20px; white-space: nowrap; box-shadow: var(--e-brand); }
+.btn.btn-ico > span { overflow: hidden; text-overflow: ellipsis; }
+.btn.btn-ico > svg, .btn.btn-ico > img { width: 20px; height: 20px; flex: none; }
+.btn.btn-ico > svg { stroke: currentColor; stroke-width: 2.2; }
+.btn.secondary.btn-ico { color: var(--brand); box-shadow: none; }
+.btn.compact.btn-ico { height: 40px; min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 14px; font-weight: 600; gap: 6px; }
+.btn[aria-disabled='true'], .btn:disabled { opacity: .4; box-shadow: none; pointer-events: none; }
+.btn-row { display: flex; gap: 8px; }
+.btn-row > .btn { flex: 1 1 0; min-width: 0; }
+
+/* chips, segmented, eyebrows: sentence case */
+.chip { min-height: 40px; padding: 0 14px; font-size: 15px; font-weight: 500; border: 1px solid var(--edge-soft); background: #fff; box-shadow: none; }
+.chip[aria-pressed='true'] { background: #E4ECF4; border-color: var(--brand); color: var(--text); }
+.segmented { padding: 3px; border: 1px solid var(--edge-soft); }
+.seg[aria-pressed='true'] { box-shadow: none; }
+.eyebrow, .field-label, .hint-tag, .sec-label, .badge { text-transform: none; letter-spacing: 0; }
+.eyebrow { font-size: 13px; font-weight: 600; }
+.field-label { font-size: 14px; font-weight: 600; color: var(--text); }
+.hint-tag { font-size: 13px; font-weight: 700; }
+.badge { font-size: 12px; font-weight: 600; }
+
+/* focus */
+.btn:focus-visible, .tab:focus-visible, .icon-btn:focus-visible, .choice:focus-visible, .option:focus-visible, .chip:focus-visible, .panel-row:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.seg:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+/* bottom tabs: names under the icons */
+.tab { gap: 3px; }
+.tab::before { content: attr(aria-label); order: 2; font-family: var(--font-label); font-size: 11.5px; font-weight: 600; line-height: 1.1; letter-spacing: 0; color: var(--text-2); }
+.tab.active::before { color: var(--text); }
+.tab:not(.active) .hicon, .tab:not(.active) .avatar { opacity: 1; }
+.tab.active::after { display: none; content: none; }
+
+/* no underlines anywhere */
+a, a:hover, a:visited { text-decoration: none; }
+a:not([class]) { font-weight: 600; }

@@ -1,84 +1,107 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Icon, type IconName } from '../app/Icon';
-import { SELF_MAX, SELF_MIN, SELF_SITES, clampSelf, levelForSelf, setSelfRating, useSelfRating, type SelfSite } from '../rating/self';
+import { StepChip } from '../ui/StepChip';
+import { LevelDial } from './LevelDial';
+import { setSelfRating } from '../rating/self';
 
-const PIECE: IconName[] = ['pawn', 'pawn', 'ghoda', 'ghoda', 'bishop', 'bishop', 'rook', 'rook', 'crown', 'crown'];
+/** The six ranks of the wheel. `rating` is the starting rating each one stands for before the placement check. */
+export const RANKS = [
+  { key: 'knight', img: '/art/rank-knight.svg', range: '600–1000', rating: 800 },
+  { key: 'bishop', img: '/art/rank-bishop.svg', range: '1000–1400', rating: 1200 },
+  { key: 'rook', img: '/art/rank-rook.svg', range: '1400–1800', rating: 1600 },
+  { key: 'queen', img: '/art/rank-queen.svg', range: '1800–2100', rating: 1950 },
+  { key: 'king', img: '/art/rank-king.svg', range: '2100–2300', rating: 2200 },
+  { key: 'master', img: '/art/rank-master.svg', range: '2300+', rating: 2450 },
+] as const;
 
-/** Onboarding, two quick steps. Step 1: one tap on how much chess you know (two answers finish at once). Step 2: only for people with a rating. */
+const STEP = 15;
+const RADIUS = 340;
+
+/** Second first-minute screen (canvas W02): swipe a wheel to say where you are with chess. */
 export default function YourLevel() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const self = useSelfRating();
-  const [step, setStep] = useState<'who' | 'rating'>('who');
-  const [text, setText] = useState<string | null>(null);
-  const [site, setSite] = useState<SelfSite | null>(null);
-  const shown = text ?? String(self.rating);
-  const chosenSite = site ?? self.site;
-  const n = Number(shown);
-  const valid = Number.isFinite(n) && n >= SELF_MIN && n <= SELF_MAX;
-  const level = valid ? levelForSelf(clampSelf(n), chosenSite) : 1;
+  const [idx, setIdx] = useState(0);
+  const startX = useRef<number | null>(null);
+  const cur = RANKS[idx];
+  const go = (i: number) => setIdx(Math.max(0, Math.min(RANKS.length - 1, i)));
 
-  async function save(rating: number, s: SelfSite) {
-    await setSelfRating(rating, s);
-    navigate('/');
-  }
-
-  const dots = (
-    <div className="ob-dots" aria-hidden="true"><span className={step === 'who' ? 'on' : ''} /><span className={step === 'rating' ? 'on' : ''} /></div>
-  );
-
-  if (step === 'who') {
-    const options: { id: string; icon: IconName; run: () => void }[] = [
-      { id: 'new', icon: 'pawn', run: () => void save(200, 'other') },
-      { id: 'moves', icon: 'ghoda', run: () => void save(400, 'other') },
-      { id: 'rated', icon: 'rook', run: () => setStep('rating') },
-    ];
-    return (
-      <section className="ob" aria-labelledby="screen-title">
-        {dots}
-        <h1 id="screen-title" className="center">{t('ob.who.title')}</h1>
-        <div className="ob-cards">
-          {options.map((o, i) => (
-            <button key={o.id} type="button" className="ob-card" style={{ ['--i' as string]: i }} onClick={o.run}>
-              <span className="ob-card-art" aria-hidden="true"><Icon name={o.icon} size={44} /></span>
-              <span className="grow"><strong>{t(`ob.who.${o.id}`)}</strong><span className="muted small block">{t(`ob.who.${o.id}.sub`)}</span></span>
-              <span className="go" aria-hidden="true">›</span>
-            </button>
-          ))}
-        </div>
-        <Link className="ob-link" to="/start/check?mode=ten">{t('ob.who.test')}</Link>
-      </section>
-    );
-  }
+  const next = async () => {
+    await setSelfRating(cur.rating, 'other');
+    navigate('/start/check');
+  };
 
   return (
-    <section className="ob" aria-labelledby="screen-title">
-      <button type="button" className="ob-back" onClick={() => setStep('who')}>← {t('ob.back')}</button>
-      {dots}
-      <h1 id="screen-title" className="center">{t('ob.rating.title')}</h1>
-
-      <div className="rate-hero" aria-hidden="true" style={{ ['--lv' as string]: level }}>
-        {Array.from({ length: 10 }, (_, i) => (
-          <span key={i} className={`rate-bar${i + 1 === level ? ' on' : i + 1 < level ? ' past' : ''}`} style={{ ['--i' as string]: i }} />
-        ))}
-        <span className="rate-piece"><span><Icon name={PIECE[level - 1]} size={44} /></span></span>
+    <div className="cv" style={{ padding: 0, gap: 0 }}>
+      <header className="cv-top">
+        <Link to="/welcome" className="icon-btn" aria-label={t('common.back')}>←</Link>
+        <StepChip n={2} />
+      </header>
+      <div className="cv" style={{ paddingTop: 4, gap: 10, overflowX: 'hidden', minHeight: 'calc(100dvh - 76px)' }}>
+        <h1 className="display">{t('ob2.title')}</h1>
+        <div className="lv-hero" aria-live="polite">
+          <div className="lv-stage" aria-hidden="true">
+            <span className="lv-ped-ring" /><span className="lv-ped-body" /><span className="lv-ped-top" /><span className="lv-ped-shadow" />
+            <span className="lv-swish l" /><span className="lv-swish r" /><span className="lv-swish l2" /><span className="lv-swish r2" />
+            <img className="lv-piece" src={cur.img} alt="" />
+          </div>
+          <p className="lv-name">{t(`stage.${cur.key}`)}</p>
+          <span className="lv-pill num">{t('ob2.range', { range: cur.range })}</span>
+          <p className="muted small" style={{ margin: 0 }}>{t(`ob2.${cur.key}`)}</p>
+        </div>
+        <div
+          className="lv-wheel"
+          role="listbox"
+          aria-label={t('ob2.choose')}
+          onPointerDown={(e) => { startX.current = e.clientX; }}
+          onPointerUp={(e) => {
+            if (startX.current == null) return;
+            const dx = e.clientX - startX.current;
+            startX.current = null;
+            if (Math.abs(dx) < 30) return;
+            go(idx + (dx < 0 ? 1 : -1) * (Math.abs(dx) > 140 ? 2 : 1));
+          }}
+        >
+          <LevelDial />
+          <span className="lv-arc" aria-hidden="true" />
+          {RANKS.map((r, k) => {
+            const d = k - idx;
+            const a = d * STEP;
+            const far = Math.abs(d) > 3;
+            return (
+              <button
+                key={r.key}
+                type="button"
+                className={`lv-item${d === 0 ? ' on' : ''}`}
+                role="option"
+                aria-selected={d === 0}
+                aria-label={`${t(`stage.${r.key}`)}, ${r.range}`}
+                style={{ transform: `rotate(${a}deg) translateY(-${RADIUS}px) rotate(${-a}deg) translate(-50%, -27px)`, opacity: far ? 0 : 1, pointerEvents: far ? 'none' : 'auto' }}
+                onClick={() => go(k)}
+              >
+                <span className="lv-dot"><img src={r.img} alt="" /></span>
+                <b>{t(`stage.${r.key}`)}</b>
+                <span className="r num">{r.range}</span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="lv-hint">
+          <button type="button" aria-label={t('ob2.prev')} onClick={() => go(idx - 1)} disabled={idx === 0}>‹</button>
+          {t('ob2.swipe')}
+          <button type="button" aria-label={t('ob2.next')} onClick={() => go(idx + 1)} disabled={idx === RANKS.length - 1}>›</button>
+        </p>
+        <p className="small" style={{ margin: 0, textAlign: 'center' }}>
+          <Link to="/start/import/chesscom">{t('ob2.import')}</Link> · <Link to="/start/rules">{t('ob2.rules')}</Link>
+        </p>
+        <div className="stack cv-foot" style={{ marginTop: 'auto', width: '100%' }}>
+          <button type="button" className="btn lv-next btn-ico" onClick={() => void next()}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+            <span>{t('ob2.nextBtn')}</span>
+          </button>
+        </div>
       </div>
-
-      <form className="ob-form" onSubmit={(e) => { e.preventDefault(); if (valid) void save(n, chosenSite); }}>
-        <input className="ob-number" type="number" inputMode="numeric" min={SELF_MIN} max={SELF_MAX} step={50} value={shown} onChange={(e) => setText(e.target.value)} aria-label={t('start.rating.label')} aria-invalid={!valid} />
-        <input className="ob-slider" type="range" min={100} max={2800} step={50} value={valid ? clampSelf(n) : 400} onChange={(e) => setText(e.target.value)} aria-label={t('start.rating.label')} />
-        <p className="center muted ob-level" role="status">{valid ? t('start.rating.result', { level, name: t(`level.${level}.name`) }) : t('start.rating.invalid', { min: SELF_MIN, max: SELF_MAX })}</p>
-        <button type="submit" className="btn" disabled={!valid}>{t('ob.next')}</button>
-        <label className="ob-from">
-          <span className="muted small">{t('start.rating.from')}</span>
-          <select className="input" value={chosenSite} onChange={(e) => setSite(e.target.value as SelfSite)} aria-label={t('start.rating.from')}>
-            {SELF_SITES.map((s) => <option key={s} value={s}>{t(`start.site.${s}`)}</option>)}
-          </select>
-        </label>
-      </form>
-      <Link className="ob-link" to="/start/import/chesscom">{t('ob.import')}</Link>
-    </section>
+    </div>
   );
 }

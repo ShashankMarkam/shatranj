@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
+import { StepChip } from '../ui/StepChip';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Puzzle } from '../chess/exercise/Puzzle';
@@ -67,6 +68,7 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
   const [illegal, setIllegal] = useState(false);
   const [canContinue, setCanContinue] = useState(false);
   const [result, setResult] = useState<number | null>(null);
+  const [hint, setHint] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -90,22 +92,12 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
   async function skip() {
     const lv = mode === 'six' ? mapped : 1;
     await updateSettings({ startLevel: lv, ...(mode === 'six' ? {} : { selfRating: ratingOfLevel(lv), selfSite: 'other' as const }), onboarded: true });
-    navigate('/', { replace: true });
+    navigate(`/start/plan?l=${lv}`, { replace: true });
   }
 
   if (result !== null) {
-    return (
-      <div className="fit-screen">
-        {back}
-        <div className="card stack center">
-          <h2>{t('check.result.title', { n: result, name: t(`level.${result}.name`) })}</h2>
-          <p className="muted">{t('check.result.line')}</p>
-        </div>
-        <div className="lesson-foot">
-          <button type="button" className="btn" onClick={() => navigate('/learn', { replace: true })}>{t('check.result.start')}</button>
-        </div>
-      </div>
-    );
+    navigate(`/start/result?l=${result}&s=${right}&t=${total}`, { replace: true });
+    return <div className="fit-screen"><p className="muted" role="status">{t('train.loading')}</p></div>;
   }
   if (!p) {
     return <div className="fit-screen">{back}<p className="muted">{t('check.noPuzzles')}</p></div>;
@@ -137,6 +129,7 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
       setTen(pickAt(pool, lv, usedNow));
     }
     setIndex(n);
+    setHint(false);
     setStatus('active');
     setShake(0);
     setIllegal(false);
@@ -145,44 +138,54 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
 
   const whiteToMove = p.fen.split(' ')[1] === 'w';
   return (
-    <div className="fit-screen split" style={{ ['--chrome' as string]: '300px' }}>
-      <header className="lesson-top">
+    <div className="cv" style={{ padding: 0, gap: 0 }}>
+      <header className="cv-top">
         <Link to="/start" className="icon-btn" aria-label={t('common.back')}>←</Link>
-        <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={index}
-          aria-label={t('check.progress', { n: index + 1, total })}>
-          <div className="progress-fill" style={{ width: `${(index / total) * 100}%` }} />
-        </div>
+        <StepChip n={3} />
       </header>
-      <p className="eyebrow">{t('check.progress', { n: index + 1, total })}</p>
-      <h1 className="prompt">{t(whiteToMove ? 'puzzle.whiteToMove' : 'puzzle.blackToMove')}</h1>
-      <Puzzle
-        key={p.id}
-        look={false}
-        exercise={ex}
-        status={status}
-        shake={shake}
-        onRight={() => answered(true)}
-        onWrong={() => { setShake((s) => s + 1); answered(false); }}
-        onIllegal={() => setIllegal(true)}
-      />
-      <div className="lesson-foot">
-        {status === 'active' ? (
-          <>
-            <div className="feedback fb-illegal" aria-live="polite">{illegal ? t('puzzle.illegal') : ''}</div>
-            <button type="button" className="btn secondary" onClick={() => answered(false)}>{t('check.dontKnow')}</button>
-            <button type="button" className="btn secondary" onClick={() => void skip()}>{t('check.skip')}</button>
-          </>
-        ) : (
-          <div className={`explain-panel ${status}`}>
-            <div className={`feedback fb-${status === 'solved' ? 'right' : 'answer'}`} aria-live="polite">
-              <span aria-hidden="true">{status === 'solved' ? '✓ ' : '✗ '}</span>
-              {status === 'solved' ? t('puzzle.right') : t('check.shown')}
-            </div>
-            <button type="button" className="btn" disabled={!canContinue} onClick={next}>
-              {index + 1 >= total ? t('check.seeResult') : t('puzzle.next')}
-            </button>
+      <div className="cv" style={{ paddingTop: 4, gap: 12, minHeight: 'calc(100dvh - 76px)', ['--board-cap' as string]: 'calc(100dvh - 430px)' }}>
+        <h1 className="display">{t('check1.title')}</h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div className="progress" style={{ flex: 1 }} role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={index} aria-label={t('check.progress', { n: index + 1, total })}>
+            <div className="progress-fill" style={{ width: `${(index / total) * 100}%` }} />
           </div>
-        )}
+          <span className="num small muted">{t('check1.puzzle', { n: index + 1, total })}</span>
+        </div>
+        <p className="prompt">{t(whiteToMove ? 'check1.white' : 'check1.black')}</p>
+        <Puzzle
+          key={p.id}
+          look={false}
+          exercise={ex}
+          status={status}
+          shake={shake}
+          onRight={() => answered(true)}
+          onWrong={() => { setShake((s) => s + 1); answered(false); }}
+          onIllegal={() => setIllegal(true)}
+        />
+        <p className="muted small" style={{ margin: 0 }}>
+          {t(mode === 'six' ? 'check1.six' : 'check1.ten', { total })}{' '}
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: -2, margin: '0 3px 0 2px' }}><line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" /></svg>
+          {t('check1.notimer')}
+        </p>
+        <div style={{ marginTop: 'auto', display: 'grid', gap: 10, justifyItems: 'center' }}>
+          {status === 'active' ? (
+            <>
+              <div className="feedback fb-illegal" aria-live="polite">{illegal ? t('puzzle.illegal') : hint ? t('check1.hint') : ''}</div>
+              <button type="button" className={`hint-btn${hint ? ' on' : ''}`} aria-label={t('game.hint')} aria-pressed={hint} onClick={() => setHint(!hint)}><img src="/art/hint-bulb.png" alt="" style={{ width: 36, height: 'auto', display: 'block' }} /></button>
+              <button type="button" className="small" style={{ background: 'none', border: 0, color: 'var(--brand)', font: 'inherit', fontWeight: 600, cursor: 'pointer', padding: '8px' }} onClick={() => void skip()}>{t('check1.skip')}</button>
+            </>
+          ) : (
+            <div className={`explain-panel ${status}`} style={{ width: '100%' }}>
+              <div className={`feedback fb-${status === 'solved' ? 'right' : 'answer'}`} aria-live="polite">
+                <span aria-hidden="true">{status === 'solved' ? '✓ ' : '✗ '}</span>
+                {status === 'solved' ? t('puzzle.right') : t('check.shown')}
+              </div>
+              <button type="button" className="btn" disabled={!canContinue} onClick={next}>
+                {index + 1 >= total ? t('check.seeResult') : t('puzzle.next')}
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
