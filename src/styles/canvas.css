@@ -248,7 +248,7 @@ button.td-row + .td-row, .td-row + button.td-row { border-top: 1px solid var(--b
 .pg .topback { margin: -12px -8px -6px; }
 .pg-foot { margin-top: auto !important; position: sticky; bottom: var(--tab-h, 0px); z-index: 5; display: grid; gap: 12px; padding: 10px 0 14px; margin-bottom: -16px; background: linear-gradient(to bottom, transparent, var(--bg) 14px); }
 .pg-foot.two { grid-template-columns: 1fr 1fr; gap: 8px; }
-@media (min-width: 1024px) { .pg { min-height: 0; } .pg-foot { position: static; margin-top: 8px !important; background: none; } }
+@media (min-width: 1024px) { .pg { min-height: 0; } .pg-foot { bottom: 0; margin-top: 8px !important; } }
 /* buttons: every full button is the board's 56px one */
 .btn:not(.compact) { min-height: 56px; font-size: 16px; }
 .btn:not(.secondary):not(.danger):not(.compact) { box-shadow: var(--e-brand); }
@@ -369,3 +369,12 @@ main input[type='checkbox'], main input[type='radio'] { width: 20px; height: 20p
 :root[data-theme='dark'] :is(.link-btn, a.small, .btn.secondary:not(.danger-outline), .act svg) { color: #8DBBF7; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) :is(.link-btn, a.small, .btn.secondary:not(.danger-outline), .act svg) { color: #8DBBF7; } }
 :root[data-theme='dark'] .act.bad svg { color: var(--hl-wrong); }
+.td-aside { display: grid; gap: 12px; align-content: start; }
+@media (max-width: 1023px) { .td-wide { display: none !important; } }
+@media (min-width: 1024px) {
+  .td { max-width: none; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); column-gap: 20px; }
+  .td > * { grid-column: 1; }
+  .td > .td-head, .td > .td-offline { grid-column: 1 / -1; }
+  .td > .td-aside { grid-column: 2; grid-row: 2 / span 2; }
+  .td > .td-offline ~ .td-aside { grid-row: 3 / span 2; }
+}

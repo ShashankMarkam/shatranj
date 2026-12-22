@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { loadSkills, nextFocus } from '../progress/skills';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
@@ -19,6 +20,8 @@ const CHECK = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke
 /** Today (canvas W02): the plan for the day as one card, then your streak and your path. A step counts from what you really did today. */
 export default function Today() {
   const { t } = useTranslation();
+  const skills = useLiveQuery(loadSkills, []);
+  const focus = skills && nextFocus(skills);
   const profile = useProfile();
   const self = useSelfRating();
   const stats = useStats();
@@ -101,6 +104,7 @@ export default function Today() {
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
         <span>{next?.id === 'warm' ? t('today.reviewCta', { n: due }) : t('today.continue', { skill })}</span>
       </Link>
+      <aside className="td-aside">
       <Link className="td-card" to="/me/streak">
         <span className="td-ico"><Icon name="diya" size={26} width={3.2} /></span>
         <span className="td-body">
@@ -116,6 +120,9 @@ export default function Today() {
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </Link>
+        <Link className="td-card td-wide" to="/me/week"><span className="td-body"><span className="muted small">{t('me.c.week')}</span><strong style={{ fontSize: 17 }}>{t('me.c.week.v')}</strong></span><span className="chev" aria-hidden="true">›</span></Link>
+        {focus && <Link className="td-card td-wide" to="/me/skills"><span className="td-body"><span className="muted small">{t('sk.next')}</span><strong style={{ fontSize: 17 }}>{t(`sk.${focus.id}`)}{focus.pct !== null && ` · ${focus.pct}%`}</strong></span><span className="chev" aria-hidden="true">›</span></Link>}
+      </aside>
     </section>
   );
 }

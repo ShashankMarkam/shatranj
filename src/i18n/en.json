@@ -5960,5 +5960,7 @@
   "update.0-40-0.2": "Settings are now short pages: Account, Privacy, Chat, Display, Language and Data.",
   "update.0-40-0.3": "New choices: colour-blind safe colours, a wider reading font, moves written as full names, and moves read out loud.",
   "update.0-40-0.4": "Fixed: deleting your account now also signs you out, so nothing is uploaded again.",
-  "update.0-40-0.5": "Short stories of how chess began in India, in Me, Settings, Heritage."
+  "update.0-40-0.5": "Short stories of how chess began in India, in Me, Settings, Heritage.",
+  "update.0-41-0.title": "Today on a big screen",
+  "update.0-41-0.1": "On a computer, Today now shows your plan on the left, and your streak, path, week and next focus on the right."
 }
