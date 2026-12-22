@@ -42,7 +42,7 @@ export function LookFirst({ fen, onClose }: { fen: string; onClose: () => void }
       : focus.kind === 'move' ? [{ from: focus.from as Square, to: focus.to as Square, tone: 'right' as const }] : [];
   // Question 3 marks squares in orange: all of them, or just the reading you tapped.
   const highlights: Partial<Record<Square, HighlightKind[]>> = {};
-  if (focus.kind === 'imb') found.forEach((f) => f.squares?.forEach((q) => { highlights[q as Square] = ['star']; }));
+  if (focus.kind === 'imb') found.forEach((f) => f.squares?.forEach((q) => { highlights[q as Square] = ['last']; }));
   if (focus.kind === 'find') found[focus.i]?.squares?.forEach((q) => { highlights[q as Square] = ['selected']; });
   const caption = focus.kind === 'threats' ? t('lf.cap.threats') : focus.kind === 'imb' ? t('lf.cap.imb') : focus.kind === 'find' ? t('lf.cap.find') : focus.kind === 'moves' ? t('lf.cap.moves') : t('lf.cap.move', { san: focus.san });
   const chips = (moves: { san: string; from: string; to: string }[], withAll = false) => (
