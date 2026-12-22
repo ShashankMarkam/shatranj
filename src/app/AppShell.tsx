@@ -232,6 +232,7 @@ function Frame({ wide = false, bare = false }: { wide?: boolean; bare?: boolean 
 
 export function FirstMinute() {
   const settings = useLiveQuery(async () => (await db.settings.get('main')) ?? null, []);
+  if (settings === undefined) return null; // still loading: guessing would make the menus flicker
   return <Frame bare={!settings?.onboarded} />;
 }
 export const Inner = () => <Frame />;
