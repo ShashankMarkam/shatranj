@@ -9,7 +9,8 @@ import { TopBack } from '../ui/TopBack';
 import { Engine, type SearchLine } from '../engine/engine';
 import { ENGINE_NAME } from '../app/about';
 import { barShare, formatScore, toWhite, type Score } from '../engine/score';
-import { MoveList } from './gameParts';
+import { Ctl, MoveList, OpeningRow } from './gameParts';
+import { Toggle } from '../ui/Toggle';
 import { START, parseInput } from '../chess/parseInput';
 import { LookFirstButton } from '../ui/LookFirstButton';
 import { usePrefs } from '../prefs/prefs';
@@ -34,6 +35,7 @@ export default function Analysis() {
   const [flipped, setFlipped] = useState(false);
   const [text, setText] = useState('');
   const [bad, setBad] = useState(false);
+  const [pasting, setPasting] = useState(false);
   const [lines, setLines] = useState<SearchLine[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -110,6 +112,7 @@ export default function Analysis() {
     setBad(!r);
     if (r) {
       reset(r.start, r.moves);
+      setPasting(false);
       setText('');
     }
   };
@@ -181,7 +184,7 @@ export default function Analysis() {
           </div>
         </div>
         <aside className="game-side">
-          <button type="button" className="btn secondary compact eval-toggle" onClick={() => setEvalHere(!showEval)}>{t(showEval ? 'eval.hide' : 'eval.show')}</button>
+          <Toggle label={ENGINE_NAME} on={showEval} onChange={setEvalHere} />
           {(showEval || failed || over) && <div className="panel-card" role="status">
             {failed ? (
               <p className="status bad">{t('analysis.fail')}</p>
@@ -199,25 +202,29 @@ export default function Analysis() {
               <p className="muted">{t('analysis.thinking')}</p>
             )}
           </div>}
-          <h2 className="side-h">{t('game.moves')}</h2>
+          {start === START && <OpeningRow moves={moves.slice(0, shown)} />}
           <MoveList moves={items} current={shown > 0 ? shown - 1 : undefined} onPick={(i) => setPly(i + 1)} label={t('game.moves')} empty={t('analysis.empty')} />
           <div className="lesson-foot">
-            <div className="nav4">
-              <button type="button" className="btn secondary compact" aria-label={t('rv.nav.first')} disabled={shown === 0} onClick={() => setPly(0)}>«</button>
-              <button type="button" className="btn secondary compact" aria-label={t('review.prev')} disabled={shown === 0} onClick={() => setPly(shown - 1)}>‹</button>
-              <button type="button" className="btn secondary compact" aria-label={t('review.next')} disabled={shown === path.sans.length} onClick={() => setPly(shown + 1)}>›</button>
-              <button type="button" className="btn secondary compact" aria-label={t('review.last')} disabled={shown === path.sans.length} onClick={() => setPly(path.sans.length)}>»</button>
+            {pasting && (
+              <>
+                <textarea className="input" rows={3} autoFocus value={text} onChange={(e) => { setText(e.target.value); setBad(false); }} placeholder={t('analysis.paste')} aria-label={t('analysis.paste')} aria-invalid={bad} />
+                {bad && <p className="status bad" role="alert">{t('analysis.bad')}</p>}
+                <button type="button" className="btn" disabled={!text.trim()} onClick={load}>{t('analysis.load')}</button>
+              </>
+            )}
+            <div className="ctls">
+              <Ctl icon="first" label={t('rv.nav.first')} disabled={shown === 0} onClick={() => setPly(0)} />
+              <Ctl icon="prev" label={t('review.prev')} disabled={shown === 0} onClick={() => setPly(shown - 1)} />
+              <Ctl icon="fwd" label={t('review.next')} disabled={shown === path.sans.length} onClick={() => setPly(shown + 1)} />
+              <Ctl icon="last" label={t('review.last')} disabled={shown === path.sans.length} onClick={() => setPly(path.sans.length)} />
             </div>
-            <div className="nav4 fit">
-              <LookFirstButton fen={fen} />
-              <button type="button" className="btn secondary compact" onClick={() => setFlipped(!flipped)}>{t('analysis.flip')}</button>
-              <button type="button" className="btn secondary compact" onClick={() => reset(START, [])}>{t('analysis.reset')}</button>
-              <button type="button" className="btn secondary compact" disabled={!canSave} onClick={save}>{saved ? t('studies.saved') : t('studies.save')}</button>
+            <div className="ctls">
+              <LookFirstButton fen={fen} className="ctl" />
+              <Ctl icon="flip" label={t('analysis.flip')} onClick={() => setFlipped(!flipped)} />
+              <Ctl icon="refresh" label={t('analysis.reset')} onClick={() => reset(START, [])} />
+              <Ctl icon="clipboard" label={t('analysis.paste')} on={pasting} onClick={() => setPasting(!pasting)} />
+              <Ctl icon={saved ? 'check' : 'save'} label={saved ? t('studies.saved') : t('studies.save')} disabled={!canSave} onClick={save} />
             </div>
-            <textarea className="input" rows={1} value={text} onChange={(e) => { setText(e.target.value); setBad(false); }} placeholder={t('analysis.paste')} aria-label={t('analysis.paste')} aria-invalid={bad} />
-            {bad && <p className="status bad" role="alert">{t('analysis.bad')}</p>}
-            <button type="button" className="btn compact" disabled={!text.trim()} onClick={load}>{t('analysis.load')}</button>
-            <p className="muted small credit">{t('review.engine', { engine: ENGINE_NAME })}</p>
           </div>
         </aside>
       </div>

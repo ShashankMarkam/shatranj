@@ -16,7 +16,7 @@ import { ENGINE_NAME } from '../app/about';
 import { barShare, formatScore, scoreToCp, toWhite, winPercent, type Score } from '../engine/score';
 import { CLASS_SYMBOL, averageAccuracy, classify, winLoss } from '../engine/review';
 import { SAMPLE_GAME, getLastGame, type FinishedGame } from '../engine/lastGame';
-import { MoveList, type MoveItem } from './gameParts';
+import { Ctl, MoveList, type MoveItem } from './gameParts';
 import { usePrefs } from '../prefs/prefs';
 import { reasonFor } from '../chess/reason';
 import { addPositionCard } from '../review/queue';
@@ -318,14 +318,13 @@ function Review({ game }: { game: FinishedGame }) {
               <p className="note" role="status">{note ?? (shown === 0 ? t('review.start') : moveName(shown - 1))}</p>
               <MoveList moves={items} current={shown > 0 ? shown - 1 : undefined} onPick={(i) => setPly(i + 1)} followEnd={false} label={t('game.moves')} empty={t('game.noMoves')} />
               <div className="lesson-foot">
-                <div className="nav4">
-                  <button type="button" className="btn secondary compact" aria-label={t('rv.nav.first')} disabled={shown === 0} onClick={() => setPly(0)}>«</button>
-                  <button type="button" className="btn secondary compact" aria-label={t('review.prev')} disabled={shown === 0} onClick={() => setPly(shown - 1)}>‹</button>
-                  <button type="button" className="btn secondary compact" aria-label={t('review.next')} disabled={shown === maxPly} onClick={() => setPly(shown + 1)}>›</button>
-                  <button type="button" className="btn secondary compact" aria-label={t('review.last')} disabled={shown === maxPly} onClick={() => setPly(maxPly)}>»</button>
+                <div className="ctls">
+                  <Ctl icon="first" label={t('rv.nav.first')} disabled={shown === 0} onClick={() => setPly(0)} />
+                  <Ctl icon="prev" label={t('review.prev')} disabled={shown === 0} onClick={() => setPly(shown - 1)} />
+                  <Ctl icon="fwd" label={t('review.next')} disabled={shown === maxPly} onClick={() => setPly(shown + 1)} />
+                  <Ctl icon="last" label={t('review.last')} disabled={shown === maxPly} onClick={() => setPly(maxPly)} />
+                  <Ctl icon="bot" label={t(showEval ? 'eval.hide' : 'eval.show')} on={showEval} onClick={() => setEvalHere(!showEval)} />
                 </div>
-                <button type="button" className="link-btn small" onClick={() => setEvalHere(!showEval)}>{t(showEval ? 'eval.hide' : 'eval.show')}</button>
-                <p className="muted tiny" style={{ margin: 0 }}>{t('review.engine', { engine: ENGINE_NAME })}</p>
               </div>
             </>
           )}

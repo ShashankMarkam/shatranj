@@ -122,7 +122,7 @@ export function Puzzle({ exercise: ex, status, shake, onRight, onWrong, onIllega
           {status === 'active' && (onHint || look || tools) && (
             <div className="btn-row px-tools">
               {onHint && <HintBtn disabled={busy || hintN >= 2} label={hintN ? t('hint.more') : undefined} onClick={() => { setHint({ ply: s.ply, n: hintN + 1 }); onHint(); }} />}
-              {look && <LookFirstButton fen={s.fen} disabled={busy} className="btn secondary btn-ico" />}
+              {look && <LookFirstButton fen={s.fen} disabled={busy} className="ctl" />}
               {tools}
             </div>
           )}

@@ -583,7 +583,36 @@ html { scrollbar-gutter: stable; }
   .game-side .movelist { border: 0; padding: 0; background: none; } .game-side.side .movelist { overflow: visible; flex: none; }
   .go-see { display: none; }
 }
-@media (min-width: 1024px) { .game { --menu: 220px; } }
+@media (min-width: 1024px) { .game, .split { --menu: 220px; } }
 .game.done .side-body { padding: 0; } .game.done .go { width: 100%; }
 @media (min-width: 900px) { .game.done .side-body { padding: 24px 16px 16px; } .game.done .go { min-height: 100%; } .game.done .pg-foot { position: static; margin-top: auto !important; padding: 0; background: none; } }
 .side-body > * { flex-shrink: 0; } a.ico-btn, a.ico-btn:visited { color: var(--text); }
+
+/* ---------- Puzzles, lessons and trainers: the same framed panel beside the board ---------- */
+.prompt h1 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 19px; line-height: 1.2; }
+.pz-rate { display: inline-flex; align-items: center; gap: 8px; font-size: 24px; line-height: 1; } .pz-rate b { font-weight: 700; }
+.px-tools .ctl { flex: 0 0 52px; height: 48px; border: 1px solid var(--border); background: var(--surface); }
+@media (max-width: 899px) { .pz .bub { align-items: center; } .pz .bub .sheru-av { width: 40px; height: 40px; } .pz .bub-text { padding: 8px 14px; } .px-tools { justify-content: center; } }
+@media (min-width: 900px) {
+  main.column.narrow:has(> .split), main.column.narrow:has(> .game) { max-width: 1120px; padding-inline: calc(var(--space) * 4); }
+  .split, .lesson.split { --board-cap: calc(100dvh - 90px); position: relative; column-gap: 24px; row-gap: 12px; align-content: start; justify-content: stretch; grid-template-columns: minmax(0, min(var(--board-cap), 100vw - var(--menu, 0px) - 410px)) minmax(330px, 1fr); grid-template-rows: auto auto auto auto 1fr; }
+  /* the frame is drawn behind the panel's rows without taking a place in the grid */
+  .split::before { content: ''; position: absolute; inset: 0; grid-column: 2; grid-row: 1 / 6; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  .split > * { position: relative; }
+  .split > :not(.px-board):not(.stack:has(.board-wrap)):not(.board-wrap) { grid-column: 2; margin-inline: 16px; }
+  .split > .lesson-top, .split > .topback { grid-row: 1; padding-top: 12px; }
+  .split > .px-board, .split > .stack:has(.board-wrap), .split > .board-wrap { grid-row: 1 / 6; }
+  .split > .lesson-foot { align-self: end; padding-bottom: 16px; }
+  .split .explain-panel { box-shadow: none; background: var(--mist); }
+}
+@media (min-width: 900px) {
+  /* a game screen with a title keeps the title inside the panel, like every other board screen */
+  .game:has(> .topback) { display: grid; position: relative; grid-template-columns: minmax(0, min(var(--board-cap), 100vw - var(--menu, 0px) - 410px)) minmax(330px, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 24px; row-gap: 0; --board-cap: calc(100dvh - 90px); }
+  .game:has(> .topback) > .game-grid { display: contents; }
+  .game:has(> .topback)::before { content: ''; position: absolute; inset: 0; grid-column: 2; grid-row: 1 / 3; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  .game > .topback { position: relative; grid-column: 2; grid-row: 1; margin: 12px 16px 0; }
+  .game:has(> .topback) .game-board { grid-column: 1; grid-row: 1 / 3; }
+  .game:has(> .topback) .game-side { position: relative; grid-column: 2; grid-row: 2; border: 0; background: none; padding-top: 8px; }
+  .game-side > .lesson-foot { margin-top: auto; }
+}
+@media (min-width: 900px) and (max-width: 1023px) { .stage { --stage-off: 196px; } }

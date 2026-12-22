@@ -6,6 +6,9 @@ import { Puzzle } from '../chess/exercise/Puzzle';
 import type { ExerciseStatus } from '../chess/exercise/shared';
 import type { PuzzleExercise } from '../chess/exercise/types';
 import { Ico } from '../ui/Ico';
+import { Bubble } from '../ui/Stage';
+import { Piece } from '../ui/Piece';
+import { Ctl } from './gameParts';
 import { useFitBoard } from '../ui/useFitBoard';
 import { TopBack } from '../ui/TopBack';
 import { inLevel, loadTheme, logPuzzle, pickSession, solvedIds, type PuzzleItem } from '../puzzles/store';
@@ -167,7 +170,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
   }[feedback];
 
   return (
-    <div ref={root} className="fit-screen split" style={{ ['--chrome' as string]: '345px' }}>
+    <div ref={root} className="fit-screen split pz" style={{ ['--chrome' as string]: '345px' }}>
       <header className="lesson-top">
         <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate(backTarget(backTo))}>✕</button>
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={set.length} aria-valuenow={index}
@@ -177,7 +180,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
         <span className="num small muted" aria-hidden="true">{index + 1}/{set.length}</span>
       </header>
       <div className="row-between meta-row">
-        <span className="badge">{t('puzzle.yourRating', { n: stats?.rating ?? '…' })}</span>
+        <span className="pz-rate" title={t('puzzle.yourRating', { n: stats?.rating ?? '…' })}><Icon name="goti" size={30} /><b className="num">{stats?.rating ?? '…'}</b></span>
         <span className="streak-bar" role="img" aria-label={t('puzzle.streak', { count: stats?.streak ?? 0 })} title={t('puzzle.last10')}>
           {/* your last ten puzzles; beside a single puzzle they would read as its progress */}
           {set.length > 1 && Array.from({ length: 10 }, (_, i) => {
@@ -187,10 +190,10 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
           <span className="streak-n"><Icon name="diya" size={18} width={4} /> {stats?.streak ?? 0}</span>
         </span>
       </div>
-      <h1 className="prompt">{t(whiteToMove ? 'puzzle.whiteToMove' : 'puzzle.blackToMove')}</h1>
+      <div className="prompt"><Bubble><h1><Piece code={whiteToMove ? 'wK' : 'bK'} size={30} />{t(whiteToMove ? 'puzzle.whiteToMove' : 'puzzle.blackToMove')}</h1></Bubble></div>
       <Puzzle key={p.id} exercise={ex} status={status} shake={shake} onRight={onRight} onWrong={onWrong} onIllegal={() => setFeedback('illegal')}
         onHint={() => setHelped(true)}
-        tools={<button type="button" className="btn secondary btn-ico" onClick={giveUp}><Ico name="skip" /><span>{t('puzzle.showAnswer')}</span></button>}
+        tools={<Ctl icon="skip" label={t('puzzle.showAnswer')} onClick={giveUp} />}
         foot={status === 'active' ? (
           text && <div className="explain-panel"><div className={`feedback fb-${feedback}`} aria-live="polite">{text}</div></div>
         ) : (

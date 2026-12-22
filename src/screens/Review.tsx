@@ -1,3 +1,4 @@
+import { Ctl } from './gameParts';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -125,7 +126,7 @@ function Cards({ set, title, onMore }: { set: ReviewCard[]; title: string; onMor
       <h1 className="prompt">{t(whiteToMove ? 'puzzle.whiteToMove' : 'puzzle.blackToMove')}</h1>
       <Puzzle key={card.id} exercise={ex} status={status} shake={shake} onRight={onRight} onWrong={onWrong} onIllegal={() => setFeedback('illegal')}
         onHint={() => setTries((n) => Math.max(1, n))}
-        tools={<button type="button" className="btn secondary btn-ico" onClick={reveal}><Ico name="eye" /><span>{t('puzzle.showAnswer')}</span></button>}
+        tools={<Ctl icon="skip" label={t('puzzle.showAnswer')} onClick={reveal} />}
         look={false}
         foot={status === 'active' ? (
           text ? <div className="explain-panel"><div className={`feedback fb-${feedback}`} aria-live="polite">{text}</div></div> : <p className="muted small" style={{ margin: 0 }}>{t('rv.how')}</p>

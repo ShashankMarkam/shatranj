@@ -4,11 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { Chess } from 'chess.js';
 import { Board, type HighlightKind } from '../chess/Board';
 import { playUci } from '../chess/moves';
-import { Ico } from '../ui/Ico';
 import { LeaveGuard } from '../ui/LeaveGuard';
 import { useFitBoard } from '../ui/useFitBoard';
 import { TopBack } from '../ui/TopBack';
-import { MoveList } from './gameParts';
+import { Ctl, MoveList, OpeningRow } from './gameParts';
 import { setLastGame } from '../engine/lastGame';
 
 /** Over-the-board companion: tap the moves of a real game as you play it, then review it. */
@@ -48,17 +47,18 @@ export default function OverTheBoard() {
       <TopBack to="/play" title={t('otb.title')} />
       <div className="game-grid">
         <div className="game-board">
-          <div className="row-between"><span className="badge">{status}</span><button type="button" className="btn secondary compact btn-ico" onClick={() => setFlipped(!flipped)}><Ico name="flip" /><span>{t('analysis.flip')}</span></button></div>
+          <div className="row-between"><span className="badge">{status}</span></div>
           <Board fen={path.fen} orientation={flipped ? 'black' : 'white'} onMove={(u) => setMoves([...moves, u])} highlights={highlights} />
         </div>
         <aside className="game-side">
           {moves.length === 0 && <p className="muted small" style={{ margin: 0 }}>{t('otb.intro')}</p>}
-          <h2 className="side-h">{t('game.moves')}</h2>
+          <OpeningRow moves={moves} />
           <MoveList moves={path.sans.map((san) => ({ san }))} label={t('game.moves')} empty={t('otb.empty')} current={path.sans.length - 1} />
           <div className="lesson-foot">
-            <div className="btn-row px-tools">
-              <button type="button" className="btn secondary icon-only" aria-label={t('otb.undo')} title={t('otb.undo')} disabled={!moves.length} onClick={() => setMoves(moves.slice(0, -1))}><Ico name="undo" /></button>
-              <button type="button" className="btn btn-ico" disabled={moves.length < 2} onClick={finish}><Ico name="check" /><span>{t('otb.finish')}</span></button>
+            <button type="button" className="btn" disabled={moves.length < 2} onClick={finish}>{t('otb.finish')}</button>
+            <div className="ctls">
+              <Ctl icon="undo" label={t('otb.undo')} disabled={!moves.length} onClick={() => setMoves(moves.slice(0, -1))} />
+              <Ctl icon="flip" label={t('analysis.flip')} onClick={() => setFlipped(!flipped)} />
             </div>
           </div>
         </aside>

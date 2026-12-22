@@ -6176,5 +6176,8 @@
   "update.0-51-0.1": "In games with bots Sheru now comments on every move as you play: what it did, what it threatens, and what was better.",
   "update.0-51-0.2": "The name of your opening shows during the game, with a Book mark while you are still in known moves.",
   "update.0-51-0.3": "Online games have tabs for moves, chat and info, icon buttons, a board flip, and buttons to look back through the moves.",
-  "update.0-51-0.4": "When a game ends the result, rematch and review sit beside the board."
+  "update.0-51-0.4": "When a game ends the result, rematch and review sit beside the board.",
+  "update.0-52-0.title": "Every board screen, one frame",
+  "update.0-52-0.1": "Puzzles, lessons, the analysis board, review and the editor now put the board on the left and everything else in one panel.",
+  "update.0-52-0.2": "The analysis board has a Stockfish switch, the opening name and icon buttons."
 }
