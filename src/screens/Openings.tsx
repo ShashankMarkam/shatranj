@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Icon } from '../app/Icon';
 import { TopBack } from '../ui/TopBack';
 import { Sheet } from '../ui/Sheet';
 import { Segmented } from '../ui/Segmented';
@@ -52,23 +51,17 @@ export default function Openings() {
   return (
     <section className="op-page" aria-labelledby="screen-title">
       <TopBack to="/train" title={t('train.openings')} />
-      <div className="cat-banner" style={{ ['--wash' as string]: 'var(--pink)' }}>
-        <Icon name="kitaab" size={56} />
-        <div>
-          <h2 id="screen-title" className="display">{t('openings.title')}</h2>
-          <p className="muted small">{data ? t('openings.stats', { families: data.families.length, lines: data.lineById.size }) : t('train.loading')}</p>
-        </div>
-      </div>
-
-      <div className="card op-rep">
-        <Icon name="kitaab" size={44} />
-        <div className="grow">
-          <strong>{t('openings.rep.title')}</strong>
-          <span className="muted small block">
-            {counts.total === 0 ? t('openings.rep.empty') : t('openings.rep.stats', { lines: counts.total, due: counts.due, fresh: counts.fresh })}
-          </span>
-        </div>
+      <h2 id="screen-title" className="display">{t('openings.title')}</h2>
+      <div className="card row-between op-rep2">
+        <Link to="/train/openings/mine" className="plain-link grow">
+          <strong>{t('openings.rep.title')} ›</strong>
+          <span className="muted small block">{counts.total === 0 ? t('openings.rep.empty') : t('openings.rep.stats', { lines: counts.total, due: counts.due, fresh: counts.fresh })}</span>
+        </Link>
         {canTrain && <Link className="btn compact" to="/train/openings/drill">{t('openings.train')}</Link>}
+      </div>
+      <div className="row-between">
+        <span className="muted small">{data ? t('openings.stats', { families: data.families.length, lines: data.lineById.size }) : t('train.loading')}</span>
+        <Link className="small" to="/train/openings/explore">{t('ox.title')} ›</Link>
       </div>
 
       <div className="op-tools">

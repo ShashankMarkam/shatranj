@@ -562,10 +562,12 @@ a.tile:hover { background: var(--mist); }
     display: grid; grid-template-columns: minmax(0, 620px) minmax(300px, 380px); justify-content: center;
     column-gap: calc(var(--space) * 6); row-gap: var(--space); align-content: start; min-height: auto;
   }
-  .lesson.split { --board-cap: min(620px, calc((100dvh - var(--tab-h, 0px)) - 270px)); }  /* room for the prompt above and the Check button below */
-  .split > .lesson-top { grid-column: 1 / -1; }
-  .split > :not(.lesson-top):not(.lesson-foot) { grid-column: 1; }
-  .split > .lesson-foot { grid-column: 2; grid-row: 2 / span 4; align-self: start; margin-top: calc(var(--space) * 6); position: static; padding: 0; background: none; }
+  .lesson.split { --board-cap: min(620px, calc((100dvh - var(--tab-h, 0px)) - 190px)); }
+  .split { grid-template-rows: auto auto auto auto 1fr; }
+  .split > * { grid-column: 2; }
+  .split > .lesson-top, .split > .topback { grid-column: 1 / -1; }
+  .split > .px-board, .split > .stack:has(.board-wrap), .split > .board-wrap { grid-column: 1; grid-row: 2 / 6; }
+  .split > .lesson-foot { position: static; padding: 0; background: none; align-self: start; }
   .split .prompt { font-size: var(--step-3, 1.75rem); }
   .split .board-wrap { max-width: none; width: 100%; margin-inline: 0; }
   .split .board { margin-inline: 0; }

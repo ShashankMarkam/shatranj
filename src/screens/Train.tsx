@@ -56,7 +56,7 @@ export default function Train() {
 
       <div className="tr-grid">
         {([
-          ['/train/puzzle', 'goti', t('tr.puzzles'), t('tr.rating', { n: self.rating })],
+          [`/train/level/${yourLevel}`, 'goti', t('tr.puzzles'), t('tr.rating', { n: self.rating })],
           ['/train/woodpecker', 'patang', t('train.woodpecker'), t('tr.s.wood')],
           ['/train/openings', 'kitaab', t('train.openings'), t('tr.s.open')],
           ['/train/endgames', 'ghoda', t('train.endgames'), t('tr.s.end')],
@@ -74,37 +74,18 @@ export default function Train() {
       </div>
       <Link className="small tr-clock" to="/train/clock">{t('tr.clock')}</Link>
 
-      <div className="rows">
-        <div className="cell rfull">
-          <h2>{t('train.more')}</h2>
-          <div className="panel">
-            <Link className="panel-row hero-row" to="/train/puzzle">
-              <span className="grow">
-                <span className="eyebrow block">{t('train.daily')}</span>
-                <strong className="hero-title block">{t('train.daily.title')}</strong>
-                <span className="muted small">{daily ? t('train.daily.sub', { n: daily.rating }) : t('train.loading')}</span>
-              </span>
-              <span className={dailySolved ? 'count-chip' : 'btn compact'}>{dailySolved ? `✓ ${t('train.daily.done')}` : t('train.solve')}</span>
-            </Link>
-            <Link className="panel-row" to={`/train/level/${yourLevel}`}>
-              <Icon name="goti" size={36} />
-              <span className="grow">
-                <strong>{t('train.forYou')}</strong>
-                <span className="muted small block">{t('train.forYou.sub', { n: yourLevel, rating: self.rating })}</span>
-              </span>
-              <span className="go" aria-hidden="true">›</span>
-            </Link>
-            <Link className="panel-row" to="/play/mini">
-              <Icon name="patang" size={36} />
-              <span className="grow">
-                <strong>{t('mini.title')}</strong>
-                <span className="muted small block">{t('mini.sub')}</span>
-              </span>
-              <span className="go" aria-hidden="true">›</span>
-            </Link>
-          </div>
-        </div>
+      <div className="tr-more">
+        <Link className="card row-between tr-day" to="/train/puzzle">
+          <span><strong>{t('train.daily.title')}</strong><span className="muted small block">{daily ? t('train.daily.sub', { n: daily.rating }) : t('train.loading')}</span></span>
+          <span className={dailySolved ? 'badge' : 'btn compact'}>{dailySolved ? `✓ ${t('train.daily.done')}` : t('train.solve')}</span>
+        </Link>
+        <Link className="card row-between tr-day" to="/play/mini">
+          <span><strong>{t('mini.title')}</strong><span className="muted small block">{t('mini.sub')}</span></span>
+          <span className="chev" aria-hidden="true">›</span>
+        </Link>
+      </div>
 
+      <div className="rows">
         <div className="cell rfull">
           <h2>{t('train.allThemes')}</h2>
           {failed && (

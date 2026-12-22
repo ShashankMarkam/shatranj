@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Puzzle } from '../chess/exercise/Puzzle';
 import type { ExerciseStatus } from '../chess/exercise/shared';
 import type { PuzzleExercise } from '../chess/exercise/types';
+import { useFitBoard } from '../ui/useFitBoard';
 import { TopBack } from '../ui/TopBack';
 import { LineChart } from '../ui/LineChart';
-import { Icon } from '../app/Icon';
+import { Ico } from '../ui/Ico';
 import { loadPlacement } from '../puzzles/store';
 import { loadMissed } from '../puzzles/missed';
 import { usePuzzleStats } from '../puzzles/rating';
@@ -27,6 +28,8 @@ export default function Woodpecker() {
   const [now, setNow] = useState(0);
   const [last, setLast] = useState<{ ms: number; solved: number } | null>(null);
   const startedAt = useRef(0);
+  const root = useRef<HTMLDivElement>(null);
+  useFitBoard(root);
   const [startMs, setStartMs] = useState(0);
   const solvedRef = useRef(0);
   const timers = useRef<number[]>([]);
@@ -100,20 +103,20 @@ export default function Woodpecker() {
     const ex: PuzzleExercise = { id: p.id, type: 'puzzle', fen: p.fen, line: p.solution, acceptAltMates: true, promptKey: 'puzzle.whiteToMove', explainKey: 'puzzle.shown' };
     const whiteToMove = p.fen.split(' ')[1] === 'w';
     return (
-      <div className="fit-screen split" style={{ ['--chrome' as string]: '300px' }}>
+      <div ref={root} className="fit-screen split" style={{ ['--chrome' as string]: '300px' }}>
         <header className="lesson-top">
           <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate('/train')}>✕</button>
           <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={set.items.length} aria-valuenow={index}>
             <div className="progress-fill" style={{ width: `${(index / set.items.length) * 100}%` }} />
           </div>
-          <strong className="mode-time">{fmtMs(now - startMs)}</strong>
+          <span className="clock run">{fmtMs(now - startMs)}</span>
         </header>
         <div className="row-between meta-row">
           <span className="eyebrow">{t('wood.count', { n: index + 1, total: set.items.length })}</span>
           <span className="eyebrow">{t('modes.score', { n: solved })}</span>
         </div>
         <h1 className="prompt">{t(whiteToMove ? 'puzzle.whiteToMove' : 'puzzle.blackToMove')}</h1>
-        <Puzzle key={`${p.id}-${index}`} look={false} exercise={ex} status={status} shake={0} onRight={onRight} onWrong={onWrong} onIllegal={() => undefined} />
+        <Puzzle key={`${p.id}-${index}`} look={false} exercise={ex} status={status} shake={0} onRight={onRight} onWrong={onWrong} onIllegal={() => undefined} foot={null} />
       </div>
     );
   }
@@ -122,28 +125,23 @@ export default function Woodpecker() {
   const target = targetMs(set.cycles);
   const points = set.cycles.map((c) => ({ at: c.at, rating: Math.round(c.ms / 1000) }));
   return (
-    <div className="fit-screen">
+    <div className="pg">
       <TopBack to="/train" title={t('wood.title')} />
-      <div className="card stack">
-        <div className="row-between">
-          <h2>{t('wood.set', { n: set.items.length })}</h2>
-          <Icon name="patang" size={44} />
-        </div>
-        <p className="muted small">{t('wood.about')}</p>
-        <div className="row-between">
-          <span><span className="eyebrow block">{t('wood.cycle')}</span><strong>{t('wood.cycleOf', { n: Math.min(set.cycles.length + 1, CYCLES), total: CYCLES })}</strong></span>
-          <span><span className="eyebrow block">{t('wood.target')}</span><strong>{target ? fmtMs(target) : t('wood.firstRun')}</strong></span>
-        </div>
-        {last && <p role="status"><strong>{t('wood.lastRun', { time: fmtMs(last.ms), solved: last.solved, total: set.items.length })}</strong></p>}
-        {points.length >= 2 && <LineChart points={points} label={t('wood.chart')} />}
-        {points.length === 1 && <p className="muted small">{t('wood.firstDone', { time: fmtMs(set.cycles[0].ms) })}</p>}
+      <h2 className="display" style={{ fontSize: 26 }}>{t('wood.set', { n: set.items.length })}</h2>
+      <p className="muted small">{t('wood.about')}</p>
+      <div className="card row-between">
+        <span><span className="muted tiny">{t('wood.cycle')}</span><br /><b className="num" style={{ fontSize: 22 }}>{t('wood.cycleOf', { n: Math.min(set.cycles.length + 1, CYCLES), total: CYCLES })}</b></span>
+        <span><span className="muted tiny">{t('wood.target')}</span><br /><b className="num" style={{ fontSize: target ? 22 : 15 }}>{target ? fmtMs(target) : t('wood.firstRun')}</b></span>
       </div>
-      <div className="lesson-foot">
+      {last && <p role="status"><strong>{t('wood.lastRun', { time: fmtMs(last.ms), solved: last.solved, total: set.items.length })}</strong></p>}
+      {points.length > 0 && <span className="field-label">{t('wood.chart')}</span>}
+      {points.length >= 2 && <LineChart points={points} label={t('wood.chart')} />}
+      {points.length === 1 && <p className="muted small">{t('wood.firstDone', { time: fmtMs(set.cycles[0].ms) })}</p>}
+      <div className="pg-foot">
         {done
-          ? <button type="button" className="btn" onClick={() => void newSet()}>{t('wood.newSet')}</button>
-          : <button type="button" className="btn" onClick={start}>{set.cycles.length ? t('wood.continue', { n: set.cycles.length + 1 }) : t('wood.start')}</button>}
-        {set.cycles.length > 0 && !done && <button type="button" className="btn secondary" onClick={() => void newSet()}>{t('wood.newSet')}</button>}
-        <Link className="btn secondary" to="/train">{t('puzzle.backTrain')}</Link>
+          ? <button type="button" className="btn btn-ico" onClick={() => void newSet()}><Ico name="refresh" /><span>{t('wood.newSet')}</span></button>
+          : <button type="button" className="btn btn-ico" onClick={start}><Ico name="play" /><span>{set.cycles.length ? t('wood.continue', { n: set.cycles.length + 1 }) : t('wood.start')}</span></button>}
+        {set.cycles.length > 0 && !done && <button type="button" className="btn secondary btn-ico" onClick={() => void newSet()}><Ico name="refresh" /><span>{t('wood.newSet')}</span></button>}
       </div>
     </div>
   );

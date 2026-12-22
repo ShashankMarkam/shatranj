@@ -10,6 +10,9 @@ import { scoreToCp } from '../engine/score';
 import { DRILLS, type Drill } from '../endgames/drills';
 import { HOLD_MOVES, judge, type Ended, type Verdict } from '../endgames/judge';
 import { markDone } from '../endgames/done';
+import { Ico } from '../ui/Ico';
+import { HintBtn, SheruSays } from '../ui/bits';
+import { useFitBoard } from '../ui/useFitBoard';
 import { LookFirstButton } from '../ui/LookFirstButton';
 
 const FULL = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
@@ -32,6 +35,8 @@ export default function EndgameDrill() {
 function Drill({ drill, onRetry }: { drill: Drill; onRetry: () => void }) {
   const { t } = useTranslation();
   const chess = useRef(new Chess(drill.fen));
+  const root = useRef<HTMLDivElement>(null);
+  useFitBoard(root);
   const engine = useRef<Engine | null>(null);
   const [fen, setFen] = useState(drill.fen);
   const [last, setLast] = useState<{ from: string; to: string } | null>(null);
@@ -98,6 +103,14 @@ function Drill({ drill, onRetry }: { drill: Drill; onRetry: () => void }) {
     void reply(n, !!m.promotion);
   }
 
+  /** Takes back the engine's reply and your move. */
+  function undo() {
+    if (!chess.current.undo() || !chess.current.undo()) return;
+    const prev = chess.current.history({ verbose: true }).at(-1);
+    setLast(prev ? { from: prev.from, to: prev.to } : null);
+    setHint([]); setMoves((n) => n - 1); show();
+  }
+
   async function askHint() {
     const e = engine.current;
     if (!e || busy) return;
@@ -122,12 +135,12 @@ function Drill({ drill, onRetry }: { drill: Drill; onRetry: () => void }) {
     : '';
 
   return (
-    <div className="fit-screen split" style={{ ['--chrome' as string]: result || idea ? '440px' : '350px' }}>
+    <div ref={root} className="fit-screen split" style={{ ['--chrome' as string]: result || idea ? '440px' : '350px' }}>
       <header className="lesson-top">
         <Link to="/train/endgames" className="icon-btn" aria-label={t('common.back')}>←</Link>
         <h1 className="grow">{t(`endgame.${drill.id}.title`)}</h1>
       </header>
-      <p className="prompt">{t(`endgames.goal.${drill.goal}`, { n: HOLD_MOVES })}</p>
+      <div className="row-between meta-row"><span className="badge">{drill.goal === 'draw' ? t('endgame.held', { n: moves, total: HOLD_MOVES }) : t('eg.move', { n: moves + (result ? 0 : 1) })}</span><span className="muted small">{t(`endgames.goal.${drill.goal}`, { n: HOLD_MOVES })}</span></div>
       <Board
         fen={fen}
         orientation={drill.you === 'w' ? 'white' : 'black'}
@@ -136,26 +149,27 @@ function Drill({ drill, onRetry }: { drill: Drill; onRetry: () => void }) {
         highlights={last ? { [last.from]: ['last'], [last.to]: ['last'] } : {}}
         arrows={hint}
       />
-      <div className="lesson-foot stack">
-        {!result && <p className="muted" role="status">{status}{drill.goal === 'draw' && !busy ? ` ${t('endgame.held', { n: moves, total: HOLD_MOVES })}` : ''}</p>}
-        {!result && idea && <p className="hint"><span className="hint-tag">{t('endgame.ideaLabel')}</span>{t(`endgame.${drill.id}.idea`)}</p>}
+      <div className="lesson-foot">
+        {!result && <p className="muted small" style={{ margin: 0 }} role="status">{status}</p>}
+        {!result && idea && <SheruSays><p><strong>{t('endgame.ideaLabel')}</strong> {t(`endgame.${drill.id}.idea`)}</p></SheruSays>}
         {!result && (
-          <div className="trio">
-            <LookFirstButton fen={fen} disabled={busy || !mine || failed} />
-            <button type="button" className="btn secondary compact" disabled={busy || !mine || failed} onClick={() => void askHint()}>{idea ? t('hint.more') : t('endgame.hint')}</button>
-            <button type="button" className="btn secondary compact" onClick={onRetry}>{t('endgame.retry')}</button>
+          <div className="btn-row px-tools">
+            <HintBtn label={idea ? t('hint.more') : undefined} disabled={busy || !mine || failed} onClick={() => void askHint()} />
+            <button type="button" className="btn secondary icon-only" aria-label={t('eg.undo')} title={t('eg.undo')} disabled={busy || !mine || moves === 0} onClick={undo}><Ico name="undo" /></button>
+            <LookFirstButton fen={fen} disabled={busy || !mine || failed} className="btn secondary btn-ico" />
+            <button type="button" className="btn secondary icon-only" aria-label={t('endgame.retry')} title={t('endgame.retry')} onClick={onRetry}><Ico name="retry" /></button>
           </div>
         )}
         {result && (
-          <div className={`explain-panel ${result.done === 'won' ? 'solved' : 'revealed'}`}>
-            <p className={`feedback fb-${result.done === 'won' ? 'right' : 'answer'}`} role="status">
-              <span aria-hidden="true">{result.done === 'won' ? '✓ ' : '✗ '}</span>{result.done === 'won' ? t('endgame.won') : lostText}
-            </p>
-            <p className="muted small"><strong>{t('endgame.ideaLabel')}</strong> {t(`endgame.${drill.id}.idea`)}</p>
-            {result.done === 'won' && next && <Link className="btn" to={`/train/endgames/${next.id}`}>{t('endgame.next')}</Link>}
-            {result.done === 'lost' && <button type="button" className="btn" onClick={onRetry}>{t('endgame.retry')}</button>}
-            <Link className="btn secondary" to="/train/endgames">{t('endgame.back')}</Link>
-          </div>
+          <>
+            <div className={`explain-panel ${result.done === 'won' ? 'solved' : 'revealed'}`}>
+              <p className={`feedback fb-${result.done === 'won' ? 'right' : 'answer'}`} role="status">{result.done === 'won' ? t('endgame.won') : lostText}</p>
+              <p><strong>{t('endgame.ideaLabel')}</strong> {t(`endgame.${drill.id}.idea`)}</p>
+            </div>
+            {result.done === 'won' && next && <Link className="btn btn-ico" to={`/train/endgames/${next.id}`}><Ico name="next" /><span>{t('endgame.next')}</span></Link>}
+            {result.done === 'lost' && <button type="button" className="btn btn-ico" onClick={onRetry}><Ico name="retry" /><span>{t('endgame.retry')}</span></button>}
+            <Link className="btn secondary btn-ico" to="/train/endgames"><Ico name="back" /><span>{t('endgame.back')}</span></Link>
+          </>
         )}
       </div>
     </div>

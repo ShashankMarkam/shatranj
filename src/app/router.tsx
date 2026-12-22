@@ -86,6 +86,7 @@ export const router = createBrowserRouter([
       { path: 'play/mini/:kind?', ...page(() => import('../screens/MiniGame')) },
       { path: 'what-is-chess', ...page(() => import('../screens/WhatIsChess')) },
       { path: 'train/level/:level', ...page(() => import('../screens/LevelPractice')) },
+      { path: 'train/openings/explore', ...page(() => import('../screens/OpeningExplorer')) },
       { path: 'train/openings/drill', ...page(() => import('../screens/OpeningTrainer')) },
       { path: 'train/:theme/learn', ...page(() => import('../screens/ThemeLesson')) },
       { path: 'train/:theme/:level', ...page(() => import('../screens/PuzzlePlay')) },
@@ -102,6 +103,7 @@ export const router = createBrowserRouter([
     Component: TabPageWide,
     children: [
       { path: 'train/openings', ...page(() => import('../screens/Openings')) },
+      { path: 'train/openings/mine', ...page(() => import('../screens/Repertoire')) },
       { path: 'train/openings/:famId', ...page(() => import('../screens/OpeningDetail')) },
       { path: 'play/friend', ...page(() => import('../screens/PlayFriend')) },
       { path: 'play/leaderboard', ...page(() => import('../screens/Leaderboard')) },

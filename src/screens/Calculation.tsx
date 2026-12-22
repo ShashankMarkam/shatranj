@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Board } from '../chess/Board';
+import { Ico } from '../ui/Ico';
+import { useFitBoard } from '../ui/useFitBoard';
 import { TopBack } from '../ui/TopBack';
 import { loadPlacement, type PuzzleItem } from '../puzzles/store';
 import { useSelfRating } from '../rating/self';
@@ -28,6 +30,8 @@ export default function Calculation() {
   const [streak, setStreak] = useState(0);
   const [newBest, setNewBest] = useState(false);
   const picked = useRef(false);
+  const root = useRef<HTMLDivElement>(null);
+  useFitBoard(root);
 
   useEffect(() => {
     let live = true;
@@ -74,51 +78,59 @@ export default function Calculation() {
   const showBoard = phase === 'look' || phase === 'result' || peek > 0;
   const got = readLine(p.fen, typed);
   return (
-    <div className="fit-screen split" style={{ ['--chrome' as string]: '330px' }}>
+    <div ref={root} className="fit-screen split calc" style={{ ['--chrome' as string]: '330px' }}>
       <TopBack to="/train" title={t('calc.title')} />
-      <div className="row-between meta-row">
-        <span className="eyebrow">{phase === 'look' ? t('calc.look', { n: left }) : t('calc.streak', { n: streak })}</span>
-        <span className="eyebrow">{t('calc.best', { n: loadBest('calc') })}</span>
+      <div className="row-between">
+        <h2 className="prompt" style={{ fontSize: 20 }}>{phase === 'look' ? t('cl.look') : phase === 'type' ? t('cl.find') : t(ok ? 'calc.right' : 'calc.wrong')}</h2>
+        {phase === 'look' && <span className="clock run">0:{String(left).padStart(2, '0')}</span>}
+        {phase === 'type' && peek > 0 && <span className="clock run">0:0{peek}</span>}
       </div>
-      <h1 className="prompt">{t(white ? 'puzzle.whiteToMove' : 'puzzle.blackToMove')}</h1>
       {showBoard
         ? <Board fen={p.fen} orientation={white ? 'white' : 'black'} interactive={false} />
-        : <div className="board calc-cover" role="img" aria-label={t('calc.hidden')}><span>{t('calc.hidden')}</span></div>}
-      {phase === 'look' && (
-        <div className="lesson-foot">
-          <p className="muted small">{t('calc.lookHelp')}</p>
-          <button type="button" className="btn" onClick={() => setPhase('type')}>{t('calc.ready')}</button>
-        </div>
-      )}
-      {phase === 'type' && (
-        <div className="lesson-foot calc-type">
-          <label className="small" htmlFor="calc-line">{t('calc.line')}</label>
-          <input
-            id="calc-line"
-            className="text-input"
-            value={typed}
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-            placeholder={t('calc.placeholder')}
-            onChange={(e) => setTyped(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter' && got.length) check(); }}
-          />
-          <p className="muted small">{got.length ? t('calc.read', { n: got.length }) : t('calc.tip')}</p>
-          <div className="row-between">
-            <button type="button" className="btn secondary" disabled={peek > 0} onClick={() => { setPeek(PEEK_SECONDS); setPeeks((n) => n + 1); }}>{peek > 0 ? t('calc.peeking', { n: peek }) : t('calc.peek')}</button>
-            <button type="button" className="btn" disabled={!got.length} onClick={check}>{t('calc.check')}</button>
+        : (
+          <div className="calc-hid">
+            <div className="calc-cover" role="img" aria-label={t('calc.hidden')}><Ico name="eye" size={32} /></div>
+            <p className="small"><strong>{t(white ? 'cl.white' : 'cl.black')}</strong> {t('cl.gone', { n: LOOK_SECONDS })}</p>
           </div>
-        </div>
-      )}
-      {phase === 'result' && (
-        <div className="lesson-foot">
-          <p role="status"><strong>{ok ? t('calc.right') : t('calc.wrong')}</strong>{peeks > 0 && ok ? ` ${t('calc.peeked', { count: peeks })}` : ''}</p>
-          <p className="small">{t('calc.answer', { line: lineSan(p.fen, p.solution.slice(0, 3)) })}</p>
-          {newBest && <p className="eyebrow">{t('calc.newBest')}</p>}
-          <button type="button" className="btn" onClick={next}>{t('calc.next')}</button>
-        </div>
-      )}
+        )}
+      <div className="lesson-foot">
+        <p className="muted tiny" style={{ margin: 0 }}>{t('calc.streak', { n: streak })} · {t('calc.best', { n: loadBest('calc') })}</p>
+        {phase === 'look' && (
+          <>
+            <p className="muted small" style={{ margin: 0 }}><strong>{t(white ? 'cl.white' : 'cl.black')}</strong> {t('calc.lookHelp')}</p>
+            <button type="button" className="btn btn-ico" onClick={() => setPhase('type')}><Ico name="think" /><span>{t('calc.ready')}</span></button>
+          </>
+        )}
+        {phase === 'type' && (
+          <>
+            <label className="field"><span className="field-label">{t('calc.line')}</span>
+              <input
+                className="input"
+                value={typed}
+                autoCapitalize="off" autoCorrect="off" spellCheck={false}
+                placeholder={t('calc.placeholder')}
+                onChange={(e) => setTyped(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter' && got.length) check(); }}
+              />
+            </label>
+            <p className="muted tiny" style={{ margin: 0 }}>{got.length ? t('calc.read', { n: got.length }) : t('calc.tip')}</p>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <button type="button" className="btn secondary btn-ico" disabled={peek > 0} onClick={() => { setPeek(PEEK_SECONDS); setPeeks((n) => n + 1); }}><Ico name="eye" /><span>{t('calc.peek')}</span></button>
+              <button type="button" className="btn btn-ico" disabled={!got.length} onClick={check}><Ico name="check" /><span>{t('calc.check')}</span></button>
+            </div>
+          </>
+        )}
+        {phase === 'result' && (
+          <>
+            <div className={`explain-panel ${ok ? 'solved' : 'revealed'}`} role="status">
+              <p>{t('calc.answer', { line: lineSan(p.fen, p.solution.slice(0, 3)) })}</p>
+              {ok && peeks > 0 && <p>{t('calc.peeked', { count: peeks })}</p>}
+              {newBest && <p><span className="badge brand">{t('calc.newBest')}</span></p>}
+            </div>
+            <button type="button" className="btn btn-ico" onClick={next}><Ico name="next" /><span>{t('calc.next')}</span></button>
+          </>
+        )}
+      </div>
     </div>
   );
 }

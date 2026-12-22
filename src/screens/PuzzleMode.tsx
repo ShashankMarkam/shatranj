@@ -4,8 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { Puzzle } from '../chess/exercise/Puzzle';
 import type { ExerciseStatus } from '../chess/exercise/shared';
 import type { PuzzleExercise } from '../chess/exercise/types';
+import { useFitBoard } from '../ui/useFitBoard';
 import { TopBack } from '../ui/TopBack';
-import { Icon } from '../app/Icon';
+import { Segmented } from '../ui/Segmented';
+import { SheruSays } from '../ui/bits';
+import { Ico } from '../ui/Ico';
 import { loadPlacement, type PuzzleItem } from '../puzzles/store';
 import { usePuzzleStats } from '../puzzles/rating';
 import { STORM_PENALTY, STORM_SECONDS, comboBonus, loadBest, runOrder, saveBest, seeded, type Mode } from '../puzzles/modes';
@@ -32,6 +35,7 @@ export default function PuzzleMode() {
   const [index, setIndex] = useState(0);
   const [solved, setSolved] = useState(0);
   const [combo, setCombo] = useState(0);
+  const [seen, setSeen] = useState(0);
   const [status, setStatus] = useState<ExerciseStatus>('active');
   const [left, setLeft] = useState(STORM_SECONDS);
   const [note, setNote] = useState('');
@@ -40,6 +44,8 @@ export default function PuzzleMode() {
   const [shake, setShake] = useState(0);
   const [best, setBest] = useState(() => loadBest());
   const endAt = useRef(0);
+  const root = useRef<HTMLDivElement>(null);
+  useFitBoard(root);
   const solvedRef = useRef(0);
   const timers = useRef<number[]>([]);
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
@@ -89,7 +95,7 @@ export default function PuzzleMode() {
   function start() {
     timers.current.forEach((id) => window.clearTimeout(id));
     if (!raceId) setOrder((o) => (o ? runOrder({ 0: o }, stats?.rating ?? 1000) : o));
-    solvedRef.current = 0; setIndex(0); setSolved(0); setCombo(0); setStatus('active'); setNote(''); setSkipped(false); setNewBest(false);
+    solvedRef.current = 0; setIndex(0); setSolved(0); setSeen(0); setCombo(0); setStatus('active'); setNote(''); setSkipped(false); setNewBest(false);
     setLeft(STORM_SECONDS);
     endAt.current = Date.now() + STORM_SECONDS * 1000;
     setPhase('run');
@@ -103,6 +109,7 @@ export default function PuzzleMode() {
   function onRight() {
     const n = solved + 1;
     const c = combo + 1;
+    setSeen((x) => x + 1);
     setSolved(n);
     solvedRef.current = n;
     setCombo(c);
@@ -116,6 +123,7 @@ export default function PuzzleMode() {
     playSound('wrong');
     setShake((s) => s + 1);
     setStatus('revealed');
+    setSeen((x) => x + 1);
     setCombo(0);
     if (mode === 'streak') {
       later(() => finish(solved), 1400);
@@ -132,35 +140,42 @@ export default function PuzzleMode() {
   if (failed) return <div className="fit-screen"><TopBack to={back} title={title} /><p>{t('train.loadError')}</p></div>;
   if (!order || !p) return <div className="fit-screen"><TopBack to={back} title={title} /><p className="muted" role="status">{t('train.loading')}</p></div>;
 
+  const acc = seen ? Math.round((solved / seen) * 100) : 0;
+  const score = phase === 'intro' && race?.mine != null ? race.mine : solved;
+  const board4 = (
+    <div className="card stat4">
+      {([[t('md.score'), score], [t('md.combo'), `×${combo}`], [t('md.acc'), `${acc}%`], [t('md.best'), best[mode]]] as const).map(([k, v]) => (
+        <span key={k}><span className="muted tiny">{k}</span><b className="num">{v}</b></span>
+      ))}
+    </div>
+  );
   if (phase !== 'run') {
     const over = phase === 'over';
     const played = race?.mine != null; // a race is one go: already handed in
-    const raceLine = race && (race.result ? t(`race.${race.result}`, { you: race.mine, them: race.theirs, name: `@${race.opponent}` }) : race.waiting || over ? t('race.waiting', { name: `@${race.opponent}` }) : null);
+    const raceLine = race && (race.result ? t(`race.${race.result}`, { you: race.mine, them: race.theirs, name: `@${race.opponent}` }) : race.waiting || over ? t('race.waiting', { name: `@${race.opponent}` }) : '');
     return (
-      <div className="fit-screen">
-        <TopBack to={back} title={title} />
-        <div className="card stack center">
-          <Icon name={mode === 'storm' ? 'patang' : 'diya'} size={56} />
-          {over || played ? (
-            <>
-              <h2>{t('modes.overTitle')}</h2>
-              <p className="big-score">{t('modes.score', { n: over ? solved : race?.mine ?? 0 })}</p>
-              {newBest && !raceId && <p className="eyebrow">{t('modes.newBest')}</p>}
-              {raceLine && <p role="status"><strong>{raceLine}</strong></p>}
-            </>
-          ) : (
-            <>
-              <h2>{raceId && race ? t('race.title', { name: `@${race.opponent}` }) : title}</h2>
-              <p>{t(`modes.rules.${mode}`, { penalty: STORM_PENALTY })}</p>
-              {raceId > 0 && <p className="muted small">{t('race.rules')}</p>}
-            </>
-          )}
-          {!raceId && <p className="muted small">{t('modes.best', { n: best[mode] })}</p>}
-        </div>
-        <div className="lesson-foot">
-          {!raceId && <button type="button" className="btn" onClick={start}>{over ? t('modes.again') : t('modes.start')}</button>}
-          {raceId > 0 && !over && !played && <button type="button" className="btn" onClick={start}>{t('modes.start')}</button>}
-          <Link className={raceId && !over && !played ? 'btn secondary' : 'btn'} to={back}>{raceId ? t('race.backRaces') : t('puzzle.backTrain')}</Link>
+      <div className="pg">
+        <TopBack to={back} title={raceId ? title : t('tr.quick')} />
+        {!raceId && <Segmented<Mode> label={t('tr.quick')} value={mode} onChange={(m) => { setPhase('intro'); navigate(`/train/mode/${m}`, { replace: true }); }} options={[{ value: 'storm', label: t('modes.storm.title') }, { value: 'streak', label: t('modes.streak.title') }]} />}
+        {over || played ? (
+          <>
+            <h2 className="display">{t('modes.overTitle')}</h2>
+            {over && board4}
+            {!over && <p className="rating-big">{score}</p>}
+            {newBest && !raceId && <p><span className="badge brand">{t('modes.newBest')}</span></p>}
+            {raceLine && <p role="status"><strong>{raceLine}</strong></p>}
+          </>
+        ) : (
+          <>
+            <h2 className="display">{raceId && race ? t('race.title', { name: `@${race.opponent}` }) : title}</h2>
+            <SheruSays><p>{t(`modes.rules.${mode}`, { penalty: STORM_PENALTY })}</p>{raceId > 0 && <p className="muted small">{t('race.rules')}</p>}</SheruSays>
+            {!raceId && <p className="muted small">{t('modes.best', { n: best[mode] })}</p>}
+          </>
+        )}
+        <p className="muted small">{t('md.note')}</p>
+        <div className="pg-foot">
+          {(!raceId || (!over && !played)) && <button type="button" className="btn btn-ico" onClick={start}><Ico name={over ? 'retry' : 'play'} /><span>{over ? t('modes.again') : t('modes.start')}</span></button>}
+          {(raceId > 0 || over) && <Link className="btn secondary btn-ico" to={back}><Ico name="back" /><span>{raceId ? t('race.backRaces') : t('puzzle.backTrain')}</span></Link>}
         </div>
       </div>
     );
@@ -170,25 +185,20 @@ export default function PuzzleMode() {
   const whiteToMove = p.fen.split(' ')[1] === 'w';
   const mm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   return (
-    <div className="fit-screen split" style={{ ['--chrome' as string]: '300px' }}>
+    <div ref={root} className="fit-screen split" style={{ ['--chrome' as string]: '300px' }}>
       <header className="lesson-top">
         <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate(back)}>✕</button>
-        {mode === 'storm' ? (
-          <div className="progress" role="timer" aria-label={t('modes.timeLeft', { time: mm })}>
-            <div className="progress-fill" style={{ width: `${Math.min(100, (left / STORM_SECONDS) * 100)}%` }} />
-          </div>
-        ) : <div className="grow" />}
-        {mode === 'storm' && <strong className="mode-time">{mm}</strong>}
+        <strong className="grow">{title}</strong>
+        {mode === 'storm' && <span className={`clock run${left <= 20 ? ' low' : ''}`} role="timer" aria-label={t('modes.timeLeft', { time: mm })}>{mm}</span>}
       </header>
-      <div className="row-between meta-row">
-        <span className="eyebrow">{t('modes.score', { n: solved })}</span>
-        <span className="eyebrow" aria-live="polite">{note || (combo > 1 ? t('modes.combo', { n: combo }) : '')}</span>
-        {mode === 'streak' && !skipped && status === 'active' && (
-          <button type="button" className="btn secondary compact" onClick={() => { setSkipped(true); advance(); }}>{t('modes.skip')}</button>
-        )}
+      {board4}
+      <div className="row-between">
+        <h1 className="prompt">{t(whiteToMove ? 'puzzle.whiteToMove' : 'puzzle.blackToMove')}</h1>
+        <span className="small muted" aria-live="polite">{note}</span>
       </div>
-      <h1 className="prompt">{t(whiteToMove ? 'puzzle.whiteToMove' : 'puzzle.blackToMove')}</h1>
-      <Puzzle key={`${p.id}-${index}`} look={false} exercise={ex} status={status} shake={shake} onRight={onRight} onWrong={onWrong} onIllegal={() => undefined} />
+      <Puzzle key={`${p.id}-${index}`} look={false} exercise={ex} status={status} shake={shake} onRight={onRight} onWrong={onWrong} onIllegal={() => undefined}
+        tools={mode === 'streak' && !skipped ? <button type="button" className="btn secondary btn-ico" onClick={() => { setSkipped(true); advance(); }}><Ico name="skip" /><span>{t('md.skip1')}</span></button> : undefined}
+        foot={null} />
     </div>
   );
 }

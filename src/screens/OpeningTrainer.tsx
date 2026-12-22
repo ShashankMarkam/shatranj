@@ -11,6 +11,8 @@ import { moveText, replay } from '../openings/replay';
 import { buildTree, bookMoves } from '../openings/tree';
 import { grade, pickSession, addDays, type Card } from '../openings/srs';
 import { loadCards, saveCard } from '../openings/store';
+import { Ico } from '../ui/Ico';
+import { HintBtn } from '../ui/bits';
 import { LookFirstButton } from '../ui/LookFirstButton';
 import { addPositionCard } from '../review/queue';
 import { Chess } from 'chess.js';
@@ -60,7 +62,7 @@ export default function OpeningTrainer() {
           <h2>{t('trainer.nothing')}</h2>
           <p className="muted">{t('trainer.nothingSub')}</p>
         </div>
-        <div className="lesson-foot"><Link className="btn" to="/train/openings">{t('trainer.browse')}</Link></div>
+        <div className="lesson-foot"><Link className="btn btn-ico" to="/train/openings"><Ico name="search" /><span>{t('trainer.browse')}</span></Link></div>
       </div>
     );
   }
@@ -100,8 +102,8 @@ function Session({ data, initial, backTo, onMore }: { data: OpeningsData; initia
           {stats.nextDue && <p className="muted small">{t(stats.nextDue <= tomorrow ? 'trainer.nextTomorrow' : 'trainer.nextOn', { date: niceDate(stats.nextDue, i18n.language) })}</p>}
         </div>
         <div className="lesson-foot">
-          <button type="button" className="btn" onClick={onMore}>{t('trainer.more')}</button>
-          <Link className="btn secondary" to={backTo}>{t('trainer.back')}</Link>
+          <button type="button" className="btn btn-ico" onClick={onMore}><Ico name="next" /><span>{t('trainer.more')}</span></button>
+          <Link className="btn secondary btn-ico" to={backTo}><Ico name="back" /><span>{t('trainer.back')}</span></Link>
         </div>
       </div>
     );
@@ -227,10 +229,10 @@ function LineRun({ data, item, onDone }: { data: OpeningsData; item: Item; onDon
             <p className="trainer-line"><strong>{currentName ?? t('openings.startPos')}</strong></p>
             <p className="muted small">{at === 0 && idea ? idea : moveText(rp.sans.slice(0, at)) || t('trainer.learnHint')}</p>
             <div className="trainer-btns">
-              <button type="button" className="btn secondary" disabled={at === 0} onClick={() => setAt(at - 1)}>{t('trainer.back1')}</button>
+              <button type="button" className="btn secondary btn-ico" disabled={at === 0} onClick={() => setAt(at - 1)}><Ico name="back" /><span>{t('trainer.back1')}</span></button>
               {at < line.plies
-                ? <button type="button" className="btn" onClick={() => setAt(at + 1)}>{t('trainer.next')}</button>
-                : <button type="button" className="btn" onClick={() => { setAt(0); setPhase('practice'); }}>{t('trainer.tryIt')}</button>}
+                ? <button type="button" className="btn btn-ico" onClick={() => setAt(at + 1)}><Ico name="next" /><span>{t('trainer.next')}</span></button>
+                : <button type="button" className="btn btn-ico" onClick={() => { setAt(0); setPhase('practice'); }}><Ico name="play" /><span>{t('trainer.tryIt')}</span></button>}
             </div>
           </div>
         )}
@@ -243,8 +245,8 @@ function LineRun({ data, item, onDone }: { data: OpeningsData; item: Item; onDon
             <p className="muted small">{moveText(rp.sans.slice(0, at)) || t('trainer.startFresh')}</p>
             {pieceHint && !hint && yourTurn && hintPiece && hintFrom && <p className="hint"><span className="hint-tag">{t('screen.lesson.hint')}</span>{t('hint.piece', { piece: t(`piece.${hintPiece}`), from: hintFrom })}</p>}
             <div className="trainer-btns">
-              <LookFirstButton fen={fen} disabled={!yourTurn} />
-              <button type="button" className="btn secondary" disabled={!yourTurn || hint} onClick={showHint}>{pieceHint ? t('hint.more') : t('trainer.hint')}</button>
+              <LookFirstButton fen={fen} disabled={!yourTurn} className="btn secondary btn-ico" />
+              <HintBtn label={pieceHint ? t('hint.more') : t('trainer.hint')} disabled={!yourTurn || hint} onClick={showHint} />
               <span className="muted small trainer-slips">{t('trainer.slips', { count: slips })}</span>
             </div>
           </div>
@@ -255,7 +257,7 @@ function LineRun({ data, item, onDone }: { data: OpeningsData; item: Item; onDon
             <p className="muted small">{line.name} · {moveText(rp.sans)}</p>
             {nextDue && <p className="muted small">{t(nextDue === today() ? 'trainer.againToday' : 'trainer.reviewOn', { date: niceDate(nextDue, i18n.language) })}</p>}
             {item.retry && <p className="muted small">{t('trainer.retryNote')}</p>}
-            <button type="button" className="btn" onClick={() => onDone(slips, nextDue, !item.retry)}>{t('trainer.continue')}</button>
+            <button type="button" className="btn btn-ico" onClick={() => onDone(slips, nextDue, !item.retry)}><Ico name="next" /><span>{t('trainer.continue')}</span></button>
           </div>
         )}
       </div>

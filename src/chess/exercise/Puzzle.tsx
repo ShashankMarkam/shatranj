@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Chess } from 'chess.js';
 import { useTranslation } from 'react-i18next';
 import { orientationFor } from '../moves';
 import { Board, type HighlightKind } from '../Board';
 import { fenAfter, parseUci, sanOf } from '../moves';
 import { whyWrong } from '../why';
+import { HintBtn, SheruSays } from '../../ui/bits';
 import { LookFirstButton } from '../../ui/LookFirstButton';
 import { checkPuzzleMove, puzzleDone } from './checkAnswer';
 import type { ExerciseProps } from './shared';
@@ -19,11 +21,13 @@ interface PuzzleState {
   reply: string | null; // SAN of the site's last reply
 }
 
-export function Puzzle({ exercise: ex, status, shake, onRight, onWrong, onIllegal, look = true }: ExerciseProps<PuzzleExercise> & { look?: boolean }) {
+export function Puzzle({ exercise: ex, status, shake, onRight, onWrong, onIllegal, look = true, foot, onHint, tools }: ExerciseProps<PuzzleExercise> & { look?: boolean; foot?: ReactNode; onHint?: () => void; tools?: ReactNode }) {
   const orientation = orientationFor(ex.fen);
   const { t } = useTranslation();
   const [s, setS] = useState<PuzzleState>({ ply: 0, fen: ex.fen, last: null, reply: null });
   const [busy, setBusy] = useState(false);
+  const [hint, setHint] = useState({ ply: 0, n: 0 }); // hints shown for the move at this ply
+  const hintN = hint.ply === s.ply && status === 'active' ? hint.n : 0;
   const [shown, setShown] = useState(0); // solution moves played out so far, once the answer is revealed
   // A wrong move is shown briefly, then taken back; the puzzle position itself never changes.
   const [wrong, setWrong] = useState<{ fen: string; uci: Uci } | null>(null);
@@ -92,8 +96,10 @@ export function Puzzle({ exercise: ex, status, shake, onRight, onWrong, onIllega
     highlights[to] = [last.ok ? 'last' : 'wrong'];
   }
 
-  return (
-    <div className="stack">
+  const goal = ex.line[s.ply] && status === 'active' ? parseUci(ex.line[s.ply]) : null;
+  if (hintN && goal && !last?.uci.startsWith(goal.from)) highlights[goal.from] = [...(highlights[goal.from] ?? []), 'last'];
+  const note = status === 'revealed' && solution ? t('puzzle.solutionLine', { moves: solution }) : s.reply && status === 'active' ? t('screen.lesson.opponentMoved', { move: s.reply }) : '';
+  const board = (
       <Board
         orientation={orientation}
         fen={fen}
@@ -104,10 +110,33 @@ export function Puzzle({ exercise: ex, status, shake, onRight, onWrong, onIllega
         interactive={status === 'active' && !busy}
         shake={shake}
       />
+  );
+  if (foot !== undefined) {
+    return (
+      <>
+        <div className="px-board">{board}</div>
+        <div className="lesson-foot">
+          {hintN > 0 && goal && <SheruSays live><p>{hintN === 1 ? t('hint.piece', { piece: t(`piece.${new Chess(s.fen).get(goal.from as never)?.type ?? 'p'}`), from: goal.from }) : t('hint.square', { to: goal.to })}</p></SheruSays>}
+          {note && <p className="muted small" style={{ margin: 0 }} aria-live="polite">{note}</p>}
+          {foot}
+          {status === 'active' && (onHint || look || tools) && (
+            <div className="btn-row px-tools">
+              {onHint && <HintBtn disabled={busy || hintN >= 2} label={hintN ? t('hint.more') : undefined} onClick={() => { setHint({ ply: s.ply, n: hintN + 1 }); onHint(); }} />}
+              {look && <LookFirstButton fen={s.fen} disabled={busy} className="btn secondary btn-ico" />}
+              {tools}
+            </div>
+          )}
+        </div>
+      </>
+    );
+  }
+  return (
+    <div className="stack">
+      {board}
       {/* always take the line's room, so the board never moves when the opponent's reply or the solution appears */}
       <div className="puzzle-note-row">
         <p className="muted small puzzle-note" aria-live="polite">
-          {status === 'revealed' && solution ? t('puzzle.solutionLine', { moves: solution }) : s.reply && status === 'active' ? t('screen.lesson.opponentMoved', { move: s.reply }) : ''}
+          {note}
         </p>
         {look && status === 'active' && <LookFirstButton fen={s.fen} disabled={busy} />}
       </div>

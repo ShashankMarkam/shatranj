@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Board } from '../chess/Board';
 import type { Square } from '../chess/exercise/types';
+import { Ico } from '../ui/Ico';
+import { SheruSays } from '../ui/bits';
+import { useFitBoard } from '../ui/useFitBoard';
 import { TopBack } from '../ui/TopBack';
 import { Segmented } from '../ui/Segmented';
 import { loadBest, saveBest } from '../train/best';
@@ -24,6 +27,8 @@ export default function BoardVision() {
   const [flash, setFlash] = useState<{ sq: string; kind: 'right' | 'wrong' } | null>(null);
   const [newBest, setNewBest] = useState(false);
   const endAt = useRef(0);
+  const root = useRef<HTMLDivElement>(null);
+  useFitBoard(root);
   const scoreRef = useRef(0);
   const flashTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(flashTimer.current), []);
@@ -64,49 +69,41 @@ export default function BoardVision() {
   if (phase !== 'run') {
     const over = phase === 'over';
     return (
-      <div className="fit-screen">
+      <div className="pg">
         <TopBack to="/train" title={t('vision.title')} />
-        <div className="card stack center">
-          {over ? (
-            <>
-              <h2>{t('vision.over')}</h2>
-              <p className="big-score">{t('vision.score', { n: score })}</p>
-              <p className="muted">{t('vision.acc', { n: tries ? Math.round((score / tries) * 100) : 0 })}</p>
-              {newBest && <p className="eyebrow">{t('vision.newBest')}</p>}
-            </>
-          ) : (
-            <>
-              <h2>{t('vision.sub')}</h2>
-              <p>{drill === 'find' ? t('vision.find.rule') : t('vision.colour.rule')}</p>
-            </>
-          )}
-          <Segmented
-            label={t('vision.pick')}
-            value={drill}
-            onChange={(v) => setDrill(v as Drill)}
-            options={[{ value: 'find', label: t('vision.find') }, { value: 'colour', label: t('vision.colour') }]}
-          />
-          <p className="muted small">{t('vision.best', { n: loadBest(bestKey) })}</p>
-        </div>
-        <div className="lesson-foot">
-          <button type="button" className="btn" onClick={start}>{over ? t('vision.again') : t('vision.start')}</button>
-        </div>
+        <Segmented
+          label={t('vision.pick')}
+          value={drill}
+          onChange={(v) => { setDrill(v as Drill); setPhase('intro'); }}
+          options={[{ value: 'find', label: t('vision.find') }, { value: 'colour', label: t('vision.colour') }]}
+        />
+        {over ? (
+          <>
+            <h2 className="display">{t('vision.over')}</h2>
+            <p className="rating-big">{score}</p>
+            <p className="muted">{t('vision.acc', { n: tries ? Math.round((score / tries) * 100) : 0 })}</p>
+            {newBest && <p><span className="badge brand">{t('vision.newBest')}</span></p>}
+          </>
+        ) : (
+          <>
+            <h2 className="display">{t('vision.sub')}</h2>
+            <SheruSays><p>{drill === 'find' ? t('vision.find.rule') : t('vision.colour.rule')}</p></SheruSays>
+          </>
+        )}
+        <p className="muted small">{t('vision.best', { n: loadBest(bestKey) })}</p>
+        <div className="pg-foot"><button type="button" className="btn btn-ico" onClick={start}><Ico name={over ? 'retry' : 'play'} /><span>{over ? t('vision.again') : t('vision.start')}</span></button></div>
       </div>
     );
   }
 
   return (
-    <div className="fit-screen split" style={{ ['--chrome' as string]: '270px' }}>
+    <div ref={root} className="fit-screen split" style={{ ['--chrome' as string]: '270px' }}>
       <header className="lesson-top">
         <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => { setNewBest(saveBest(bestKey, scoreRef.current)); setPhase('over'); }}>✕</button>
-        <div className="progress" role="timer" aria-label={t('modes.timeLeft', { time: mm })}>
-          <div className="progress-fill" style={{ width: `${(left / SECONDS) * 100}%` }} />
-        </div>
-        <strong className="mode-time">{mm}</strong>
+        <strong className="grow">{t('vision.title')}</strong>
+        <span className={`clock run${left <= 15 ? ' low' : ''}`} role="timer" aria-label={t('modes.timeLeft', { time: mm })}>{mm}</span>
       </header>
-      <div className="row-between meta-row">
-        <span className="eyebrow">{t('vision.score', { n: score })}</span>
-      </div>
+      <div className="row-between meta-row"><span className="badge">{t('vision.sub')}</span><b className="num">{t('vision.score', { n: score })}</b></div>
       <h1 className="prompt">{drill === 'find' ? t('vision.tap', { sq: target }) : t('vision.which', { sq: target })}</h1>
       {drill === 'find' ? (
         <Board
