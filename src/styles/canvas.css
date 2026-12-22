@@ -339,7 +339,6 @@ button.td-row + .td-row, .td-row + button.td-row { border-top: 1px solid var(--b
 .qm { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .qm .seg { border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); min-height: 44px; }
 .qm .seg[aria-pressed='true'] { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
-.pl-two { margin-top: 14px; }
 .seek { display: grid; justify-items: center; gap: 12px; padding: 28px 16px; text-align: center; }
 .seek .spinner { width: 40px; height: 40px; border-width: 4px; }
 .lost { background: var(--mist); padding: 10px 12px; }
@@ -379,7 +378,7 @@ main input[type='checkbox'], main input[type='radio'] { width: 20px; height: 20p
   .td:has(> .td-offline) { grid-template-rows: auto auto auto auto 1fr; }
   .td > .td-aside { grid-column: 2; grid-row: 2 / span 3; }
   .td > .td-offline ~ .td-aside { grid-row: 3 / span 3; }
-  html { scrollbar-gutter: stable; }
+
 }
 @media (max-width: 1023px) { .two-up.pl-two { grid-template-columns: minmax(0, 1fr); } }
 .btn.secondary.danger { box-shadow: none; }
@@ -430,3 +429,5 @@ main input[type='checkbox'], main input[type='radio'] { width: 20px; height: 20p
 :root[data-theme='dark'] .flair { filter: drop-shadow(0 0 .8px #fff) drop-shadow(0 0 .8px #fff); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .flair { filter: drop-shadow(0 0 .8px #fff) drop-shadow(0 0 .8px #fff); } }
 .level-mark:empty { display: none; }
+/* a page with a scrollbar and one without keep the same width */
+html { scrollbar-gutter: stable; }

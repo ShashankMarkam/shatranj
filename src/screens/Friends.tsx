@@ -164,7 +164,7 @@ function FriendsBody() {
 export default function Friends() {
   const { t } = useTranslation();
   return (
-    <section className="stack">
+    <section className="page">
       <h1 className="sr-only">{t('friends.title')}</h1>
       <PlayNav at="friends" />
       <RequireAccount><FriendsBody /></RequireAccount>

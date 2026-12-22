@@ -85,7 +85,7 @@ function ClubsBody() {
 export default function Clubs() {
   const { t } = useTranslation();
   return (
-    <section className="stack">
+    <section className="page">
       <h1 className="sr-only">{t('club.title')}</h1>
       <PlayNav at="clubs" />
       <RequireAccount><ClubsBody /></RequireAccount>

@@ -6105,5 +6105,7 @@
   "update.0-47-0.1": "Pick one of 24 small pictures to wear beside your name: a crown, a peacock, a glass of chai and more. It is in Me > Edit.",
   "update.0-47-0.2": "Pages now open at the top, and Back takes you to where you were.",
   "update.0-48-0.title": "Other players can see your flair",
-  "update.0-48-0.1": "Your flair shows beside your name in friends, clubs, leaderboards and live games. If you picked one before today, open Me > Edit and press Save once."
+  "update.0-48-0.1": "Your flair shows beside your name in friends, clubs, leaderboards and live games. If you picked one before today, open Me > Edit and press Save once.",
+  "update.0-48-1.title": "Friends and Clubs keep the top bar",
+  "update.0-48-1.1": "Switching between Play, Friends and Clubs no longer makes the page jump. The logo, streak and XP stay in place."
 }
