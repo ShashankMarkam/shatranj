@@ -91,6 +91,10 @@ export default function Me() {
             </div>
             <Link className="panel-row" to="/me/ratings"><span className="grow">{t('ratings.link')}</span><span aria-hidden="true">›</span></Link>
             <Link className="panel-row" to="/me/insights"><span className="grow">{t('insights.link')}</span><span aria-hidden="true">›</span></Link>
+            <Link className="panel-row" to="/me/path"><span className="grow">{t('path.title')}</span><span aria-hidden="true">›</span></Link>
+            <Link className="panel-row" to="/me/week"><span className="grow">{t('week.title')}</span><span aria-hidden="true">›</span></Link>
+            <Link className="panel-row" to="/me/plan"><span className="grow">{t('plan.title')}</span><span aria-hidden="true">›</span></Link>
+            <Link className="panel-row" to="/me/streak"><span className="grow">{t('streak.title')}</span><span aria-hidden="true">›</span></Link>
           </div>
         </div>
 

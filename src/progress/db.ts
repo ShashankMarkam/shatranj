@@ -39,6 +39,10 @@ export interface SettingsRow {
   persisted?: boolean;
   /** Colour each square named in a lesson's text, and the same square on the board. */
   squareColours?: boolean;
+  /** Hours a week the player plans to practise, a rating goal with a date, and the highest stage exam passed. */
+  weeklyHours?: number;
+  goal?: { target: number; by: string; from: number; setOn?: string };
+  stagePassed?: number;
 }
 
 export interface RatingRow {

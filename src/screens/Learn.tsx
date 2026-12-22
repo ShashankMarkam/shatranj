@@ -68,7 +68,7 @@ export default function Learn() {
   // On a wide screen the concept index, study plan and imbalances sit in the left panel; on a phone they follow the path.
   const guides = (
     <div className="panel">
-      {([['/concepts', 'kitaab', 'concepts'], ['/study-plan', 'chand', 'plan'], ['/imbalances', 'eye', 'imb']] as const).map(([to, icon, k]) => (
+      {([['/concepts', 'kitaab', 'concepts'], ['/study-plan', 'chand', 'plan'], ['/imbalances', 'eye', 'imb'], ['/me/path', 'kalash', 'path']] as const).map(([to, icon, k]) => (
         <Link key={to} className="panel-row" to={to}>
           <Icon name={icon} size={36} />
           <span className="grow"><strong>{t(`${k}.title`)}</strong><span className="muted small block">{t(`${k}.sub`)}</span></span>
