@@ -61,7 +61,7 @@ export default function Lesson() {
   }
   const unit = introUnitFor(lesson.id);
   if (unit && introSeen !== lesson.id) return <LessonIntro unit={unit} onStart={() => setIntroSeen(lesson.id)} />;
-  if (finishedBefore === 0 && watchSeen !== lesson.id && lesson.exercises[0]) return <LessonWatch ex={lesson.exercises[0]} titleKey={lesson.titleKey} onStart={() => setWatchSeen(lesson.id)} />;
+  if (finishedBefore === 0 && watchSeen !== lesson.id && lesson.exercises[0]) return <LessonWatch ex={lesson.exercises[0]} titleKey={lesson.titleKey} total={lesson.exercises.length} onStart={() => setWatchSeen(lesson.id)} />;
   return <LessonPlayer key={lesson.id} lessonId={lesson.id} exercises={lesson.exercises} titleKey={lesson.titleKey} />;
 }
 

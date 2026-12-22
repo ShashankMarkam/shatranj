@@ -5597,5 +5597,7 @@
   "ln.whole.sub": "6 stages, from 600 to grandmaster",
   "update.0-28-0.title": "A clearer Learn page",
   "update.0-28-0.1": "Learn is now a simple list of units with what is mastered and what is next, and a Skip ahead button.",
-  "update.0-28-0.2": "A Weak spot banner appears when you have cards from your mistakes waiting for a quick repair."
+  "update.0-28-0.2": "A Weak spot banner appears when you have cards from your mistakes waiting for a quick repair.",
+  "lc.earned": "Earned by understanding, not grinding.",
+  "lc.review": "it comes back in your review tomorrow."
 }

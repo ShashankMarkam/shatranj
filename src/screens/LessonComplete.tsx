@@ -12,17 +12,21 @@ export default function LessonComplete() {
   const { lessonId = '' } = useParams();
   const result = useLocation().state as LessonResult | null;
   const next = nextLessonId(lessonId);
+  const unit = findUnit(lessonId.replace(/-\d+$/, ''));
 
   return (
     <section className="stack complete">
+      <p className="eyebrow center">{t('screen.lessonComplete.title')}</p>
       <div className="stamp" aria-hidden="true"><Icon name="ghoda" size={60} width={2.6} draw /></div>
-      <h1 className="center">{t('screen.lessonComplete.title')}</h1>
+      <h1 className="display center">{unit ? t(unit.titleKey) : t('screen.lessonComplete.title')}</h1>
       {result && (
-        <div className="card stack center">
-          <p className="xp-big">{t('screen.lessonComplete.xp', { xp: result.xp })}</p>
-          {result.perfect && <p>⭐ {t('screen.lessonComplete.perfect')}</p>}
-          <p className="muted">{t('screen.lessonComplete.mistakes', { count: result.mistakes })}</p>
-        </div>
+        <>
+          <p className="xp-big center">{t('screen.lessonComplete.xp', { xp: result.xp })}</p>
+          <div className="card" style={{ display: 'grid', gap: 6, textAlign: 'left' }}>
+            <p className="small"><strong style={{ fontWeight: 600 }}>{result.perfect ? t('screen.lessonComplete.perfect') : t('lc.earned')}</strong></p>
+            <p className="small muted">{t('screen.lessonComplete.mistakes', { count: result.mistakes })}{result.mistakes > 0 ? ` · ${t('lc.review')}` : ''}</p>
+          </div>
+        </>
       )}
       {result?.replay && <p className="muted small center">{t('screen.lessonComplete.replay')}</p>}
       {result && (result.goalJustMet || result.unitDone || result.unlocked || result.levelBadge) && (
