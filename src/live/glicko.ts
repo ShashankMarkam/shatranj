@@ -66,3 +66,11 @@ export function rateGame(result: '1-0' | '0-1' | '1/2-1/2', w: Rating, b: Rating
   const score = result === '1-0' ? 1 : result === '0-1' ? 0 : 0.5;
   return { w: update(w, [{ r: b, score }]), b: update(b, [{ r: w, score: 1 - score }]) };
 }
+
+export interface Stake { win: number; draw: number; loss: number }
+/** What each player's rating would gain or lose for every result, worked out before the game. */
+export function stakes(w: Rating, b: Rating): { w: Stake; b: Stake } {
+  const by = (r: '1-0' | '0-1' | '1/2-1/2') => { const n = rateGame(r, w, b); return { w: Math.round(n.w.rating - w.rating) || 0, b: Math.round(n.b.rating - b.rating) || 0 }; };
+  const [white, draw, black] = [by('1-0'), by('1/2-1/2'), by('0-1')];
+  return { w: { win: white.w, draw: draw.w, loss: black.w }, b: { win: black.b, draw: draw.b, loss: white.b } };
+}

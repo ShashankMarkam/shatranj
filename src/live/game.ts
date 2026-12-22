@@ -1,5 +1,6 @@
 // The rules of a live game, as plain functions with no server code in them: the Worker calls these, and the tests do too.
 // Every function takes the state and `now` (ms) and returns the next state, so nothing here reads a clock or stores anything.
+import type { Stake } from './glicko';
 import { Chess } from 'chess.js';
 
 export type Color = 'w' | 'b';
@@ -35,6 +36,8 @@ export interface GameState {
   /** a rated game changes both players' ratings when it ends */
   rated: boolean;
   ratingChange: RatingChange | null;
+  /** what a win, draw or loss is worth, set when a rated game starts */
+  stakes?: { w: Stake; b: Stake };
 }
 
 export const TIME_CONTROLS: TimeControl[] = [
@@ -218,6 +221,8 @@ export interface GameView {
   takeback?: Color | null;
   rated: boolean;
   ratingChange: RatingChange | null;
+  /** undefined for casual games, or when the server is older than this feature */
+  stakes?: { w: Stake; b: Stake };
   serverNow: number;
 }
 
@@ -227,7 +232,7 @@ export function view(s: GameState, now: number): GameView {
   return {
     id: s.id, tc: s.tc, white: pub(s.white), black: pub(s.black), moves: s.moves, sans: s.sans, fen: replay(s.moves).fen(),
     clock: { w: remaining(s, 'w', now), b: remaining(s, 'b', now) }, running: s.status === 'playing' && s.lastAt !== null,
-    status: s.status, result: s.result, reason: s.reason, drawOffer: s.drawOffer, takeback: s.takeback ?? null, rated: s.rated, ratingChange: s.ratingChange, serverNow: now,
+    status: s.status, result: s.result, reason: s.reason, drawOffer: s.drawOffer, takeback: s.takeback ?? null, rated: s.rated, ratingChange: s.ratingChange, stakes: s.stakes, serverNow: now,
   };
 }
 

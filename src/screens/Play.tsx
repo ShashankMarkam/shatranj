@@ -25,7 +25,7 @@ export default function Play() {
         </div>
         <Link className="btn" to={`/play/online?tc=${tc}&go=1`}>{t('pl.start')}</Link>
         <div className="big-rows">
-          <Link className="big-row" to="/play/game?coach=1"><img className="sheru-av" src={SHERU_IMG} alt="" width="32" height="32" />{t('pl.sheru')}</Link>
+          <Link className="big-row" to="/play/game"><img className="sheru-av" src={SHERU_IMG} alt="" width="32" height="32" />{t('pl.sheru')}</Link>
           <Link className="big-row" to="/play/game?bot=rohan"><Icon name="ghoda" size={30} />{t('pl.bots')}</Link>
           <Link className="big-row" to="/play/friend"><Icon name="people" size={30} />{t('pl.friend')}</Link>
           <Link className="big-row" to="/play/online"><Icon name="clock" size={30} />{t('pl.custom')}</Link>

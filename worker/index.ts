@@ -4,7 +4,7 @@
 import type { D1Like } from '../functions/_lib/auth';
 import { loadRating, saveRating } from '../functions/_lib/ratings';
 import { takeback, abort, applyMove, declineDraw, isAllowedTc, isChatPhrase, isDaily, turnOf, join, newGame, nextWake, offerDraw, pgn, resign, roleOf, speedOf, tick, view, type Color, type GameState, type Seat } from '../src/live/game';
-import { provisional, ratingFromHeader, rateGame } from '../src/live/glicko';
+import { provisional, ratingFromHeader, rateGame, stakes } from '../src/live/glicko';
 import { LobbyCore } from '../src/live/lobby';
 
 interface Env {
@@ -60,7 +60,23 @@ export class Game {
     } else {
       const w = nextWake(s, now);
       if (w !== null) await this.ctx.storage.setAlarm(w);
+      await this.setStakes(s, now);
     }
+  }
+
+  /** What the result is worth, once, when a rated game starts. The state is read again after the ratings, so a move made meanwhile is kept. */
+  private async setStakes(s: GameState, now: number): Promise<void> {
+    if (!s.rated || s.stakes || s.status !== 'playing' || !s.white || !s.black) return;
+    try {
+      const speed = speedOf(s.tc);
+      const [w, b] = await Promise.all([loadRating(this.env.DB, s.white.sub, speed), loadRating(this.env.DB, s.black.sub, speed)]);
+      const cur = await this.load();
+      if (!cur || cur.stakes || cur.status !== 'playing') return;
+      const next = { ...cur, stakes: stakes(w, b) };
+      await this.ctx.storage.put('g', next);
+      const msg = JSON.stringify({ t: 'state', g: view(next, now) });
+      for (const ws of this.ctx.getWebSockets()) ws.send(msg);
+    } catch { /* the game goes on without the preview */ }
   }
 
   /** A daily game is listed for both players (Play > Your games, and the bell) until it ends. A failure here must never stop the game. */

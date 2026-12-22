@@ -1,4 +1,4 @@
-import { useLayoutEffect, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useReducer, type RefObject } from 'react';
 
 const SMALLEST = 160; // px: below this the board stops being readable, so a screen may scroll after all
 
@@ -8,12 +8,16 @@ const SMALLEST = 160; // px: below this the board stops being readable, so a scr
  * smaller board instead of a scrollbar. The board's usual 240px floor is lowered to match when needed.
  */
 export function useFitBoard(root: RefObject<HTMLElement | null>) {
+  const [, again] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => { window.addEventListener('resize', again); return () => window.removeEventListener('resize', again); }, []);
   useLayoutEffect(() => {
     const el = root.current;
     const board = el?.querySelector('.board');
     if (!el || !board) return;
     el.style.removeProperty('--board-cap');
     el.style.removeProperty('--board-floor');
+    // a game on a wide screen is sized by its frame alone, and a hidden board has no size to fit
+    if (!board.clientHeight || (el.classList.contains('game') && window.innerWidth >= 900)) return;
     const over = document.documentElement.scrollHeight - window.innerHeight;
     if (over <= 0) return;
     const cap = Math.max(SMALLEST, Math.floor(board.getBoundingClientRect().height - over - 1));

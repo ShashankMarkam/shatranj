@@ -1,5 +1,11 @@
+import { Avatar } from '../profile/profile';
 import { Flair } from '../profile/Flair';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { Chess } from 'chess.js';
+import { playUci } from '../chess/moves';
+import { nameAt } from '../openings/data';
+import { useOpenings } from '../openings/useOpenings';
+import { Ico, type IcoName } from '../ui/Ico';
 import { useTranslation } from 'react-i18next';
 import { Icon, type IconName } from '../app/Icon';
 import { usePrefs } from '../prefs/prefs';
@@ -12,10 +18,10 @@ export function fmtClock(ms: number): string {
 }
 
 /** Name, rating and (optional) clock, above or below the board. */
-export function PlayerBar({ icon, img, name, flair, sub, clock, active, low }: { icon: IconName; img?: string; name: string; flair?: string; sub?: string; clock?: string; active?: boolean; low?: boolean }) {
+export function PlayerBar({ icon, img, avatar, name, flair, sub, clock, active, low }: { icon: IconName; img?: string; avatar?: string; name: string; flair?: string; sub?: string; clock?: string; active?: boolean; low?: boolean }) {
   return (
     <div className="player-bar">
-      {img ? <img className="sheru-av" src={img} alt="" width="32" height="32" /> : <span className="avatar"><Icon name={icon} size={26} width={2.8} /></span>}
+      {img ? <img className="sheru-av" src={img} alt="" width="32" height="32" /> : avatar !== undefined ? <Avatar avatar={avatar} size={36} /> : <span className="avatar"><Icon name={icon} size={26} width={2.8} /></span>}
       <span><strong>{name} <Flair id={flair} /></strong>{sub && <> <span className="muted small">{sub}</span></>}</span>
       {clock !== undefined && <span className={`clock${active ? ' run' : ''}${low ? ' low' : ''}`}>{clock}</span>}
     </div>
@@ -67,5 +73,49 @@ export function MoveList({ moves, current, onPick, empty, label, followEnd = tru
         </li>
       ))}
     </ol>
+  );
+}
+
+/** The opening being played: its name, and whether the last move is still a known book move. */
+export function useOpeningName(moves: string[]): { name: string; book: boolean } | null {
+  const { data } = useOpenings();
+  return useMemo(() => {
+    if (!data || !moves.length) return null;
+    const name = nameAt(data, moves);
+    return name ? { name, book: data.nameByPrefix.has(moves.join(' ')) } : null;
+  }, [data, moves]);
+}
+
+export function OpeningRow({ moves }: { moves: string[] }) {
+  const { t } = useTranslation();
+  const o = useOpeningName(moves);
+  return <p className="op-row"><Icon name="kitaab" size={22} /><span>{o?.name ?? t('gm.start')}</span>{o?.book && <span className="op-book">{t('gm.book')}</span>}</p>;
+}
+
+/** A control with only a picture: its name shows on hover and is read aloud. */
+export function Ctl({ icon, label, bad, on, disabled, onClick, className = '' }: { icon: IcoName; label: string; bad?: boolean; on?: boolean; disabled?: boolean; onClick: () => void; className?: string }) {
+  return <button type="button" className={`ctl${bad ? ' bad' : ''} ${className}`} aria-label={label} title={label} aria-pressed={on} disabled={disabled} onClick={onClick}><Ico name={icon} size={24} /></button>;
+}
+
+/** The position after `ply` moves, or null for the live one. */
+export function fenAt(moves: string[], ply: number | null, start?: string): string | null {
+  if (ply === null) return null;
+  const c = new Chess(start);
+  moves.slice(0, ply).forEach((m) => playUci(c, m));
+  return c.fen();
+}
+
+/** Look back through the game: first, previous, next, last. `at` is how many moves are shown; null is the live position. */
+export function GameNav({ n, at, onAt }: { n: number; at: number | null; onAt: (at: number | null) => void }) {
+  const { t } = useTranslation();
+  const cur = at ?? n;
+  const go = (x: number) => onAt(x >= n ? null : Math.max(0, x));
+  return (
+    <>
+      <Ctl icon="first" className="wide-only" label={t('gm.first')} disabled={cur === 0} onClick={() => go(0)} />
+      <Ctl icon="prev" label={t('gm.prev')} disabled={cur === 0} onClick={() => go(cur - 1)} />
+      <Ctl icon="fwd" label={t('gm.next')} disabled={at === null} onClick={() => go(cur + 1)} />
+      <Ctl icon="last" className="wide-only" label={t('gm.last')} disabled={at === null} onClick={() => onAt(null)} />
+    </>
   );
 }

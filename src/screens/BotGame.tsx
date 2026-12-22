@@ -7,10 +7,9 @@ import { Board, type HighlightKind } from '../chess/Board';
 import { playUci, parseUci } from '../chess/moves';
 import { TopBack } from '../ui/TopBack';
 import { Segmented } from '../ui/Segmented';
-import { Icon } from '../app/Icon';
 import { MOCK } from '../preview/mock';
 import { Engine } from '../engine/engine';
-import { SHERU_LEVELS, botConfig, levelWords, sheruLevel, sheruRating } from '../engine/bots';
+import { SHERU_LEVELS, botConfig, sheruLevel, sheruRating } from '../engine/bots';
 import { CONTROLS, isControl, loadBotOptions, repertoireLines, repertoireMove, saveBotOptions, type BotOptions, type Control } from '../engine/botGame';
 import { useSelfRating } from '../rating/self';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -19,7 +18,6 @@ import { Confirm } from '../ui/Confirm';
 import { LeaveGuard } from '../ui/LeaveGuard';
 import { Toggle } from '../ui/Toggle';
 import { GameOver } from './GameOver';
-import { Ico } from '../ui/Ico';
 import { pickStyled, styleOf, thinkDelay } from '../engine/style';
 import { announce } from '../ui/announce';
 import { Maia, historyOf, maiaLevel } from '../engine/maia/maia';
@@ -34,7 +32,10 @@ import { classify, winLoss, type MoveClass } from '../engine/review';
 import { useFitBoard } from '../ui/useFitBoard';
 import { setLastGame } from '../engine/lastGame';
 import { saveGame } from '../games/store';
-import { MoveList, PlayerBar, fmtClock } from './gameParts';
+import { Ctl, GameNav, MoveList, OpeningRow, PlayerBar, fenAt, fmtClock, useOpeningName } from './gameParts';
+import { seeMove, type Seen } from '../chess/comment';
+import { Bubble, PlayerTag, SHERU_IMG, Stage } from '../ui/Stage';
+import { Piece } from '../ui/Piece';
 import { LookFirstButton } from '../ui/LookFirstButton';
 
 type Colour = 'w' | 'b';
@@ -45,10 +46,10 @@ const FULL_STRENGTH = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
 /** The coach is a player preference kept on this device: after each of your moves it says how good it was. */
 const COACH_KEY = 'shatranj-coach';
 const COACH_MS = 350;
-const coachWanted = () => localStorage.getItem(COACH_KEY) === '1';
+/** Sheru talks unless you switched him off. */
+const coachWanted = () => localStorage.getItem(COACH_KEY) !== '0';
 
 interface BotInfo { id: string; rating: number; level?: number }
-const SHERU_IMG = '/art/sheru-avatar.png';
 const nameKey = (b: BotInfo) => `bot.${b.id}`;
 
 /** Play a bot. Setup first (level, colour, time, help), then the game; Stockfish runs in a Web Worker.
@@ -87,47 +88,40 @@ function Setup({ bot, start, colour, control, options, onBot, onColour, onContro
   const prefs = usePrefs();
   const lines = useLiveQuery(() => db.openingCards.count(), []) ?? 0;
   const isSheru = bot.id === 'sheru';
+  const me = useProfile();
   return (
-    <div className="pg">
-      <TopBack to="/play" title={t('bs.title', { name: t(nameKey(bot)) })} />
-      <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-        {isSheru ? <img className="sheru-av" src={SHERU_IMG} alt="" width="52" height="52" /> : <span className="avatar big"><Icon name="ghoda" size={34} width={2.8} /></span>}
-        <div>
-          <h2 className="display" style={{ fontSize: 24 }}>{isSheru ? t('bs.level', { n: bot.level, rating: bot.rating }) : `${t(nameKey(bot))} · ${bot.rating}`}</h2>
-          <p className="muted small">{t(`bot.level.${levelWords(bot.rating)}`)}. {maiaLevel(bot.rating) !== null && bot.rating <= 2000 && prefs.humanBots ? t('bs.human') : t('bs.engine')}</p>
-        </div>
+    <Stage
+      fen={start} flip={colour === 'b'} label={t('an.boardAlt')}
+      top={<PlayerTag img={isSheru ? SHERU_IMG : undefined} name={t(nameKey(bot))} rating={bot.rating} />}
+      bottom={<PlayerTag avatar={me.avatar} name={me.name || t('game.you')} flair={me.flair} />}
+      head={<div className="side-title"><TopBack to="/play" title={t('bs.title', { name: t(nameKey(bot)) })} /></div>}
+      foot={<button type="button" className="btn" onClick={onStart}>{t('game.start')}</button>}
+    >
+      <div className="bot-row" role="group" aria-label={t('pl.bots')}>
+        <button type="button" aria-pressed={isSheru} onClick={() => onBot({})}><img className="sheru-av" src={SHERU_IMG} alt="" width="48" height="48" /><strong>{t('bot.sheru')}</strong><span className="muted num">{isSheru ? bot.rating : ''}</span></button>
+        {MOCK.bots.map((b, i) => (
+          <button key={b.id} type="button" aria-pressed={b.id === bot.id} title={t(`bot.${b.id}.style`)} onClick={() => onBot({ bot: b.id })}><span className="bot-pc"><Piece code={['wP', 'wN', 'wR', 'wQ'][i]} size={40} /></span><strong>{t(`bot.${b.id}`)}</strong><span className="muted num">{b.rating}</span></button>
+        ))}
       </div>
-      <div className="two-up">
-        <div className="stack">
-          {isSheru && (
-            <div style={{ display: 'grid', gap: 4 }}>
-              <input type="range" min={1} max={SHERU_LEVELS} value={bot.level} aria-label={t('bs.slider')} aria-valuetext={t('bs.level', { n: bot.level, rating: bot.rating })} style={{ width: '100%', accentColor: 'var(--brand)', height: 32 }} onChange={(e) => onBot({ level: e.target.value })} />
-              <div className="row-between muted tiny"><span>{t('bs.end', { n: 1, rating: sheruRating(1) })}</span><span>{t('bs.end', { n: SHERU_LEVELS, rating: sheruRating(SHERU_LEVELS) })}</span></div>
-            </div>
-          )}
-          <div className="field"><span className="field-label">{t('game.colour')}</span>
-            <Segmented label={t('game.colour')} value={colour} onChange={onColour} options={[{ value: 'w', label: t('game.white') }, { value: 'r', label: t('game.random') }, { value: 'b', label: t('game.black') }]} />
-          </div>
-          <div className="field"><span className="field-label">{t('game.time')}</span>
-            <Segmented label={t('game.time')} value={control} onChange={onControl} options={(Object.keys(CONTROLS) as Control[]).map((c) => ({ value: c, label: c === 'none' ? t('bs.noClock') : c }))} />
-          </div>
-          {start && <p className="hint small"><span className="hint-tag">{t('bs.from')}</span>{t('bs.fromSub')}</p>}
-        </div>
-        <div className="stack">
-          <div className="panel">
-            {!start && lines > 0 && <Toggle label={t('bs.rep')} sub={t('bs.rep.sub')} on={options.repertoire} onChange={(repertoire) => onOptions({ ...options, repertoire })} />}
-            <Toggle label={t('bs.takeback')} on={options.takeback} onChange={(takeback) => onOptions({ ...options, takeback })} />
-            <Toggle label={t('nudge.label')} sub={t('bs.nudge.sub')} on={prefs.nudge} onChange={(v) => void updateSettings({ nudge: v })} />
-            <Toggle label={t('bs.hints')} on={options.hints} onChange={(hints) => onOptions({ ...options, hints })} />
-            <Toggle label={t('coach.label')} sub={t('coach.sub')} on={coach} onChange={(v) => { setCoach(v); localStorage.setItem(COACH_KEY, v ? '1' : '0'); }} />
-          </div>
-          <p className="muted small">{t('bs.also')} {MOCK.bots.map((b, i) => (
-            <span key={b.id}>{i > 0 && ', '}<button type="button" className="link-btn" aria-pressed={b.id === bot.id} title={t(`bot.${b.id}.style`)} onClick={() => onBot({ bot: b.id })}>{t(`bot.${b.id}`)} {b.rating}</button></span>
-          ))}{!isSheru && <>, <button type="button" className="link-btn" onClick={() => onBot({})}>{t('bot.sheru')}</button></>}</p>
-        </div>
+      {isSheru && (
+        <label className="field"><span className="row-between"><span className="field-label">{t('bs.strength')}</span><b className="num">{bot.rating}</b></span>
+          <input type="range" min={1} max={SHERU_LEVELS} value={bot.level} aria-label={t('bs.slider')} aria-valuetext={t('bs.level', { n: bot.level, rating: bot.rating })} style={{ width: '100%', accentColor: 'var(--brand)', height: 32 }} onChange={(e) => onBot({ level: e.target.value })} />
+        </label>
+      )}
+      <div className="col-row" role="group" aria-label={t('game.colour')}>
+        {([['w', 'game.white'], ['r', 'game.random'], ['b', 'game.black']] as const).map(([v, k]) => (
+          <button key={v} type="button" aria-pressed={colour === v} aria-label={t(k)} title={t(k)} onClick={() => onColour(v)}>{v === 'r' ? <><Piece code="wK" size={34} /><Piece code="bK" size={34} /></> : <Piece code={v === 'w' ? 'wK' : 'bK'} size={42} />}</button>
+        ))}
       </div>
-      <div className="pg-foot"><button type="button" className="btn btn-ico" onClick={onStart}><Ico name="play" /><span>{t('game.start')}</span></button></div>
-    </div>
+      <Segmented label={t('game.time')} value={control} onChange={onControl} options={(Object.keys(CONTROLS) as Control[]).map((c) => ({ value: c, label: c === 'none' ? '∞' : c }))} />
+      <div className="panel">
+        <Toggle label={t('coach.label')} on={coach} onChange={(v) => { setCoach(v); localStorage.setItem(COACH_KEY, v ? '1' : '0'); }} />
+        <Toggle label={t('bs.hints')} on={options.hints} onChange={(hints) => onOptions({ ...options, hints })} />
+        <Toggle label={t('bs.takeback')} on={options.takeback} onChange={(takeback) => onOptions({ ...options, takeback })} />
+        <Toggle label={t('nudge.label')} on={prefs.nudge} onChange={(v) => void updateSettings({ nudge: v })} />
+        {!start && lines > 0 && <Toggle label={t('bs.rep')} on={options.repertoire} onChange={(repertoire) => onOptions({ ...options, repertoire })} />}
+      </div>
+    </Stage>
   );
 }
 
@@ -140,7 +134,7 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
   const timed = control !== 'none';
   const firstTurn = (start?.split(' ')[1] ?? 'w') as Colour;
   const { t } = useTranslation();
-  const { flair } = useProfile();
+  const { flair, avatar, name: myName } = useProfile();
   const navigate = useNavigate();
   const botName = t(`bot.${bot.id}`);
   const cfg = useMemo(() => botConfig(bot.rating), [bot.rating]);
@@ -166,6 +160,11 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
   const [hint, setHint] = useState<{ from: string; to: string } | null>(null);
   const [asking, setAsking] = useState(false); // the resign sheet
   const [seeBoard, setSeeBoard] = useState(false);
+  const [at, setAt] = useState<number | null>(null); // looking back at an earlier position
+  const [flipped, setFlipped] = useState(false);
+  const [uciList, setUciList] = useState<string[]>([]); // the moves so far, for drawing (`ucis` is the engine's copy)
+  const [mineSeen, setMineSeen] = useState<Seen | null>(null);
+  const [theirSeen, setTheirSeen] = useState<Seen | null>(null);
   const lines = useRef<Promise<string[][]>>(Promise.resolve([]));
   useEffect(() => { if (options.repertoire && !start) lines.current = repertoireLines(you).catch(() => []); }, [options.repertoire, start, you]);
   const { nudge: nudgeOn, humanBots } = usePrefs();
@@ -201,8 +200,11 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
   const applyMove = useCallback((uci: string) => {
     const c = chess.current;
     const mover = c.turn();
+    const seen = seeMove(c.fen(), uci);
     const m = playUci(c, uci);
     if (!m) return false;
+    if (mover === you) { setMineSeen(seen); setTheirSeen(null); } else setTheirSeen(seen);
+    setAt(null);
     ucis.current.push(uci);
     const tick = performance.now();
     times.current.push(Math.round((tick - moveClock.current) / 100) / 10);
@@ -211,6 +213,7 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
     if (ucis.current.length >= 2) clocks.current[mover] += CONTROLS[control].inc * 1000;
     lastTick.current = performance.now();
     setSans((s) => [...s, m.san]);
+    setUciList([...ucis.current]);
     announce(describeMove(m, t));
     setLast({ from: m.from, to: m.to });
     setHint(null);
@@ -223,7 +226,7 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
     else if (c.isThreefoldRepetition()) finish({ winner: null, reason: 'repetition' });
     else if (c.isDraw()) finish({ winner: null, reason: 'fifty' });
     return true;
-  }, [control, finish, setWarn, t]);
+  }, [control, finish, setWarn, t, you]);
 
   // Start the engine; stop it when the screen closes.
   useEffect(() => {
@@ -387,8 +390,9 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
     if (over || ucis.current.length < n) return;
     searchId.current++;
     for (let i = 0; i < n; i++) { c.undo(); ucis.current.pop(); times.current.pop(); }
-    setThinking(false); setHint(null); setNote(null); setWarn(null); setTip(null);
+    setThinking(false); setHint(null); setNote(null); setWarn(null); setTip(null); setMineSeen(null); setTheirSeen(null); setAt(null);
     setSans((x) => x.slice(0, -n));
+    setUciList([...ucis.current]);
     const prev = ucis.current.at(-1);
     setLast(prev ? { from: prev.slice(0, 2), to: prev.slice(2, 4) } : null);
     setFen(c.fen());
@@ -405,7 +409,11 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
     return h;
   }, [last, pos]);
 
-  const arrows = hint ? [{ from: hint.from, to: hint.to, tone: 'right' as const }] : [];
+  const opening = useOpeningName(uciList);
+  const mineList = useMemo(() => (theirSeen ? uciList.slice(0, -1) : uciList), [uciList, theirSeen]);
+  const mineOpening = useOpeningName(mineList);
+  const oldFen = useMemo(() => fenAt(uciList, at, start), [uciList, at, start]);
+  const arrows = hint && at === null ? [{ from: hint.from, to: hint.to, tone: 'right' as const }] : [];
   const moves = sans.map((san) => ({ san }));
   const status = (() => {
     if (engineState === 'failed') return t('game.engineFail');
@@ -419,48 +427,61 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
   const clockOf = (c: Colour) => (timed ? fmtClock(view[c]) : undefined);
   const nMoves = Math.ceil(sans.length / 2);
 
-  if (over && !seeBoard) {
-    const title = over.winner === null ? t('go.draw') : over.winner === you ? t('go.won') : t('go.lost');
-    return (
-      <GameOver
-        title={title} outcome={over.winner === null ? 'drew' : over.winner === you ? 'won' : 'lost'} sub={t('go.bot', { how: t(`go.by.${over.reason}`), count: nMoves })}
-        onReview={sans.length > 1 ? review : undefined} onRematch={onRematch} rematchLabel={t('live.rematch')} onNew={onNew}
-        shareText={t('game.shareText', { result: title, bot: botName, moves: nMoves })} onBoard={() => setSeeBoard(true)}
-      />
-    );
+  const overTitle = !over ? '' : over.winner === null ? t('go.draw') : over.winner === you ? t('go.won') : t('go.lost');
+  const done = over && !seeBoard;
+  // Sheru's words: your last move first (once it has been checked), then what the reply does
+  const say = (who: 'you' | 'them', x: Seen) => t(`cm.${who}.${x.did}`, { piece: t(`piece.${x.piece}`), square: x.square, taken: x.taken ? t(`piece.${x.taken}`) : '' });
+  const talk: string[] = [];
+  if (coachOn && !over) {
+    if (mineSeen) {
+      const bad = tip && ['inaccuracy', 'mistake', 'blunder'].includes(tip.cls);
+      if (bad) talk.push(t(`coach.${tip.cls}`, { san: tip.san }));
+      else if (mineOpening?.book) talk.push(t('cm.book', { name: mineOpening.name }));
+      else talk.push(`${tip ? `${t(`coach.${tip.cls}`)} ` : ''}${say('you', mineSeen)}`);
+    }
+    if (theirSeen) talk.push(theirSeen.threat ? t('cm.threat', { target: t(`piece.${theirSeen.threat.target}`), square: theirSeen.threat.square }) : opening?.book ? t('cm.theirBook', { name: opening.name }) : say('them', theirSeen));
+    if (!talk.length) talk.push(t(you === 'w' ? 'cm.hiW' : 'cm.hiB'));
   }
   return (
-    <div className="game" style={{ ['--chrome' as string]: '350px' }} ref={gameRoot}>
+    <div className={`game${done ? ' done' : ''}`} style={{ ['--chrome' as string]: '330px' }} ref={gameRoot}>
       <LeaveGuard when={!over && sans.length > 1} title={t('go.leave')} body={t('go.leaveBody')} stay={t('go.stay')} leave={t('go.leaveYes')} />
       <h1 className="sr-only">{t('bs.title', { name: botName })}</h1>
       <div className="game-grid">
-        <div className="game-board">
-          <PlayerBar icon="ghoda" img={bot.id === 'sheru' ? SHERU_IMG : undefined} name={botName} sub={bot.level ? t('bs.lv', { n: bot.level }) : String(bot.rating)} clock={clockOf(bots)} active={!over && turn === bots} low={lowOf(bots)} />
-          <Board fen={fen} orientation={you === 'w' ? 'white' : 'black'} interactive={myTurn && !warn} onMove={tryMove} highlights={highlights} arrows={arrows} />
-          <PlayerBar icon="kamal" img={undefined} name={t('game.you')} flair={flair} clock={clockOf(you)} active={!over && turn === you} low={lowOf(you)} />
+        <div className={`game-board${flipped ? ' flipped' : ''}`}>
+          <PlayerBar icon="ghoda" img={bot.id === 'sheru' ? SHERU_IMG : undefined} name={botName} sub={`(${bot.rating})`} clock={clockOf(bots)} active={!over && turn === bots} low={lowOf(bots)} />
+          <Board fen={oldFen ?? fen} orientation={(you === 'w') !== flipped ? 'white' : 'black'} interactive={myTurn && !warn && at === null} onMove={tryMove} highlights={at === null ? highlights : {}} arrows={arrows} />
+          <PlayerBar icon="kamal" avatar={avatar} name={myName || t('game.you')} flair={flair} clock={clockOf(you)} active={!over && turn === you} low={lowOf(you)} />
         </div>
-        <aside className="game-side">
-          {warn ? (
-            <Nudge loose={warn.loose} onUndo={() => setWarn(null)} onKeep={() => applyMove(warn.uci)} />
-          ) : (
-            <p className={`status${engineState === 'failed' ? ' bad' : ''}`} role="status">{status}</p>
-          )}
-          {tip && <p className={`coach-tip ${tip.cls}`}>{t(`coach.${tip.cls}`, { san: tip.san })}</p>}
-          <h2 className="side-h">{t('game.moves')}</h2>
-          <MoveList moves={moves} label={t('game.moves')} empty={t('game.noMoves')} current={sans.length - 1} />
-          <div className="lesson-foot">
-            {over ? (
-              <button type="button" className="btn btn-ico" onClick={() => setSeeBoard(false)}><Ico name="back" /><span>{t('go.back')}</span></button>
-            ) : (
-              <div className="acts">
-                {options.takeback && <button type="button" className="act" disabled={sans.length < 1 || (myTurn && sans.length < 2) || engineState !== 'ready'} onClick={takeBack}><Ico name="undo" /><span>{t('bs.undo')}</span></button>}
-                {options.hints && <button type="button" className="act" disabled={!myTurn} onClick={askHint}><Ico name="bulb" /><span>{t('game.hint')}</span></button>}
-                <LookFirstButton fen={fen} disabled={!myTurn} className="act" />
-                <button type="button" className="act" disabled={!myTurn || sans.length < 2} onClick={offerDraw}><Ico name="draw" /><span>{t('game.draw')}</span></button>
-                <button type="button" className="act bad" onClick={() => (sans.length < 2 ? navigate('/play') : setAsking(true))}><Ico name="flag" /><span>{t('game.resign')}</span></button>
+        <aside className="side game-side">
+          {done ? <div className="side-body">
+      <GameOver
+        title={overTitle} outcome={over.winner === null ? 'drew' : over.winner === you ? 'won' : 'lost'} sub={t('go.bot', { how: t(`go.by.${over.reason}`), count: nMoves })}
+        onReview={sans.length > 1 ? review : undefined} onRematch={onRematch} rematchLabel={t('live.rematch')} onNew={onNew}
+        shareText={t('game.shareText', { result: overTitle, bot: botName, moves: nMoves })} onBoard={() => setSeeBoard(true)}
+      />
+          </div> : (
+            <>
+              <div className="side-body">
+                {warn ? <Nudge loose={warn.loose} onUndo={() => setWarn(null)} onKeep={() => applyMove(warn.uci)} />
+                  : coachOn && engineState === 'ready' && !over ? <Bubble live>{note ? <p>{note}</p> : talk.map((x, i) => <p key={i}>{x}</p>)}</Bubble>
+                  : <p className={`status${engineState === 'failed' ? ' bad' : ''}`} role="status">{status}</p>}
+                <OpeningRow moves={uciList} />
+                <MoveList moves={moves} label={t('game.moves')} empty={t('game.noMoves')} current={(at ?? sans.length) - 1} onPick={(i) => setAt(i + 1 >= sans.length ? null : i + 1)} />
               </div>
-            )}
-          </div>
+              <div className="side-foot">
+                {over && <button type="button" className="btn" onClick={() => setSeeBoard(false)}>{t('go.back')}</button>}
+                <div className="ctls">
+                  {!over && options.takeback && <Ctl icon="undo" label={t('bs.undo')} disabled={sans.length < 1 || (myTurn && sans.length < 2) || engineState !== 'ready'} onClick={takeBack} />}
+                  {!over && options.hints && <Ctl icon="bulb" label={t('game.hint')} disabled={!myTurn} onClick={askHint} />}
+                  {!over && <LookFirstButton fen={fen} disabled={!myTurn} className="ctl" />}
+                  <Ctl icon="flip" label={t('gm.flip')} onClick={() => setFlipped((f) => !f)} />
+                  {!over && <Ctl icon="draw" label={t('game.draw')} disabled={!myTurn || sans.length < 2} onClick={offerDraw} />}
+                  {!over && <Ctl icon="flag" bad label={t('game.resign')} onClick={() => (sans.length < 2 ? navigate('/play') : setAsking(true))} />}
+                  <GameNav n={sans.length} at={at} onAt={setAt} />
+                </div>
+              </div>
+            </>
+          )}
         </aside>
       </div>
       {asking && <Confirm title={t('go.resignQ')} body={t('go.resignBot', { name: botName })} yes={t('game.resign')} no={t('go.stay')} onNo={() => setAsking(false)} onYes={() => { setAsking(false); finish({ winner: bots, reason: 'resign' }); }} />}

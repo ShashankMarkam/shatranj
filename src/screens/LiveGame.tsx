@@ -24,7 +24,8 @@ import { logRating } from '../rating/history';
 import { announce } from '../ui/announce';
 import { track } from '../analytics/track';
 import { describeMove } from '../chess/speak';
-import { MoveList, fmtClock } from './gameParts';
+import { Ctl, GameNav, MoveList, OpeningRow, fenAt, fmtClock } from './gameParts';
+import { Icon } from '../app/Icon';
 import { ReportBlock } from './ReportBlock';
 import { usePrefs } from '../prefs/prefs';
 import { setLastGame } from '../engine/lastGame';
@@ -57,6 +58,14 @@ export default function LiveGame() {
   const [reporting, setReporting] = useState(false);
   const [seeBoard, setSeeBoard] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [tab, setTab] = useState<'moves' | 'chat' | 'info'>('moves');
+  const [flipped, setFlipped] = useState(false);
+  const [look, setLook] = useState<{ at: number; of: number } | null>(null); // looking back; dropped when a new move arrives
+  const [said, setSaid] = useState<{ c: Color; k: number }[]>([]);
+  const [heard, setHeard] = useState(0); // how many lines were on screen when Chat was last open
+  // every phrase of this game, so the chat tab reads like a conversation
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { if (chat) setSaid((x) => [...x, { c: chat.c, k: chat.k }]); }, [chat]);
   const [now, setNow] = useState(0);
   const [premove, setPremove] = useState<string | null>(null);
   const prefs = usePrefs();
@@ -154,7 +163,12 @@ export default function LiveGame() {
   const change = ended && you ? g?.ratingChange?.[you] : undefined;
   const nMoves = Math.ceil((g?.moves.length ?? 0) / 2);
 
-  if (ended && g && !seeBoard) {
+  const at = look && look.of === (g?.moves.length ?? 0) ? look.at : null;
+  const setAt = (x: number | null) => setLook(x === null ? null : { at: x, of: g?.moves.length ?? 0 });
+  const oldFen = g ? fenAt(g.moves, at) : null;
+  const done = ended && !!g && !seeBoard;
+  const resultCard = () => {
+    if (!g) return null;
     const won = !!g.result && g.result !== '1/2-1/2' && (g.result === '1-0') === (you === 'w');
     const title = !g.result ? t('go.aborted') : g.result === '1/2-1/2' ? t('go.draw') : won ? t('go.won') : t('go.lost');
     return (
@@ -176,16 +190,15 @@ export default function LiveGame() {
         {opp && <ReportBlock username={opp.username} gameId={id} />}
       </GameOver>
     );
-  }
+  };
+  const stake = g?.stakes?.[you ?? 'w'];
+  const unread = tab === 'chat' ? 0 : said.slice(heard).filter((x) => x.c !== you).length;
+  const sign = (n: number) => (n > 0 ? `+${n}` : String(n));
 
   return (
-    <div className="game" style={{ ['--chrome' as string]: waiting ? '470px' : '432px' }} ref={root}>
+    <div className={`game${done ? ' done' : ''}`} style={{ ['--chrome' as string]: waiting ? '470px' : '420px' }} ref={root}>
       <LeaveGuard when={playing === true && !!g && !isDaily(g.tc)} allow={rematch.go ? '/g/' : undefined} title={t('go.leave')} body={t('go.leaveLive')} stay={t('go.stay')} leave={t('go.leaveYes')} />
-      <div className="row-between live-top">
-        <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Link to="/play" className="icon-btn ico-link" aria-label={t('common.back')}>←</Link><h1 className="sr-only">{t('live.title')}</h1>
-          {g && <span className="badge dark">{isDaily(g.tc) ? t('mygames.dayShort', { count: g.tc.base / 86400 }) : `${g.tc.base / 60}+${g.tc.inc}`} · {t(g.rated ? 'live.rated' : 'live.casual')}</span>}</span>
-        {opp && <button type="button" className="link-btn small" onClick={() => setReporting(true)}>{t('live.report')}</button>}
-      </div>
+      <h1 className="sr-only">{t('live.title')}</h1>
       {link === 'lost' && (
         <div className="card row-between lost" role="alert">
           <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}><span className="spinner" aria-hidden="true" /><strong>{t('live.again')}</strong></span>
@@ -193,20 +206,26 @@ export default function LiveGame() {
         </div>
       )}
       <div className="game-grid">
-        <div className="game-board" style={link === 'lost' ? { opacity: 0.6 } : undefined}>
+        <div className={`game-board${flipped ? ' flipped' : ''}`} style={link === 'lost' ? { opacity: 0.6 } : undefined}>
           <Bar seat={opp && prefs.hideNames && playing ? { ...opp, username: theirName, displayName: theirName, avatar: '', flair: '' } : opp} clock={left(them)} active={playing === true && turn === them} low={left(them) < 20_000 && playing === true} />
-          <Board fen={boardFen} orientation={you === 'b' ? 'black' : 'white'} interactive={link !== 'lost' && (myTurn === true || premoveOn)} onMove={(uci) => (myTurn ? send({ t: 'move', uci }) : setPremove(uci))} highlights={{ ...highlights, ...pre }} />
+          <Board fen={oldFen ?? boardFen} orientation={(you === 'b') !== flipped ? 'black' : 'white'} interactive={link !== 'lost' && at === null && (myTurn === true || premoveOn)} onMove={(uci) => (myTurn ? send({ t: 'move', uci }) : setPremove(uci))} highlights={at === null ? { ...highlights, ...pre } : {}} />
           <Bar seat={seatOf(you ?? 'w')} clock={left(you ?? 'w')} active={playing === true && turn === (you ?? 'w')} low={left(you ?? 'w') < 20_000 && playing === true} />
         </div>
-        <aside className="game-side">
-          {link === 'lost' ? (
-            <div className="explain-panel nudge2"><p><strong>{t('live.lostTitle')}</strong></p><p>{t('live.lostBody')} {t('live.lostClock')}</p></div>
-          ) : (
-            <p className={`status${error ? ' bad' : ''}`} role="status">{error ? t('live.errMove') : status}</p>
-          )}
-          {premove && premoveOn && <button type="button" className="chip" onClick={() => setPremove(null)}>{t('live.cancelPremove')}</button>}
-          {chat && g && <p className="chat-line" role="status"><strong>{(chat.c === you ? t('game.you') : theirName) || t('game.you')}:</strong> {t(`chat.phrase${chat.k}`)}</p>}
-          {waiting ? (
+        <aside className="side game-side">
+          {done ? <div className="side-body">{resultCard()}</div> : (
+            <>
+              <div className="side-head">
+                <div className="side-tabs" role="tablist">
+                  {([['moves', 'game.moves', 'list'], ['chat', 'gm.chat', 'chat'], ['info', 'gm.info', 'info']] as const).filter(([k]) => k !== 'chat' || chatOn).map(([k, label, icon]) => (
+                    <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setHeard(said.length); }}><span className="tab-ico"><Ico name={icon} size={20} />{k === 'chat' && unread > 0 && <span className="dot" />}</span>{t(label)}</button>
+                  ))}
+                </div>
+              </div>
+              <div className="side-body">
+                {link === 'lost' ? <p className="status bad" role="status">{t('live.lostTitle')} {t('live.lostClock')}</p>
+                  : <p className={`status${error ? ' bad' : ''}`} role="status">{error ? t('live.errMove') : status}</p>}
+                {premove && premoveOn && <button type="button" className="chip" onClick={() => setPremove(null)}>{t('live.cancelPremove')}</button>}
+                {waiting ? (
             <div className="panel-card">
               <h2 className="h3" style={{ margin: 0 }}>{t('live.inviteTitle')}</h2>
               <input className="input" readOnly value={invite} aria-label={t('live.inviteTitle')} onFocus={(e) => e.currentTarget.select()} />
@@ -216,25 +235,32 @@ export default function LiveGame() {
                 {typeof navigator.share === 'function' && <button type="button" className="btn secondary btn-ico" onClick={() => void navigator.share({ url: invite }).catch(() => undefined)}><Ico name="share" /><span>{t('live.share')}</span></button>}
               </div>
             </div>
-          ) : (
-            <>
-              <h2 className="side-h">{t('game.moves')}</h2>
-              <MoveList moves={(g?.sans ?? []).map((san) => ({ san }))} label={t('game.moves')} empty={t('game.noMoves')} current={(g?.sans.length ?? 0) - 1} />
-            </>
-          )}
-          {playing && chatOn && link !== 'lost' && (
-            <div className="chips chat-chips" role="group" aria-label={t('chat.label')}>
-              {Array.from({ length: CHAT_PHRASES }, (_, k) => (
-                <button key={k} type="button" className="chip" onClick={() => send({ t: 'chat', k })}>{t(`chat.phrase${k}`)}</button>
-              ))}
-            </div>
-          )}
-          <div className="lesson-foot">
-            {ended ? (
-              <button type="button" className="btn btn-ico" onClick={() => setSeeBoard(false)}><Ico name="back" /><span>{t('go.back')}</span></button>
-            ) : waiting ? (
-              <button type="button" className="btn danger-outline btn-ico" onClick={() => send({ t: 'abort' })}><Ico name="x" /><span>{t('live.cancel')}</span></button>
-            ) : opponentOffered || theyAskBack ? (
+                ) : tab === 'moves' ? (
+                  <>
+                    <OpeningRow moves={g?.moves ?? []} />
+                    <MoveList moves={(g?.sans ?? []).map((san) => ({ san }))} label={t('game.moves')} empty={t('game.noMoves')} current={(at ?? g?.sans.length ?? 0) - 1} onPick={(i) => setAt(i + 1 >= (g?.moves.length ?? 0) ? null : i + 1)} />
+                  </>
+                ) : tab === 'chat' ? (
+                  <>
+                    <div className="chat-log" role="log">
+                      {said.map((x, i) => <p key={i} className={x.c === you ? 'me' : ''}>{t(`chat.phrase${x.k}`)}</p>)}
+                      {!said.length && <p className="muted small">{t('gm.quiet')}</p>}
+                    </div>
+                    {playing && <div className="chips" role="group" aria-label={t('chat.label')}>{Array.from({ length: CHAT_PHRASES }, (_, k) => <button key={k} type="button" className="chip" onClick={() => send({ t: 'chat', k })}>{t(`chat.phrase${k}`)}</button>)}</div>}
+                  </>
+                ) : g && (
+                  <>
+                    <p className="op-row"><Icon name="clock" size={22} /><span>{isDaily(g.tc) ? t('mygames.dayShort', { count: g.tc.base / 86400 }) : `${g.tc.base / 60}+${g.tc.inc}`} · {t(g.rated ? 'live.rated' : 'live.casual')}</span></p>
+                    <div className="vs">{([g.white, g.black] as const).map((x, i) => <span key={i}><Avatar avatar={prefs.hideNames && playing && x === opp ? '' : x?.avatar ?? ''} size={48} /><strong>{x === opp ? theirName : x?.displayName || x?.username}</strong>{x?.rating !== undefined && <span className="muted num">{x.rating}{x.prov ? '?' : ''}</span>}</span>)}</div>
+                    {stake && playing && <div className="stakes">{([['win', stake.win], ['draw', stake.draw], ['loss', stake.loss]] as const).map(([k, n]) => <span key={k}><b className={`num ${n > 0 ? 'up' : n < 0 ? 'down' : ''}`}>{sign(n)}</b>{t(`gm.${k}`)}</span>)}</div>}
+                    {opp && <button type="button" className="btn secondary compact" onClick={() => setReporting(true)}>{t('live.report')}</button>}
+                  </>
+                )}
+              </div>
+              <div className="side-foot">
+                {ended ? <button type="button" className="btn" onClick={() => setSeeBoard(false)}>{t('go.back')}</button>
+                  : waiting ? <button type="button" className="btn danger-outline" onClick={() => send({ t: 'abort' })}>{t('live.cancel')}</button>
+                  : opponentOffered || theyAskBack ? (
               <>
                 <p className="small" style={{ margin: 0 }} role="status"><strong>{t(theyAskBack ? 'live.backAsk' : 'live.drawAsk', { name: theirName })}</strong></p>
                 <div className="grid2">
@@ -242,16 +268,19 @@ export default function LiveGame() {
                   <button type="button" className="btn secondary btn-ico" onClick={() => send({ t: 'decline' })}><Ico name="x" /><span>{t('live.decline')}</span></button>
                 </div>
               </>
-            ) : (
-              <div className="acts">
-                <button type="button" className="act" disabled={!playing || iOffered || (g?.moves.length ?? 0) < 2} onClick={() => send({ t: 'draw' })}><Ico name="draw" /><span>{iOffered ? t('go.asked') : t('game.draw')}</span></button>
-                {canBack && <button type="button" className="act" disabled={!playing || iAskBack || (g?.moves.length ?? 0) < (myTurn ? 2 : 1)} onClick={() => send({ t: 'takeback' })}><Ico name="undo" /><span>{iAskBack ? t('go.asked') : t('live.takeback')}</span></button>}
-                {(g?.moves.length ?? 0) < 2
-                  ? <button type="button" className="act bad" disabled={!playing} onClick={() => send({ t: 'abort' })}><Ico name="x" /><span>{t('live.abort')}</span></button>
-                  : <button type="button" className="act bad" disabled={!playing} onClick={() => setAsking(true)}><Ico name="flag" /><span>{t('game.resign')}</span></button>}
+                  ) : null}
+                {!waiting && (
+                  <div className="ctls">
+                    {playing && <Ctl icon="draw" label={iOffered ? t('go.asked') : t('game.draw')} on={iOffered} disabled={iOffered || (g?.moves.length ?? 0) < 2} onClick={() => send({ t: 'draw' })} />}
+                    {playing && canBack && <Ctl icon="undo" label={iAskBack ? t('go.asked') : t('bs.undo')} on={iAskBack} disabled={iAskBack || (g?.moves.length ?? 0) < (myTurn ? 2 : 1)} onClick={() => send({ t: 'takeback' })} />}
+                    {playing && ((g?.moves.length ?? 0) < 2 ? <Ctl icon="x" bad label={t('live.abort')} onClick={() => send({ t: 'abort' })} /> : <Ctl icon="flag" bad label={t('game.resign')} onClick={() => setAsking(true)} />)}
+                    <Ctl icon="flip" label={t('gm.flip')} onClick={() => setFlipped((f) => !f)} />
+                    <GameNav n={g?.moves.length ?? 0} at={at} onAt={setAt} />
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            </>
+          )}
         </aside>
       </div>
       {asking && <Confirm title={t('go.resignQ')} body={t(g?.rated ? 'go.resignRated' : 'go.resignBot', { name: theirName })} yes={t('game.resign')} no={t('go.stay')} onNo={() => setAsking(false)} onYes={() => { setAsking(false); send({ t: 'resign' }); }} />}

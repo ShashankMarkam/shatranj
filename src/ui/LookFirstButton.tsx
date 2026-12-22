@@ -9,7 +9,7 @@ export function LookFirstButton({ fen, className = 'btn secondary compact', disa
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className={className} disabled={disabled} title={t('look.tip')} onClick={() => setOpen(true)}>{className.includes('btn-ico') || className === 'act' ? <><Ico name="eye" /><span>{t(className === 'act' ? 'look.short' : 'look.button')}</span></> : t('look.button')}</button>
+      <button type="button" className={className} disabled={disabled} title={t('look.tip')} aria-label={className === 'ctl' ? t('look.button') : undefined} onClick={() => setOpen(true)}>{className === 'ctl' ? <Ico name="eye" size={24} /> : className.includes('btn-ico') || className === 'act' ? <><Ico name="eye" /><span>{t(className === 'act' ? 'look.short' : 'look.button')}</span></> : t('look.button')}</button>
       {open && <LookFirst fen={fen} onClose={() => setOpen(false)} />}
     </>
   );

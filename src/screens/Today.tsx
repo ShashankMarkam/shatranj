@@ -92,7 +92,7 @@ export default function Today() {
         {focus
           ? <Card to={focus.to} fen={pool[1]?.fen ?? START_BOARD} art={<Icon name="kitaab" size={36} />} title={t(`sk.${focus.id}`)} cta={t('h.train')} />
           : <Card to={`/lesson/${lessonId}`} fen={first && 'fen' in first ? first.fen : START_BOARD} art={<Icon name="kitaab" size={36} />} title={t(`lesson.${lessonId}.title`)} done={(day?.lessons ?? 0) > 0} cta={t('h.lesson')} />}
-        <Card to="/play/game?coach=1" fen="r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w" art={<img className="sheru-av" src={SHERU_IMG} alt="" width="40" height="40" />} title={t('bot.sheru')} done={gamesToday > 0} cta={t('pl.sheru')} />
+        <Card to="/play/game" fen="r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w" art={<img className="sheru-av" src={SHERU_IMG} alt="" width="40" height="40" />} title={t('bot.sheru')} done={gamesToday > 0} cta={t('pl.sheru')} />
       </div>
     </section>
   );

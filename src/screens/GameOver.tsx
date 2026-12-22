@@ -4,7 +4,6 @@ import { Icon } from '../app/Icon';
 import { Ico } from '../ui/Ico';
 import type { Outcome } from '../games/store';
 import { ResultArt } from '../ui/ResultArt';
-import { SheruSays } from '../ui/bits';
 
 interface Props {
   title: string;
@@ -31,20 +30,18 @@ export function GameOver({ title, sub, outcome, rating, onReview, onRematch, rem
   };
   return (
     <div className="pg fin go" role="status">
-      <p className="eyebrow" style={{ marginTop: 12 }}>{t('go.result')}</p>
       {outcome ? <ResultArt outcome={outcome} /> : <span className="go-badge"><Icon name="board" size={56} width={2.4} /></span>}
       <h1 className="display">{title}</h1>
       <p className="muted">{sub}</p>
       {rating}
-      {onReview && <div style={{ textAlign: 'left', width: '100%' }}><SheruSays><p>{t(outcome === 'won' ? 'go.sheru.won' : 'go.sheru')}</p></SheruSays></div>}
-      <button type="button" className="link-btn small" onClick={onBoard}>{t('go.board')}</button>
+      <button type="button" className="link-btn small go-see" onClick={onBoard}>{t('go.board')}</button>
       {children}
       <div className="pg-foot">
         {onReview && <button type="button" className="btn btn-ico" onClick={onReview}><Ico name="search" /><span>{t('go.review')}</span></button>}
-        <div className="acts">
-          <button type="button" className="act" disabled={rematchOff} onClick={onRematch}><Ico name="repeat" size={26} /><span>{rematchLabel}</span></button>
-          <button type="button" className="act" onClick={onNew}><Ico name="plus" size={26} /><span>{t('go.new')}</span></button>
-          <button type="button" className="act" onClick={share}><Ico name="share" size={26} /><span>{t('game.share')}</span></button>
+        <div className="foot-row">
+          <button type="button" className="btn secondary" onClick={onNew}>{t('go.new')}</button>
+          <button type="button" className="btn secondary" disabled={rematchOff} onClick={onRematch}>{rematchLabel}</button>
+          <button type="button" className="btn secondary sq" aria-label={t('game.share')} title={t('game.share')} onClick={share}><Ico name="share" size={22} /></button>
         </div>
       </div>
     </div>

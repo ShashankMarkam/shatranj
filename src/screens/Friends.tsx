@@ -95,8 +95,8 @@ function FriendsBody() {
           {shown.length === 0 && <p className="muted small panel-row">{t('friends.noResults')}</p>}
           {shown.map((p) => (
             <Row key={p.username} p={{ ...p, lastSeen: 0 }}>
-              {p.relation === null && <button type="button" className="btn compact" onClick={() => void act({ action: 'request', username: p.username })}>{t('friends.add')}</button>}
-              {p.relation === 'received' && <button type="button" className="btn compact" onClick={() => void act({ action: 'accept', username: p.username })}>{t('friends.accept')}</button>}
+              {p.relation === null && <button type="button" className="ico-btn" aria-label={t('friends.add')} title={t('friends.add')} onClick={() => void act({ action: 'request', username: p.username })}><Ico name="addlist" size={22} /></button>}
+              {p.relation === 'received' && <button type="button" className="ico-btn" aria-label={t('friends.accept')} title={t('friends.accept')} onClick={() => void act({ action: 'accept', username: p.username })}><Ico name="check" size={22} /></button>}
               {p.relation === 'sent' && <span className="muted small">{t('friends.requested')}</span>}
               {p.relation === 'friend' && <span className="muted small">{t('friends.isFriend')}</span>}
             </Row>
@@ -111,7 +111,7 @@ function FriendsBody() {
             {data.challenges.map((c) => (
               <Row key={c.gameId} p={c} sub={`${c.base / 60}+${c.inc}`}>
                 <button type="button" className="btn compact" onClick={() => { void post({ action: 'dismiss', gameId: c.gameId }); navigate(`/g/${c.gameId}`); }}>{t('friends.join')}</button>
-                <button type="button" className="btn secondary compact" onClick={() => void act({ action: 'dismiss', gameId: c.gameId })}>{t('live.decline')}</button>
+                <button type="button" className="ico-btn" aria-label={t('live.decline')} title={t('live.decline')} onClick={() => void act({ action: 'dismiss', gameId: c.gameId })}><Ico name="x" size={22} /></button>
               </Row>
             ))}
           </div>
@@ -124,8 +124,8 @@ function FriendsBody() {
           <div className="panel">
             {data.incoming.map((p) => (
               <Row key={p.username} p={p}>
-                <button type="button" className="btn compact" onClick={() => void act({ action: 'accept', username: p.username })}>{t('friends.accept')}</button>
-                <button type="button" className="btn secondary compact" onClick={() => void act({ action: 'remove', username: p.username })}>{t('live.decline')}</button>
+                <button type="button" className="ico-btn" aria-label={t('friends.accept')} title={t('friends.accept')} onClick={() => void act({ action: 'accept', username: p.username })}><Ico name="check" size={22} /></button>
+                <button type="button" className="ico-btn" aria-label={t('live.decline')} title={t('live.decline')} onClick={() => void act({ action: 'remove', username: p.username })}><Ico name="x" size={22} /></button>
               </Row>
             ))}
           </div>
@@ -137,10 +137,10 @@ function FriendsBody() {
         {data && data.friends.length === 0 && <p className="muted small panel-row">{t('friends.none')}</p>}
         {data?.friends.map((p) => (
           <Row key={p.username} p={p} sub={ago(p.lastSeen)}>
-            <Link className="btn compact" to={`/play/friend?to=${encodeURIComponent(p.username)}`}>{t('friends.challenge')}</Link>
-            <button type="button" className="btn secondary compact danger" onClick={() => { if (armed !== p.username) return setArmed(p.username); void act({ action: 'remove', username: p.username }); }}>
-              {armed === p.username ? t('friends.removeSure') : t('friends.remove')}
-            </button>
+            <Link className="ico-btn" to={`/play/friend?to=${encodeURIComponent(p.username)}`} aria-label={t('friends.challenge')} title={t('friends.challenge')}><Ico name="swords" size={22} /></Link>
+            {armed === p.username
+              ? <button type="button" className="btn secondary compact danger" onClick={() => void act({ action: 'remove', username: p.username })}>{t('friends.removeSure')}</button>
+              : <button type="button" className="ico-btn" aria-label={t('friends.remove')} title={t('friends.remove')} onClick={() => setArmed(p.username)}><Ico name="x" size={20} /></button>}
           </Row>
         ))}
       </div>
@@ -151,7 +151,7 @@ function FriendsBody() {
           <div className="panel">
             {data.outgoing.map((p) => (
               <Row key={p.username} p={p}>
-                <button type="button" className="btn secondary compact" onClick={() => void act({ action: 'remove', username: p.username })}>{t('friends.cancel')}</button>
+                <button type="button" className="ico-btn" aria-label={t('friends.cancel')} title={t('friends.cancel')} onClick={() => void act({ action: 'remove', username: p.username })}><Ico name="x" size={22} /></button>
               </Row>
             ))}
           </div>
