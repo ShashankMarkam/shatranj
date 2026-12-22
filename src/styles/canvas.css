@@ -166,8 +166,8 @@ button.td-row + .td-row, .td-row + button.td-row { border-top: 1px solid var(--b
 .an-card .btn { white-space: nowrap; flex: none; width: auto; }
 
 /* Look first sheet: a small board that shows what the text says */
-.lf-stick { position: sticky; top: -8px; z-index: 3; background: var(--surface); padding: 16px 0 6px; margin-bottom: 4px; border-bottom: 1px solid var(--border); text-align: center; }
-.lf-board { width: min(58%, 210px); margin: 0 auto; }
+.lf-stick { background: var(--surface); padding: 4px 0 6px; border-bottom: 1px solid var(--border); text-align: center; }
+.lf-board { width: min(58%, 210px, 32dvh); margin: 0 auto; }
 .lf-cap { margin: 6px 0 0; font-weight: 600; }
 .lf-intro { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; }
 .lf-intro p { margin: 0; }
@@ -185,3 +185,6 @@ button.td-row + .td-row, .td-row + button.td-row { border-top: 1px solid var(--b
 .lf-imb .lf-dot { background: var(--brand-2); }
 .lf-imb[aria-pressed='true'] { border-color: var(--brand-2); background: color-mix(in srgb, var(--brand-2) 14%, var(--surface)); }
 .lf-plain { display: block; padding: 4px 2px; }
+.sheet.tall { height: 90dvh; max-height: 90dvh; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
+.sheet.tall > * { flex: none; }
+.sheet.tall > .lf-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 8px; }

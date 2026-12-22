@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 /** Bottom sheet. Always fully on screen (scrolls inside itself if tall); Esc or backdrop closes it. */
-export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Sheet({ title, onClose, children, tall = false }: { title: string; onClose: () => void; children: ReactNode; /** Fixed at 90% of the screen height: the parts you give `.sheet-fixed` stay put and a `.sheet-scroll` part scrolls. */ tall?: boolean }) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -14,7 +14,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   return (
     <div className="sheet-backdrop" onClick={onClose}>
       <div
-        className="sheet"
+        className={tall ? 'sheet tall' : 'sheet'}
         role="dialog"
         aria-modal="true"
         aria-label={title}

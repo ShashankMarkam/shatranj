@@ -17,14 +17,14 @@ export function LookFirst({ fen, onClose }: { fen: string; onClose: () => void }
   const look = useMemo(() => lookFirst(fen), [fen]);
   const found = useMemo(() => readImbalances(fen), [fen]);
   const [focus, setFocus] = useState<Focus>({ kind: 'threats' });
-  const root = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   // The board stays put at the top; as you scroll to a question it switches to what that question is about.
   useEffect(() => {
-    const sheet = root.current?.closest('.sheet') as HTMLElement | null;
+    const sheet = scroller.current;
     if (!sheet) return;
     let active = 0;
     const onScroll = () => {
-      const line = (root.current?.getBoundingClientRect().bottom ?? 0) + 12;
+      const line = sheet.getBoundingClientRect().top + 16;
       const secs = [...sheet.querySelectorAll<HTMLElement>('.lf-q')];
       let now = 0;
       secs.forEach((el, i) => { if (el.getBoundingClientRect().top <= line) now = i; });
@@ -55,13 +55,14 @@ export function LookFirst({ fen, onClose }: { fen: string; onClose: () => void }
     </div>
   );
   return (
-    <Sheet title={t('look.title')} onClose={onClose}>
-      <div className="lf-stick" ref={root}>
+    <Sheet title={t('look.title')} onClose={onClose} tall>
+      <div className="lf-stick">
         <div className="lf-board">
           <Board fen={fen} free interactive={false} arrows={arrows} highlights={highlights} orientation={fen.split(' ')[1] === 'b' ? 'black' : 'white'} />
         </div>
         <p className="lf-cap small" aria-live="polite">{caption}</p>
       </div>
+      <div className="lf-scroll" ref={scroller}>
       <div className="lf-intro"><Sheru pose="thoughtful" size={40} /><p className="small">{t('look.intro')}</p></div>
       <div className="lf-q">
         <h3><span className="td-no">1</span>{t('look.q1').replace(/^\d+\.\s*/, '')}</h3>
@@ -109,6 +110,7 @@ export function LookFirst({ fen, onClose }: { fen: string; onClose: () => void }
         {!found.length && <p className="muted">{t('imb.none')}</p>}
         <p className="muted small">{t('imb.note')}</p>
         <p>{t('look.safe')}</p>
+      </div>
       </div>
     </Sheet>
   );
