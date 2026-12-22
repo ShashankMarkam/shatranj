@@ -41,3 +41,14 @@ describe('readImbalances', () => {
     expect(found('r1bq1rk1/ppp2p2/8/8/8/8/PPPPPPPP/RNB1KBNR w KQ - 0 10', 'imb.say.kingCover', 'w')).toBe(false);
   });
 });
+
+describe('readImbalances squares', () => {
+  it('names the squares each reading is about', () => {
+    // White rook alone on the open d-file; black has an isolated pawn on a7.
+    const r = readImbalances('4k3/p7/8/8/8/8/8/3RK3 w - - 0 1');
+    const file = r.find((f) => f.key === 'imb.say.file');
+    expect(file?.squares).toHaveLength(8);
+    expect(file?.squares).toContain('d4');
+    expect(r.find((f) => f.key === 'imb.say.isolated')?.squares).toEqual(['a7']);
+  });
+});

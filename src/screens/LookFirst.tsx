@@ -2,14 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { lookFirst } from '../chess/look';
 import { readImbalances } from '../chess/imbalances';
-import { Board, type Arrow } from '../chess/Board';
+import { Board, type Arrow, type HighlightKind } from '../chess/Board';
 import { Sheet } from '../ui/Sheet';
 import { Sheru } from '../ui/Sheru';
 
 const SHOWN = 6;
 type Square = Arrow['from'];
-type Focus = { kind: 'threats' } | { kind: 'moves' } | { kind: 'none' } | { kind: 'move'; san: string; from: string; to: string };
-const DEFAULT_FOR: Focus[] = [{ kind: 'threats' }, { kind: 'moves' }, { kind: 'none' }];
+type Focus = { kind: 'threats' } | { kind: 'moves' } | { kind: 'imb' } | { kind: 'find'; i: number } | { kind: 'move'; san: string; from: string; to: string };
+const DEFAULT_FOR: Focus[] = [{ kind: 'threats' }, { kind: 'moves' }, { kind: 'imb' }];
 
 /** Sheru's three questions before any move, drawn on a small board: what do they threaten, what are my checks and captures, is my move safe. */
 export function LookFirst({ fen, onClose }: { fen: string; onClose: () => void }) {
@@ -40,7 +40,11 @@ export function LookFirst({ fen, onClose }: { fen: string; onClose: () => void }
     : focus.kind === 'moves'
       ? [...look.checkMoves, ...look.captureMoves.filter((m) => !checkSans.has(m.san))].slice(0, 8).map((m) => ({ from: m.from as Square, to: m.to as Square, tone: checkSans.has(m.san) ? 'right' as const : 'brand' as const }))
       : focus.kind === 'move' ? [{ from: focus.from as Square, to: focus.to as Square, tone: 'right' as const }] : [];
-  const caption = focus.kind === 'threats' ? t('lf.cap.threats') : focus.kind === 'none' ? t('lf.cap.none') : focus.kind === 'moves' ? t('lf.cap.moves') : t('lf.cap.move', { san: focus.san });
+  // Question 3 marks squares in orange: all of them, or just the reading you tapped.
+  const highlights: Partial<Record<Square, HighlightKind[]>> = {};
+  if (focus.kind === 'imb') found.forEach((f) => f.squares?.forEach((q) => { highlights[q as Square] = ['star']; }));
+  if (focus.kind === 'find') found[focus.i]?.squares?.forEach((q) => { highlights[q as Square] = ['selected']; });
+  const caption = focus.kind === 'threats' ? t('lf.cap.threats') : focus.kind === 'imb' ? t('lf.cap.imb') : focus.kind === 'find' ? t('lf.cap.find') : focus.kind === 'moves' ? t('lf.cap.moves') : t('lf.cap.move', { san: focus.san });
   const chips = (moves: { san: string; from: string; to: string }[], withAll = false) => (
     <div className="lf-chips">
       {withAll && <button type="button" className="lf-chip" aria-pressed={focus.kind === 'moves'} onClick={() => setFocus({ kind: 'moves' })}>{t('lf.all')}</button>}
@@ -54,7 +58,7 @@ export function LookFirst({ fen, onClose }: { fen: string; onClose: () => void }
     <Sheet title={t('look.title')} onClose={onClose}>
       <div className="lf-stick" ref={root}>
         <div className="lf-board">
-          <Board fen={fen} free interactive={false} arrows={arrows} orientation={fen.split(' ')[1] === 'b' ? 'black' : 'white'} />
+          <Board fen={fen} free interactive={false} arrows={arrows} highlights={highlights} orientation={fen.split(' ')[1] === 'b' ? 'black' : 'white'} />
         </div>
         <p className="lf-cap small" aria-live="polite">{caption}</p>
       </div>
@@ -88,7 +92,17 @@ export function LookFirst({ fen, onClose }: { fen: string; onClose: () => void }
           return mine.length ? (
             <div key={side}>
               <p><strong>{t(`imb.has.${side}`)}</strong></p>
-              <ul>{mine.map((f) => <li key={f.key + (f.params?.sq ?? f.params?.file ?? '')}>{t(f.key, f.params ?? {})}</li>)}</ul>
+              <ul className="lf-threats">{mine.map((f) => {
+                const i = found.indexOf(f);
+                const text = t(f.key, f.params ?? {});
+                return (
+                  <li key={f.key + (f.params?.sq ?? f.params?.file ?? '')}>
+                    {f.squares ? (
+                      <button type="button" className="lf-row lf-imb" aria-pressed={focus.kind === 'find' && focus.i === i} onClick={() => setFocus({ kind: 'find', i })}><span className="lf-dot" aria-hidden="true" />{text}</button>
+                    ) : <span className="lf-plain">{text}</span>}
+                  </li>
+                );
+              })}</ul>
             </div>
           ) : null;
         })}

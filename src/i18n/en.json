@@ -5672,5 +5672,9 @@
   "lf.cap.none": "Think about what each side has, then check your move is safe",
   "lf.all": "Show all",
   "update.0-34-0.title": "Look first keeps its board in view",
-  "update.0-34-0.1": "The board now stays at the top while you scroll, and its arrows change to match the question you are reading."
+  "update.0-34-0.1": "The board now stays at the top while you scroll, and its arrows change to match the question you are reading.",
+  "lf.cap.imb": "Orange squares: what each side has",
+  "lf.cap.find": "Orange: the squares this is about",
+  "update.0-35-0.title": "Look first marks the squares",
+  "update.0-35-0.1": "For the third question, the board now marks the squares each reading is about, like a weak pawn, an open file or an outpost. Tap a reading to see just its squares."
 }
