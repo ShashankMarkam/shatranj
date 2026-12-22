@@ -6063,7 +6063,7 @@
   "stamp.set.game": "Playing",
   "stamp.set.app": "Making it yours",
   "update.0-46-0.title": "35 stamps, each with its own picture and story",
-  "update.0-46-0.1": "Every stamp is a small scene now, from a lotus for a spotless lesson to the Konark wheel for 500 puzzles. Tap one to read what it means.",
+  "update.0-46-0.1": "Every stamp is a small scene now, each with its own story. Tap one to read what it means.",
   "update.0-46-0.2": "New stamps for games, puzzles, reviews, openings and endgames. If you already did it, you get the stamp now.",
   "update.0-46-0.3": "Ranks show their real piece, from pawn to king.",
   "flair.crown": "Crown",
@@ -6094,7 +6094,7 @@
   "profile.flairHint": "A small picture beside your name. Other players can see it.",
   "profile.flairNone": "None",
   "update.0-47-0.title": "Flairs beside your name",
-  "update.0-47-0.1": "Pick one of 24 small pictures to wear beside your name: a crown, a peacock, a glass of chai and more. It is in Me > Edit.",
+  "update.0-47-0.1": "Pick one of 24 small pictures to wear beside your name, such as a crown, a peacock or a tiger. It is in Me > Edit.",
   "update.0-47-0.2": "Pages now open at the top, and Back takes you to where you were.",
   "update.0-48-0.title": "Other players can see your flair",
   "update.0-48-0.1": "Your flair shows beside your name in friends, clubs, leaderboards and live games. If you picked one before today, open Me > Edit and press Save once.",
@@ -6184,6 +6184,6 @@
   "update.0-53-0.1": "All 35 stamps are redrawn like engraved banknotes, with the board's own pieces, and each has a story.",
   "update.0-53-0.2": "All 24 flairs beside your name are redrawn too.",
   "update.0-54-0.title": "Tidier after a full check",
-  "update.0-54-0.1": "Every button on every screen was pressed at phone and computer size, and the rough spots were fixed.",
+  "update.0-54-0.1": "We checked the screens at phone and computer size and fixed the rough spots.",
   "update.0-54-0.2": "Extra-large text now fits on small phones, and the Openings page has less text."
 }
