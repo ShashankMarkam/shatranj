@@ -2,28 +2,27 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
-import { Icon } from '../app/Icon';
-import { Scribble } from '../ui/Scribble';
 import { LEVELS } from '../content/levels';
 import { loadPath } from '../progress/facts';
 import { currentUnitId } from '../progress/unlocks';
 import { today as todayDate } from '../progress/clock';
 import { useProfile } from '../profile/profile';
 import { useStats } from '../progress/useStats';
-import { Sheru } from '../ui/Sheru';
 import { dueCount } from '../review/queue';
 import { useSelfRating } from '../rating/self';
-import { usePuzzleStats } from '../puzzles/rating';
+import { stageOf } from '../progress/stages';
+import { Icon } from '../app/Icon';
+import { useOnline } from '../ui/useOnline';
 
-const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
+const CHECK = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>;
 
-/** Today: the daily plan. A step counts as done from what you really did today (lessons, puzzles). */
+/** Today (canvas W02): the plan for the day as one card, then your streak and your path. A step counts from what you really did today. */
 export default function Today() {
   const { t } = useTranslation();
   const profile = useProfile();
   const self = useSelfRating();
-  const platform = usePuzzleStats()?.rating;
   const stats = useStats();
+  const online = useOnline();
   const path = useLiveQuery(loadPath, []);
   const units = LEVELS.flatMap((l) => l.units);
   const unitId = (path && currentUnitId(units, path.statuses, path.startLevel)) ?? units[0].id;
@@ -31,109 +30,92 @@ export default function Today() {
   const due = useLiveQuery(dueCount, []) ?? 0;
   // A game counts from local midnight; the games table stores UTC times.
   const gamesToday = useLiveQuery(() => db.games.where('at').aboveOrEqual(new Date(`${todayDate()}T00:00:00`).toISOString()).count(), []) ?? 0;
-  // The review step shows only when something is due, or was reviewed today.
   const plan = [
-    ...(due > 0 || (day?.reviews ?? 0) > 0 ? [{ id: 'warm', to: '/train/review', min: 3, done: due === 0 }] : []),
-    { id: 'skill', to: '/learn', min: 4, done: (day?.lessons ?? 0) > 0 },
-    { id: 'apply', to: '/train/puzzle', min: 5, done: (day?.puzzles ?? 0) > 0 },
-    { id: 'game', to: '/play/game', min: 10, done: gamesToday > 0 },
+    ...(due > 0 || (day?.reviews ?? 0) > 0 ? [{ id: 'warm', to: '/train/review', min: 3, done: due === 0, offline: true }] : []),
+    { id: 'skill', to: '/learn', min: 4, done: (day?.lessons ?? 0) > 0, offline: true },
+    { id: 'apply', to: '/train/puzzle', min: 5, done: (day?.puzzles ?? 0) > 0, offline: true },
+    { id: 'game', to: '/play/game', min: 10, done: gamesToday > 0, offline: true },
   ];
   const next = plan.find((p) => !p.done);
-  const doneMin = plan.filter((p) => p.done).reduce((n, p) => n + p.min, 0);
   const totalMin = plan.reduce((n, p) => n + p.min, 0);
+  const stage = stageOf(self.rating);
+  const skill = t(`unit.${unitId}.title`);
+
+  if (!next && plan.some((p) => p.done)) {
+    // Day complete (canvas DoneForToday)
+    return (
+      <section className="cv" style={{ padding: '4px 16px 0', gap: 12, textAlign: 'center', alignItems: 'center' }} aria-labelledby="screen-title">
+        <p className="eyebrow">{t('td.dayComplete')}</p>
+        <img className="sheru-av" src="/art/sheru-avatar.png" alt="" style={{ width: 72, height: 72 }} />
+        <h1 id="screen-title" className="display" style={{ fontSize: 28, lineHeight: 1.1 }}>{t('today.enough.title')}</h1>
+        <p className="muted" style={{ margin: 0 }}>{t('td.learned', { skill })}</p>
+        <div className="panel" style={{ width: '100%', textAlign: 'left' }}>
+          {(day?.lessons ?? 0) > 0 && <div className="td-done"><span className="plan-no done">✓</span><span className="grow">{t('td.lessonDone', { count: day?.lessons ?? 0 })}</span></div>}
+          {(day?.reviews ?? 0) > 0 && <div className="td-done"><span className="plan-no done">✓</span><span className="grow">{t('td.cards', { count: day?.reviews ?? 0 })}</span></div>}
+          {(day?.puzzles ?? 0) > 0 && <div className="td-done"><span className="plan-no done">✓</span><span className="grow">{t('td.puzzles', { count: day?.puzzles ?? 0 })}</span></div>}
+          {gamesToday > 0 && <div className="td-done"><span className="plan-no done">✓</span><span className="grow">{t('td.games', { count: gamesToday })}</span></div>}
+        </div>
+        <p className="small" style={{ margin: 0 }}>{due > 0 ? t('td.tomorrowDue', { count: due }) : t('td.tomorrow')}</p>
+        <div className="stack cv-foot cv-foot-tabs" style={{ marginTop: 'auto', width: '100%' }}>
+          <Link className="btn btn-ico" to="/learn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>{t('td.doneBtn')}</span></Link>
+          <Link className="btn secondary btn-ico" to="/train/puzzle"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg><span>{t('td.onePuzzle')}</span></Link>
+        </div>
+      </section>
+    );
+  }
 
   return (
-    <section className="page today" aria-labelledby="screen-title">
-      <div className="page-head">
-        <div className="head-row">
-          <Sheru pose={day?.goalMet ? 'cheer' : stats.streak > 0 && !stats.week[stats.todayIndex] ? 'worried' : 'happy'} size={64} />
-          <div>
-          <p className="eyebrow">{(profile.name ? t('today.greeting', { name: profile.name }) : t('today.hello'))}</p>
-          <h1 id="screen-title" className="display">{t('today.title')}</h1>
-          <Scribble />
-          <p className="muted">{t('today.minutes', { done: doneMin, total: totalMin })}</p>
-          {stats.streak > 0 && !stats.week[stats.todayIndex] && <p className="muted small">{t('today.streakRisk')}</p>}
-          </div>
+    <section className="page today td" aria-labelledby="screen-title">
+      {!online && (
+        <p className="td-offline" role="status">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m2 2 20 20" /><path d="M8.5 16.5a5 5 0 0 1 7 0" /><path d="M2 8.8a15 15 0 0 1 4.2-2.6" /><path d="M10.7 5.1A15 15 0 0 1 22 8.8" /><path d="M5 12.9a10 10 0 0 1 5.2-2.7" /><path d="M13.8 10.2a10 10 0 0 1 5.2 2.7" /><path d="M12 20h.01" /></svg>
+          {t('td.offline')}
+        </p>
+      )}
+      <div className="td-head">
+        <img className="sheru-av" src="/art/sheru-avatar.png" alt="" style={{ width: 72, height: 72 }} />
+        <div style={{ display: 'grid', gap: 4 }}>
+          <p className="eyebrow">{profile.name ? t('today.greeting', { name: profile.name }) : t('today.hello')}</p>
+          <h1 id="screen-title" className="display" style={{ fontSize: 28, lineHeight: 1.1 }}>{t('td.title', { n: totalMin })}</h1>
+          <p className="muted small" style={{ margin: 0 }}>{t('td.skill', { skill })}</p>
         </div>
-        <Link className="btn head-cta" to={next?.to ?? '/learn'}>{next?.id === 'warm' ? t('today.reviewCta', { n: due }) : t('today.continue', { skill: t(`unit.${unitId}.title`) })}</Link>
       </div>
-
-      <div className="today-grid">
-        <div className="cell cell-week">
-          <h2>{t('today.thisWeek')}</h2>
-          <div className="card postcard">
-            <Link className="streak-line" to="/me/streak"><Icon name="diya" size={30} width={3.4} draw /><b>{t('today.streak', { count: stats.streak })}</b></Link>
-            <ol className="week" aria-label={t('today.thisWeek')}>
-              {DAYS.map((d, i) => (
-                <li key={d} className={`${stats.week[i] ? 'done' : ''}${i === stats.todayIndex ? ' today' : ''}`}>
-                  <span className="dot" aria-hidden="true">{stats.week[i] ? '✓' : ''}</span>
-                  <span className="eyebrow">{t(`day.${d}`)}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-
-        <div className="cell cell-plan">
-          <h2>{t('today.steps')}</h2>
-          <ol className="plan panel">
-            {plan.map((p, i) => (
-              <li key={p.id} className={p.done ? 'done' : p === next ? 'next' : ''}>
-                <span className="plan-no">{p.done ? '✓' : String(i + 1).padStart(2, '0')}</span>
-                <span className="plan-body">
-                  <strong><Link className="plan-link" to={p.to}>{t(`today.plan.${p.id}`)}</Link></strong>
-                  <span className="muted small">{t(p.id === 'warm' && p.done ? 'today.plan.warm.done' : `today.plan.${p.id}.sub`, { n: due })}</span>
+      <div className="td-plan">
+        {plan.map((p, i) => {
+          const cls = p.done ? 'done' : p === next ? 'now' : '';
+          return (
+            <Link key={p.id} className={`td-row ${cls}`} to={p.to}>
+              <span className="td-no">{p.done ? CHECK : i + 1}</span>
+              <span className="td-body">
+                <strong>{t(p.id === 'warm' ? 'td.review' : `today.plan.${p.id}`, { count: due })}</strong>
+                <span className={`small ${p.done ? 'td-ok' : 'muted'}`}>
+                  {p.done ? t('td.doneMin', { n: p.min }) : !online && p.offline ? t('td.saved') : t(p.id === 'warm' ? 'td.review.sub' : `today.plan.${p.id}.sub`)}
                 </span>
-                <span className="plan-min">{t('common.min', { n: p.min })}</span>
-              </li>
-            ))}
-          </ol>
-          {!next && (
-            <div className="card enough" role="status">
-              <Sheru pose="cheer" size={56} />
-              <p><strong>{t('today.enough.title')}</strong><span className="muted small block">{t('today.enough.body', { skill: t(`unit.${unitId}.title`) })}</span></p>
-            </div>
-          )}
-        </div>
-
-        <div className="cell cell-level">
-          <h2>{t('today.rating.title')}</h2>
-          <div className="card stack">
-            <div className="row-between">
-              <div>
-                <p className="muted small">{t('today.rating.yours', { site: t(`start.site.${self.site}`) })}</p>
-                <p className="rating-mid">{self.rating}</p>
-              </div>
-              <div className="right">
-                <p className="muted small">{t('today.rating.platform')}</p>
-                <p className="rating-mid">{platform ?? '…'}</p>
-              </div>
-            </div>
-            <p className="muted small">{t('today.rating.level', { n: self.level })}</p>
-            <Link className="btn secondary compact" to="/start">{self.set ? t('today.rating.change') : t('today.rating.cta')}</Link>
-          </div>
-        </div>
-
-        <div className="cell cell-more">
-          <h2>{t('today.more')}</h2>
-          <div className="panel more-panel">
-            <Link className="panel-row" to="/play/review">
-              <Icon name="board" size={36} />
-              <span className="grow">
-                <strong>{t('today.review.title')}</strong>
-                <span className="muted small block">{t('today.review.sub')}</span>
               </span>
+              <span className="num td-pill">{p.done ? t('td.done') : t('common.min', { n: p.min })}</span>
             </Link>
-            <Link className="panel-row" to="/play/game">
-              <Icon name="kamal" size={36} />
-              <span className="grow">
-                <strong>{t('today.warm.title')}</strong>
-                <span className="muted small block">{t('today.warm.sub')}</span>
-              </span>
-            </Link>
-          </div>
-        </div>
+          );
+        })}
       </div>
+      <Link className="btn btn-ico" to={next?.to ?? '/learn'}>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+        <span>{next?.id === 'warm' ? t('today.reviewCta', { n: due }) : t('today.continue', { skill })}</span>
+      </Link>
+      <Link className="td-card" to="/me/streak">
+        <span className="td-ico"><Icon name="diya" size={26} width={3.2} /></span>
+        <span className="td-body">
+          <strong style={{ fontSize: 17 }}>{t('today.streak', { count: stats.streak })}</strong>
+          <span className="muted small">{stats.streak > 0 && !stats.week[stats.todayIndex] ? t('today.streakRisk') : t('td.freezes', { count: stats.freezes })}</span>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </Link>
+      <Link className="td-card" to="/me/path">
+        <span className="td-body">
+          <span className="muted small">{t('td.path')}</span>
+          <span><strong style={{ fontSize: 17 }}>{t('plan1.stage', { n: stage.id, name: t(`stage.${stage.key}`) })}</strong></span>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </Link>
     </section>
   );
 }
