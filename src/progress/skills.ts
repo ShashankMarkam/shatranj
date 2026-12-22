@@ -10,6 +10,8 @@ export const SKILLS = [
   { id: 'openings', themes: [], to: '/train/openings' },
 ] as const;
 export type SkillId = (typeof SKILLS)[number]['id'];
+/** The only themes worth keeping with an answer: the log is synced, so it stays small. */
+export const skillThemes = (themes: readonly string[]): string[] => themes.filter((x) => SKILLS.some((s) => (s.themes as readonly string[]).includes(x)));
 export interface Skill { id: SkillId; to: string; n: number; /** Share right, 0 to 100, or null with too few answers to say. */ pct: number | null }
 
 export const MIN_ANSWERS = 5;

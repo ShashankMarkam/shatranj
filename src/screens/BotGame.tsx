@@ -164,8 +164,8 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
   const [hint, setHint] = useState<{ from: string; to: string } | null>(null);
   const [asking, setAsking] = useState(false); // the resign sheet
   const [seeBoard, setSeeBoard] = useState(false);
-  const lines = useRef<string[][]>([]);
-  useEffect(() => { if (options.repertoire && !start) void repertoireLines(you).then((l) => { lines.current = l; }, () => undefined); }, [options.repertoire, start, you]);
+  const lines = useRef<Promise<string[][]>>(Promise.resolve([]));
+  useEffect(() => { if (options.repertoire && !start) lines.current = repertoireLines(you).catch(() => []); }, [options.repertoire, start, you]);
   const { nudge: nudgeOn, humanBots } = usePrefs();
   const [warn, setWarn] = useState<{ uci: string; loose: Loose } | null>(null);
   // Bots near 1100 to 1700 play from a network trained on human games, when it can be downloaded; otherwise Stockfish plays for them.
@@ -258,8 +258,8 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
     const fromStockfish = () =>
       engine.current!.search(fenNow, { movetime: cfg.movetime, multiPv: Math.max(3, cfg.multiPv), options: cfg.options }).then((lines) =>
         pickStyled(fenNow, lines.map((l) => ({ uci: l.uci, cp: scoreToCp(l.score) })), cfg.slipChance, style, ucis.current.length, Math.random, lowClock));
-    const booked = repertoireMove(lines.current, ucis.current, Math.random);
-    const pick = booked ? Promise.resolve(booked) : maia.current ? maia.current.move(historyOf(ucis.current), Math.random).then((u) => u ?? fromStockfish(), fromStockfish) : fromStockfish();
+    const own = () => maia.current ? maia.current.move(historyOf(ucis.current), Math.random).then((u) => u ?? fromStockfish(), fromStockfish) : fromStockfish();
+    const pick = lines.current.then((l) => repertoireMove(l, ucis.current, Math.random) ?? own());
     pick.then((uci) => {
       if (id !== searchId.current) return;
       const wait = thinkDelay(style, fenNow, uci, ucis.current.at(-1), Math.random, lowClock);

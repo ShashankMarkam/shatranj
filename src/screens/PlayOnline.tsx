@@ -45,7 +45,7 @@ function OnlineBody() {
         if (stop) return;
         if (r.status === 403) { setError(t(rated ? 'live.errRatedBan' : 'live.errCreate')); return setSeeking(false); }
         const j = (await r.json().catch(() => null)) as { status?: string; id?: string } | null;
-        if (j?.status === 'matched' && j.id) return navigate(`/g/${j.id}`);
+        if (j?.status === 'matched' && j.id) return navigate(`/g/${j.id}`, { replace: true }); // Back must not start a new search
       } catch { /* a missed poll is fine: the next one is only 3 seconds away */ }
       if (!stop) timer = setTimeout(() => void poll(), 3000);
     };

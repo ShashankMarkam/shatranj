@@ -585,7 +585,7 @@ a.tile:hover { background: var(--mist); }
 
 /* Mid-size screens (tablets, small laptops): keep boards and columns from stretching too far. */
 @media (min-width: 640px) and (max-width: 899px) {
-  .column.narrow { max-width: 600px; }
+  .column, .column.narrow, .tabbar .column { max-width: 720px; }
   .op-detail-grid { grid-template-columns: minmax(0, 420px) 1fr; align-items: start; gap: calc(var(--space) * 3); }
 }
 

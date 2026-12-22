@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextFocus, skillsOf } from '../../src/progress/skills';
+import { nextFocus, skillThemes, skillsOf } from '../../src/progress/skills';
 import { sanWords } from '../../src/chess/speak';
 
 const rows = (theme: string, right: number, wrong: number) => [...Array(right).fill(true), ...Array(wrong).fill(false)].map((correct: boolean) => ({ correct, themes: [theme] }));
@@ -11,6 +11,9 @@ describe('skill map', () => {
     expect(of(s, 'forks')).toMatchObject({ n: 5, pct: 60 });
     expect(of(s, 'mates').pct).toBeNull();
     expect(of(s, 'openings').pct).toBeNull();
+  });
+  it('keeps only the themes it needs', () => {
+    expect(skillThemes(['fork', 'middlegame', 'crushing', 'long'])).toEqual(['fork', 'long']);
   });
   it('looks only at the last 30 answers', () => {
     expect(of(skillsOf([...rows('fork', 0, 40), ...rows('fork', 30, 0)], []), 'forks').pct).toBe(100);
