@@ -13,7 +13,7 @@ import { STAMPS, STAMP_SETS } from '../stamps/catalog';
 import { StampArt } from '../stamps/StampArt';
 import { DebugClock } from '../ui/DebugClock';
 import { useStats } from '../progress/useStats';
-import { updateSettings } from '../progress/settings';
+import { updateSettings, useSettings } from '../progress/settings';
 import { SOURCE_URL } from '../app/about';
 import { CURRENT_VERSION } from '../content/updates';
 import { Icon } from '../app/Icon';
@@ -28,7 +28,7 @@ export default function Me() {
   const { t } = useTranslation();
   const rating = useLiveQuery(() => db.rating.get('main'), []);
   const stats = useStats();
-  const settings = useLiveQuery(() => db.settings.get('main'), []);
+  const settings = useSettings();
   const goal = settings?.dailyGoal ?? 1;
   const rank = rankOf(stats.xp);
   const setGoal = (g: 1 | 3 | 5) => void updateSettings({ dailyGoal: g });

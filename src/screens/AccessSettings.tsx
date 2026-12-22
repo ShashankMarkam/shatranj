@@ -4,16 +4,14 @@ import { TopBack } from '../ui/TopBack';
 import { Toggle } from '../ui/Toggle';
 import { Sheru } from '../ui/Sheru';
 import { usePrefs, type Prefs } from '../prefs/prefs';
-import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../progress/db';
-import { updateSettings } from '../progress/settings';
+import { updateSettings, useSettings } from '../progress/settings';
 
 /** Playing options: typed moves, the blunder nudge, human-like bots, usage counts and the evaluation bar. */
 export default function AccessSettings() {
   const { t } = useTranslation();
   const p = usePrefs();
   const set = (patch: Partial<Prefs>) => void updateSettings(patch);
-  const counts = useLiveQuery(() => db.settings.get('main'), [])?.analyticsOptIn ?? false;
+  const counts = useSettings()?.analyticsOptIn ?? false;
 
   return (
     <section className="stack">

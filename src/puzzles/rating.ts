@@ -31,6 +31,8 @@ export interface PuzzleStats {
   streak: number;
 }
 
+let lastStats: PuzzleStats | undefined; // shown at once when the next page opens, then refreshed
+
 /** Your puzzle rating, streak and last ten results, kept up to date as you play. */
 export function usePuzzleStats(): PuzzleStats | undefined {
   return useLiveQuery(async () => {
@@ -42,8 +44,8 @@ export function usePuzzleStats(): PuzzleStats | undefined {
       if (!r.correct) break;
       streak++;
     }
-    return { rating: rated?.ratingAfter ?? startRating(set?.startLevel ?? null, set?.selfRating), recent: rows.slice(0, 10).reverse().map((r) => r.correct), streak };
-  }, []);
+    return lastStats = { rating: rated?.ratingAfter ?? startRating(set?.startLevel ?? null, set?.selfRating), recent: rows.slice(0, 10).reverse().map((r) => r.correct), streak };
+  }, [], lastStats);
 }
 
 /** Record one finished puzzle: updates the rating and returns the change. */

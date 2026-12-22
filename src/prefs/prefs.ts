@@ -1,6 +1,5 @@
+import { useSettings } from '../progress/settings';
 import { useEffect } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../progress/db';
 import { setSoundPrefs, type SoundTheme } from '../sound/sound';
 import { SAVER_KEY, isLowEnd } from './device';
 
@@ -59,7 +58,7 @@ export const BOARD_THEMES = [
 export const BOARD_KEY = 'shala-board';
 
 export function usePrefs(): Prefs {
-  const row = useLiveQuery(() => db.settings.get('main'), []);
+  const row = useSettings();
   return {
     boardTheme: row?.boardTheme ?? DEFAULT_PREFS.boardTheme,
     soundOn: row?.soundOn ?? DEFAULT_PREFS.soundOn,

@@ -6214,5 +6214,7 @@
   "update.0-57-0.title": "Simpler screens on phones",
   "update.0-57-0.1": "Games, puzzles, lessons and analysis on phones now show Sheru, the board, one line of moves and a few named buttons. The rest is under Options.",
   "update.0-57-0.2": "The board keeps its size when a hint, a warning or a result appears.",
-  "update.0-57-0.3": "Boards are larger on tablets."
+  "update.0-57-0.3": "Boards are larger on tablets.",
+  "update.0-57-1.title": "Steady name and rating",
+  "update.0-57-1.1": "Your name, picture and rating no longer flicker when you switch pages."
 }

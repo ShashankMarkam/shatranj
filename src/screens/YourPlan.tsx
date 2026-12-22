@@ -1,11 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { useLiveQuery } from 'dexie-react-hooks';
 import { StepChip } from '../ui/StepChip';
 import { Segmented } from '../ui/Segmented';
-import { db } from '../progress/db';
-import { updateSettings } from '../progress/settings';
+import { updateSettings, useSettings } from '../progress/settings';
 import { ratingOfLevel } from '../rating/self';
 import { stageOf } from '../progress/stages';
 import { savePuzzlesOffline } from '../puzzles/offline';
@@ -20,7 +18,7 @@ export default function YourPlan() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const settings = useLiveQuery(() => db.settings.get('main'), []);
+  const settings = useSettings();
   const level = Math.max(1, Math.min(10, Number(params.get('l')) || settings?.startLevel || 1));
   const stage = stageOf(ratingOfLevel(level));
   const { lo, hi } = rangeOf(level);

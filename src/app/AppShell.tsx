@@ -1,3 +1,4 @@
+import { useSettings } from '../progress/settings';
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, Navigate, Outlet, useLocation, useNavigationType, ScrollRestoration } from 'react-router';
@@ -192,7 +193,7 @@ export function AppShell() {
   const { pathname, search } = useLocation();
   useEffect(() => noteTab(pathname + search), [pathname, search]);
   const { signedIn } = useAccount();
-  const settings = useLiveQuery(async () => (await db.settings.get('main')) ?? null, []);
+  const settings = useSettings();
   const online = useOnline();
   const enter = useEnter();
   const { t } = useTranslation();
@@ -231,7 +232,7 @@ function Frame({ wide = false, bare = false }: { wide?: boolean; bare?: boolean 
 }
 
 export function FirstMinute() {
-  const settings = useLiveQuery(async () => (await db.settings.get('main')) ?? null, []);
+  const settings = useSettings();
   if (settings === undefined) return null; // still loading: guessing would make the menus flicker
   return <Frame bare={!settings?.onboarded} />;
 }

@@ -1,6 +1,5 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
-import { updateSettings } from '../progress/settings';
+import { updateSettings, useSettings } from '../progress/settings';
 import { mapRatingToLevel } from './mapRatingToLevel';
 import type { LevelId } from '../chess/exercise/types';
 
@@ -39,7 +38,7 @@ export interface SelfRating { rating: number; site: SelfSite; level: number; set
 
 /** The self-set rating (400 until the player sets it), its source and the level it maps to. */
 export function useSelfRating(): SelfRating {
-  const s = useLiveQuery(async () => (await db.settings.get('main')) ?? null, []);
+  const s = useSettings();
   // a new device gets the level from the cloud but not the rating, so show the level's rating
   const rating = s?.selfRating ?? (s?.startLevel ? ratingOfLevel(s.startLevel) : DEFAULT_SELF);
   const site = s?.selfSite ?? 'chesscom';

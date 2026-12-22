@@ -1,6 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../progress/db';
-import { updateSettings } from '../progress/settings';
+import { updateSettings, useSettings } from '../progress/settings';
 import { Icon, type IconName } from '../app/Icon';
 
 /** Icons a player can pick as their picture. */
@@ -12,7 +10,7 @@ export const validUsername = (u: string): boolean => /^[a-z0-9_]{3,20}$/.test(u)
 export interface Profile { name: string; username: string; avatar: string; flair: string }
 
 export function useProfile(): Profile {
-  const s = useLiveQuery(() => db.settings.get('main'), []);
+  const s = useSettings();
   return { name: s?.displayName ?? '', username: s?.username ?? '', avatar: s?.avatar ?? '', flair: s?.flair ?? '' };
 }
 

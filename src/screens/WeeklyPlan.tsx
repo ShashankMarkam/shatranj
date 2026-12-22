@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { useLiveQuery } from 'dexie-react-hooks';
 import { TopBack } from '../ui/TopBack';
 import { Segmented } from '../ui/Segmented';
 import { Sheet } from '../ui/Sheet';
 import { Ico } from '../ui/Ico';
-import { db } from '../progress/db';
-import { updateSettings } from '../progress/settings';
+import { updateSettings, useSettings } from '../progress/settings';
 import { today } from '../progress/clock';
 import { addMonths, goalProgress } from '../progress/goal';
 import { useSelfRating } from '../rating/self';
@@ -22,7 +20,7 @@ export default function WeeklyPlan() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const self = useSelfRating();
-  const s = useLiveQuery(async () => (await db.settings.get('main')) ?? null, []);
+  const s = useSettings();
   const goal = s?.goal ?? null;
   const [hoursDraft, setHours] = useState<number | null>(null);
   const hours = hoursDraft ?? s?.weeklyHours ?? 4;

@@ -1,9 +1,9 @@
+import { useSettings } from '../progress/settings';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { LEVELS, MAX_GUIDED_LEVEL } from '../content/levels';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../progress/db';
 import { availableLessons, getLesson } from '../content/loadLesson';
 import { Icon, type IconName } from '../app/Icon';
 import { Ico } from '../ui/Ico';
@@ -42,7 +42,7 @@ const xAt = (i: number) => 40 + Math.round(46 * (1 - Math.cos((i * Math.PI) / 3)
 
 export default function Learn() {
   const { t } = useTranslation();
-  const settings = useLiveQuery(() => db.settings.get('main'), []);
+  const settings = useSettings();
   const [picked, setPicked] = useState<number | null>(null);
   const path = useLiveQuery(loadPath, []);
   const skills = useLiveQuery(loadSkills, []);
