@@ -19,7 +19,6 @@ import { CURRENT_VERSION } from '../content/updates';
 import { Icon } from '../app/Icon';
 import { Piece } from '../ui/Piece';
 import { Avatar, useProfile } from '../profile/profile';
-import { stageOf } from '../progress/stages';
 import { useSelfRating } from '../rating/self';
 
 const RANK_PIECE = ['wP', 'wN', 'wB', 'wR', 'wQ', 'wK'];
@@ -43,7 +42,6 @@ export default function Me() {
   const tab = params.get('tab') === 'settings' ? 'settings' : 'stats';
   const setTab = (v: 'stats' | 'settings') => setParams(v === 'settings' ? { tab: v } : {}, { replace: true });
   const self = useSelfRating();
-  const stage = stageOf(self.rating);
 
   return (
     <section className="page" aria-labelledby="screen-title">
@@ -52,7 +50,7 @@ export default function Me() {
           <Avatar avatar={profile.avatar} />
           <div className="grow">
             <h1 id="screen-title">{profile.name || t('me.guest')} <Flair id={profile.flair} size={26} /></h1>
-            <p className="muted">{profile.username ? `@${profile.username} · ` : ''}{t('plan1.stage', { n: stage.id, name: t(`stage.${stage.key}`) })} · {self.rating} · {t('me.rank', { rank: t(`rank.${RANKS[rank.index]}`) })}</p>
+            <p className="muted">{profile.username ? `@${profile.username} · ` : ''}{self.rating} · {t('me.rank', { rank: t(`rank.${RANKS[rank.index]}`) })}</p>
           </div>
           <Link className="btn secondary compact" to="/me/profile">{t('me.editProfile')}</Link>
         </div>

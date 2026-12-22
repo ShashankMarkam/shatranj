@@ -69,7 +69,7 @@ export default function OpeningExplorer() {
             })}
           </div>
         )}
-        {fam && <Link className="btn btn-ico" to={`/train/openings/${fam.id}`}><Ico name="book" /><span>{t('ox.open', { name: fam.name })}</span></Link>}
+        {fam && <Link className="btn btn-ico" style={{ whiteSpace: 'normal' }} to={`/train/openings/${fam.id}`}><Ico name="book" /><span>{t('ox.open', { name: fam.name })}</span></Link>}
         <p className="muted tiny" style={{ margin: 0 }}>{t('ox.note')}</p>
       </div>
     </div>

@@ -778,6 +778,8 @@ textarea.input { resize: none; font: inherit; }
 /* Access and data: text size, calm motion, contrast, data saver, typed moves, evaluation toggle */
 :root[data-text='large'] body { zoom: 1.12; }
 :root[data-text='xlarge'] body { zoom: 1.25; }
+/* big text on a narrow phone: give the words the room, not the gaps */
+@media (max-width: 420px) { :root[data-text='xlarge'] { .topbar .brand { font-size: 16px; } .topbar .stats { gap: 4px; } .seg { min-width: 0; padding-inline: 2px; } } }
 :root[data-calm='1'] *, :root[data-calm='1'] *::before, :root[data-calm='1'] *::after,
 :root[data-saver='1'] *, :root[data-saver='1'] *::before, :root[data-saver='1'] *::after {
   animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important;

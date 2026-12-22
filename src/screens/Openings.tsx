@@ -51,17 +51,14 @@ export default function Openings() {
   return (
     <section className="op-page" aria-labelledby="screen-title">
       <TopBack to="/train" title={t('train.openings')} />
-      <h2 id="screen-title" className="display">{t('openings.title')}</h2>
+      <h2 id="screen-title" className="sr-only">{t('openings.title')}</h2>
       <div className="card row-between op-rep2">
         <Link to="/train/openings/mine" className="plain-link grow">
           <strong>{t('openings.rep.title')} ›</strong>
-          <span className="muted small block">{counts.total === 0 ? t('openings.rep.empty') : t('openings.rep.stats', { lines: counts.total, due: counts.due, fresh: counts.fresh })}</span>
+          {counts.total > 0 && <span className="muted small block">{t('openings.rep.stats', { lines: counts.total, due: counts.due, fresh: counts.fresh })}</span>}
         </Link>
         {canTrain && <Link className="btn compact" to="/train/openings/drill">{t('openings.train')}</Link>}
-      </div>
-      <div className="row-between">
-        <span className="muted small">{data ? t('openings.stats', { families: data.families.length, lines: data.lineById.size }) : t('train.loading')}</span>
-        <Link className="small" to="/train/openings/explore">{t('ox.title')} ›</Link>
+        <Link className="btn secondary compact" to="/train/openings/explore">{t('ox.title')}</Link>
       </div>
 
       <div className="op-tools">

@@ -407,7 +407,7 @@
   "train.noneAtLevel": "No puzzles at this level yet",
   "train.loadError": "Could not load the puzzles. Check your internet and try again.",
   "train.retry": "Try again",
-  "train.loading": "Loading puzzles",
+  "train.loading": "Loading",
   "puzzle.whiteToMove": "White to move. Find the best move.",
   "puzzle.blackToMove": "Black to move. Find the best move.",
   "puzzle.progress": "Puzzle {{n}} of {{total}}",
@@ -5377,7 +5377,7 @@
   "exam.top": "You are at the top stage. Titles are won over the board.",
   "week.title": "This week",
   "week.good": "Good week!",
-  "week.quiet": "A quiet week. One short session today starts the next one.",
+  "week.quiet": "One short session today starts the next one.",
   "week.wins": "Wins",
   "week.habit": "One habit to fix",
   "week.habit.check": "Check what the other side threatens before you move.",
@@ -6182,5 +6182,8 @@
   "update.0-52-0.2": "The analysis board has a Stockfish switch, the opening name and icon buttons.",
   "update.0-53-0.title": "New stamps and flairs",
   "update.0-53-0.1": "All 35 stamps are redrawn like engraved banknotes, with the board's own pieces, and each has a story.",
-  "update.0-53-0.2": "All 24 flairs beside your name are redrawn too."
+  "update.0-53-0.2": "All 24 flairs beside your name are redrawn too.",
+  "update.0-54-0.title": "Tidier after a full check",
+  "update.0-54-0.1": "Every button on every screen was pressed at phone and computer size, and the rough spots were fixed.",
+  "update.0-54-0.2": "Extra-large text now fits on small phones, and the Openings page has less text."
 }

@@ -18,7 +18,7 @@ export default function LessonComplete() {
   return (
     <section className="stack complete">
       <p className="eyebrow center">{t('screen.lessonComplete.title')}</p>
-      <div className="stamp" aria-hidden="true"><Icon name="ghoda" size={60} width={2.6} draw /></div>
+      <div className="stamp" aria-hidden="true"><Icon name="kitaab" size={60} width={2.6} draw /></div>
       <h1 className="display center">{unit ? t(unit.titleKey) : t('screen.lessonComplete.title')}</h1>
       {result && (
         <>
