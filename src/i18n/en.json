@@ -5665,5 +5665,12 @@
   "lf.checks": "Checks (tap one to see it):",
   "lf.captures": "Captures (tap one to see it):",
   "update.0-33-0.title": "Look first shows a board",
-  "update.0-33-0.1": "Look first now draws what it says on a small board: red arrows for their threats, a green arrow for a check or capture you tap."
+  "update.0-33-0.1": "Look first now draws what it says on a small board: red arrows for their threats, a green arrow for a check or capture you tap.",
+  "lf.cap.threats": "Red arrows: what they could take",
+  "lf.cap.moves": "Green: your checks · Blue: your captures",
+  "lf.cap.move": "Your move: {{san}}",
+  "lf.cap.none": "Think about what each side has, then check your move is safe",
+  "lf.all": "Show all",
+  "update.0-34-0.title": "Look first keeps its board in view",
+  "update.0-34-0.1": "The board now stays at the top while you scroll, and its arrows change to match the question you are reading."
 }
