@@ -5,13 +5,14 @@ import { LEVELS, MAX_GUIDED_LEVEL } from '../content/levels';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { availableLessons } from '../content/loadLesson';
-import { Icon, type IconName } from '../app/Icon';
+import { Icon } from '../app/Icon';
 import { Sheet } from '../ui/Sheet';
 import { loadPath, type PathState } from '../progress/facts';
 import { currentUnitId } from '../progress/unlocks';
 import { canStartLesson } from '../progress/hearts';
 import type { Unit } from '../chess/exercise/types';
-import { LEVEL_ICON } from '../puzzles/themes';
+import { stageOf } from '../progress/stages';
+import { dueCount } from '../review/queue';
 import { Sheru } from '../ui/Sheru';
 import { Empty } from '../ui/Empty';
 import { useSelfRating } from '../rating/self';
@@ -44,9 +45,6 @@ function useWide(): boolean {
   );
 }
 
-const ICON: Record<NodeState, IconName> = { done: 'tick', current: 'kitaab', open: 'kitaab', locked: 'lock' };
-const OFFSETS = [0, 30, 44, 30, 0, -30, -44, -30];
-
 export default function Learn() {
   const { t } = useTranslation();
   const settings = useLiveQuery(() => db.settings.get('main'), []);
@@ -61,6 +59,9 @@ export default function Learn() {
   const real = new Set(availableLessons().map((l) => l.id));
   const doneCount = level.units.filter((u) => stateOf(u, path) === 'done').length;
   const wide = useWide();
+  const due = useLiveQuery(dueCount, []) ?? 0;
+  const stage = stageOf(self.rating);
+  const mini = level.units.find((u) => MINI[u.id] && stateOf(u, path) !== 'locked');
   // Nothing finished yet: offer the story of what chess is, before the first lesson.
   const newPlayer = levelId === 1 && !!path && [...path.statuses.values()].every((s) => s !== 'done' && s !== 'testedOut');
   const current = level.units.find((u) => stateOf(u, path) === 'current') ?? level.units[0];
@@ -68,7 +69,7 @@ export default function Learn() {
   // On a wide screen the concept index, study plan and imbalances sit in the left panel; on a phone they follow the path.
   const guides = (
     <div className="panel">
-      {([['/concepts', 'kitaab', 'concepts'], ['/study-plan', 'chand', 'plan'], ['/imbalances', 'eye', 'imb'], ['/me/path', 'kalash', 'path']] as const).map(([to, icon, k]) => (
+      {([['/concepts', 'kitaab', 'concepts'], ['/study-plan', 'chand', 'plan'], ['/imbalances', 'eye', 'imb']] as const).map(([to, icon, k]) => (
         <Link key={to} className="panel-row" to={to}>
           <Icon name={icon} size={36} />
           <span className="grow"><strong>{t(`${k}.title`)}</strong><span className="muted small block">{t(`${k}.sub`)}</span></span>
@@ -78,24 +79,8 @@ export default function Learn() {
     </div>
   );
 
-  return (
-    <section className="learn" aria-labelledby="screen-title">
-      <div className="learn-side stack">
-      <div className="cat-banner level-banner" style={{ ['--wash' as string]: '#F2B04C' }}>
-        <span className="level-emblem" aria-hidden="true"><Icon name={LEVEL_ICON[level.id - 1] ?? 'pawn'} size={48} /></span>
-        <div className="level-head">
-          <p className="eyebrow">{t('learn.level', { n: level.id })}</p>
-          <h1 id="screen-title" className="display">{t(level.nameKey)}</h1>
-          <p className="muted small">{t(level.goalKey)}</p>
-          {level.id === Math.min(settings?.startLevel ?? 1, MAX_GUIDED_LEVEL) && <p className="count-chip">{t('learn.yours', { rating: self.rating })}</p>}
-          {level.units.length > 0 && (
-            <div className="meter" role="img" aria-label={t('learn.unitsDone', { done: doneCount, total: level.units.length })}>
-              <i style={{ width: `${(doneCount / level.units.length) * 100}%` }} />
-            </div>
-          )}
-        </div>
-      </div>
-
+  const switcher = (
+    <div className="stack">
       <h2 className="side-h">{t('learn.switch')}</h2>
       <div className="level-grid" role="group" aria-label={t('learn.switch')}>
         {LEVELS.map((l) => {
@@ -110,12 +95,40 @@ export default function Learn() {
           );
         })}
       </div>
+    </div>
+  );
+
+  return (
+    <section className="learn" aria-labelledby="screen-title">
+      <div className="learn-side stack">
+      <div className="ln-head">
+        <div>
+          <p className="eyebrow">{t('plan1.stage', { n: stage.id, name: t(`stage.${stage.key}`) })} · {t('learn.level', { n: level.id })}</p>
+          <h1 id="screen-title" className="display">{t(level.nameKey)}</h1>
+        </div>
+        <Link className="btn secondary compact btn-ico" to="/me/path/exam">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 17 5-5-5-5" /><path d="m13 17 5-5-5-5" /></svg>
+          <span>{t('ln.skip')}</span>
+        </Link>
+      </div>
+      {level.units.length > 0 && (
+        <div className="meter" role="img" aria-label={t('learn.unitsDone', { done: doneCount, total: level.units.length })}>
+          <i style={{ width: `${(doneCount / level.units.length) * 100}%` }} />
+        </div>
+      )}
+
+      {wide && switcher}
 
       {wide && guides}
 
       </div>
 
       <div className="learn-main">
+      {due > 0 && (
+        <div className="hint small ln-weak" role="status">
+          <span className="hint-tag">{t('ln.weak')}</span>{t('ln.weak.body', { count: due })} <Link to="/train/review">{t('ln.do')}</Link>
+        </div>
+      )}
       {newPlayer && (
         <Link className="panel-row card" to="/what-is-chess">
           <Sheru pose="happy" size={44} />
@@ -137,29 +150,35 @@ export default function Learn() {
           <button type="button" className="btn secondary" onClick={() => setLevelId(1)}>{t('learn.reviewLow')}</button>
         </Empty>
       ) : (
-        <div className="festive">
-          <ol className="path" aria-label={t(level.nameKey)}>
-            {level.units.map((u, i) => {
-              const st = stateOf(u, path);
-              const dx = OFFSETS[i % OFFSETS.length];
-              const next = i + 1 < level.units.length ? OFFSETS[(i + 1) % OFFSETS.length] : null;
-              return (
-                <li key={u.id} style={{ ['--dx' as string]: `${dx}px`, ['--n' as string]: i }}>
-                  {next !== null && (
-                    <svg className={`trail ${st === 'done' ? 'walked' : ''}`} viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                      <path d={`M120 0C120 48 ${120 + next - dx} 52 ${120 + next - dx} 100`} vectorEffect="non-scaling-stroke" />
-                    </svg>
-                  )}
-                  <button type="button" className={`node ${st}${wide && u === selected ? ' picked' : ''}`} onClick={() => setOpen(u)} aria-label={`${t(u.titleKey)}, ${t(`learn.state.${st}`)}`}>
-                    <Icon name={ICON[st]} size={34} width={3.2} draw />
-                  </button>
-                  <span className="node-label"><small>{t('learn.unitN', { n: i + 1 })}</small>{t(u.titleKey)}</span>
-                </li>
-              );
-            })}
-          </ol>
+        <div className="td-plan" role="list" aria-label={t(level.nameKey)}>
+          {level.units.map((u, i) => {
+            const st = stateOf(u, path);
+            const sub = st === 'done' ? t('ln.mastered') : st === 'current' ? t('ln.next') : st === 'locked' ? t('ln.locked') : t('ln.lessonsN', { count: u.lessonIds.length });
+            return (
+              <button key={u.id} type="button" role="listitem" className={`td-row ${st === 'done' ? 'done' : st === 'current' ? 'now' : ''}${st === 'locked' ? ' dim' : ''}${wide && u === selected ? ' picked' : ''}`} onClick={() => setOpen(u)}
+                aria-label={`${t(u.titleKey)}, ${t(`learn.state.${st}`)}`}>
+                <span className="td-no">{st === 'done' ? '✓' : st === 'locked' ? <Icon name="lock" size={16} width={3.4} /> : i + 1}</span>
+                <span className="td-body"><strong>{t(u.titleKey)}</strong><span className={`small ${st === 'done' ? 'td-ok' : 'muted'}`}>{sub}</span></span>
+                <span className="chev" aria-hidden="true">›</span>
+              </button>
+            );
+          })}
+          {mini && (
+            <Link className="td-row" to={`/play/mini/${MINI[mini.id]}`}>
+              <span className="td-no"><Icon name="goti" size={18} width={3.2} /></span>
+              <span className="td-body"><strong>{t('ln.break')}</strong><span className="muted small">{t('ln.break.sub')}</span></span>
+              <span className="chev" aria-hidden="true">›</span>
+            </Link>
+          )}
         </div>
       )}
+
+      <Link className="td-card" to="/me/path">
+        <span className="td-body"><strong style={{ fontSize: 16 }}>{t('ln.whole')}</strong><span className="muted small">{t('ln.whole.sub')}</span></span>
+        <span className="chev" aria-hidden="true">›</span>
+      </Link>
+
+      {!wide && switcher}
 
       {!wide && guides}
 

@@ -5580,5 +5580,22 @@
   "td.onePuzzle": "One more puzzle",
   "update.0-27-0.title": "A calmer Today",
   "update.0-27-0.1": "Today is now one plan card, then your streak and your path, with a clear Day complete screen.",
-  "update.0-27-0.2": "When you are offline, Today says so and shows what is still saved on your phone."
+  "update.0-27-0.2": "When you are offline, Today says so and shows what is still saved on your phone.",
+  "ln.skip": "Skip ahead?",
+  "ln.weak": "Weak spot found",
+  "ln.weak.body_one": "{{count}} card from your mistakes is ready for a quick repair.",
+  "ln.weak.body_other": "{{count}} cards from your mistakes are ready for a quick repair.",
+  "ln.do": "Do it",
+  "ln.mastered": "Mastered",
+  "ln.next": "Next up",
+  "ln.lessonsN_one": "{{count}} lesson",
+  "ln.lessonsN_other": "{{count}} lessons",
+  "ln.locked": "Locked",
+  "ln.break": "Break: mini-game",
+  "ln.break.sub": "Play with the piece you just learned",
+  "ln.whole": "See the whole path",
+  "ln.whole.sub": "6 stages, from 600 to grandmaster",
+  "update.0-28-0.title": "A clearer Learn page",
+  "update.0-28-0.1": "Learn is now a simple list of units with what is mastered and what is next, and a Skip ahead button.",
+  "update.0-28-0.2": "A Weak spot banner appears when you have cards from your mistakes waiting for a quick repair."
 }
