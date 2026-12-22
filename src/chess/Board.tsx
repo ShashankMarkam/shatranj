@@ -14,7 +14,7 @@ export type HighlightKind = 'selected' | 'target' | 'right' | 'wrong' | 'missing
 export interface Arrow {
   from: Square;
   to: Square;
-  tone?: 'brand' | 'right' | 'muted';
+  tone?: 'brand' | 'right' | 'muted' | 'wrong';
 }
 
 export interface BoardProps {
@@ -38,7 +38,7 @@ export interface BoardProps {
 }
 
 const PROMOTION_PIECES = ['q', 'r', 'b', 'n'] as const;
-const ARROW_COLOURS = { brand: '#3E6FB5', right: '#3F8A63', muted: '#6B7385' } as const;
+const ARROW_COLOURS = { brand: '#3E6FB5', right: '#3F8A63', muted: '#6B7385', wrong: '#C4503F' } as const;
 
 /** Layer each highlight kind as a background; later kinds paint over earlier ones. */
 function squareStyle(kinds: HighlightKind[], occupied: boolean, tint?: string): CSSProperties {

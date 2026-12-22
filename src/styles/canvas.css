@@ -164,3 +164,19 @@ button.td-row + .td-row, .td-row + button.td-row { border-top: 1px solid var(--b
 .an-board .miniboard { width: 100%; }
 @media (min-width: 900px) { .an-card { max-width: 560px; } }
 .an-card .btn { white-space: nowrap; flex: none; width: auto; }
+
+/* Look first sheet: a small board that shows what the text says */
+.lf-board { width: min(100%, 250px); margin: 0 auto 8px; }
+.lf-intro { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; }
+.lf-intro p { margin: 0; }
+.lf-q { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--border); }
+.lf-q h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.05rem; }
+.lf-q .td-no { width: 28px; height: 28px; font-size: 14px; background: var(--brand); border-color: var(--brand); color: #fff; }
+.lf-q p, .lf-q ul { margin: 0; }
+.lf-threats { list-style: none; padding: 0; display: grid; gap: 6px; }
+.lf-row { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--surface); font: inherit; color: var(--text); cursor: pointer; }
+.lf-row[aria-pressed='true'] { border-color: #C4503F; background: color-mix(in srgb, #C4503F 8%, var(--surface)); }
+.lf-dot { flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: #C4503F; }
+.lf-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.lf-chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font: inherit; font-weight: 600; color: var(--text); cursor: pointer; }
+.lf-chip[aria-pressed='true'] { background: var(--hl-right); border-color: var(--hl-right); color: #fff; }

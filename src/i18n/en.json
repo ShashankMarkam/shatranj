@@ -5661,5 +5661,9 @@
   "me.row.data.sub": "Data saver, offline packs, your data",
   "update.0-32-0.title": "Settings split into clear pages",
   "update.0-32-0.1": "Display, Language and Data and offline are now their own pages, so each setting is easy to find.",
-  "update.0-32-0.2": "Play and access keeps typed moves, the blunder nudge, human-like bots, usage counts and the evaluation bar."
+  "update.0-32-0.2": "Play and access keeps typed moves, the blunder nudge, human-like bots, usage counts and the evaluation bar.",
+  "lf.checks": "Checks (tap one to see it):",
+  "lf.captures": "Captures (tap one to see it):",
+  "update.0-33-0.title": "Look first shows a board",
+  "update.0-33-0.1": "Look first now draws what it says on a small board: red arrows for their threats, a green arrow for a check or capture you tap."
 }

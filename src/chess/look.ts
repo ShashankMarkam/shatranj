@@ -5,6 +5,9 @@ export interface Look {
   threats: { from: string; piece: string; to: string; target: string }[];
   checks: string[];
   captures: string[];
+  /** The same checks and captures with their squares, so the board can draw them. */
+  checkMoves: { san: string; from: string; to: string }[];
+  captureMoves: { san: string; from: string; to: string }[];
   inCheck: boolean;
 }
 
@@ -21,6 +24,8 @@ export function lookFirst(fen: string): Look {
     threats: them.moves({ verbose: true }).filter((m) => m.captured && m.captured !== 'k').map((m) => ({ from: m.from, piece: m.piece, to: m.to, target: m.captured as string })),
     checks: moves.filter((m) => /[+#]/.test(m.san)).map((m) => m.san),
     captures: moves.filter((m) => m.captured).map((m) => m.san),
+    checkMoves: moves.filter((m) => /[+#]/.test(m.san)).map((m) => ({ san: m.san, from: m.from, to: m.to })),
+    captureMoves: moves.filter((m) => m.captured).map((m) => ({ san: m.san, from: m.from, to: m.to })),
     inCheck: me.inCheck(),
   };
 }
