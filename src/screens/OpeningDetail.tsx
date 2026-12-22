@@ -118,13 +118,7 @@ export default function OpeningDetail() {
                 {t('openings.addTrain', { count: Math.min(fam.lines.length, essentialLines(fam).length) })}
               </button>
               {fam.lines.length > essentialLines(fam).length && (
-                <button type="button" className="btn" onClick={() => void addAndTrain(fam.lines)}>{t('openings.addAllTrain', { count: fam.lines.length })}</button>
-              )}
-              <button type="button" className="btn secondary" onClick={() => void addLines(fam, side, essentialLines(fam))}>
-                {t('openings.add', { count: Math.min(fam.lines.length, essentialLines(fam).length) })}
-              </button>
-              {fam.lines.length > essentialLines(fam).length && (
-                <button type="button" className="btn secondary" onClick={() => void addLines(fam, side, fam.lines)}>{t('openings.addAll', { count: fam.lines.length })}</button>
+                <button type="button" className="btn secondary" onClick={() => void addAndTrain(fam.lines)}>{t('openings.addAllTrain', { count: fam.lines.length })}</button>
               )}
             </div>
           )}

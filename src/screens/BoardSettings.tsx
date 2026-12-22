@@ -23,8 +23,8 @@ export default function BoardSettings() {
   return (
     <section className="stack board-settings">
       <TopBack to="/me?tab=settings" title={t('bset.title')} />
-      <div className="board-sticky">
-        <div className="board-small">
+      <div className="bs-board">
+        <div className="bs-try">
           <Board fen={fen} onMove={(u) => setFen((f) => fenAfter(f, u) ?? f)} highlights={{}} />
         </div>
         <div className="row-between">
@@ -33,40 +33,42 @@ export default function BoardSettings() {
         </div>
       </div>
 
-      <h2>{t('bset.theme')}</h2>
-      <ul className="swatches">
-        {BOARD_THEMES.map((b) => (
-          <li key={b.id}>
-            <button type="button" className="swatch" aria-pressed={p.boardTheme === b.id} aria-label={t(`bt.${b.id}`)} onClick={() => set({ boardTheme: b.id })}>
-              <span className="swatch-board" style={b.id === 'hawa' ? undefined : { ['--l' as string]: b.light, ['--d' as string]: b.dark }} />
-              <span className="small">{t(`bt.${b.id}`)}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      <div className="stack bs-options">
+        <h2>{t('bset.theme')}</h2>
+        <ul className="swatches">
+          {BOARD_THEMES.map((b) => (
+            <li key={b.id}>
+              <button type="button" className="swatch" aria-pressed={p.boardTheme === b.id} aria-label={t(`bt.${b.id}`)} onClick={() => set({ boardTheme: b.id })}>
+                <span className="swatch-board" style={b.id === 'hawa' ? undefined : { ['--l' as string]: b.light, ['--d' as string]: b.dark }} />
+                <span className="small">{t(`bt.${b.id}`)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
 
-      <h2>{t('bset.move')}</h2>
-      <div className="panel">
-        <div className="panel-row">
-          <Segmented label={t('bset.move')} value={p.moveMethod} onChange={(v) => set({ moveMethod: v })} options={[
-            { value: 'both', label: t('bset.move.both') }, { value: 'click', label: t('bset.move.click') }, { value: 'drag', label: t('bset.move.drag') },
-          ]} />
+        <h2>{t('bset.move')}</h2>
+        <div className="panel">
+          <div className="panel-row">
+            <Segmented label={t('bset.move')} value={p.moveMethod} onChange={(v) => set({ moveMethod: v })} options={[
+              { value: 'both', label: t('bset.move.both') }, { value: 'click', label: t('bset.move.click') }, { value: 'drag', label: t('bset.move.drag') },
+            ]} />
+          </div>
+          <Toggle label={t('bset.legal')} sub={t('bset.legal.sub')} on={p.showLegal} onChange={(v) => set({ showLegal: v })} />
+          <Toggle label={t('bset.coords')} on={p.coords} onChange={(v) => set({ coords: v })} />
+          <Toggle label={t('bset.lastMove')} on={p.lastMove} onChange={(v) => set({ lastMove: v })} />
+          <Toggle label={t('bset.autoQueen')} on={p.autoQueen} onChange={(v) => set({ autoQueen: v })} />
+          <Toggle label={t('bset.squareColours')} sub={t('bset.squareColours.sub')} on={p.squareColours} onChange={(v) => set({ squareColours: v })} />
+          {p.squareColours && <p className="panel-row"><Explained text={t('bset.squareDemo')} /></p>}
         </div>
-        <Toggle label={t('bset.legal')} sub={t('bset.legal.sub')} on={p.showLegal} onChange={(v) => set({ showLegal: v })} />
-        <Toggle label={t('bset.coords')} on={p.coords} onChange={(v) => set({ coords: v })} />
-        <Toggle label={t('bset.lastMove')} on={p.lastMove} onChange={(v) => set({ lastMove: v })} />
-        <Toggle label={t('bset.autoQueen')} on={p.autoQueen} onChange={(v) => set({ autoQueen: v })} />
-        <Toggle label={t('bset.squareColours')} sub={t('bset.squareColours.sub')} on={p.squareColours} onChange={(v) => set({ squareColours: v })} />
-        {p.squareColours && <p className="panel-row"><Explained text={t('bset.squareDemo')} /></p>}
-      </div>
 
-      <h2>{t('me.sound')}</h2>
-      <div className="panel">
-        <Toggle label={t('me.sound')} on={p.soundOn} onChange={(v) => set({ soundOn: v })} />
-        <div className="panel-row">
-          <Segmented label={t('bset.sound')} value={p.soundTheme} onChange={(v) => { set({ soundTheme: v }); if (p.soundOn) playSound('capture', v); }}
-            options={sounds.map((s) => ({ value: s, label: t(`sound.${s}`) }))} />
-          <button type="button" className="btn secondary compact" onClick={() => playSound('check', p.soundTheme)}>{t('bset.hear')}</button>
+        <h2>{t('me.sound')}</h2>
+        <div className="panel">
+          <Toggle label={t('me.sound')} on={p.soundOn} onChange={(v) => set({ soundOn: v })} />
+          <div className="panel-row">
+            <Segmented label={t('bset.sound')} value={p.soundTheme} onChange={(v) => { set({ soundTheme: v }); if (p.soundOn) playSound('capture', v); }}
+              options={sounds.map((s) => ({ value: s, label: t(`sound.${s}`) }))} />
+            <button type="button" className="btn secondary compact" onClick={() => playSound('check', p.soundTheme)}>{t('bset.hear')}</button>
+          </div>
         </div>
       </div>
     </section>

@@ -90,6 +90,8 @@ function ArrowSvg({ arrow, flip }: { arrow: Arrow; flip: 1 | -1 }) {
  * Shatranj's board, built on react-chessboard (MIT): smooth piece animation, drag and tap
  * to move, arrows. Every square also carries a label so screen readers can use it (brief 19).
  */
+const COORD = 'clamp(8px, 2.4cqw, 13px)';
+
 export function Board({
   fen,
   orientation = 'white',
@@ -207,8 +209,9 @@ export function Board({
     lightSquareStyle: { backgroundColor: 'var(--sq-light)' },
     darkSquareStyle: { backgroundColor: 'var(--sq-dark)' },
     boardStyle: { borderRadius: 8, overflow: 'hidden' },
-    alphaNotationStyle: { fontSize: 11, fontWeight: 600, color: 'var(--text)', bottom: 1, right: 3, lineHeight: 1, zIndex: 2, pointerEvents: 'none', textShadow: '0 0 2px var(--bg), 0 0 2px var(--bg), 0 0 3px var(--bg)' },
-    numericNotationStyle: { fontSize: 11, fontWeight: 600, color: 'var(--text)', opacity: 0.7, top: 2, left: 3 },
+    // sized by the board, so letters stay in the corner and clear of the pieces
+    alphaNotationStyle: { fontSize: COORD, fontWeight: 600, color: 'var(--text)', bottom: 1, right: 2, lineHeight: 1, zIndex: 2, pointerEvents: 'none', textShadow: '0 0 2px var(--bg), 0 0 2px var(--bg), 0 0 3px var(--bg)' },
+    numericNotationStyle: { fontSize: COORD, fontWeight: 600, color: 'var(--text)', opacity: 0.7, top: 1, left: 2, lineHeight: 1 },
     draggingPieceStyle: { transform: 'scale(1.15)' },
     canDragPiece: ({ piece }) => piece.pieceType.startsWith(turn),
     onPieceDrop: ({ sourceSquare, targetSquare }) => {

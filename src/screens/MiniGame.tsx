@@ -25,7 +25,7 @@ export default function MiniGame() {
   return (
     <div className="fit-screen split" style={{ ['--chrome' as string]: '300px' }}>
       <div className="row-between"><Link to={backTarget('/train')} className="icon-btn ico-link" aria-label={t('common.close')}>✕</Link><strong>{t('mini.title')}</strong><span className="badge">{t('mini.break')}</span></div>
-      <Segmented<Kind> label={t('mini.pick')} value={kind} onChange={(k) => navigate(`/play/mini/${k}`, { replace: true })} options={KINDS.map((k) => ({ value: k, label: t(`piece.${k === 'knight' ? 'n' : k === 'king' ? 'k' : k[0]}`) }))} />
+      <Segmented<Kind> label={t('mini.pick')} value={kind} onChange={(k) => navigate(`/play/mini/${k}`, { replace: true })} options={KINDS.map((k) => ({ value: k, label: t(`piece.${k === 'knight' ? 'n' : k === 'king' ? 'k' : k[0]}`).replace(/^./, (c) => c.toUpperCase()) }))} />
       <Round key={`${kind}-${round}`} kind={kind} round={round} onAgain={() => setRound((r) => r + 1)} />
     </div>
   );

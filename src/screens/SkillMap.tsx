@@ -15,7 +15,7 @@ export default function SkillMap() {
     <section className="pg">
       <TopBack to="/me" title={t('sk.title')} />
       <p className="muted small">{t('sk.sub')}</p>
-      <div style={{ display: 'grid', gap: 14 }}>
+      <div className="card" style={{ display: 'grid', gap: 14 }}>
         {skills?.map((s) => s.pct === null
           ? <Link key={s.id} className="row-between small" to={s.to} style={{ minHeight: 36, color: 'inherit' }}><span>{t(`sk.${s.id}`)}</span><span className="muted">{t('sk.few', { n: s.n, need: MIN_ANSWERS })}</span></Link>
           : <Link key={s.id} to={s.to} style={{ color: 'inherit', textDecoration: 'none' }}><SkillBar label={t(`sk.${s.id}`)} pct={s.pct} low={50} /></Link>)}

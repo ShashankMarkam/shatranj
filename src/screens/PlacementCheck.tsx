@@ -142,7 +142,7 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
         <Link to="/start" className="icon-btn" aria-label={t('common.back')}>←</Link>
         <StepChip n={3} />
       </header>
-      <div className="cv" style={{ paddingTop: 4, gap: 12, minHeight: 'calc(100dvh - 76px)', ['--board-cap' as string]: 'calc(100dvh - 430px)' }}>
+      <div className="cv" style={{ paddingTop: 4, gap: 12, minHeight: 'calc(100dvh - 76px)', ['--board-cap' as string]: 'calc(100dvh - 476px)' }}>
         <h1 className="display">{t('check1.title')}</h1>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div className="progress" style={{ flex: 1 }} role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={index} aria-label={t('check.progress', { n: index + 1, total })}>
@@ -161,16 +161,18 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
           onWrong={() => { setShake((s) => s + 1); answered(false); }}
           onIllegal={() => setIllegal(true)}
         />
-        <p className="muted small" style={{ margin: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <p className="muted small" style={{ margin: 0, flex: 1 }}>
           {t(mode === 'six' ? 'check1.six' : 'check1.ten', { total })}{' '}
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: -2, margin: '0 3px 0 2px' }}><line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" /></svg>
           {t('check1.notimer')}
         </p>
+          {status === 'active' && <button type="button" className={`hint-btn${hint ? ' on' : ''}`} aria-label={t('game.hint')} aria-pressed={hint} onClick={() => setHint(!hint)}><img src="/art/hint-bulb.png" alt="" style={{ width: 36, height: 'auto', display: 'block' }} /></button>}
+        </div>
         <div style={{ marginTop: 'auto', display: 'grid', gap: 10, justifyItems: 'center' }}>
           {status === 'active' ? (
             <>
               <div className="feedback fb-illegal" aria-live="polite">{illegal ? t('puzzle.illegal') : hint ? t('check1.hint') : ''}</div>
-              <button type="button" className={`hint-btn${hint ? ' on' : ''}`} aria-label={t('game.hint')} aria-pressed={hint} onClick={() => setHint(!hint)}><img src="/art/hint-bulb.png" alt="" style={{ width: 36, height: 'auto', display: 'block' }} /></button>
               <button type="button" className="small" style={{ background: 'none', border: 0, color: 'var(--brand)', font: 'inherit', fontWeight: 600, cursor: 'pointer', padding: '8px' }} onClick={() => void skip()}>{t('check1.skip')}</button>
             </>
           ) : (

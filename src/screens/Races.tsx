@@ -53,7 +53,7 @@ function Body() {
         </div>
       )}
       {races.length > 0 && <h2 className="eyebrow">{t('race.yours')}</h2>}
-      <div className="panel">
+      {races.length > 0 && <div className="panel">
         {races.map((r) => (
           <Link key={r.id} className="panel-row" to={`/train/mode/storm?race=${r.id}`}>
             <Icon name="patang" size={36} />
@@ -64,7 +64,7 @@ function Body() {
             {r.mine === null && <span className="chip-tag">{t('race.play')}</span>}
           </Link>
         ))}
-      </div>
+      </div>}
     </>
   );
 }

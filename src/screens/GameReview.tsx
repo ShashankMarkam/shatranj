@@ -52,7 +52,7 @@ export default function GameReview() {
   useEffect(() => { if (getLastGame()) void grantEventStamp('first-review').then(announceStamps); }, []);
   if (!game) {
     return (
-      <div className="pg fin" style={{ justifyContent: 'center', alignItems: 'center' }}>
+      <div className="pg fin" style={{ justifyContent: 'center', alignItems: 'center', width: '100%', maxWidth: 480, marginInline: 'auto' }}>
         <img className="sheru-av" src="/art/sheru-avatar.png" alt="" width="96" height="96" />
         <h1 className="display" style={{ fontSize: 26 }}>{t('review.noGame')}</h1>
         <p className="muted">{t('review.noGame.sub')}</p>

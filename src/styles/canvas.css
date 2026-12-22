@@ -29,7 +29,7 @@
 .lv-swish.l{left:58px;transform:scaleX(-1) rotate(-18deg)}.lv-swish.r{right:58px;transform:rotate(-18deg)}
 .lv-swish.l2{left:46px;transform:scaleX(-1) rotate(-18deg);height:32px;bottom:100px;opacity:.55}.lv-swish.r2{right:46px;transform:rotate(-18deg);height:32px;bottom:100px;opacity:.55}
 .lv-hero .lv-name{margin-top:-4px}
-.lv-wheel{position:relative;height:236px;margin:0 -24px;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
+.lv-wheel{-webkit-mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent);position:relative;height:236px;margin:0 -24px;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
 .lv-dial{position:absolute;left:0;top:0;width:438px;height:236px;pointer-events:none}
 .lv-arc{position:absolute;left:50%;top:94px;width:680px;height:680px;margin-left:-340px;border:2px solid var(--border);border-radius:50%;pointer-events:none}
 .lv-item{position:absolute;left:50%;top:434px;width:96px;display:grid;justify-items:center;gap:2px;text-align:center;color:var(--text);text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
@@ -502,7 +502,10 @@ html { scrollbar-gutter: stable; }
 }
 @media (min-width: 900px) {
   .h-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .h-play { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(260px, 1fr) minmax(180px, .8fr) auto; align-items: center; gap: 16px; }
+  .h-play { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(230px, 1fr) minmax(130px, .6fr) auto; align-items: center; gap: 16px; }
+  .h-play .big-row { white-space: nowrap; }
+  /* short windows: smaller boards keep every card's button on screen */
+  .h-card .miniboard { width: 100%; max-width: max(150px, calc(100dvh - var(--home-rest, 392px))); margin-inline: auto; }
   .h-play .big-rows { grid-auto-flow: column; }
 }
 
@@ -616,3 +619,10 @@ html { scrollbar-gutter: stable; }
   .game-side > .lesson-foot { margin-top: auto; }
 }
 @media (min-width: 900px) and (max-width: 1023px) { .stage { --stage-off: 196px; } }
+
+@media (min-width: 900px) and (max-width: 1023px) { .home { --home-rest: 536px; } }
+@media (min-width: 900px) { .split .seg { min-width: 0; padding-inline: 4px; font-size: 14px; } }
+button.panel-row .grow { text-align: left; }
+.tc-grid .seg { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.tc-grid .seg[aria-pressed='true'], .tc-grid .seg[aria-checked='true'] { border-color: var(--brand); background: var(--brand); }
+@media (max-width: 420px) { .panel-row.friend-row { gap: 8px; padding-inline: 12px; } .topbar .stats { gap: 6px; } .topbar .column { padding-inline: 12px; } }

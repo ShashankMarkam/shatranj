@@ -567,7 +567,7 @@ a.tile:hover { background: var(--mist); }
   .split > .lesson-top, .split > .topback { grid-column: 1 / -1; }
   .split > .px-board, .split > .stack:has(.board-wrap), .split > .board-wrap { grid-column: 1; grid-row: 2 / 6; }
   .split > .lesson-foot { position: static; padding: 0; background: none; align-self: start; }
-  .split .prompt { font-size: var(--step-3, 1.75rem); }
+  .split .prompt { font-size: 20px; }
   .split .board-wrap { max-width: none; width: 100%; margin-inline: 0; }
   .split .board { margin-inline: 0; }
 }
@@ -649,12 +649,22 @@ a.tile:hover { background: var(--mist); }
 textarea.input { resize: none; font: inherit; }
 
 /* Board and sound settings */
-.board-sticky { position: sticky; top: 0; z-index: 3; background: var(--bg); padding-bottom: calc(var(--space) * 1); display: grid; gap: var(--space); }
-.board-small { width: min(100%, 260px); margin: 0 auto; }
-.swatches { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: var(--space); }
+.bs-board { display: grid; gap: var(--space); }
+.bs-try { width: min(100%, 300px); margin: 0 auto; }
+.swatches { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space); }
+.swatches > li { display: grid; }
+/* wide screens: the board keeps its own column, so nothing slides under it */
+@media (min-width: 760px) {
+  main.column:has(> .board-settings) { max-width: 1120px; }
+  .board-settings { display: grid; grid-template-columns: minmax(260px, 2fr) 3fr; column-gap: 32px; align-items: start; }
+  .board-settings > .topback { grid-column: 1 / -1; }
+  .bs-board { position: sticky; top: 16px; }
+  .bs-try { width: 100%; max-width: 420px; }
+  .bs-options > h2:first-child { margin-top: 0; }
+}
 .swatch { width: 100%; min-height: 44px; display: grid; gap: 6px; justify-items: center; padding: 8px 4px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
 .swatch[aria-pressed='true'] { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand); }
-.swatch-board { --l: var(--sq-light); --d: var(--sq-dark); width: 40px; height: 40px; border-radius: 4px; background: conic-gradient(var(--d) 25%, var(--l) 0 50%, var(--d) 0 75%, var(--l) 0); }
+.swatch-board { box-shadow: 0 0 0 1px var(--border); --l: var(--sq-light); --d: var(--sq-dark); width: 40px; height: 40px; border-radius: 4px; background: conic-gradient(var(--d) 25%, var(--l) 0 50%, var(--d) 0 75%, var(--l) 0); }
 
 /* Puzzle rating and streak bar */
 .streak-bar { display: inline-flex; align-items: center; gap: 4px; }
@@ -694,11 +704,10 @@ textarea.input { resize: none; font: inherit; }
 .game .player-bar .avatar.big { flex: none; }
 
 .friend-row { flex-wrap: wrap; }
-.friend-row .grow { flex: 1 1 140px; min-width: 0; }
+.friend-row .grow { flex: 1 1 56px; min-width: 0; }
 /* on a phone the buttons sit on their own line under the name; on a wide screen they stay beside it */
-.friend-actions { display: flex; gap: var(--space); flex: 1 1 100%; justify-content: flex-end; }
+.friend-actions { display: flex; gap: 4px; flex: none; margin-left: auto; }
 .friend-actions .btn.compact { flex: none; }
-@media (min-width: 640px) { .friend-actions { flex: none; } }
 
 .stat.bell { position: relative; text-decoration: none; }
 .bell-n { position: absolute; top: -6px; right: -8px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--hl-wrong); color: #fff; font: 700 11px/16px var(--font-ui, inherit); text-align: center; }
