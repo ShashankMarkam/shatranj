@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../app/Icon';
-import { Scribble } from '../ui/Scribble';
 import { Segmented } from '../ui/Segmented';
 import { MOCK } from '../preview/mock';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { missedCount } from '../puzzles/missed';
 import { levelWords } from '../engine/bots';
+import { useSelfRating } from '../rating/self';
 
 type Control = '5+3' | '10+5' | '15+10';
 
@@ -18,14 +18,40 @@ export default function Play() {
   const [control, setControl] = useState<Control>('10+5');
   const games = useLiveQuery(() => db.games.count(), []) ?? 0;
   const missed = useLiveQuery(missedCount, []) ?? 0;
+  const self = useSelfRating();
+  // Play Sheru: the bot closest to your rating.
+  const sheru = MOCK.bots.reduce((best, b) => (Math.abs(b.rating - self.rating) < Math.abs(best.rating - self.rating) ? b : best), MOCK.bots[0]);
   return (
     <section className="page" aria-labelledby="screen-title">
-      <div className="page-head">
-        <div>
-          <p className="eyebrow">{t('play.eyebrow')}</p>
-          <h1 id="screen-title" className="display">{t('play.title')}</h1>
-          <Scribble />
-        </div>
+      <h1 id="screen-title" className="sr-only">{t('play.title')}</h1>
+      <div className="segmented pl-nav" role="navigation" aria-label={t('play.title')}>
+        <Link className="seg" aria-current="page" to="/play">{t('play.title')}</Link>
+        <Link className="seg" to="/play/friends">{t('friends.title')}</Link>
+        <Link className="seg" to="/play/clubs">{t('club.title')}</Link>
+      </div>
+
+      <div className="pl-top">
+        <Link className="card row-between pl-card" to={`/play/game?bot=${sheru.id}&tc=${encodeURIComponent(control)}`}>
+          <span className="pl-in">
+            <img className="sheru-av" src="/art/sheru-avatar.png" alt="" style={{ width: 48, height: 48 }} />
+            <span className="td-body"><strong className="h3">{t('pl.sheru')}</strong><span className="muted small">{t('pl.sheru.sub', { rating: sheru.rating })}</span></span>
+          </span>
+          <span className="btn compact">{t('pl.go')}</span>
+        </Link>
+        <Link className="card row-between pl-card" to="/play/friend">
+          <span className="pl-in">
+            <Icon name="diya" size={40} />
+            <span className="td-body"><strong className="h3">{t('pl.invite')}</strong><span className="muted small">{t('play.friend.sub')}</span></span>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
+        </Link>
+        <Link className="card row-between pl-card" to="/play/online">
+          <span className="pl-in">
+            <Icon name="board" size={40} />
+            <span className="td-body"><strong className="h3">{t('pl.quick')}</strong><span className="muted small">{t('online.sub')}</span></span>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
+        </Link>
       </div>
 
       <div className="rows">

@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Icon, type IconName } from '../app/Icon';
-import { Scribble } from '../ui/Scribble';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { loadIndex, type PuzzleIndex, type PuzzleItem } from '../puzzles/store';
@@ -12,9 +11,6 @@ import { loadDaily } from './DailyPuzzle';
 import { puzzleLevelOf } from '../puzzles/levels';
 import { useSelfRating } from '../rating/self';
 import { CATEGORY_ICON, CATEGORY_WASH, THEME_CATEGORIES, THEME_ICON } from '../puzzles/themes';
-
-const SOON: { id: string; icon: IconName }[] = [
-];
 
 /** Train: real puzzle themes from the Lichess database. */
 export default function Train() {
@@ -41,18 +37,46 @@ export default function Train() {
   const counts = new Map((index?.themes ?? []).map((th) => [th.id, th.count]));
 
   return (
-    <section className="page" aria-labelledby="screen-title">
-      <div className="page-head">
+    <section className="page train" aria-labelledby="screen-title">
+      <div className="row-between" style={{ alignItems: 'flex-end' }}>
         <div>
           <p className="eyebrow">{t('train.eyebrow')}</p>
           <h1 id="screen-title" className="display">{t('train.title')}</h1>
-          <Scribble />
         </div>
+        <span className="badge">{t('tr.rating', { n: self.rating })}</span>
       </div>
 
+      <Link className="card row-between tr-review" to="/train/review">
+        <span className="tr-review-in">
+          <Icon name="eye" size={36} />
+          <span className="td-body"><strong>{t('train.review')}</strong><span className="muted small">{due ? t('tr.review.sub', { count: due, min: Math.max(1, Math.ceil(due / 3)) }) : t('train.review.none')}</span></span>
+        </span>
+        <span className="btn compact">{t('tr.start')}</span>
+      </Link>
+
+      <div className="tr-grid">
+        {([
+          ['/train/puzzle', 'goti', t('tr.puzzles'), t('tr.rating', { n: self.rating })],
+          ['/train/woodpecker', 'patang', t('train.woodpecker'), t('tr.s.wood')],
+          ['/train/openings', 'kitaab', t('train.openings'), t('tr.s.open')],
+          ['/train/endgames', 'ghoda', t('train.endgames'), t('tr.s.end')],
+          ['/train/calculation', 'eye', t('train.calculation'), t('tr.s.calc')],
+          ['/train/missed', 'board', t('tr.mine'), missed ? t('tr.s.mine', { count: missed }) : t('tr.s.mine0')],
+          ['/train/mode/storm', 'diya', t('tr.quick'), t('tr.quick.sub')],
+          ['/train/vision', 'board', t('train.vision'), t('tr.s.vision')],
+        ] as [string, IconName, string, string][]).map(([to, icon, title, sub]) => (
+          <Link key={to} className="card tr-tile" to={to}>
+            <Icon name={icon} size={32} />
+            <strong>{title}</strong>
+            <span className="muted tiny">{sub}</span>
+          </Link>
+        ))}
+      </div>
+      <Link className="small tr-clock" to="/train/clock">{t('tr.clock')}</Link>
+
       <div className="rows">
-        <div className="cell r1c1 train-start">
-          <h2>{t('train.start')}</h2>
+        <div className="cell rfull">
+          <h2>{t('train.more')}</h2>
           <div className="panel">
             <Link className="panel-row hero-row" to="/train/puzzle">
               <span className="grow">
@@ -70,77 +94,14 @@ export default function Train() {
               </span>
               <span className="go" aria-hidden="true">›</span>
             </Link>
-            <Link className="panel-row" to="/train/review">
-              <Icon name="eye" size={36} />
-              <span className="grow">
-                <strong>{t('train.review')}</strong>
-                <span className="muted small block">{due ? t('train.review.sub', { n: due }) : t('train.review.none')}</span>
-              </span>
-              <span className="count-chip">{due}</span>
-            </Link>
-            <Link className="panel-row" to="/train/missed">
-              <Icon name="goti" size={36} />
-              <span className="grow">
-                <strong>{t('train.missed')}</strong>
-                <span className="muted small block">{missed ? t('train.missed.sub', { count: missed }) : t('train.missed.none')}</span>
-              </span>
-              <span className="count-chip">{missed}</span>
-            </Link>
-          </div>
-        </div>
-
-        <div className="cell r1c2">
-          <h2>{t('train.more')}</h2>
-          <div className="panel">
             <Link className="panel-row" to="/play/mini">
               <Icon name="patang" size={36} />
               <span className="grow">
                 <strong>{t('mini.title')}</strong>
                 <span className="muted small block">{t('mini.sub')}</span>
               </span>
+              <span className="go" aria-hidden="true">›</span>
             </Link>
-            <Link className="panel-row" to="/train/endgames">
-              <Icon name="ghoda" size={36} />
-              <span className="grow">
-                <strong>{t('train.endgames')}</strong>
-                <span className="muted small block">{t('train.endgames.sub')}</span>
-              </span>
-            </Link>
-            {(['storm', 'streak'] as const).map((m) => (
-              <Link key={m} className="panel-row" to={`/train/mode/${m}`}>
-                <Icon name={m === 'storm' ? 'patang' : 'diya'} size={36} />
-                <span className="grow">
-                  <strong>{t(`modes.${m}.title`)}</strong>
-                  <span className="muted small block">{t(`modes.${m}.sub`)}</span>
-                </span>
-                </Link>
-            ))}
-            <Link className="panel-row" to="/train/openings">
-              <Icon name="kitaab" size={36} />
-              <span className="grow">
-                <strong>{t('train.openings')}</strong>
-                <span className="muted small block">{t('train.openings.sub')}</span>
-              </span>
-            </Link>
-            {([['woodpecker', '/train/woodpecker', 'patang'], ['calculation', '/train/calculation', 'eye'], ['vision', '/train/vision', 'board'], ['clock', '/train/clock', 'hourglass']] as const).map(([id, to, icon]) => (
-              <Link key={id} className="panel-row" to={to}>
-                <Icon name={icon} size={36} />
-                <span className="grow">
-                  <strong>{t(`train.${id}`)}</strong>
-                  <span className="muted small block">{t(`train.${id}.sub`)}</span>
-                </span>
-              </Link>
-            ))}
-            {SOON.map((s) => (
-              <div key={s.id} className="panel-row is-soon" aria-disabled="true">
-                <Icon name={s.icon} size={36} />
-                <span className="grow">
-                  <strong>{t(`train.${s.id}`)}</strong>
-                  <span className="muted small block">{t(`train.${s.id}.sub`)}</span>
-                </span>
-                <span className="soon-chip">{t('common.soon')}</span>
-              </div>
-            ))}
           </div>
         </div>
 
