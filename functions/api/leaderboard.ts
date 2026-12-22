@@ -14,13 +14,14 @@ const BAND: Record<string, string> = {
   daily: 'tc_base >= 86400',
 };
 const monday = (now: number): number => { const d = new Date(now); d.setUTCHours(0, 0, 0, 0); return d.getTime() - ((d.getUTCDay() + 6) % 7) * 86_400_000; };
-const AVATAR = "CASE WHEN substr(p.avatar, 1, 5) = 'data:' THEN '/api/avatar/' || p.username ELSE p.avatar END AS avatar";
+const AVATAR = "CASE WHEN substr(p.avatar, 1, 5) = 'data:' THEN '/api/avatar/' || p.username ELSE p.avatar END AS avatar, p.flair AS flair";
 const FRIENDS = "SELECT CASE WHEN low = ? THEN high ELSE low END FROM friendships WHERE status = 'accepted' AND (low = ? OR high = ?)";
 
 interface Row {
   username: string;
   display_name: string;
   avatar: string;
+  flair: string;
   rating: number;
   games: number;
   mine: number;
@@ -50,7 +51,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: Au
         .all<Row>()
     ).results;
     const mine = rows.find((r) => r.mine === 1);
-    return reply({ minGames: 0, week: true, me: mine ? { rating: mine.rating, games: mine.games } : null, players: rows.map((r) => ({ username: r.username, displayName: r.display_name, avatar: r.avatar, rating: r.rating, games: r.games, you: r.mine === 1 })) });
+    return reply({ minGames: 0, week: true, me: mine ? { rating: mine.rating, games: mine.games } : null, players: rows.map((r) => ({ username: r.username, displayName: r.display_name, avatar: r.avatar, flair: r.flair, rating: r.rating, games: r.games, you: r.mine === 1 })) });
   }
   const friends = q.get('scope') === 'friends';
   const who = friends ? `(p.sub = ? OR p.sub IN (${FRIENDS}))` : '(p.accept_requests = 1 OR p.sub = ?)';
@@ -69,6 +70,6 @@ export async function onRequestGet({ request, env }: { request: Request; env: Au
   return reply({
     minGames: MIN_GAMES,
     me: me ? { rating: Math.round(me.rating), games: me.games } : null,
-    players: rows.map((r) => ({ username: r.username, displayName: r.display_name, avatar: r.avatar, rating: Math.round(r.rating), games: r.games, you: r.mine === 1 })),
+    players: rows.map((r) => ({ username: r.username, displayName: r.display_name, avatar: r.avatar, flair: r.flair, rating: Math.round(r.rating), games: r.games, you: r.mine === 1 })),
   });
 }

@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
+import { onRequestPut as mePut } from '../../functions/api/me';
 import { describe, expect, it } from 'vitest';
 import { makeSession, touchPlayer, type D1Like } from '../../functions/_lib/auth';
 import { onRequestGet as friendsGet, onRequestPost as friendsPost } from '../../functions/api/friends';
@@ -48,7 +49,7 @@ const world = () => {
   const env = { DB: d.db, SESSION_SECRET: SECRET };
   const post = async (sub: string, body: unknown) => friendsPost({ request: await req(sub, 'POST', '/api/friends', body), env });
   const list = async (sub: string) => (await friendsGet({ request: await req(sub, 'GET', '/api/friends'), env })).json() as Promise<Record<string, { username: string; avatar: string; gameId?: string }[]>>;
-  const search = async (sub: string, q: string) => ((await (await playersGet({ request: await req(sub, 'GET', `/api/players?q=${q}`), env })).json()) as { players: { username: string; relation: string | null; avatar: string }[] }).players;
+  const search = async (sub: string, q: string) => ((await (await playersGet({ request: await req(sub, 'GET', `/api/players?q=${q}`), env })).json()) as { players: { username: string; relation: string | null; flair: string; avatar: string }[] }).players;
   return { ...d, env, post, list, search };
 };
 
@@ -259,5 +260,15 @@ describe('ratings and rated play', () => {
     expect((await call('a', 'seek', { base: 300, inc: 3, rated: true })).status).toBe(403);
     expect((await call('a', 'new', { base: 300, inc: 3, side: 'w', rated: false })).status).toBe(200); // casual games are always allowed
     expect((await call('a', 'seek', { cancel: true })).status).toBe(200); // and leaving the queue is always allowed
+  });
+
+  it('shows a flair to friends, and an older app that sends none keeps it', async () => {
+    const w = world();
+    const put = async (body: object) => mePut({ request: await req('b', 'PUT', '/api/me', body), env: w.env });
+    expect((await put({ username: 'dev', displayName: 'Dev', avatar: 'diya', flair: 'peacock' })).status).toBe(200);
+    expect((await w.search('a', 'de'))[0].flair).toBe('peacock');
+    expect((await put({ username: 'dev', displayName: 'Dev 2', avatar: 'diya' })).status).toBe(200);
+    expect((await w.search('a', 'de'))[0].flair).toBe('peacock');
+    expect((await put({ username: 'dev', displayName: 'Dev', avatar: 'diya', flair: '<b>' })).status).toBe(400);
   });
 });

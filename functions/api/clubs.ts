@@ -9,7 +9,7 @@ const BLOCKED = /shatranj|official|admin|support|staff|moderator/i;
 const MAX_OWNED = 3;
 const MAX_JOINED = 10;
 const MAX_MEMBERS = 200;
-const AVATAR = "CASE WHEN substr(p.avatar, 1, 5) = 'data:' THEN '/api/avatar/' || p.username ELSE p.avatar END AS avatar";
+const AVATAR = "CASE WHEN substr(p.avatar, 1, 5) = 'data:' THEN '/api/avatar/' || p.username ELSE p.avatar END AS avatar, p.flair AS flair";
 
 interface Ctx {
   request: Request;
@@ -25,12 +25,12 @@ export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
   if (q.has('id')) {
     const c = await env.DB.prepare('SELECT c.id AS id, c.name AS name, c.description AS description, c.owner AS owner, o.username AS owner_name FROM clubs c LEFT JOIN players o ON o.sub = c.owner WHERE c.id = ?').bind(id).first<{ id: number; name: string; description: string; owner: string; owner_name: string | null }>();
     if (!c) return reply({ error: 'gone' }, 404);
-    const members = (await env.DB.prepare(`SELECT p.username AS username, p.display_name AS display_name, ${AVATAR}, m.sub AS sub FROM club_members m JOIN players p ON p.sub = m.sub WHERE m.club_id = ? ORDER BY m.joined_at LIMIT 200`).bind(id).all<{ username: string; display_name: string; avatar: string; sub: string }>()).results;
+    const members = (await env.DB.prepare(`SELECT p.username AS username, p.display_name AS display_name, ${AVATAR}, m.sub AS sub FROM club_members m JOIN players p ON p.sub = m.sub WHERE m.club_id = ? ORDER BY m.joined_at LIMIT 200`).bind(id).all<{ username: string; display_name: string; avatar: string; flair: string; sub: string }>()).results;
     return reply({
       club: { id: c.id, name: c.name, description: c.description, owner: c.owner_name ?? '' },
       mine: c.owner === sub,
       joined: members.some((m) => m.sub === sub),
-      members: members.map((m) => ({ username: m.username, displayName: m.display_name, avatar: m.avatar, owner: m.sub === c.owner })),
+      members: members.map((m) => ({ username: m.username, displayName: m.display_name, avatar: m.avatar, flair: m.flair, owner: m.sub === c.owner })),
     });
   }
   const term = (q.get('q') ?? '').trim().toLowerCase().slice(0, 30);

@@ -7,7 +7,7 @@ const SECRET = 'test-secret';
 
 // Enough of D1 for these queries: a players table keyed by sub, with a unique username.
 function fakeDb() {
-  const players = new Map<string, { username: string; display_name: string; avatar: string }>();
+  const players = new Map<string, { username: string; display_name: string; avatar: string; flair: string }>();
   const sync = new Set<string>();
   const db: D1Like = {
     prepare: (sql: string) => ({
@@ -18,7 +18,7 @@ function fakeDb() {
           if (sql.startsWith('INSERT')) {
             const [sub, username, display_name, avatar] = v as string[];
             for (const [s, p] of players) if (s !== sub && p.username === username) throw new Error('UNIQUE constraint failed: players.username');
-            players.set(sub, { username, display_name, avatar });
+            players.set(sub, { username, display_name, avatar, flair: (v[6] as string | null) ?? players.get(sub)?.flair ?? '' });
           }
           if (sql.startsWith('DELETE FROM players')) players.delete(String(v[0]));
           if (sql.startsWith('DELETE FROM sync')) sync.delete(String(v[0]));
@@ -41,9 +41,9 @@ describe('/api/me', () => {
     const { db } = fakeDb();
     const env = { DB: db, SESSION_SECRET: SECRET };
     expect(await (await onRequestGet({ request: req('GET', await as('a')), env })).json()).toEqual({ player: null, ratings: [] });
-    const ok = await onRequestPut({ request: req('PUT', await as('a'), { username: ' Anaya_1 ', displayName: 'Anaya', avatar: 'diya' }), env });
+    const ok = await onRequestPut({ request: req('PUT', await as('a'), { username: ' Anaya_1 ', displayName: 'Anaya', avatar: 'diya', flair: 'lotus' }), env });
     expect(ok.status).toBe(200);
-    expect(await (await onRequestGet({ request: req('GET', await as('a')), env })).json()).toEqual({ ratings: [], player: { username: 'anaya_1', displayName: 'Anaya', avatar: 'diya' } });
+    expect(await (await onRequestGet({ request: req('GET', await as('a')), env })).json()).toEqual({ ratings: [], player: { username: 'anaya_1', displayName: 'Anaya', avatar: 'diya', flair: 'lotus' } });
     expect((await onRequestPut({ request: req('PUT', await as('b'), { username: 'anaya_1', displayName: 'B', avatar: '' }), env })).status).toBe(409);
     // the owner can change their own details, and keep the same username
     expect((await onRequestPut({ request: req('PUT', await as('a'), { username: 'anaya_1', displayName: 'New', avatar: '' }), env })).status).toBe(200);

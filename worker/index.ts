@@ -18,13 +18,13 @@ const STRIKES_FOR_BAN = 3;
 const BAN_MS = 60 * 60_000; // an hour without rated games
 const ID = /^[a-z0-9]{8,24}$/;
 const randomId = (n = 12): string => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
-const idHeaders = (s: Seat) => ({ 'x-sub': s.sub, 'x-username': s.username, 'x-name': encodeURIComponent(s.displayName), 'x-avatar': s.avatar });
+const idHeaders = (s: Seat) => ({ 'x-sub': s.sub, 'x-username': s.username, 'x-name': encodeURIComponent(s.displayName), 'x-avatar': s.avatar, 'x-flair': s.flair ?? '' });
 
 function seatFrom(request: Request): Seat | null {
   const sub = request.headers.get('x-sub');
   const username = request.headers.get('x-username');
   if (!sub || !username) return null;
-  return { sub, username, displayName: decodeURIComponent(request.headers.get('x-name') ?? ''), avatar: request.headers.get('x-avatar') ?? '' };
+  return { sub, username, displayName: decodeURIComponent(request.headers.get('x-name') ?? ''), avatar: request.headers.get('x-avatar') ?? '', flair: request.headers.get('x-flair') ?? '' };
 }
 
 export default {

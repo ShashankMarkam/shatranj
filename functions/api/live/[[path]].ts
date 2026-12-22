@@ -19,6 +19,7 @@ interface PlayerRow {
   username: string;
   display_name: string;
   avatar: string;
+  flair: string;
   rated_ban_until: number;
 }
 
@@ -31,9 +32,9 @@ export async function onRequest({ request, env, params }: Ctx): Promise<Response
   if (!sameOrigin(request) && request.method !== 'GET') return reply({ error: 'origin' }, 403);
   const sub = await readSession(request, env.SESSION_SECRET);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
-  const p = await env.DB.prepare('SELECT username, display_name, avatar, rated_ban_until FROM players WHERE sub = ?').bind(sub).first<PlayerRow>();
+  const p = await env.DB.prepare('SELECT username, display_name, avatar, flair, rated_ban_until FROM players WHERE sub = ?').bind(sub).first<PlayerRow>();
   if (!p) return reply({ error: 'noUsername' }, 403);
-  const headers = new Headers({ 'x-sub': sub, 'x-username': p.username, 'x-name': encodeURIComponent(p.display_name), 'x-avatar': avatarFor(p), 'x-ratings': await ratingHeaderFor(env.DB, sub) });
+  const headers = new Headers({ 'x-sub': sub, 'x-username': p.username, 'x-name': encodeURIComponent(p.display_name), 'x-avatar': avatarFor(p), 'x-flair': p.flair, 'x-ratings': await ratingHeaderFor(env.DB, sub) });
   const path = ([] as string[]).concat(params.path ?? []);
 
   if (request.method === 'POST' && path.length === 1 && path[0] === 'new') {

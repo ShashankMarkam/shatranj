@@ -7,6 +7,7 @@ interface Found {
   username: string;
   display_name: string;
   avatar: string;
+  flair: string;
 }
 
 export async function onRequestGet({ request, env }: { request: Request; env: AuthEnv }): Promise<Response> {
@@ -16,7 +17,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: Au
   if (!/^[a-z0-9_]{2,20}$/.test(q)) return reply({ players: [] });
   const found = (
     await env.DB.prepare(
-      "SELECT p.sub AS sub, p.username AS username, p.display_name AS display_name, CASE WHEN substr(p.avatar, 1, 5) = 'data:' THEN '/api/avatar/' || p.username ELSE p.avatar END AS avatar FROM players p WHERE p.username LIKE ? ESCAPE '\\' AND p.sub != ? AND p.accept_requests = 1 AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.blocker = ? AND b.blocked = p.sub) OR (b.blocker = p.sub AND b.blocked = ?)) ORDER BY p.username LIMIT 8",
+      "SELECT p.sub AS sub, p.username AS username, p.display_name AS display_name, CASE WHEN substr(p.avatar, 1, 5) = 'data:' THEN '/api/avatar/' || p.username ELSE p.avatar END AS avatar, p.flair AS flair FROM players p WHERE p.username LIKE ? ESCAPE '\\' AND p.sub != ? AND p.accept_requests = 1 AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.blocker = ? AND b.blocked = p.sub) OR (b.blocker = p.sub AND b.blocked = ?)) ORDER BY p.username LIMIT 8",
     )
       .bind(`${q.replace(/_/g, '\\_')}%`, sub, sub, sub)
       .all<Found>()
@@ -28,5 +29,5 @@ export async function onRequestGet({ request, env }: { request: Request; env: Au
     const f = mine.find((m) => m.low === other || m.high === other);
     return !f ? null : f.status === 'accepted' ? 'friend' : f.requester === sub ? 'sent' : 'received';
   };
-  return reply({ players: found.map((p) => ({ username: p.username, displayName: p.display_name, avatar: p.avatar, relation: relation(p.sub) })) });
+  return reply({ players: found.map((p) => ({ username: p.username, displayName: p.display_name, avatar: p.avatar, flair: p.flair, relation: relation(p.sub) })) });
 }

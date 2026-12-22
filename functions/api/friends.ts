@@ -17,15 +17,16 @@ interface Person {
   username: string;
   display_name: string;
   avatar: string;
+  flair: string;
   last_seen: number;
 }
 
 // a photo is fetched from /api/avatar/<username>, so it never travels inside a list
-const AVATAR = "CASE WHEN substr(p.avatar, 1, 5) = 'data:' THEN '/api/avatar/' || p.username ELSE p.avatar END AS avatar";
+const AVATAR = "CASE WHEN substr(p.avatar, 1, 5) = 'data:' THEN '/api/avatar/' || p.username ELSE p.avatar END AS avatar, p.flair AS flair";
 const MAX_PENDING = 50;
 const CHALLENGE_MS = 60 * 60_000;
 const pair = (a: string, b: string): [string, string] => (a < b ? [a, b] : [b, a]);
-const out = (p: Person) => ({ username: p.username, displayName: p.display_name, avatar: p.avatar, lastSeen: p.last_seen });
+const out = (p: Person) => ({ username: p.username, displayName: p.display_name, avatar: p.avatar, flair: p.flair, lastSeen: p.last_seen });
 
 export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
   const sub = await readSession(request, env.SESSION_SECRET);
