@@ -52,10 +52,13 @@ function Cards({ set, title, onMore }: { set: ReviewCard[]; title: string; onMor
 
   if (finished) {
     return (
-      <div className="fit-screen">
-        <TopBack to="/train" title={title} />
-        <Empty pose={clean === set.length ? 'cheer' : 'happy'}><h2>{t('review.doneTitle')}</h2><p>{t('review.doneScore', { ok: clean, total: set.length })}</p></Empty>
-        <div className="lesson-foot">
+      <div className="cv" style={{ padding: '24px 16px 0', gap: 14, textAlign: 'center', alignItems: 'center' }}>
+        <p className="eyebrow">{title}</p>
+        <h1 className="display">{t('review.doneTitle')}</h1>
+        <p className="rating-big">{clean}<span className="muted" style={{ fontSize: 28 }}>/{set.length}</span></p>
+        <p className="muted" style={{ margin: 0 }}>{t('review.doneScore', { ok: clean, total: set.length })}</p>
+        {clean < set.length && <p className="small muted" style={{ margin: 0 }}>{t('rv.misses', { count: set.length - clean })}</p>}
+        <div className="stack cv-foot" style={{ marginTop: 'auto', width: '100%' }}>
           <button type="button" className="btn" onClick={onMore}>{t('review.more')}</button>
           <Link className="btn secondary" to="/train">{t('puzzle.backTrain')}</Link>
         </div>

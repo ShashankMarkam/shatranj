@@ -5641,5 +5641,9 @@
   "analyze.explorer.sub": "Browse every opening and its lines",
   "update.0-30-0.title": "New Me and Analyse pages",
   "update.0-30-0.1": "Me now opens with your stamps and four quick cards: skill map, rating, this week and the Path.",
-  "update.0-30-0.2": "Analyse starts with a board card and adds Import games and the Opening explorer."
+  "update.0-30-0.2": "Analyse starts with a board card and adds Import games and the Opening explorer.",
+  "rv.misses_one": "{{count}} miss comes back tomorrow.",
+  "rv.misses_other": "{{count}} misses come back tomorrow.",
+  "update.0-31-0.title": "A clearer end to Review",
+  "update.0-31-0.1": "When you finish a review set you now see your score and how many misses come back tomorrow."
 }
