@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { TopBack } from '../ui/TopBack';
 import { Icon } from '../app/Icon';
 import { Ico } from '../ui/Ico';
-import { THEME_ICON } from '../puzzles/themes';
+import { THEME_ICON, THEME_CATEGORIES } from '../puzzles/themes';
 import { PUZZLE_BANDS, PUZZLE_LEVELS, puzzleLevelOf } from '../puzzles/levels';
 import { THEME_LESSONS } from '../content/themeLessons';
 import { useSelfRating } from '../rating/self';
@@ -36,7 +36,7 @@ export default function ThemeLevels() {
   const start = rows.find((r) => r.lv >= startAt && r.done < r.total) ?? rows.find((r) => r.done < r.total);
   return (
     <div className="pg">
-      <TopBack to="/train" title={t('tr.puzzles')} />
+      <TopBack to={`/train/themes/${THEME_CATEGORIES.find((c) => (c.themes as readonly string[]).includes(theme))?.id ?? 'tactics'}`} title={t('tr.puzzles')} />
       <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
         <Icon name={THEME_ICON[theme] ?? 'board'} size={56} />
         <div>

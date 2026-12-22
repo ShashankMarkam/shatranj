@@ -164,7 +164,6 @@ function SideNav() {
       <Link className="sidenav-brand" to="/"><img src="/icons/logo.svg" alt="" width="32" height="32" /><span>{t('app.name')}</span></Link>
       {items.map(([id, to]) => <Link key={id} className="sidenav-item" to={to} aria-current={id === here ? 'page' : undefined}><NavIcon id={id} size={26} />{t(id === 'friends' ? 'nav.friends' : `tab.${id}`)}</Link>)}
       <Stats />
-      <p className="sidenav-sheru"><img className="sheru-av" src="/art/sheru-avatar.png" alt="" width="36" height="36" /><span className="tiny muted">{t('nav.sheru')}</span></p>
     </nav>
   );
 }

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '../app/Icon';
 import { Segmented } from '../ui/Segmented';
 import { Ico } from '../ui/Ico';
-import { PlayNav } from './PlayNav';
+import { PlayStage } from './PlayNav';
 import { RequireAccount } from './RequireAccount';
 import { Empty } from '../ui/Empty';
 
@@ -85,10 +85,11 @@ function ClubsBody() {
 export default function Clubs() {
   const { t } = useTranslation();
   return (
-    <section className="page">
+    <section>
       <h1 className="sr-only">{t('club.title')}</h1>
-      <PlayNav at="clubs" />
+      <PlayStage at="clubs">
       <RequireAccount><ClubsBody /></RequireAccount>
+      </PlayStage>
     </section>
   );
 }

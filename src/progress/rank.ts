@@ -1,5 +1,5 @@
 /** Your rank comes from the XP you have earned: Pyada, Ghoda, Haathi, Oont, Wazir, Raja. */
-export const RANKS = ['pyada', 'ghoda', 'haathi', 'oont', 'wazir', 'raja'] as const;
+export const RANKS = ['pawn', 'knight', 'bishop', 'rook', 'queen', 'king'] as const;
 export const RANK_XP = [0, 300, 1000, 2500, 5000, 10000];
 
 export function rankOf(xp: number): { index: number; pct: number } {

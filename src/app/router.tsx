@@ -111,6 +111,7 @@ export const router = createBrowserRouter([{ Component: Root, HydrateFallback: B
   {
     Component: TabPageWide,
     children: [
+      { path: 'train/themes/:cat', ...page(() => import('../screens/ThemeCategory')) },
       { path: 'train/openings', ...page(() => import('../screens/Openings')) },
       { path: 'train/openings/mine', ...page(() => import('../screens/Repertoire')) },
       { path: 'train/openings/:famId', ...page(() => import('../screens/OpeningDetail')) },

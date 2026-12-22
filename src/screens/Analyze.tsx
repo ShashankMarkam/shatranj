@@ -1,55 +1,45 @@
 import { Link } from 'react-router';
-import { usePrefs } from '../prefs/prefs';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../progress/db';
 import { Icon, type IconName } from '../app/Icon';
-import { MiniBoard } from '../openings/MiniBoard';
+import { Ico } from '../ui/Ico';
+import { Stage } from '../ui/Stage';
+import { db } from '../progress/db';
+import { getLastGame } from '../engine/lastGame';
+import { Chess } from 'chess.js';
+import { playUci } from '../chess/moves';
+import { useMemo } from 'react';
 
-/** Analyze: your games, the analysis board, saved analysis and the board editor, all in one place. */
+/** Analyse: the board, and everything that looks back at games. */
 export default function Analyze() {
   const { t } = useTranslation();
-  const prefs = usePrefs();
-  const games = useLiveQuery(() => db.games.count(), []) ?? 0;
-  const studies = useLiveQuery(() => db.studies.count(), []) ?? 0;
-  const rows: { to: string; icon: IconName; id: string; chip?: number; sub?: string }[] = [
-    { to: '/play/history', icon: 'kitaab', id: 'history', chip: games, sub: games ? t('play.history.sub', { count: games }) : t('play.history.none') },
-    { to: '/play/review', icon: 'board', id: 'review' },
-    { to: '/train/studies', icon: 'goti', id: 'saved', chip: studies, sub: studies ? t('analyze.saved.sub', { count: studies }) : t('studies.sub') },
-    { to: '/train/editor', icon: 'pawn', id: 'editor' },
-    { to: '/play/games', icon: 'patang', id: 'online' },
-    { to: '/play/import', icon: 'kitaab', id: 'import' },
-    { to: '/train/openings/explore', icon: 'kitaab', id: 'explorer' },
+  const games = useLiveQuery(() => db.games.count(), []);
+  const studies = useLiveQuery(() => db.studies.count(), []);
+  // the board shows where your last game ended
+  const fen = useMemo(() => {
+    const g = getLastGame();
+    if (!g) return undefined;
+    try { const c = new Chess(g.start); g.moves.forEach((m) => playUci(c, m)); return c.fen(); } catch { return undefined; }
+  }, []);
+  const rows: [string, IconName, string, number?][] = [
+    ['/play/review', 'eye', 'analyze.review'],
+    ['/play/history', 'clock', 'play.history', games],
+    ['/train/studies', 'goti', 'analyze.saved', studies],
+    ['/play/import', 'cloud', 'analyze.import'],
+    ['/train/editor', 'pawn', 'analyze.editor'],
+    ['/train/openings/explore', 'kitaab', 'analyze.explorer'],
   ];
   return (
-    <section className="page" aria-labelledby="screen-title">
-      <div className="page-head">
-        <div>
-          <p className="eyebrow">{t('analyze.eyebrow')}</p>
-          <h1 id="screen-title" className="display">{t('analyze.title')}</h1>
+    <section aria-labelledby="screen-title">
+      <Stage
+        fen={fen} to="/train/analysis" label={t('analyze.board')}
+        head={<h1 id="screen-title" className="side-title"><Icon name="board" size={28} />{t('analyze.title')}</h1>}
+        foot={<Link className="btn btn-ico" to="/train/analysis"><Ico name="search" /><span>{t('analyze.board')}</span></Link>}
+      >
+        <div className="list-rows">
+          {rows.map(([to, icon, label, n]) => <Link key={to} to={to}><Icon name={icon} size={30} /><strong>{t(label)}</strong>{n ? <span className="count-chip">{n}</span> : null}</Link>)}
         </div>
-      </div>
-      <div className="two-up">
-      <Link className="card an-card" to="/train/analysis">
-        <div className="an-board"><MiniBoard board="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR" label={t('an.boardAlt')} /></div>
-        <div className="row-between">
-          <span><strong>{t('analyze.board')}</strong><span className="muted small block">{t(prefs.showEval ? 'analyze.board.sub' : 'an.hidden')}</span></span>
-          <span className="btn secondary compact">{t('an.open')}</span>
-        </div>
-      </Link>
-      <div className="panel">
-        {rows.map((r) => (
-          <Link key={r.id} className="panel-row" to={r.to}>
-            <Icon name={r.icon} size={28} />
-            <span className="grow">
-              <strong>{t(`analyze.${r.id}`)}</strong>
-              <span className="muted small block">{r.sub ?? t(`analyze.${r.id}.sub`)}</span>
-            </span>
-            {r.chip !== undefined ? <span className="count-chip">{r.chip}</span> : <span className="go" aria-hidden="true">›</span>}
-          </Link>
-        ))}
-      </div>
-      </div>
+      </Stage>
     </section>
   );
 }

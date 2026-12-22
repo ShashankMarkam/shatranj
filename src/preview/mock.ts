@@ -31,7 +31,6 @@ export const MOCK = {
   themes: ['fork', 'pin', 'skewer', 'mateIn1', 'mateIn2', 'hangingPiece'],
 } as const;
 
-export const RANKS = ['pyada', 'ghoda', 'haathi', 'oont', 'wazir', 'raja'] as const;
 export const FORK_FEN = 'r1b2rk1/pp3ppp/2n5/3q4/3P4/2N2N2/PP3PPP/R2Q1RK1 w - - 0 14';
 export const MATE_FEN = '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1';
 export const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';

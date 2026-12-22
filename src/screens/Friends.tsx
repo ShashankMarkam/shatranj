@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Avatar, useProfile } from '../profile/profile';
 import { Ico } from '../ui/Ico';
-import { PlayNav } from './PlayNav';
+import { PlayStage } from './PlayNav';
 import { RequireAccount } from './RequireAccount';
 
 interface Person { username: string; displayName: string; avatar: string; flair?: string; lastSeen: number }
@@ -164,11 +164,12 @@ function FriendsBody() {
 export default function Friends() {
   const { t } = useTranslation();
   return (
-    <section className="page">
+    <section>
       <h1 className="sr-only">{t('friends.title')}</h1>
-      <PlayNav at="friends" />
+      <PlayStage at="friends">
       <RequireAccount><FriendsBody /></RequireAccount>
       <p className="muted small">{t('fr.note')} <Link to="/me/privacy">{t('me.privacy')}</Link></p>
+      </PlayStage>
     </section>
   );
 }

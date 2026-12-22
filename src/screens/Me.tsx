@@ -16,20 +16,17 @@ import { useStats } from '../progress/useStats';
 import { updateSettings } from '../progress/settings';
 import { SOURCE_URL } from '../app/about';
 import { CURRENT_VERSION } from '../content/updates';
+import { Icon } from '../app/Icon';
+import { Piece } from '../ui/Piece';
 import { Avatar, useProfile } from '../profile/profile';
-import { useAccount } from '../sync/account';
-import { loadSkills, nextFocus } from '../progress/skills';
 import { stageOf } from '../progress/stages';
 import { useSelfRating } from '../rating/self';
 
-const RANK_PIECE = ['pawn', 'knight', 'rook', 'bishop', 'queen', 'king'];
+const RANK_PIECE = ['wP', 'wN', 'wB', 'wR', 'wQ', 'wK'];
 
 /** Me: profile, stamps, badges, settings. */
 export default function Me() {
-  const { t, i18n } = useTranslation();
-  const { signedIn } = useAccount();
-  const skills = useLiveQuery(loadSkills, []);
-  const focus = skills?.some((x) => x.pct !== null) ? nextFocus(skills) : null;
+  const { t } = useTranslation();
   const rating = useLiveQuery(() => db.rating.get('main'), []);
   const stats = useStats();
   const settings = useLiveQuery(() => db.settings.get('main'), []);
@@ -63,20 +60,13 @@ export default function Me() {
       <Segmented label={t('me.tabs')} value={tab} options={[{ value: 'stats', label: t('me.tab.stats') }, { value: 'settings', label: t('me.settings') }]} onChange={setTab} />
       {tab === 'stats' ? (
       <>
-      <div className="me-cards">
-        <Link className="card me-card" to="/me/skills"><span className="muted tiny">{t('me.c.skills')}</span><strong>{focus ? t('me.c.next', { skill: t(`sk.${focus.id}`) }) : t('me.c.skills.v')}</strong></Link>
-        <Link className="card me-card" to="/me/ratings"><span className="muted tiny">{t('me.c.rating')}</span><strong>{rating?.used ? rating[rating.used]?.rating : self.rating}</strong></Link>
-        <Link className="card me-card" to="/me/week"><span className="muted tiny">{t('me.c.week')}</span><strong>{t('me.c.week.v')}</strong></Link>
-        <Link className="card me-card" to="/me/path"><span className="muted tiny">{t('me.c.path')}</span><strong>{t('me.c.path.v', { n: stage.id })}</strong></Link>
+      <div className="stat4 card">
+        {([['me.streak', stats.streak, 'diya'], ['me.xp', stats.xp, 'goti'], ['me.lessons', stats.lessons, 'kitaab'], ['me.bestStreak', stats.best, 'crown']] as const).map(([k, v, icon]) => <span key={k}><Icon name={icon} size={28} /><b className="num">{v}</b><span className="muted tiny">{t(k)}</span></span>)}
       </div>
-      <div className="card stat4">
-        {([['me.streak', stats.streak], ['me.xp', stats.xp], ['me.lessons', stats.lessons], ['me.bestStreak', stats.best]] as const).map(([k, v]) => <span key={k}><b className="num">{v}</b><span className="muted tiny">{t(k)}</span></span>)}
-      </div>
-      <div className="panel">
-        <Link className="panel-row slim" to="/me/insights"><span className="grow"><strong>{t('insights.link')}</strong></span><span className="chev" aria-hidden="true">›</span></Link>
-        <Link className="panel-row slim" to="/me/plan"><span className="grow"><strong>{t('plan.title')}</strong></span><span className="chev" aria-hidden="true">›</span></Link>
-        <Link className="panel-row slim" to="/me/streak"><span className="grow"><strong>{t('streak.title')}</strong></span><span className="chev" aria-hidden="true">›</span></Link>
-        <Link className="panel-row slim" to={rating ? `/start/import/${rating.site}` : '/start'}><span className="grow"><strong>{t(rating ? 'me.reimport' : 'me.findLevel')}</strong>{rating && <span className="muted tiny">{t(`site.${rating.site}`)} · {rating.username} · {t('me.readOn', { date: new Date(rating.readAt).toLocaleDateString(i18n.language) })}</span>}</span><span className="chev" aria-hidden="true">›</span></Link>
+      <div className="big-tiles" style={{ ['--n' as string]: 8 }}>
+        {([['/me/skills', 'eye', 'sk.title'], ['/me/ratings', 'patang', 'me.c.rating'], ['/me/week', 'surya', 'me.c.week'], ['/me/path', 'up', 'me.c.path'], ['/me/insights', 'board', 'insights.link'], ['/me/plan', 'chand', 'plan.title'], ['/me/streak', 'diya', 'streak.title'], [rating ? `/start/import/${rating.site}` : '/start', 'cloud', rating ? 'me.reimport' : 'me.findLevel']] as const).map(([to, icon, k]) => (
+          <Link key={to} to={to}><Icon name={icon} size={40} /><strong>{t(k)}</strong></Link>
+        ))}
       </div>
       <h2>{t('me.stamps')}</h2>
       <div className="card stack">
@@ -84,7 +74,7 @@ export default function Me() {
         <ul className="rank-row">
           {RANKS.map((r, i) => (
             <li key={r} className={i === rank.index ? 'here' : i < rank.index ? 'earned' : 'locked'}>
-              <span className="rank-disc" aria-hidden="true"><img src={`/art/rank-${RANK_PIECE[i]}.svg`} alt="" width="40" height="40" /></span>
+              <span className="rank-disc" aria-hidden="true"><Piece code={RANK_PIECE[i]} size={52} /></span>
               <strong className="small">{t(`rank.${r}`)}</strong>
               <span className="muted tiny num">{t('rank.from', { n: RANK_XP[i] })}</span>
             </li>
@@ -117,28 +107,25 @@ export default function Me() {
       <>
       <div className="two-up">
         <div className="stack">
-          <div className="panel">
-            <div className="panel-row stacked">
-              <p className="field-label">{t('me.goal')}</p>
-              <Segmented label={t('me.goal')} value={goal} onChange={setGoal} options={([1, 3, 5] as const).map((n) => ({ value: n, label: t('me.goalN', { count: n }) }))} />
-            </div>
-          </div>
-          <div className="panel">
-            {([['/me/account', 'account.h', signedIn ? 'account.signedIn' : 'ac.guest'], ['/me/privacy', 'me.privacy', 'me.row.privacy.sub'], ['/me/board', 'bset.title', 'bset.sub'], ['/me/display', 'me.row.display', 'me.row.display.sub'], ['/me/language', 'me.row.language', 'me.row.language.sub'], ['/me/data', 'me.row.data', 'me.row.data.sub'], ['/me/access', 'acc.title', 'acc.sub']] as const).map(([to, a, b]) => (
-              <Link key={to} className="panel-row" to={to}><span className="grow"><strong>{t(a)}</strong><span className="muted small">{t(b)}</span></span><span className="chev" aria-hidden="true">›</span></Link>
+          <div className="list-rows card-rows">
+            {([['/me/account', 'person', 'account.h'], ['/me/privacy', 'lock', 'me.privacy'], ['/me/board', 'board', 'bset.title'], ['/me/display', 'palette', 'me.row.display'], ['/me/language', 'globe', 'me.row.language'], ['/me/data', 'cloud', 'me.row.data'], ['/me/access', 'keys', 'acc.title']] as const).map(([to, icon, k]) => (
+              <Link key={to} to={to}><Icon name={icon} size={30} /><strong>{t(k)}</strong></Link>
             ))}
           </div>
         </div>
         <div className="stack">
-          <div className="panel">
-            <button type="button" className="panel-row row-btn" onClick={() => (install ? void install() : setShowInstall(true))}><span className="grow"><strong>{t('me.install')}</strong><span className="muted small">{t('me.install.sub')}</span></span><span className="chev" aria-hidden="true">›</span></button>
-            {([['/updates', t('me.updates'), t('me.updates.sub', { version: CURRENT_VERSION })], ['/heritage', t('hr.title'), t('hr.sub')], ['/credits', t('me.credits'), t('me.credits.sub')]] as const).map(([to, a, b]) => (
-              <Link key={to} className="panel-row" to={to}><span className="grow"><strong>{a}</strong><span className="muted small">{b}</span></span><span className="chev" aria-hidden="true">›</span></Link>
-            ))}
-            {SOURCE_URL && <a className="panel-row" href={SOURCE_URL} target="_blank" rel="noreferrer"><span className="grow"><strong>{t('me.source')}</strong></span><span className="chev" aria-hidden="true">›</span></a>}
-            <button type="button" className="panel-row row-btn" onClick={replayIntro}><span className="grow"><strong>{t('me.replayIntro')}</strong></span><span className="chev" aria-hidden="true">›</span></button>
+          <div className="card stack goal-card">
+            <span className="with-ico"><Icon name="goti" size={30} /><strong>{t('me.goal')}</strong></span>
+            <Segmented label={t('me.goal')} value={goal} onChange={setGoal} options={([1, 3, 5] as const).map((n) => ({ value: n, label: t('me.goalN', { count: n }) }))} />
           </div>
-          <p className="muted small">{t('me.version', { v: CURRENT_VERSION })}</p>
+          <div className="list-rows card-rows">
+            <button type="button" onClick={() => (install ? void install() : setShowInstall(true))}><Icon name="phone" size={30} /><strong>{t('me.install')}</strong></button>
+            <Link to="/updates"><Icon name="sparkle" size={30} /><strong>{t('me.updates')}</strong><span className="count-chip">{CURRENT_VERSION}</span></Link>
+            <Link to="/heritage"><Icon name="scroll" size={30} /><strong>{t('hr.title')}</strong></Link>
+            <Link to="/credits"><Icon name="kitaab" size={30} /><strong>{t('me.credits')}</strong></Link>
+            {SOURCE_URL && <a href={SOURCE_URL} target="_blank" rel="noreferrer"><Icon name="code" size={30} /><strong>{t('me.source')}</strong></a>}
+            <button type="button" onClick={replayIntro}><Icon name="replay" size={30} /><strong>{t('me.replayIntro')}</strong></button>
+          </div>
         </div>
       </div>
       </>

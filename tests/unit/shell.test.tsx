@@ -9,8 +9,8 @@ describe('Welcome screen', () => {
     await act(() => i18n.changeLanguage('en'));
     const router = createMemoryRouter([{ path: '/', Component: Welcome }]);
     render(<RouterProvider router={router} />);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Hi! I am Sheru.');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Learn, train and play chess');
     await act(async () => { await loadLanguage('hi'); await i18n.changeLanguage('hi'); });
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('नमस्ते! मैं शेरू हूँ।');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('शतरंज सीखें, अभ्यास करें और खेलें');
   });
 });
