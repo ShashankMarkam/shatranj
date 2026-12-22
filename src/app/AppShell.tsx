@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router';
+import { Link, Navigate, Outlet, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
@@ -27,7 +27,8 @@ function GoalRing({ done, goal }: { done: number; goal: number }) {
   );
 }
 
-function TopBar() {
+/** Streak, points, today's goal and the bell. In the top bar on phones, in the side menu on wide screens. */
+function Stats() {
   const { t } = useTranslation();
   // The dev date panel moves "today"; re-read the numbers when it does.
   const [tick, setTick] = useState(0);
@@ -53,25 +54,28 @@ function TopBar() {
   const s = stats ?? { streak: 0, xp: 0, done: 0, goal: 1 };
 
   return (
+    <div className="stats">
+      <span className={`stat streak${s.streak === 0 ? ' at-risk' : ''}`} aria-label={t('topbar.streak', { count: s.streak })} title={t('topbar.streak.tip')}>
+        <Icon name="diya" size={22} width={4} /> {s.streak}
+      </span>
+      <span className="stat xp" aria-label={t('topbar.xp', { count: s.xp })} title={t('topbar.xp.tip')}>
+        <Icon name="goti" size={20} width={4} /> {s.xp}
+      </span>
+      <span className="stat goal" role="img" aria-label={t('topbar.goal', { done: s.done, goal: s.goal })} title={t('topbar.goal.tip')}>
+        <GoalRing done={s.done} goal={s.goal} /> {s.done}/{s.goal}
+      </span>
+      <Bell />
+    </div>
+  );
+}
+
+function TopBar() {
+  const { t } = useTranslation();
+  return (
     <header className="topbar">
       <div className="column">
         <Link className="brand" to="/" title={t('topbar.brand')}>{t('app.name')}</Link>
-        <div className="stats">
-          <span
-            className={`stat streak${s.streak === 0 ? ' at-risk' : ''}`}
-            aria-label={t('topbar.streak', { count: s.streak })}
-            title={t('topbar.streak.tip')}
-          >
-            <Icon name="diya" size={22} width={4} /> {s.streak}
-          </span>
-          <span className="stat xp" aria-label={t('topbar.xp', { count: s.xp })} title={t('topbar.xp.tip')}>
-            <Icon name="goti" size={20} width={4} /> {s.xp}
-          </span>
-          <span className="stat goal" role="img" aria-label={t('topbar.goal', { done: s.done, goal: s.goal })} title={t('topbar.goal.tip')}>
-            <GoalRing done={s.done} goal={s.goal} /> {s.done}/{s.goal}
-          </span>
-          <Bell />
-        </div>
+        <Stats />
       </div>
     </header>
   );
@@ -101,32 +105,58 @@ function Bell() {
   );
 }
 
+type Section = 'today' | 'learn' | 'train' | 'play' | 'analyze' | 'friends' | 'me';
+
+/** Which menu entry a page belongs to, so inner pages keep their section lit. */
+function sectionOf(path: string): Section {
+  if (path === '/') return 'today';
+  if (/^\/(learn|lesson|unit|what-is-chess|concepts|imbalances|heritage)/.test(path)) return 'learn';
+  if (/^\/(analyze|train\/(analysis|studies|editor)|play\/(review|history|import))/.test(path)) return 'analyze';
+  if (/^\/play\/(friends|clubs|races|leaderboard)/.test(path)) return 'friends';
+  if (path.startsWith('/train')) return 'train';
+  if (/^\/(play|g\/)/.test(path)) return 'play';
+  return 'me';
+}
+
 function TabBar() {
   const { t } = useTranslation();
   const { avatar } = useProfile();
-  const tabs = [
-    { to: '/', end: true, icon: 'diya' as IconName, label: t('tab.today') },
-    { to: '/learn', end: false, icon: 'kitaab' as IconName, label: t('tab.learn') },
-    { to: '/train', end: false, icon: 'goti' as IconName, label: t('tab.train') },
-    { to: '/play', end: false, icon: 'patang' as IconName, label: t('tab.play') },
-    { to: '/analyze', end: false, icon: 'board' as IconName, label: t('tab.analyze') },
-    { to: '/me', end: false, icon: 'person' as IconName, label: t('tab.me') },
+  const here = sectionOf(useLocation().pathname);
+  const tabs: { id: Section; to: string; icon: IconName; label: string }[] = [
+    { id: 'today', to: '/', icon: 'diya', label: t('tab.today') },
+    { id: 'learn', to: '/learn', icon: 'kitaab', label: t('tab.learn') },
+    { id: 'train', to: '/train', icon: 'goti', label: t('tab.train') },
+    { id: 'play', to: '/play', icon: 'patang', label: t('tab.play') },
+    { id: 'analyze', to: '/analyze', icon: 'board', label: t('tab.analyze') },
+    { id: 'me', to: '/me', icon: 'person', label: t('tab.me') },
   ];
   return (
     <nav className="tabbar" aria-label={t('app.name')}>
       <div className="column">
-        {tabs.map((tab) => (
-          <NavLink
-            key={tab.to}
-            to={tab.to}
-            end={tab.end}
-            aria-label={tab.label}
-            className={({ isActive }) => `tab${isActive ? ' active' : ''}`}
-          >
-            {tab.to === '/me' && avatar ? <Avatar avatar={avatar} size={32} /> : <Icon name={tab.icon} size={30} width={3.2} />}
-          </NavLink>
-        ))}
+        {tabs.map((tab) => {
+          const on = tab.id === here || (tab.id === 'play' && here === 'friends');
+          return (
+            <Link key={tab.id} to={tab.to} aria-label={tab.label} aria-current={on ? 'page' : undefined} className={`tab${on ? ' active' : ''}`}>
+              {tab.id === 'me' && avatar ? <Avatar avatar={avatar} size={32} /> : <Icon name={tab.icon} size={30} width={3.2} />}
+            </Link>
+          );
+        })}
       </div>
+    </nav>
+  );
+}
+
+/** The left menu on wide screens (canvas D1 to D6). Phones and tablets use the top bar and bottom tabs instead. */
+function SideNav() {
+  const { t } = useTranslation();
+  const here = sectionOf(useLocation().pathname);
+  const items: [Section, string][] = [['today', '/'], ['learn', '/learn'], ['train', '/train'], ['play', '/play'], ['analyze', '/analyze'], ['friends', '/play/friends'], ['me', '/me']];
+  return (
+    <nav className="sidenav" aria-label={t('app.name')}>
+      <Link className="sidenav-brand" to="/"><img src="/icons/logo.svg" alt="" width="32" height="32" /><span>{t('app.name')}</span></Link>
+      {items.map(([id, to]) => <Link key={id} className="sidenav-item" to={to} aria-current={id === here ? 'page' : undefined}>{t(id === 'friends' ? 'nav.friends' : `tab.${id}`)}</Link>)}
+      <Stats />
+      <p className="sidenav-sheru"><img className="sheru-av" src="/art/sheru-avatar.png" alt="" width="36" height="36" /><span className="tiny muted">{t('nav.sheru')}</span></p>
     </nav>
   );
 }
@@ -143,7 +173,8 @@ export function AppShell() {
   // a first-time visitor who has not signed in or set up a level meets the swipeable intro once
   if (pathname === '/' && !signedIn && !seen && settings !== undefined && !settings?.onboarded) return <Navigate to="/welcome" replace />;
   return (
-    <div className="app-frame">
+    <div className="app-frame has-side has-tabs">
+      <SideNav />
       <TopBar />
       <main className="app-main">
         <div className="column">
@@ -156,24 +187,26 @@ export function AppShell() {
   );
 }
 
-/** Frame for full-screen flows (onboarding, lessons): no tab bar. */
-export function FullScreen() {
+/**
+ * Frame for inner pages. `nav`: 'tabs' keeps the bottom tabs; 'tall' keeps them only when the phone is tall enough
+ * for the board and the tabs; 'side' is a game or exam (menu on wide screens only); 'none' is the first minute.
+ */
+function Frame({ nav, wide = false }: { nav: 'tabs' | 'tall' | 'side' | 'none'; wide?: boolean }) {
   return (
-    <div className="app-frame">
-      <main className="column narrow">
+    <div className={`app-frame${nav === 'none' ? '' : ' has-side'}${nav === 'tabs' ? ' has-tabs' : nav === 'tall' ? ' tall-tabs' : ''}`}>
+      {nav !== 'none' && <SideNav />}
+      <main className={wide ? 'column' : 'column narrow'}>
         <Outlet />
       </main>
+      {(nav === 'tabs' || nav === 'tall') && <TabBar />}
     </div>
   );
 }
 
-/** Full-screen frame that keeps the wide desktop column (bot game, game review). */
-export function FullScreenWide() {
-  return (
-    <div className="app-frame">
-      <main className="column">
-        <Outlet />
-      </main>
-    </div>
-  );
-}
+export const FullScreen = () => <Frame nav="none" />;
+export const TabPage = () => <Frame nav="tabs" />;
+export const TabPageWide = () => <Frame nav="tabs" wide />;
+export const BoardPage = () => <Frame nav="tall" />;
+export const BoardPageWide = () => <Frame nav="tall" wide />;
+export const PlayPage = () => <Frame nav="side" />;
+export const PlayPageWide = () => <Frame nav="side" wide />;

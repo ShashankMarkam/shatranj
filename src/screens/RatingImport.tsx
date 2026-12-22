@@ -7,6 +7,10 @@ import { saveRating } from '../rating/saveRating';
 import { updateSettings } from '../progress/settings';
 import { awardStamps } from '../stamps/award';
 import { announceStamps } from '../stamps/events';
+import { stageOf } from '../progress/stages';
+import { StepChip } from '../ui/StepChip';
+import { Segmented } from '../ui/Segmented';
+import { Ico } from '../ui/Ico';
 import { RatingError, type RatingErrorCode, type RatingResult, type Site } from '../rating/types';
 
 type State =
@@ -61,95 +65,81 @@ export default function RatingImport() {
   }
 
   const busy = state.kind === 'loading';
-  const showForm = state.kind === 'idle' || state.kind === 'loading' || state.kind === 'error';
 
+  const again = () => { setUsername(''); setState({ kind: 'idle' }); };
+  const found = state.kind === 'found' ? state : null;
+  const stage = found ? stageOf(found.chosen.rating) : null;
+  const top = stage && stage.hi === Infinity ? stage.lo + 500 : stage?.hi ?? 0;
+  const pct = found && stage ? Math.max(8, Math.min(92, ((found.chosen.rating - stage.lo) / (top - stage.lo)) * 100)) : 0;
   return (
-    <section className="stack" aria-labelledby="screen-title">
-      <h1 id="screen-title">{t('screen.import.title')}</h1>
-
-      {showForm && (
-        <form className="stack" onSubmit={(e) => void run(e)}>
-          <label className="field">
-            <span className="field-label">{t('import.username', { site: siteName })}</span>
+    <section className="cv" style={{ padding: 0, gap: 0 }} aria-labelledby="screen-title">
+      <header className="cv-top">
+        <Link to="/start" className="icon-btn" aria-label={t('common.back')}>←</Link>
+        <StepChip n={3} />
+      </header>
+      <form className="cv ri" onSubmit={(e) => void run(e)}>
+        <h1 id="screen-title" className="display">{t('screen.import.title')}</h1>
+        <div className="field">
+          <span className="field-label">{t('ri.site')}</span>
+          <Segmented<Site> label={t('ri.site')} value={site} onChange={(v) => { setState({ kind: 'idle' }); navigate(`/start/import/${v}`, { replace: true }); }} options={[{ value: 'chesscom', label: t('site.chesscom') }, { value: 'lichess', label: t('site.lichess') }]} />
+        </div>
+        <label className="field">
+          <span className="field-label">{t('import.username', { site: siteName })}</span>
+          <span className="ri-field">
             <input
-              className="input"
               value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              autoCapitalize="none"
-              autoCorrect="off"
-              autoComplete="off"
-              spellCheck={false}
-              inputMode="text"
-              enterKeyHint="go"
-              disabled={busy}
+              onChange={(e) => { setUsername(e.target.value); if (state.kind !== 'idle') setState({ kind: 'idle' }); }}
+              autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} inputMode="text" enterKeyHint="go" disabled={busy}
             />
-          </label>
-          <button type="submit" className="btn" disabled={busy || secondsLeft > 0 || username.trim() === ''}>
-            {t('import.button')}
-          </button>
-          <p className="muted small">{t('import.privacy')}</p>
-        </form>
-      )}
+            {found && <span className="ri-ok"><Ico name="check" size={16} />{t('ri.found')}</span>}
+          </span>
+        </label>
+        <p className="muted small">{t('import.privacy')}</p>
 
-      <div role="status" aria-live="polite" className="stack">
-        {state.kind === 'loading' && (
-          <p className="loading">
-            <span className="spinner" aria-hidden="true" /> {t('import.loading', { site: siteName })}
-          </p>
-        )}
-        {state.kind === 'error' && (
-          <div className="card notice">
-            <p>{t(`import.err.${state.code}`)}</p>
-            {state.code === 'rateLimited' && secondsLeft > 0 && (
-              <p className="muted">{t('import.wait', { seconds: secondsLeft })}</p>
-            )}
-            {(state.code === 'offline' || state.code === 'notFound') && (
-              <Link className="btn secondary" to="/start/check?mode=ten">
-                {t('import.takeTest')}
-              </Link>
-            )}
-          </div>
-        )}
-      </div>
-
-      {state.kind === 'found' && (
-        <div className="stack">
-          <div className="card stack center">
-            <span className="muted small">{state.result.username}</span>
-            <p className="rating-big">{state.chosen.rating}</p>
-            <p className="muted">{t(`import.used.${state.chosen.used}`)}</p>
-            {state.chosen.fromBlitz && <p className="muted small">{t('import.blitzNote')}</p>}
-            <h2>{t('import.level', { n: state.chosen.level, name: t(`level.${state.chosen.level}.name`) })}</h2>
-          </div>
-          <button type="button" className="btn" onClick={() => void thatsMe(state.result, state.chosen)}>
-            {t('import.thatsMe')}
-          </button>
-          <button type="button" className="btn secondary" onClick={() => setState({ kind: 'idle' })}>
-            {t('import.notMe')}
-          </button>
-          {import.meta.env.DEV && <p className="muted small">dev: read via {state.result.via}</p>}
+        <div role="status" aria-live="polite" className="stack">
+          {busy && <p className="loading"><span className="spinner" aria-hidden="true" /> {t('import.loading', { site: siteName })}</p>}
+          {state.kind === 'error' && (
+            <div className="card notice">
+              <p>{t(`import.err.${state.code}`)}</p>
+              {state.code === 'rateLimited' && secondsLeft > 0 && <p className="muted">{t('import.wait', { seconds: secondsLeft })}</p>}
+            </div>
+          )}
+          {state.kind === 'noUsable' && <div className="card"><p>{t('import.noUsable')}</p><p className="muted">{t('import.noUsableHint')}</p></div>}
+          {found && stage && (
+            <div className="ri-card">
+              <span className="eyebrow">{t(`import.used.${found.chosen.used}`)} · {siteName}</span>
+              <p className="rating-big num" style={{ fontSize: 52, margin: 0, lineHeight: 1 }}>{found.chosen.rating}</p>
+              {found.chosen.fromBlitz && <p className="muted small">{t('import.blitzNote')}</p>}
+              <div className="ri-hr" />
+              <div className="ri-stage">
+                <span className="ri-badge"><img src={`/art/${stage.key === 'bishop' ? 'piece-wb' : `rank-${stage.key}`}.svg`} alt="" width="40" height="40" /></span>
+                <span style={{ display: 'grid' }}>
+                  <strong style={{ fontSize: 18 }}>{t('plan1.stage', { n: stage.id, name: t(`stage.${stage.key}`) })}</strong>
+                  <span className="muted small num">{stage.id === 1 ? t('stage.range.first', { hi: stage.hi }) : stage.id === 6 ? t('stage.range.last', { lo: stage.lo }) : t('stage.range', { lo: stage.lo, hi: stage.hi })}</span>
+                  <span className="ri-bar" aria-hidden="true"><i style={{ width: `${pct}%` }} /><span className="ri-tag num" style={{ left: `${pct}%` }}>{found.chosen.rating}</span></span>
+                  <span className="row-between muted tiny num" aria-hidden="true"><span>{stage.lo}</span><span>{top}</span></span>
+                </span>
+              </div>
+              <div className="ri-hr" />
+              <p className="muted small">{t('ri.sites')}</p>
+            </div>
+          )}
         </div>
-      )}
 
-      {state.kind === 'noUsable' && (
-        <div className="stack">
-          <div className="card stack">
-            <p>{t('import.noUsable')}</p>
-            <p className="muted">{t('import.noUsableHint')}</p>
-          </div>
-          <Link className="btn" to="/start/check?mode=ten">
-            {t('import.takeTest')}
-          </Link>
-          <button type="button" className="btn secondary" onClick={() => setState({ kind: 'idle' })}>
-            {t('import.notMe')}
-          </button>
-          {import.meta.env.DEV && <p className="muted small">dev: read via {state.result.via}</p>}
+        <div className="cv-foot" style={{ marginTop: 'auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          {found ? (
+            <>
+              <button type="button" className="btn btn-ico" onClick={() => void thatsMe(found.result, found.chosen)}><Ico name="ok" /><span>{t('import.thatsMe')}</span></button>
+              <button type="button" className="btn secondary btn-ico" onClick={again}><Ico name="userx" /><span>{t('ri.another')}</span></button>
+            </>
+          ) : (
+            <>
+              <button type="submit" className="btn btn-ico" disabled={busy || secondsLeft > 0 || username.trim() === ''}><Ico name="download" /><span>{t('import.button')}</span></button>
+              <Link className="btn secondary btn-ico" to="/start/check?mode=ten"><Ico name="target" /><span>{t('ri.test')}</span></Link>
+            </>
+          )}
         </div>
-      )}
-
-      <Link className="btn secondary" to="/start">
-        {t('import.back')}
-      </Link>
+      </form>
     </section>
   );
 }

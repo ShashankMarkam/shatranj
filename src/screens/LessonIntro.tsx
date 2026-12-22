@@ -5,6 +5,7 @@ import { Board } from '../chess/Board';
 import { INTROS } from '../content/intros';
 import { Sheru } from '../ui/Sheru';
 import { useFitBoard } from '../ui/useFitBoard';
+import { Ico } from '../ui/Ico';
 import { Explained } from '../ui/Explained';
 
 /** Sheru shows the idea of a unit before its first lesson: a short speech over one picture. */
@@ -31,7 +32,7 @@ export function LessonIntro({ unit, onStart }: { unit: string; onStart: () => vo
       </div>
       <Board fen={intro.fen} free interactive={false} arrows={intro.arrows} highlights={intro.highlights} />
       <div className="lesson-foot">
-        <button type="button" className="btn" autoFocus onClick={onStart}>{t('intro.start')}</button>
+        <button type="button" className="btn btn-ico" autoFocus onClick={onStart}><Ico name="next" /><span>{t('intro.start')}</span></button>
       </div>
     </div>
   );

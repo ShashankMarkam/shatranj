@@ -9,6 +9,8 @@ Completed in Phase 5; this list grows as assets are added.
 
 - **Opening names, ECO codes and moves**: the Lichess `chess-openings` dataset (https://github.com/lichess-org/chess-openings), CC0 / public domain. Processed by `scripts/build-openings.mjs` into `public/openings/openings.json`; every line is replayed with chess.js at build time. The short "idea" notes for 36 openings are original text.
 
+Line icons on buttons (`src/ui/Ico.tsx`): Lucide, ISC licence, © Lucide Contributors, https://lucide.dev/license
+
 ## Chess engine
 - **Stockfish 19 Lite (single-thread WASM)**: `public/engine/stockfish.js` and `stockfish.wasm`, unmodified builds from the npm package `stockfish` 19.0.2 (https://github.com/nmrugg/stockfish.js, a port of Stockfish, https://stockfishchess.org). Licence: **GPL-3.0**, text in `public/engine/COPYING.txt`. Corresponding source: the repositories above.
 - **Maia 1100, 1500 and 1900 networks**: `public/engine/maia-1100.pb.gz`, `maia-1500.pb.gz`, `maia-1900.pb.gz`, unmodified, from https://github.com/CSSLab/maia-chess (release v1.0). Made by the Maia Chess project (CSSLab, University of Toronto; McIlroy-Young et al., KDD 2020), trained on Lichess games. Licence: **GPL-3.0**. `src/engine/maia/` reads them and runs them as plain TypeScript. Its move and policy tables (`tables.ts`) are copied as numbers from Leela Chess Zero (https://github.com/LeelaChessZero/lc0, GPL-3.0), and the input planes, batch-norm folding and weight decoding follow lc0's `encoder.cc`, `network_legacy.cc` and `weights_adapter.cc`.

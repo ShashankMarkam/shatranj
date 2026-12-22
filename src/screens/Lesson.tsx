@@ -18,6 +18,9 @@ import { addMissed, unitOfLesson } from '../review/queue';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { Explained } from '../ui/Explained';
+import { HintBtn, SheruSays } from '../ui/bits';
+import { Ico } from '../ui/Ico';
+import { LeaveGuard } from '../ui/LeaveGuard';
 import { LessonWatch } from './LessonWatch';
 
 const MIN_EXPLAIN_MS = 1200;
@@ -79,7 +82,6 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
   const [canContinue, setCanContinue] = useState(false);
   const [missed, setMissed] = useState<Set<string>>(new Set());
   const [shake, setShake] = useState(0);
-  const [quitOpen, setQuitOpen] = useState(false);
   const [lookOpen, setLookOpen] = useState(() => shouldAutoLook(lessonId, exercises[0]));
   const shownAt = useRef(0);
   const [rushed, setRushed] = useState(false);
@@ -164,7 +166,7 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
   return (
     <div className="lesson split" ref={root}>
       <header className="lesson-top">
-        <button type="button" className="icon-btn" aria-label={t('screen.lesson.close')} onClick={() => setQuitOpen(true)}>
+        <button type="button" className="icon-btn" aria-label={t('screen.lesson.close')} onClick={() => navigate('/learn')}>
           ✕
         </button>
         <div
@@ -177,9 +179,16 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
         >
           <div className="progress-fill" style={{ width: `${(done / queue.length) * 100}%` }} />
         </div>
+        <span className="num small muted" aria-hidden="true">{Math.min(index + 1, queue.length)}/{queue.length}</span>
       </header>
 
       <h1 className="visually-hidden">{t(titleKey)}</h1>
+      <div className="ls-meta">
+        <p className="eyebrow">{t(titleKey)} · {item.copy ? t('lesson.again') : index === 0 ? t('lesson.together') : t('lesson.you')}</p>
+        {status === 'active' && (ex.type === 'makeMove' || ex.type === 'whichIsBetter') && (
+          <button type="button" className="btn secondary compact btn-ico" title={t('look.tip')} onClick={() => setLookOpen(true)}><Ico name="eye" /><span>{t('look.button')}</span></button>
+        )}
+      </div>
       <p className="prompt"><Explained text={t(ex.promptKey)} /></p>
 
       <ExerciseView
@@ -193,67 +202,41 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
       />
 
       <div className="lesson-foot">
-        {status === 'active' && (
-          <div className={`feedback fb-${feedback}`} aria-live="polite">
-            {feedback === 'tryAgain' && <span aria-hidden="true">✗ </span>}
-            {feedbackText}
-            {feedback === 'tryAgain' && whyText && <span> {whyText}</span>}
+        {status === 'active' && (feedback === 'tryAgain' ? (
+          <div className="explain-panel">
+            <p className="feedback fb-tryAgain" aria-live="polite">{feedbackText}</p>
+            {whyText && <p>{whyText}</p>}
           </div>
-        )}
+        ) : feedbackText && <div className={`feedback fb-${feedback}`} aria-live="polite">{feedbackText}</div>)}
 
         {status === 'active' && stages.length > 0 && (
-          <>
+          <div className="ls-hint">
             {hintsShown > 0 && (
-              <p className="hint">
-                <span className="hint-tag">{index === 0 && !item.copy ? t('watch.together') : t('screen.lesson.hint')}</span>
-                <Explained text={t(stages[hintsShown - 1].key, { ...stages[hintsShown - 1].params, piece: t(`piece.${stages[hintsShown - 1].params?.piece ?? 'p'}`) })} />
-              </p>
+              <SheruSays live>
+                <p><Explained text={t(stages[hintsShown - 1].key, { ...stages[hintsShown - 1].params, piece: t(`piece.${stages[hintsShown - 1].params?.piece ?? 'p'}`) })} /></p>
+              </SheruSays>
             )}
-            {hintsShown < stages.length && (
-              <button type="button" className="btn secondary" onClick={() => setHintsShown(hintsShown + 1)}>
-                {hintsShown === 0 ? t('screen.lesson.hint') : t('hint.more')}
-              </button>
-            )}
-          </>
-        )}
-
-        {status === 'active' && (ex.type === 'makeMove' || ex.type === 'whichIsBetter') && (
-          <button type="button" className="btn secondary" onClick={() => setLookOpen(true)}>
-            {t('look.button')}
-          </button>
+            {hintsShown < stages.length && <HintBtn label={hintsShown === 0 ? t('screen.lesson.hint') : t('hint.more')} onClick={() => setHintsShown(hintsShown + 1)} />}
+          </div>
         )}
 
         {status !== 'active' && (
           <div className={`explain-panel ${status}`}>
             <div className={`feedback fb-${feedback}`} aria-live="polite">
-              <span aria-hidden="true">{feedback === 'right' ? '✓ ' : '✗ '}</span>
               {feedbackText}
             </div>
             <p><Explained text={t(ex.explainKey)} /></p>
             {status === 'revealed' && <p className="muted">{t(rushed ? 'habit.rushing' : `habit.${ex.type}`)}</p>}
-            <button type="button" className="btn" disabled={!canContinue} onClick={next}>
-              {t('screen.lesson.continue')}
-            </button>
           </div>
+        )}
+        {status !== 'active' && (
+          <button type="button" className="btn btn-ico" disabled={!canContinue} onClick={next}><Ico name="next" /><span>{t('screen.lesson.continue')}</span></button>
         )}
       </div>
 
       {lookOpen && <LookFirst fen={ex.fen} onClose={() => setLookOpen(false)} />}
 
-      {quitOpen && (
-        <div className="dialog-backdrop">
-          <div className="dialog card stack" role="alertdialog" aria-modal="true" aria-labelledby="quit-title" aria-describedby="quit-body">
-            <h2 id="quit-title">{t('screen.lesson.quitTitle')}</h2>
-            <p id="quit-body">{t('screen.lesson.quitBody')}</p>
-            <button type="button" className="btn" autoFocus onClick={() => setQuitOpen(false)}>
-              {t('screen.lesson.quitCancel')}
-            </button>
-            <button type="button" className="btn secondary" onClick={() => navigate('/')}>
-              {t('screen.lesson.quitConfirm')}
-            </button>
-          </div>
-        </div>
-      )}
+      <LeaveGuard when={index > 0 || status !== 'active'} allow={`/lesson/${lessonId}/done`} title={t('screen.lesson.quitTitle')} body={t('screen.lesson.quitBody')} stay={t('screen.lesson.quitCancel')} leave={t('screen.lesson.quitConfirm')} />
     </div>
   );
 }

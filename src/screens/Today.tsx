@@ -56,7 +56,7 @@ export default function Today() {
           {gamesToday > 0 && <div className="td-done"><span className="plan-no done">✓</span><span className="grow">{t('td.games', { count: gamesToday })}</span></div>}
         </div>
         <p className="small" style={{ margin: 0 }}>{due > 0 ? t('td.tomorrowDue', { count: due }) : t('td.tomorrow')}</p>
-        <div className="stack cv-foot cv-foot-tabs" style={{ marginTop: 'auto', width: '100%' }}>
+        <div className="stack cv-foot" style={{ marginTop: 'auto', width: '100%' }}>
           <Link className="btn btn-ico" to="/learn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>{t('td.doneBtn')}</span></Link>
           <Link className="btn secondary btn-ico" to="/train/puzzle"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg><span>{t('td.onePuzzle')}</span></Link>
         </div>

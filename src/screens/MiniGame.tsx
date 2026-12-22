@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Board, type HighlightKind } from '../chess/Board';
-import { TopBack } from '../ui/TopBack';
+import { SheruSays } from '../ui/bits';
+import { Ico } from '../ui/Ico';
 import { Segmented } from '../ui/Segmented';
 import { Empty } from '../ui/Empty';
 import { db } from '../progress/db';
@@ -22,7 +23,7 @@ export default function MiniGame() {
   const [round, setRound] = useState(0);
   return (
     <div className="fit-screen split" style={{ ['--chrome' as string]: '300px' }}>
-      <TopBack to="/train" title={t('mini.title')} />
+      <div className="row-between"><Link to="/train" className="icon-btn ico-link" aria-label={t('common.close')}>✕</Link><strong>{t('mini.title')}</strong><span className="badge">{t('mini.break')}</span></div>
       <Segmented<Kind> label={t('mini.pick')} value={kind} onChange={(k) => navigate(`/play/mini/${k}`, { replace: true })} options={KINDS.map((k) => ({ value: k, label: t(`piece.${k === 'knight' ? 'n' : k === 'king' ? 'k' : k[0]}`) }))} />
       <Round key={`${kind}-${round}`} kind={kind} round={round} onAgain={() => setRound((r) => r + 1)} />
     </div>
@@ -62,18 +63,18 @@ function Round({ kind, round, onAgain }: { kind: Kind; round: number; onAgain: (
     <>
       <p className="prompt">{t('mini.goal', { n: left.length })}</p>
       <Board fen={fenOf(kind, pos)} free interactive={!done} onTapSquare={tap} highlights={highlights} />
-      <div className="lesson-foot stack">
+      <div className="lesson-foot">
         {done ? (
           <>
             <Empty pose={verdict === 'perfect' ? 'cheer' : 'happy'}>
               <h2>{t(`mini.${verdict}`)}</h2>
               <p>{t('mini.result', { moves, par: level.par })}</p>
             </Empty>
-            <button type="button" className="btn" onClick={onAgain}>{t('mini.again')}</button>
-            <Link className="btn secondary" to="/train">{t('puzzle.backTrain')}</Link>
+            <button type="button" className="btn btn-ico" onClick={onAgain}><Ico name="retry" /><span>{t('mini.again')}</span></button>
+            <Link className="btn secondary btn-ico" to="/train"><Ico name="back" /><span>{t('puzzle.backTrain')}</span></Link>
           </>
         ) : (
-          <p className="muted" role="status">{t('mini.status', { moves, par: level.par })}</p>
+          <SheruSays live><p>{t('mini.status', { moves, par: level.par })}</p></SheruSays>
         )}
       </div>
     </>

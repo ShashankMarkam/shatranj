@@ -2,6 +2,7 @@ import { Link, useLocation, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { nextLessonId } from '../content/loadLesson';
 import type { LessonResult } from './Lesson';
+import { Ico } from '../ui/Ico';
 import { Icon } from '../app/Icon';
 import { StampArt } from '../stamps/StampArt';
 import { findUnit } from '../content/levels';
@@ -62,14 +63,8 @@ export default function LessonComplete() {
         </div>
       )}
       <div className="lesson-foot">
-        {next && (
-          <Link className="btn" to={`/lesson/${next}`}>
-            {t('screen.lessonComplete.next')}
-          </Link>
-        )}
-        <Link className={`btn${next ? ' secondary' : ''}`} to="/learn">
-          {t('screen.lessonComplete.backToPath')}
-        </Link>
+        {next && <Link className="btn btn-ico" to={`/lesson/${next}`}><Ico name="next" /><span>{t('screen.lessonComplete.next')}</span></Link>}
+        <Link className={`btn btn-ico${next ? ' secondary' : ''}`} to="/learn"><Ico name="back" /><span>{t('screen.lessonComplete.backToPath')}</span></Link>
       </div>
     </section>
   );

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -6,6 +6,9 @@ import { ExerciseView } from '../chess/exercise/ExerciseView';
 import type { ExerciseStatus } from '../chess/exercise/shared';
 import type { Exercise } from '../chess/exercise/types';
 import { Icon } from '../app/Icon';
+import { Ico } from '../ui/Ico';
+import { LeaveGuard } from '../ui/LeaveGuard';
+import { useFitBoard } from '../ui/useFitBoard';
 import { TopBack } from '../ui/TopBack';
 import { findUnit } from '../content/levels';
 import { getLesson } from '../content/loadLesson';
@@ -52,18 +55,26 @@ export default function UnitTest() {
   if (questions) {
     return <Runner key={round} unitId={unit.id} questions={questions} testOut={testOut} onAgain={() => { setQuestions(null); void start(); }} />;
   }
+  const covers = unit.lessonIds.map((id) => getLesson(id)?.titleKey).filter((k): k is string => !!k).slice(0, 6);
   return (
-    <div className="stack">
+    <div className="pg">
       <TopBack to="/learn" title={t(testOut ? 'learn.testOut' : 'utest.title')} />
-      <div className="card center stack">
-        <Icon name="kalash" size={64} />
-        <h2>{t(unit.titleKey)}</h2>
-        <p className="muted">{t('utest.rules', { total: TEST_SIZE, pass: passMark(TEST_SIZE) })}</p>
+      <p className="eyebrow">{t('utest.eyebrow', { n: unit.level })}</p>
+      <h2 className="display">{t(unit.titleKey)}</h2>
+      <div className="card" style={{ display: 'grid', gap: 10 }}>
+        <p style={{ display: 'flex', gap: 10, alignItems: 'center' }}><Icon name="kalash" size={28} /><span>{t('utest.rules', { total: TEST_SIZE, pass: passMark(TEST_SIZE) })}</span></p>
         {testOut && <p className="muted small">{t('utest.testOutNote')}</p>}
         {loadError && <p className="status bad" role="status">{t('utest.loadFail')}</p>}
       </div>
-      <button type="button" className="btn" disabled={busy || !path} onClick={() => void start()}>{busy ? t('utest.loading') : t('utest.start')}</button>
-      <Link className="btn secondary" to="/learn">{t('common.back')}</Link>
+      {covers.length > 0 && (
+        <>
+          <p className="eyebrow">{t('utest.covers')}</p>
+          <div className="panel">{covers.map((k) => <div key={k} className="panel-row" style={{ minHeight: 46, paddingBlock: 6 }}><Ico name="check" size={18} /><span className="grow small">{t(k)}</span></div>)}</div>
+        </>
+      )}
+      <div className="pg-foot">
+        <button type="button" className="btn btn-ico" disabled={busy || !path} onClick={() => void start()}><Ico name="clipboard" /><span>{busy ? t('utest.loading') : t('utest.start')}</span></button>
+      </div>
     </div>
   );
 }
@@ -81,6 +92,8 @@ function Runner({ unitId, questions, testOut, onAgain }: { unitId: string; quest
   const [missed, setMissed] = useState(false);
   const ex = questions[index];
   const unit = findUnit(unitId)!;
+  const root = useRef<HTMLDivElement>(null);
+  useFitBoard(root);
 
   function onRight() {
     setStatus('solved');
@@ -128,8 +141,8 @@ function Runner({ unitId, questions, testOut, onAgain }: { unitId: string; quest
           {result.levelBadge && <p>★ {t('utest.levelBadge', { n: result.levelBadge })}</p>}
         </div>
         <div className="lesson-foot">
-          {!result.passed && <button type="button" className="btn" onClick={onAgain}>{t('utest.retry')}</button>}
-          <Link className={`btn${result.passed ? '' : ' secondary'}`} to="/learn">{t('screen.lessonComplete.backToPath')}</Link>
+          {!result.passed && <button type="button" className="btn btn-ico" onClick={onAgain}><Ico name="retry" /><span>{t('utest.retry')}</span></button>}
+          <Link className={`btn btn-ico${result.passed ? '' : ' secondary'}`} to="/learn"><Ico name="back" /><span>{t('screen.lessonComplete.backToPath')}</span></Link>
         </div>
       </section>
     );
@@ -138,12 +151,14 @@ function Runner({ unitId, questions, testOut, onAgain }: { unitId: string; quest
   const done = index + (status === 'active' ? 0 : 1);
   const text = { none: '', right: t('screen.lesson.right'), tryAgain: t('screen.lesson.tryAgain'), answer: t('screen.lesson.answerShown'), illegal: t('screen.lesson.illegal') }[feedback];
   return (
-    <div className="lesson split">
+    <div className="lesson split" ref={root}>
+      <LeaveGuard when title={t('utest.quitTitle')} body={t('utest.quitBody')} stay={t('screen.lesson.quitCancel')} leave={t('screen.lesson.quitConfirm')} />
       <header className="lesson-top">
         <button type="button" className="icon-btn" aria-label={t('screen.lesson.close')} onClick={() => navigate('/learn')}>✕</button>
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={done} aria-label={t('utest.question', { n: index + 1, total: questions.length })}>
           <div className="progress-fill" style={{ width: `${(done / questions.length) * 100}%` }} />
         </div>
+        <span className="num small muted" aria-hidden="true">{index + 1}/{questions.length}</span>
       </header>
       <h1 className="visually-hidden">{t(unit.titleKey)}</h1>
       <p className="prompt">{t(ex.promptKey)}</p>
@@ -153,9 +168,9 @@ function Runner({ unitId, questions, testOut, onAgain }: { unitId: string; quest
         {status !== 'active' && (
           <div className={`explain-panel ${status}`}>
             <div className={`feedback fb-${feedback}`} aria-live="polite"><span aria-hidden="true">{feedback === 'right' && !missed ? '✓ ' : '✗ '}</span>{feedback === 'right' && missed ? t('utest.rightLate') : text}</div>
-            <button type="button" className="btn" onClick={() => void next()}>{index + 1 < questions.length ? t('screen.lesson.continue') : t('utest.finish')}</button>
           </div>
         )}
+        {status !== 'active' && <button type="button" className="btn btn-ico" onClick={() => void next()}><Ico name="next" /><span>{index + 1 < questions.length ? t('screen.lesson.continue') : t('utest.finish')}</span></button>}
       </div>
     </div>
   );

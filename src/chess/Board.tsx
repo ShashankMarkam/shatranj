@@ -204,7 +204,7 @@ export function Board({
     showNotation: coords ?? prefs.coords,
     lightSquareStyle: { backgroundColor: 'var(--sq-light)' },
     darkSquareStyle: { backgroundColor: 'var(--sq-dark)' },
-    boardStyle: { borderRadius: 2, overflow: 'hidden', boxShadow: '0 0 0 1px var(--text), 4px 4px 0 var(--pink)' },
+    boardStyle: { borderRadius: 8, overflow: 'hidden' },
     alphaNotationStyle: { fontSize: 11, fontWeight: 600, color: 'var(--text)', opacity: 0.7, bottom: 2, right: 4 },
     numericNotationStyle: { fontSize: 11, fontWeight: 600, color: 'var(--text)', opacity: 0.7, top: 2, left: 3 },
     draggingPieceStyle: { transform: 'scale(1.15)' },

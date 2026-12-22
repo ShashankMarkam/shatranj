@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { Board, type Arrow } from '../chess/Board';
 import { Sheru, type Pose } from '../ui/Sheru';
+import { Ico } from '../ui/Ico';
 import { useFitBoard } from '../ui/useFitBoard';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -42,11 +43,11 @@ export default function WhatIsChess() {
       <Board fen={s.fen} free interactive={false} arrows={s.arrows} />
       <div className="lesson-foot">
         {last ? (
-          <Link className="btn" to="/lesson/L1-U01-01" autoFocus>{t('what.start')}</Link>
+          <Link className="btn btn-ico" to="/lesson/L1-U01-01" autoFocus><Ico name="play" /><span>{t('what.start')}</span></Link>
         ) : (
-          <button type="button" className="btn" autoFocus onClick={() => setStep(step + 1)}>{t('what.next')}</button>
+          <button type="button" className="btn btn-ico" autoFocus onClick={() => setStep(step + 1)}><Ico name="next" /><span>{t('what.next')}</span></button>
         )}
-        {step > 0 && <button type="button" className="btn secondary" onClick={() => setStep(step - 1)}>{t('what.back')}</button>}
+        {step > 0 && <button type="button" className="btn secondary btn-ico" onClick={() => setStep(step - 1)}><Ico name="back" /><span>{t('what.back')}</span></button>}
       </div>
     </div>
   );

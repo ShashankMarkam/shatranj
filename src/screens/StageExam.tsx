@@ -5,6 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { TopBack } from '../ui/TopBack';
 import { Icon, type IconName } from '../app/Icon';
 import { useSelfRating } from '../rating/self';
+import { Ico } from '../ui/Ico';
 import { db } from '../progress/db';
 import { updateSettings } from '../progress/settings';
 import { MOCK } from '../preview/mock';
@@ -27,32 +28,31 @@ export default function StageExam() {
     { id: 'calc', icon: 'eye', to: '/train/calculation', title: t('exam.calc'), sub: t('exam.calc.sub', { n: needs.calc }), done: !!prog && prog.calc >= needs.calc, best: t('exam.best', { n: prog?.calc ?? 0 }) },
     { id: 'bot', icon: 'ghoda', to: `/play/game?bot=${botId(needs.botRating)}`, title: t('exam.bot'), sub: t('exam.bot.sub', { rating: needs.botRating }), done: !!prog?.botWin, best: prog?.botWin ? t('exam.won') : t('exam.notYet') },
   ];
-  if (stage.id === 6) return <div className="stack"><TopBack to="/me/path" title={t('exam.title')} /><p>{t('exam.top')}</p></div>;
+  if (stage.id === 6) return <div className="pg"><TopBack to="/me/path" title={t('exam.title')} /><p>{t('exam.top')}</p></div>;
+  const nextPart = parts.find((p) => !p.done);
   return (
-    <div className="stack">
+    <div className="pg">
       <TopBack to="/me/path" title={t('exam.title')} />
-      <p className="eyebrow">{t('exam.for', { name })}</p>
-      <h2>{t('exam.head', { name })}</h2>
-      <p className="muted">{t('exam.intro')}</p>
+      <p className="eyebrow">{t('plan1.stage', { n: stage.id, name })} · {stage.id === 1 ? t('stage.range.first', { hi: stage.hi }) : t('stage.range', { lo: stage.lo, hi: stage.hi })}</p>
+      <h2 className="display">{t('exam.head', { name })}</h2>
+      <p className="small">{t('exam.intro')}</p>
       <div className="panel">
         {parts.map((p) => (
           <Link key={p.id} className="panel-row" to={p.to}>
             <Icon name={p.icon} size={36} />
-            <span className="grow">
-              <strong>{p.title}</strong>
-              <span className="muted small block">{p.sub}</span>
-              <span className="muted small block">{p.best}</span>
-            </span>
-            {p.done ? <span className="count-chip" aria-label={t('exam.done')}>✓</span> : <span aria-hidden="true">›</span>}
+            <span className="grow"><strong>{p.title}</strong><span className="muted tiny">{p.sub}</span><span className="muted tiny">{p.best}</span></span>
+            {p.done ? <span className="plan-no done" aria-label={t('exam.done')}>✓</span> : <span className="chev" aria-hidden="true">›</span>}
           </Link>
         ))}
       </div>
-      <p className="muted small">{t('exam.early')}</p>
-      <div className="lesson-foot">
+      <p className="muted tiny">{t('exam.early')}</p>
+      <div className="pg-foot">
         {already
           ? <p role="status"><strong>{t('exam.passed', { name })}</strong></p>
-          : <button type="button" className="btn" disabled={!ready} onClick={() => { void updateSettings({ stagePassed: stage.id }).then(() => setTick((n) => n + 1)); }}>{ready ? t('exam.pass', { name }) : t('exam.locked')}</button>}
-        <Link className="btn secondary" to="/me/path">{t('exam.back')}</Link>
+          : ready || !nextPart
+            ? <button type="button" className="btn btn-ico" disabled={!ready} onClick={() => { void updateSettings({ stagePassed: stage.id }).then(() => setTick((n) => n + 1)); }}><Ico name="medal" /><span>{t('exam.pass', { name })}</span></button>
+            : <Link className="btn btn-ico" to={nextPart.to}><Ico name="medal" /><span>{parts.some((p) => p.done) ? t('exam.continue') : t('exam.start')}</span></Link>}
+        <Link className="btn secondary btn-ico" to="/train"><Ico name="train" /><span>{t('exam.keep')}</span></Link>
       </div>
     </div>
   );

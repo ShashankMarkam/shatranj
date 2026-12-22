@@ -67,7 +67,6 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
   const [shake, setShake] = useState(0);
   const [illegal, setIllegal] = useState(false);
   const [canContinue, setCanContinue] = useState(false);
-  const [result, setResult] = useState<number | null>(null);
   const [hint, setHint] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -76,7 +75,7 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
   const skipCheck = mode === 'six' && (mapped <= 1 || six.length < SIX);
   useEffect(() => {
     if (!skipCheck) return;
-    void updateSettings({ startLevel: Math.max(1, mapped), onboarded: true }).then(() => navigate('/', { replace: true }));
+    void updateSettings({ startLevel: Math.max(1, mapped), onboarded: true }).then(() => navigate(`/start/plan?l=${Math.max(1, mapped)}`, { replace: true }));
   }, [skipCheck, mapped, navigate]);
   const [ten, setTen] = useState<PuzzleItem | null>(() => (mode === 'ten' ? pickAt(pool, START_LEVEL, new Set()) : null));
 
@@ -87,7 +86,7 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
 
   async function finish(level: number) {
     await updateSettings({ startLevel: level, selfRating: ratingOfLevel(level), selfSite: 'other', onboarded: true });
-    setResult(level);
+    navigate(`/start/result?l=${level}&s=${right}&t=${total}`, { replace: true });
   }
   async function skip() {
     const lv = mode === 'six' ? mapped : 1;
@@ -95,10 +94,6 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
     navigate(`/start/plan?l=${lv}`, { replace: true });
   }
 
-  if (result !== null) {
-    navigate(`/start/result?l=${result}&s=${right}&t=${total}`, { replace: true });
-    return <div className="fit-screen"><p className="muted" role="status">{t('train.loading')}</p></div>;
-  }
   if (!p) {
     return <div className="fit-screen">{back}<p className="muted">{t('check.noPuzzles')}</p></div>;
   }

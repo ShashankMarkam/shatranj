@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { orientationFor } from '../moves';
+import { Ico } from '../../ui/Ico';
 import { Board, type HighlightKind } from '../Board';
 import { fenAfter, parseUci, sanOf } from '../moves';
 import { checkWhichIsBetter } from './checkAnswer';
@@ -68,9 +69,7 @@ export function WhichIsBetter({ exercise: ex, status, shake, onRight, onWrong }:
         })}
       </div>
       {!done && (
-        <button type="button" className="btn" disabled={chosen === null} onClick={check}>
-          {t('screen.lesson.check')}
-        </button>
+        <button type="button" className="btn btn-ico" disabled={chosen === null} onClick={check}><Ico name="check" /><span>{t('screen.lesson.check')}</span></button>
       )}
     </div>
   );

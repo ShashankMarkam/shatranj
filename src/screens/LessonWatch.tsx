@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { Board, type HighlightKind } from '../chess/Board';
 import type { Exercise } from '../chess/exercise/types';
+import { SheruSays } from '../ui/bits';
+import { Ico } from '../ui/Ico';
 import { Explained } from '../ui/Explained';
 import { useFitBoard } from '../ui/useFitBoard';
 
@@ -24,10 +26,10 @@ export function LessonWatch({ ex, titleKey, total, onStart }: { ex: Exercise; ti
       <p className="eyebrow">{t('watch.label')}</p>
       <h1 className="prompt">{t(titleKey)}</h1>
       <Board fen={ex.fen} free interactive={false} highlights={highlights} />
-      <p className="small" style={{ margin: 0 }}><Explained text={idea} /></p>
+      <SheruSays><p><Explained text={idea} /></p></SheruSays>
       <div className="lesson-foot">
         <button type="button" className="btn btn-ico" autoFocus onClick={onStart}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+          <Ico name="next" />
           <span>{t('watch.start')}</span>
         </button>
       </div>

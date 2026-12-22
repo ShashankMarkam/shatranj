@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { orientationFor } from '../moves';
+import { Ico } from '../../ui/Ico';
 import { Board, type HighlightKind } from '../Board';
 import { checkTapSquare, type TapVerdict } from './checkAnswer';
 import type { ExerciseProps } from './shared';
@@ -51,9 +52,7 @@ export function TapSquare({ exercise: ex, status, shake, onRight, onWrong }: Exe
       {active && (
         <>
           <p className="muted small" aria-live="polite">{t('screen.lesson.selectedCount', { count: tapped.size })}</p>
-          <button type="button" className="btn" disabled={tapped.size === 0} onClick={check}>
-            {t('screen.lesson.check')}
-          </button>
+          <button type="button" className="btn btn-ico" disabled={tapped.size === 0} onClick={check}><Ico name="check" /><span>{t('screen.lesson.check')}</span></button>
         </>
       )}
     </div>

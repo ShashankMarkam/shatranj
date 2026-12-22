@@ -22,7 +22,7 @@ p { margin: 0 0 calc(var(--space) * 2); }
   padding: calc(var(--space) * 2);
 }
 .app-frame { min-height: 100%; display: flex; flex-direction: column; }
-.app-main { flex: 1; padding-bottom: 88px; }
+.app-main { flex: 1; padding-bottom: 24px; }
 
 .btn {
   display: flex; align-items: center; justify-content: center;
@@ -90,10 +90,10 @@ p { margin: 0 0 calc(var(--space) * 2); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* lesson */
-.lesson { --board-cap: calc(100dvh - 330px); display: flex; flex-direction: column; gap: calc(var(--space) * 1.5); min-height: calc(100dvh - 32px); }
+.lesson { --board-cap: calc((100dvh - var(--tab-h, 0px)) - 330px); display: flex; flex-direction: column; gap: calc(var(--space) * 1.5); min-height: calc((100dvh - var(--tab-h, 0px)) - 32px); }
 /* The board shrinks to leave room for the pinned answer area, so nothing needs scrolling. */
 .lesson-foot {
-  margin-top: auto; position: sticky; bottom: 0; z-index: 6; display: grid; gap: var(--space);
+  margin-top: auto; position: sticky; bottom: var(--tab-h, 0px); z-index: 6; display: grid; gap: var(--space);
   padding: var(--space) 0 calc(var(--space) * 2 + env(safe-area-inset-bottom));
   background: linear-gradient(to bottom, transparent, var(--bg) 14px);
 }

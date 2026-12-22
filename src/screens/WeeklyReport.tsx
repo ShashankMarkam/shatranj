@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { TopBack } from '../ui/TopBack';
-import { Icon } from '../app/Icon';
+import { Ico } from '../ui/Ico';
+import { useProfile } from '../profile/profile';
 import { db } from '../progress/db';
 import { habitOf, loadWeek } from '../progress/weekly';
 import { goalProgress } from '../progress/goal';
@@ -12,6 +13,7 @@ import { useSelfRating } from '../rating/self';
 export default function WeeklyReport() {
   const { t, i18n } = useTranslation();
   const self = useSelfRating();
+  const profile = useProfile();
   const w = useLiveQuery(loadWeek, []);
   const goal = useLiveQuery(async () => (await db.settings.get('main'))?.goal ?? null, []);
   if (!w) return <div className="stack"><TopBack to="/me" title={t('week.title')} /><p className="muted" role="status">{t('train.loading')}</p></div>;
@@ -28,29 +30,28 @@ export default function WeeklyReport() {
   const date = (iso: string) => new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${iso}T00:00:00`));
   const text = t('week.shareText', { days: w.days, lessons: w.lessons, puzzles: w.puzzles });
   return (
-    <div className="stack">
+    <div className="pg">
       <TopBack to="/me" title={t('week.title')} />
-      <div className="card stack">
-        <h2>{shown.length ? t('week.good') : t('week.quiet')}</h2>
-        {shown.length > 0 && (
+      <h2 className="display">{!shown.length ? t('week.quietHead') : profile.name ? t('week.goodName', { name: profile.name }) : t('week.good')}</h2>
+      {shown.length ? (
+        <>
+          <p className="eyebrow">{t('week.wins')}</p>
+          <div className="panel">{shown.map((x) => <div key={x} className="panel-row"><span className="plan-no done" aria-hidden="true">✓</span><span className="grow">{x}</span></div>)}</div>
+        </>
+      ) : <p className="muted">{t('week.quiet')}</p>}
+      <div className="hint small"><span className="hint-tag">{t('week.habit')}</span>{t(`week.habit.${habit}`)}</div>
+      <div className="card" style={{ display: 'grid', gap: 6 }}>
+        {goal && gp ? (
           <>
-            <p className="eyebrow">{t('week.wins')}</p>
-            <ul className="stack tight">{shown.map((x) => <li key={x}>✓ {x}</li>)}</ul>
+            <span className="muted small">{t('week.goalHead')}: {t('week.goal', { n: goal.target, date: date(goal.by) })}</span>
+            <div className="bar"><i style={{ width: `${gp.pct}%` }} /></div>
+            <span className="small">{t('week.progress', { pct: gp.pct })} {gp.onTrack ? t('week.onTrack') : t('week.behind')}</span>
           </>
-        )}
-        <p className="eyebrow">{t('week.habit')}</p>
-        <p>{t(`week.habit.${habit}`)}</p>
-        {goal && gp && (
-          <>
-            <p className="eyebrow">{t('week.goalHead')}</p>
-            <p>{t('week.goal', { n: goal.target, date: date(goal.by) })}</p>
-            <p className="muted small">{t('week.progress', { pct: gp.pct })} {gp.onTrack ? t('week.onTrack') : t('week.behind')}</p>
-          </>
-        )}
-        {!goal && <Link className="btn secondary compact" to="/me/plan">{t('week.setGoal')}</Link>}
+        ) : <span className="row-between"><span className="muted small">{t('plan.goal.none')}</span><Link className="btn secondary compact" style={{ width: 'auto' }} to="/me/plan">{t('week.setGoal')}</Link></span>}
       </div>
-      <div className="lesson-foot">
-        <a className="btn" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer"><Icon name="link" size={20} /> {t('week.share')}</a>
+      <div className="pg-foot">
+        <a className="btn btn-ico" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer"><Ico name="share" /><span>{t('week.share')}</span></a>
+        {'share' in navigator && <button type="button" className="btn secondary btn-ico" onClick={() => void navigator.share({ text }).catch(() => undefined)}><Ico name="send" /><span>{t('week.coach')}</span></button>}
       </div>
     </div>
   );

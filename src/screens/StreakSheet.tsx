@@ -1,5 +1,7 @@
+import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { TopBack } from '../ui/TopBack';
+import { Ico } from '../ui/Ico';
 import { Icon } from '../app/Icon';
 import { useStats } from '../progress/useStats';
 import { MAX_FREEZES } from '../progress/streak';
@@ -11,26 +13,29 @@ export default function StreakSheet() {
   const { t } = useTranslation();
   const stats = useStats();
   return (
-    <div className="stack">
-      <TopBack to="/me" title={t('streak.title')} />
-      <div className="card postcard stack">
-        <span className="streak-line"><Icon name="diya" size={30} width={3.4} draw /><b>{t('today.streak', { count: stats.streak })}</b></span>
-        <p className="muted">{t('streak.best', { n: stats.best })}</p>
-        <ol className="week" aria-label={t('today.thisWeek')}>
-          {DAYS.map((d, i) => (
-            <li key={d} className={`${stats.week[i] ? 'done' : ''}${i === stats.todayIndex ? ' today' : ''}`}>
-              <span className="dot" aria-hidden="true">{stats.week[i] ? '✓' : ''}</span>
-              <span className="eyebrow">{t(`day.${d}`)}</span>
-            </li>
-          ))}
-        </ol>
+    <div className="pg">
+      <TopBack to="/" title={t('streak.title')} />
+      <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+        <span className="td-ico" style={{ width: 56, height: 56 }}><Icon name="diya" size={32} width={3.2} draw /></span>
+        <div style={{ display: 'grid', gap: 2 }}>
+          <h2 className="display" style={{ fontSize: 24 }}>{t('today.streak', { count: stats.streak })}</h2>
+          <p className="muted small">{t('streak.best', { n: stats.best })}</p>
+        </div>
       </div>
-      <div className="card stack">
-        <h2>{t('streak.freeze', { n: stats.freezes, max: MAX_FREEZES })}</h2>
-        <p className="muted">{t('streak.freezeInfo')}</p>
+      <ol className="sk-week" aria-label={t('today.thisWeek')}>
+        {DAYS.map((d, i) => (
+          <li key={d} className={`${stats.week[i] ? 'done' : ''}${i === stats.todayIndex ? ' today' : ''}`}>
+            <span className="sk-dot">{stats.week[i] ? <><Ico name="check" size={18} /><span className="sr-only">{t('exam.done')}</span></> : i === stats.todayIndex ? <Icon name="diya" size={20} width={3.4} /> : null}</span>
+            <span className="small muted">{t(`day.${d}`)}</span>
+          </li>
+        ))}
+      </ol>
+      <div className="panel">
+        <div className="panel-row"><span className="grow"><strong>{t('streak.freeze', { n: stats.freezes, max: MAX_FREEZES })}</strong><span className="muted small">{t('streak.freezeInfo')}</span></span><span className="badge">{t('streak.free')}</span></div>
+        <div className="panel-row"><span className="grow"><span className="small">{t('streak.counts')}</span></span></div>
       </div>
-      <p className="muted small">{t('streak.counts')}</p>
       <p className="muted small">{t('streak.kind')}</p>
+      <div className="pg-foot"><Link className="btn btn-ico" to="/learn"><Ico name="next" /><span>{t('streak.go')}</span></Link></div>
     </div>
   );
 }

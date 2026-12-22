@@ -53,9 +53,9 @@ describe('rating import screen', () => {
     mocked.fetchRating.mockResolvedValue(settled(850));
     const router = renderScreen();
     await submit();
-    await screen.findByText('850');
-    expect(screen.getByText('Rapid rating')).toBeTruthy();
-    expect(screen.getByText('Level 4: Club starter')).toBeTruthy();
+    await screen.findAllByText('850');
+    expect(screen.getByText(/Rapid rating/)).toBeTruthy();
+    expect(screen.getByText('Stage 1 · Knight')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: "That's me" }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/start/check'));
     expect(mocked.saveRating).toHaveBeenCalledWith(expect.objectContaining({ site: 'chesscom', username: 'someone' }));
@@ -73,7 +73,7 @@ describe('rating import screen', () => {
     renderScreen();
     await submit();
     await screen.findByText(/couldn't find enough rated games/);
-    expect(screen.getByRole('link', { name: 'Take the puzzle test' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Take a test' })).toBeTruthy();
   });
 
   it.each([
@@ -102,8 +102,8 @@ describe('rating import screen', () => {
     mocked.fetchRating.mockResolvedValue(settled(850));
     renderScreen();
     await submit();
-    await screen.findByText('850');
-    fireEvent.click(screen.getByRole('button', { name: 'Not me / try again' }));
+    await screen.findAllByText('850');
+    fireEvent.click(screen.getByRole('button', { name: 'Try another' }));
     expect(screen.getByLabelText(/username/i)).toBeTruthy();
   });
 
