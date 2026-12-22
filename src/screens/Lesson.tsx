@@ -18,7 +18,9 @@ import { addMissed, unitOfLesson } from '../review/queue';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { Explained } from '../ui/Explained';
-import { HintBtn, SheruSays } from '../ui/bits';
+import { HintBtn } from '../ui/bits';
+import { Bubble } from '../ui/Stage';
+import { Ctl } from './gameParts';
 import { Ico } from '../ui/Ico';
 import { LeaveGuard } from '../ui/LeaveGuard';
 import { LessonWatch } from './LessonWatch';
@@ -163,8 +165,9 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
     illegal: t('screen.lesson.illegal'),
   }[feedback];
 
+  const looks = ex.type === 'makeMove' || ex.type === 'whichIsBetter';
   return (
-    <div className="lesson split" ref={root}>
+    <div className="lesson split" ref={root} style={{ ['--chrome' as string]: ex.type === 'tapSquare' ? '376px' : undefined }}>
       <header className="lesson-top">
         <button type="button" className="icon-btn" aria-label={t('screen.lesson.close')} onClick={() => navigate('/learn')}>
           ✕
@@ -183,13 +186,12 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
       </header>
 
       <h1 className="visually-hidden">{t(titleKey)}</h1>
-      <div className="ls-meta">
+      <div className="ls-meta wide-only">
         <p className="eyebrow">{t(titleKey)} · {item.copy ? t('lesson.again') : index === 0 ? t('lesson.together') : t('lesson.you')}</p>
-        {status === 'active' && (ex.type === 'makeMove' || ex.type === 'whichIsBetter') && (
-          <button type="button" className="btn secondary compact btn-ico" title={t('look.tip')} onClick={() => setLookOpen(true)}><Ico name="eye" /><span>{t('look.button')}</span></button>
-        )}
       </div>
-      <p className="prompt"><Explained text={t(ex.promptKey)} /></p>
+      <div className="prompt ask" aria-live="polite">
+        <Bubble><p className={feedback === 'none' ? undefined : 'said'}>{feedbackText && <strong className={`fb-${feedback}`}>{feedbackText} </strong>}{status === 'active' && <Explained text={t(ex.promptKey)} />}</p></Bubble>
+      </div>
 
       <ExerciseView
         key={index}
@@ -202,31 +204,20 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
       />
 
       <div className="lesson-foot">
-        {status === 'active' && (feedback === 'tryAgain' ? (
-          <div className="explain-panel">
-            <p className="feedback fb-tryAgain" aria-live="polite">{feedbackText}</p>
-            {whyText && <p>{whyText}</p>}
-          </div>
-        ) : feedbackText && <div className={`feedback fb-${feedback}`} aria-live="polite">{feedbackText}</div>)}
-
-        {status === 'active' && stages.length > 0 && (
-          <div className="ls-hint">
-            {hintsShown > 0 && (
-              <SheruSays live>
-                <p><Explained text={t(stages[hintsShown - 1].key, { ...stages[hintsShown - 1].params, piece: t(`piece.${stages[hintsShown - 1].params?.piece ?? 'p'}`) })} /></p>
-              </SheruSays>
-            )}
+        {status === 'active' && (whyText || (hintsShown > 0 && stages.length > 0)) && (
+          <p className="hint small" aria-live="polite">{whyText && hintsShown < 2 ? whyText : <Explained text={t(stages[hintsShown - 1].key, { ...stages[hintsShown - 1].params, piece: t(`piece.${stages[hintsShown - 1].params?.piece ?? 'p'}`) })} />}</p>
+        )}
+        {status === 'active' && (looks || hintsShown < stages.length) && (
+          <div className="btn-row px-tools">
             {hintsShown < stages.length && <HintBtn label={hintsShown === 0 ? t('screen.lesson.hint') : t('hint.more')} onClick={() => setHintsShown(hintsShown + 1)} />}
+            {looks && <Ctl icon="eye" label={t('look.button')} onClick={() => setLookOpen(true)} />}
           </div>
         )}
 
         {status !== 'active' && (
           <div className={`explain-panel ${status}`}>
-            <div className={`feedback fb-${feedback}`} aria-live="polite">
-              {feedbackText}
-            </div>
             <p><Explained text={t(ex.explainKey)} /></p>
-            {status === 'revealed' && <p className="muted">{t(rushed ? 'habit.rushing' : `habit.${ex.type}`)}</p>}
+            {status === 'revealed' && <p className="muted">{t(rushed && looks ? 'habit.rushing' : `habit.${ex.type}`)}</p>}
           </div>
         )}
         {status !== 'active' && (

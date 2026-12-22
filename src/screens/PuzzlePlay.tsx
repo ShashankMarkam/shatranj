@@ -178,8 +178,9 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
           <div className="progress-fill" style={{ width: `${(index / set.length) * 100}%` }} />
         </div>
         <span className="num small muted" aria-hidden="true">{index + 1}/{set.length}</span>
+        <span className="pz-mini phone-only"><Icon name="goti" size={20} /><b className="num">{stats?.rating ?? '…'}</b></span>
       </header>
-      <div className="row-between meta-row">
+      <div className="row-between meta-row wide-only">
         <span className="pz-rate" title={t('puzzle.yourRating', { n: stats?.rating ?? '…' })}><Icon name="goti" size={30} /><b className="num">{stats?.rating ?? '…'}</b></span>
         <span className="streak-bar" role="img" aria-label={t('puzzle.streak', { count: stats?.streak ?? 0 })} title={t('puzzle.last10')}>
           {/* your last ten puzzles; beside a single puzzle they would read as its progress */}
@@ -190,24 +191,21 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
           <span className="streak-n"><Icon name="diya" size={18} width={4} /> {stats?.streak ?? 0}</span>
         </span>
       </div>
-      <div className="prompt"><Bubble><h1><Piece code={whiteToMove ? 'wK' : 'bK'} size={30} />{t(whiteToMove ? 'puzzle.whiteToMove' : 'puzzle.blackToMove')}</h1></Bubble></div>
+      <div className="prompt" aria-live="polite"><Bubble>{text ? <p className={`feedback fb-${feedback}`}>{text}</p> : <h1><Piece code={whiteToMove ? 'wK' : 'bK'} size={30} />{t(whiteToMove ? 'puzzle.whiteToMove' : 'puzzle.blackToMove')}</h1>}</Bubble></div>
       <Puzzle key={p.id} exercise={ex} status={status} shake={shake} onRight={onRight} onWrong={onWrong} onIllegal={() => setFeedback('illegal')}
         onHint={() => setHelped(true)}
         tools={<Ctl icon="last" label={t('puzzle.showAnswer')} onClick={giveUp} />}
-        foot={status === 'active' ? (
-          text && <div className="explain-panel"><div className={`feedback fb-${feedback}`} aria-live="polite">{text}</div></div>
-        ) : (
+        foot={status === 'active' ? null : (
           <>
             <div className={`explain-panel ${status}`}>
-              <div className={`feedback fb-${feedback}`} aria-live="polite">{text}</div>
               {change && <p className="rating-change" aria-live="polite"><RatingCount from={change.rating - change.delta} to={change.rating} /> <span className="muted small">{t('rc.puzzle', { p: p.rating })}</span></p>}
-              {p.themes.some((x) => i18n.exists(`ptheme.${x}`)) && <p className="small"><strong>{t('puzzle.ideas')}</strong> {p.themes.filter((x) => i18n.exists(`ptheme.${x}`)).slice(0, 3).map((x) => t(`ptheme.${x}`)).join(', ')}</p>}
-              <a className="muted small" href={p.gameUrl} target="_blank" rel="noreferrer">{t('puzzle.fromGame')}</a>
+              {p.themes.some((x) => i18n.exists(`ptheme.${x}`)) && <p className="small px-more"><strong>{t('puzzle.ideas')}</strong> {p.themes.filter((x) => i18n.exists(`ptheme.${x}`)).slice(0, 3).map((x) => t(`ptheme.${x}`)).join(', ')}</p>}
+              <a className="muted small px-more" href={p.gameUrl} target="_blank" rel="noreferrer">{t('puzzle.fromGame')}</a>
             </div>
-            <button type="button" className="btn btn-ico" disabled={!canContinue} onClick={next}><Ico name="next" /><span>{index + 1 >= set.length ? t('puzzle.finish') : t('puzzle.next')}</span></button>
-            {saved
-              ? <p className="muted small" style={{ margin: 0, textAlign: 'center' }}>✓ {t('puzzle.saved')}</p>
-              : <button type="button" className="btn secondary btn-ico" onClick={() => { void addPositionCard(p.fen, p.solution, 'puzzle'); setSaved(true); }}><Ico name="addlist" /><span>{t('puzzle.later')}</span></button>}
+            <div className="foot-row">
+              <button type="button" className="btn btn-ico" disabled={!canContinue} onClick={next}><Ico name="next" /><span>{index + 1 >= set.length ? t('puzzle.finish') : t('puzzle.next')}</span></button>
+              <button type="button" className="btn secondary sq" disabled={saved} aria-label={t(saved ? 'puzzle.saved' : 'puzzle.later')} title={t(saved ? 'puzzle.saved' : 'puzzle.later')} onClick={() => { void addPositionCard(p.fen, p.solution, 'puzzle'); setSaved(true); }}><Ico name={saved ? 'check' : 'addlist'} size={24} /></button>
+            </div>
           </>
         )} />
     </div>

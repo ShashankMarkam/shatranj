@@ -9,7 +9,7 @@ import { TopBack } from '../ui/TopBack';
 import { Engine, type SearchLine } from '../engine/engine';
 import { ENGINE_NAME } from '../app/about';
 import { barShare, formatScore, toWhite, type Score } from '../engine/score';
-import { Ctl, MoveList, OpeningRow } from './gameParts';
+import { Ctl, MoveList, OpeningRow, MoveStrip } from './gameParts';
 import { Toggle } from '../ui/Toggle';
 import { START, parseInput } from '../chess/parseInput';
 import { LookFirstButton } from '../ui/LookFirstButton';
@@ -203,7 +203,9 @@ export default function Analysis() {
             )}
           </div>}
           {start === START && <OpeningRow moves={moves.slice(0, shown)} />}
-          <MoveList moves={items} current={shown > 0 ? shown - 1 : undefined} onPick={(i) => setPly(i + 1)} label={t('game.moves')} empty={t('analysis.empty')} />
+          <MoveStrip n={path.sans.length} at={shown} onAt={(x) => setPly(x ?? path.sans.length)}>
+            <MoveList moves={items} current={shown > 0 ? shown - 1 : undefined} onPick={(i) => setPly(i + 1)} label={t('game.moves')} empty={t('analysis.empty')} />
+          </MoveStrip>
           <div className="lesson-foot">
             {pasting && (
               <>
@@ -212,17 +214,17 @@ export default function Analysis() {
                 <button type="button" className="btn" disabled={!text.trim()} onClick={load}>{t('analysis.load')}</button>
               </>
             )}
-            <div className="ctls">
+            <div className="ctls wide-only">
               <Ctl icon="first" label={t('rv.nav.first')} disabled={shown === 0} onClick={() => setPly(0)} />
               <Ctl icon="prev" label={t('review.prev')} disabled={shown === 0} onClick={() => setPly(shown - 1)} />
               <Ctl icon="fwd" label={t('review.next')} disabled={shown === path.sans.length} onClick={() => setPly(shown + 1)} />
               <Ctl icon="last" label={t('review.last')} disabled={shown === path.sans.length} onClick={() => setPly(path.sans.length)} />
             </div>
-            <div className="ctls">
+            <div className="ctls named">
               <LookFirstButton fen={fen} className="ctl" />
               <Ctl icon="flip" label={t('analysis.flip')} onClick={() => setFlipped(!flipped)} />
               <Ctl icon="redo" label={t('analysis.reset')} onClick={() => reset(START, [])} />
-              <Ctl icon="paste" label={t('analysis.paste')} on={pasting} onClick={() => setPasting(!pasting)} />
+              <Ctl icon="paste" label={t('gm.paste')} on={pasting} onClick={() => setPasting(!pasting)} />
               <Ctl icon={saved ? 'tick' : 'save'} label={saved ? t('studies.saved') : t('studies.save')} disabled={!canSave} onClick={save} />
             </div>
           </div>

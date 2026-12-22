@@ -82,13 +82,14 @@ function Stats() {
   );
 }
 
-function TopBar() {
+/** `quiet` is for inner pages: the logo and the bell, without the counters. */
+function TopBar({ quiet = false }: { quiet?: boolean }) {
   const { t } = useTranslation();
   return (
     <header className="topbar">
       <div className="column">
         <Link className="brand" to="/" title={t('topbar.brand')}><img src="/icons/logo.svg" alt="" width="28" height="28" />{t('app.name')}</Link>
-        <Stats />
+        {quiet ? <Bell /> : <Stats />}
       </div>
     </header>
   );
@@ -220,7 +221,7 @@ function Frame({ wide = false, bare = false }: { wide?: boolean; bare?: boolean 
   return (
     <div className={`app-frame${bare ? '' : ' has-side has-tabs'}`}>
       {!bare && <SideNav />}
-      {!bare && <TopBar />}
+      {!bare && <TopBar quiet />}
       <main className={`column${wide ? '' : ' narrow'}${enter}`}>
         <Outlet />
       </main>

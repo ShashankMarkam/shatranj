@@ -1,3 +1,4 @@
+import { Ctl } from './gameParts';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -135,7 +136,7 @@ function Drill({ drill, onRetry }: { drill: Drill; onRetry: () => void }) {
     : '';
 
   return (
-    <div ref={root} className="fit-screen split" style={{ ['--chrome' as string]: result || idea ? '440px' : '350px' }}>
+    <div ref={root} className="fit-screen split" style={{ ['--chrome' as string]: '350px' }}>
       <header className="lesson-top">
         <Link to="/train/endgames" className="icon-btn" aria-label={t('common.back')}>←</Link>
         <h1 className="grow">{t(`endgame.${drill.id}.title`)}</h1>
@@ -155,9 +156,9 @@ function Drill({ drill, onRetry }: { drill: Drill; onRetry: () => void }) {
         {!result && (
           <div className="btn-row px-tools">
             <HintBtn label={idea ? t('hint.more') : undefined} disabled={busy || !mine || failed} onClick={() => void askHint()} />
-            <button type="button" className="btn secondary icon-only" aria-label={t('eg.undo')} title={t('eg.undo')} disabled={busy || !mine || moves === 0} onClick={undo}><Ico name="undo" /></button>
-            <LookFirstButton fen={fen} disabled={busy || !mine || failed} className="btn secondary btn-ico" />
-            <button type="button" className="btn secondary icon-only" aria-label={t('endgame.retry')} title={t('endgame.retry')} onClick={onRetry}><Ico name="retry" /></button>
+            <Ctl icon="undo" label={t('eg.undo')} disabled={busy || !mine || moves === 0} onClick={undo} />
+            <LookFirstButton fen={fen} disabled={busy || !mine || failed} className="ctl" />
+            <Ctl icon="redo" label={t('endgame.retry')} onClick={onRetry} />
           </div>
         )}
         {result && (

@@ -24,7 +24,7 @@ import { logRating } from '../rating/history';
 import { announce } from '../ui/announce';
 import { track } from '../analytics/track';
 import { describeMove } from '../chess/speak';
-import { BoardCtls, Ctl, MoveList, OpeningRow, fenAt, fmtClock } from './gameParts';
+import { Act, BoardCtls, Ctl, MoveStrip, OptRow, MoveList, OpeningRow, fenAt, fmtClock } from './gameParts';
 import { Icon } from '../app/Icon';
 import { ReportBlock } from './ReportBlock';
 import { usePrefs } from '../prefs/prefs';
@@ -41,7 +41,7 @@ function Bar({ seat, clock, active, low }: { seat: GameView['white']; clock: num
     <div className="player-bar">
       <Avatar avatar={seat?.avatar ?? ''} size={36} />
       <span>
-        {seat ? <><strong>{seat.displayName || seat.username} <Flair id={seat.flair} /></strong> <span className="muted small">@{seat.username}{seat.rating !== undefined && <> {seat.rating}{seat.prov ? '?' : ''}</>}</span></> : <span className="muted">{t('live.empty')}</span>}
+        {seat ? <><strong>{seat.displayName || seat.username} <Flair id={seat.flair} /></strong> <span className="muted small"><span className="wide-only">@{seat.username} </span>{seat.rating !== undefined && <>{seat.rating}{seat.prov ? '?' : ''}</>}</span></> : <span className="muted">{t('live.empty')}</span>}
       </span>
       <span className={`clock${active ? ' run' : ''}${low ? ' low' : ''}`}>{fmtClock(clock)}</span>
     </div>
@@ -60,6 +60,7 @@ export default function LiveGame() {
   const [copied, setCopied] = useState(false);
   const [tab, setTab] = useState<'moves' | 'chat' | 'info'>('moves');
   const [flipped, setFlipped] = useState(false);
+  const [sheet, setSheet] = useState<'chat' | 'options' | null>(null); // a phone keeps chat and the rest in sheets
   const [look, setLook] = useState<{ at: number; of: number } | null>(null); // looking back; dropped when a new move arrives
   const [said, setSaid] = useState<{ c: Color; k: number }[]>([]);
   const [heard, setHeard] = useState(0); // how many lines were on screen when Chat was last open
@@ -192,11 +193,29 @@ export default function LiveGame() {
     );
   };
   const stake = g?.stakes?.[you ?? 'w'];
-  const unread = tab === 'chat' ? 0 : said.slice(heard).filter((x) => x.c !== you).length;
+  const unread = tab === 'chat' || sheet === 'chat' ? 0 : said.slice(heard).filter((x) => x.c !== you).length;
   const sign = (n: number) => (n > 0 ? `+${n}` : String(n));
 
+  const chatPane = (
+                  <>
+                    <div className="chat-log" role="log">
+                      {said.map((x, i) => <p key={i} className={x.c === you ? 'me' : ''}>{t(`chat.phrase${x.k}`)}</p>)}
+                      {!said.length && <p className="muted small">{t('gm.quiet')}</p>}
+                    </div>
+                    {playing && <div className="chips" role="group" aria-label={t('chat.label')}>{Array.from({ length: CHAT_PHRASES }, (_, k) => <button key={k} type="button" className="chip" onClick={() => send({ t: 'chat', k })}>{t(`chat.phrase${k}`)}</button>)}</div>}
+                  </>
+  );
+  const infoPane = g && (
+                  <>
+                    <p className="op-row"><Icon name="clock" size={22} /><span>{isDaily(g.tc) ? t('mygames.dayShort', { count: g.tc.base / 86400 }) : `${g.tc.base / 60}+${g.tc.inc}`} · {t(g.rated ? 'live.rated' : 'live.casual')}</span></p>
+                    <div className="vs">{([g.white, g.black] as const).map((x, i) => <span key={i}><Avatar avatar={prefs.hideNames && playing && x === opp ? '' : x?.avatar ?? ''} size={48} /><strong>{x === opp ? theirName : x?.displayName || x?.username}</strong>{x?.rating !== undefined && <span className="muted num">{x.rating}{x.prov ? '?' : ''}</span>}</span>)}</div>
+                    {stake && playing && <div className="stakes">{([['win', stake.win], ['draw', stake.draw], ['loss', stake.loss]] as const).map(([k, n]) => <span key={k}><b className={`num ${n > 0 ? 'up' : n < 0 ? 'down' : ''}`}>{sign(n)}</b>{t(`gm.${k}`)}</span>)}</div>}
+                    {opp && <button type="button" className="btn secondary compact" onClick={() => { setSheet(null); setReporting(true); }}>{t('live.report')}</button>}
+                  </>
+  );
+
   return (
-    <div className={`game${done ? ' done' : ''}`} style={{ ['--chrome' as string]: waiting ? '470px' : '350px' }} ref={root}>
+    <div className={`game${done ? ' done' : ''}`} style={{ ['--chrome' as string]: waiting ? '470px' : '300px' }} ref={root}>
       <LeaveGuard when={playing === true && !!g && !isDaily(g.tc)} allow={rematch.go ? '/g/' : undefined} title={t('go.leave')} body={t('go.leaveLive')} stay={t('go.stay')} leave={t('go.leaveYes')} />
       <h1 className="sr-only">{t('live.title')}</h1>
       {link === 'lost' && (
@@ -214,7 +233,7 @@ export default function LiveGame() {
         <aside className="side game-side">
           {done ? <div className="side-body">{resultCard()}</div> : (
             <>
-              <div className="side-head">
+              <div className="side-head wide-only">
                 <div className="side-tabs" role="tablist">
                   {([['moves', 'game.moves', 'scroll'], ['chat', 'gm.chat', 'chat'], ['info', 'gm.info', 'info']] as const).filter(([k]) => k !== 'chat' || chatOn).map(([k, label, icon]) => (
                     <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setHeard(said.length); }}><span className="tab-ico"><Icon name={icon} size={26} />{k === 'chat' && unread > 0 && <span className="dot" />}</span>{t(label)}</button>
@@ -223,7 +242,7 @@ export default function LiveGame() {
               </div>
               <div className="side-body">
                 {link === 'lost' ? <p className="status bad" role="status">{t('live.lostTitle')} {t('live.lostClock')}</p>
-                  : <p className={`status${error ? ' bad' : ''}`} role="status">{error ? t('live.errMove') : status}</p>}
+                  : <p className={`status${error ? ' bad' : playing ? ' quiet' : ''}`} role="status">{error ? t('live.errMove') : status}</p>}
                 {premove && premoveOn && <button type="button" className="chip" onClick={() => setPremove(null)}>{t('live.cancelPremove')}</button>}
                 {waiting ? (
             <div className="panel-card">
@@ -238,24 +257,11 @@ export default function LiveGame() {
                 ) : tab === 'moves' ? (
                   <>
                     <OpeningRow moves={g?.moves ?? []} />
-                    <MoveList moves={(g?.sans ?? []).map((san) => ({ san }))} label={t('game.moves')} empty={t('game.noMoves')} current={(at ?? g?.sans.length ?? 0) - 1} onPick={(i) => setAt(i + 1 >= (g?.moves.length ?? 0) ? null : i + 1)} />
+                    <MoveStrip n={g?.moves.length ?? 0} at={at} onAt={setAt}>
+                      <MoveList moves={(g?.sans ?? []).map((san) => ({ san }))} label={t('game.moves')} empty={t('game.noMoves')} current={(at ?? g?.sans.length ?? 0) - 1} onPick={(i) => setAt(i + 1 >= (g?.moves.length ?? 0) ? null : i + 1)} />
+                    </MoveStrip>
                   </>
-                ) : tab === 'chat' ? (
-                  <>
-                    <div className="chat-log" role="log">
-                      {said.map((x, i) => <p key={i} className={x.c === you ? 'me' : ''}>{t(`chat.phrase${x.k}`)}</p>)}
-                      {!said.length && <p className="muted small">{t('gm.quiet')}</p>}
-                    </div>
-                    {playing && <div className="chips" role="group" aria-label={t('chat.label')}>{Array.from({ length: CHAT_PHRASES }, (_, k) => <button key={k} type="button" className="chip" onClick={() => send({ t: 'chat', k })}>{t(`chat.phrase${k}`)}</button>)}</div>}
-                  </>
-                ) : g && (
-                  <>
-                    <p className="op-row"><Icon name="clock" size={22} /><span>{isDaily(g.tc) ? t('mygames.dayShort', { count: g.tc.base / 86400 }) : `${g.tc.base / 60}+${g.tc.inc}`} · {t(g.rated ? 'live.rated' : 'live.casual')}</span></p>
-                    <div className="vs">{([g.white, g.black] as const).map((x, i) => <span key={i}><Avatar avatar={prefs.hideNames && playing && x === opp ? '' : x?.avatar ?? ''} size={48} /><strong>{x === opp ? theirName : x?.displayName || x?.username}</strong>{x?.rating !== undefined && <span className="muted num">{x.rating}{x.prov ? '?' : ''}</span>}</span>)}</div>
-                    {stake && playing && <div className="stakes">{([['win', stake.win], ['draw', stake.draw], ['loss', stake.loss]] as const).map(([k, n]) => <span key={k}><b className={`num ${n > 0 ? 'up' : n < 0 ? 'down' : ''}`}>{sign(n)}</b>{t(`gm.${k}`)}</span>)}</div>}
-                    {opp && <button type="button" className="btn secondary compact" onClick={() => setReporting(true)}>{t('live.report')}</button>}
-                  </>
-                )}
+                ) : tab === 'chat' ? chatPane : infoPane}
               </div>
               <div className="side-foot">
                 {ended ? <button type="button" className="btn" onClick={() => setSeeBoard(false)}>{t('go.back')}</button>
@@ -271,10 +277,16 @@ export default function LiveGame() {
                   ) : null}
                 {!waiting && (
                   <>
-                  {playing && <div className="ctls" role="group" aria-label={t('gm.actions')}>
+                  {playing && <div className="ctls wide-only" role="group" aria-label={t('gm.actions')}>
                     <Ctl icon="draw" label={iOffered ? t('go.asked') : t('game.draw')} on={iOffered} disabled={iOffered || (g?.moves.length ?? 0) < 2} onClick={() => send({ t: 'draw' })} />
                     {canBack && <Ctl icon="undo" label={iAskBack ? t('go.asked') : t('bs.undo')} on={iAskBack} disabled={iAskBack || (g?.moves.length ?? 0) < (myTurn ? 2 : 1)} onClick={() => send({ t: 'takeback' })} />}
                     {((g?.moves.length ?? 0) < 2 ? <Ctl icon="close" bad label={t('live.abort')} onClick={() => send({ t: 'abort' })} /> : <Ctl icon="flag" bad label={t('game.resign')} onClick={() => setAsking(true)} />)}
+                  </div>}
+                  {playing && <div className="acts phone-only">
+                    <Act icon="scroll" label={t('gm.options')} onClick={() => setSheet('options')} />
+                    {chatOn && <Act icon="chat" label={t('gm.chat')} dot={unread > 0} onClick={() => { setSheet('chat'); setHeard(said.length); }} />}
+                    <Act icon="draw" label={iOffered ? t('go.asked') : t('game.draw')} disabled={iOffered || (g?.moves.length ?? 0) < 2} onClick={() => send({ t: 'draw' })} />
+                    {(g?.moves.length ?? 0) < 2 ? <Act icon="close" label={t('gm.abort')} onClick={() => send({ t: 'abort' })} /> : <Act icon="flag" label={t('game.resign')} onClick={() => setAsking(true)} />}
                   </div>}
                   <BoardCtls n={g?.moves.length ?? 0} at={at} onAt={setAt} onFlip={() => setFlipped((f) => !f)} />
                   </>
@@ -284,6 +296,16 @@ export default function LiveGame() {
           )}
         </aside>
       </div>
+      {sheet === 'chat' && <Sheet title={t('gm.chat')} onClose={() => { setSheet(null); setHeard(said.length); }}>{chatPane}</Sheet>}
+      {sheet === 'options' && (
+        <Sheet title={t('gm.options')} onClose={() => setSheet(null)}>
+          {infoPane}
+          <div className="list-rows">
+            <OptRow icon="flip" label={t('gm.flip')} onClick={() => { setSheet(null); setFlipped((f) => !f); }} />
+            {canBack && <OptRow icon="undo" label={iAskBack ? t('go.asked') : t('bs.undo')} disabled={iAskBack || (g?.moves.length ?? 0) < (myTurn ? 2 : 1)} onClick={() => { setSheet(null); send({ t: 'takeback' }); }} />}
+          </div>
+        </Sheet>
+      )}
       {asking && <Confirm title={t('go.resignQ')} body={t(g?.rated ? 'go.resignRated' : 'go.resignBot', { name: theirName })} yes={t('game.resign')} no={t('go.stay')} onNo={() => setAsking(false)} onYes={() => { setAsking(false); send({ t: 'resign' }); }} />}
       {reporting && opp && <Sheet title={t('live.reportTitle', { name: theirName })} onClose={() => setReporting(false)}><ReportBlock username={opp.username} gameId={id} startOpen /></Sheet>}
     </div>

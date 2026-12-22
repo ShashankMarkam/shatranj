@@ -9,6 +9,8 @@ import { useFitBoard } from '../ui/useFitBoard';
 import { TopBack } from '../ui/TopBack';
 import { Empty } from '../ui/Empty';
 import { Ico } from '../ui/Ico';
+import { Bubble } from '../ui/Stage';
+import { Piece } from '../ui/Piece';
 import { dueCards, isSource, recordReview, saveGrade, type ReviewCard } from '../review/queue';
 import { playSound } from '../sound/sound';
 
@@ -111,7 +113,7 @@ function Cards({ set, title, onMore }: { set: ReviewCard[]; title: string; onMor
   const text = { none: '', tryAgain: t('puzzle.tryAgain'), right: t('puzzle.right'), answer: t('puzzle.shown'), illegal: t('puzzle.illegal') }[feedback];
 
   return (
-    <div ref={root} className="fit-screen split" style={{ ['--chrome' as string]: '345px' }}>
+    <div ref={root} className="fit-screen split pz" style={{ ['--chrome' as string]: '345px' }}>
       <header className="lesson-top">
         <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate('/train')}>✕</button>
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={set.length} aria-valuenow={index} aria-label={t('puzzle.progress', { n: index + 1, total: set.length })}>
@@ -119,21 +121,20 @@ function Cards({ set, title, onMore }: { set: ReviewCard[]; title: string; onMor
         </div>
         <span className="num small muted" aria-hidden="true">{index + 1}/{set.length}</span>
       </header>
-      <div className="row-between meta-row">
+      <div className="row-between meta-row wide-only">
         <span className="eyebrow">{isSource(card.unitId) ? t(`review.from.${card.unitId}`) : t('review.from', { unit: t(`unit.${card.unitId}.title`) })}</span>
         <span className="muted small">{card.lapses > 0 ? t('review.again', { count: card.lapses }) : t('review.first')}</span>
       </div>
-      <h1 className="prompt">{t(whiteToMove ? 'puzzle.whiteToMove' : 'puzzle.blackToMove')}</h1>
+      <div className="prompt" aria-live="polite"><Bubble>{text ? <p className={`feedback fb-${feedback}`}>{text}</p> : <h1><Piece code={whiteToMove ? 'wK' : 'bK'} size={30} />{t(whiteToMove ? 'puzzle.whiteToMove' : 'puzzle.blackToMove')}</h1>}</Bubble></div>
       <Puzzle key={card.id} exercise={ex} status={status} shake={shake} onRight={onRight} onWrong={onWrong} onIllegal={() => setFeedback('illegal')}
         onHint={() => setTries((n) => Math.max(1, n))}
         tools={<Ctl icon="last" label={t('puzzle.showAnswer')} onClick={reveal} />}
         look={false}
         foot={status === 'active' ? (
-          text ? <div className="explain-panel"><div className={`feedback fb-${feedback}`} aria-live="polite">{text}</div></div> : <p className="muted small" style={{ margin: 0 }}>{t('rv.how')}</p>
+          <p className="muted small px-more" style={{ margin: 0 }}>{t('rv.how')}</p>
         ) : (
           <>
             <div className={`explain-panel ${status}`}>
-              <div className={`feedback fb-${feedback}`} aria-live="polite">{text}</div>
               <p>{t(`review.tip.${feedback === 'right' ? 'right' : 'wrong'}`)}</p>
             </div>
             <button type="button" className="btn btn-ico" disabled={!canContinue} onClick={next}><Ico name="next" /><span>{index + 1 >= set.length ? t('puzzle.finish') : t('puzzle.next')}</span></button>

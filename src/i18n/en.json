@@ -5432,7 +5432,6 @@
   "update.0-24-0.2": "A weekly report you can share on WhatsApp, a weekly plan with a goal, and a streak page.",
   "otb.title": "Over-the-board game",
   "otb.sub": "Tap the moves of a real game as you play",
-  "otb.intro": "Tap the moves of a real game as you play. Undo any move, then review it.",
   "otb.white": "White to move",
   "otb.black": "Black to move",
   "otb.mate": "Checkmate",
@@ -6171,7 +6170,6 @@
   "cm.them.develop": "A {{piece}} comes out to {{square}}.",
   "cm.them.centre": "A pawn takes space in the centre.",
   "cm.them.plain": "The {{piece}} went to {{square}}. Why there?",
-  "cm.theirBook": "They answer with the {{name}}.",
   "update.0-51-0.title": "Sheru talks you through the game",
   "update.0-51-0.1": "In games with bots Sheru now comments on every move as you play: what it did, what it threatens, and what was better.",
   "update.0-51-0.2": "The name of your opening shows during the game, with a Book mark while you are still in known moves.",
@@ -6208,5 +6206,13 @@
   "update.0-56-0.1": "The menus now stay on every page, and Play fits on one screen with the other ways to play below it.",
   "update.0-56-0.2": "Game buttons have pictures in our own style, in two rows: game actions, then board and moves.",
   "update.0-56-0.3": "The bell opens a list of everything waiting for you: challenges, friend requests, games, races and reviews.",
-  "update.0-56-0.4": "Boards are larger on phones."
+  "update.0-56-0.4": "Boards are larger on phones.",
+  "gm.options": "Options",
+  "gm.offerDraw": "Offer a draw",
+  "gm.abort": "Cancel",
+  "gm.paste": "Paste",
+  "update.0-57-0.title": "Simpler screens on phones",
+  "update.0-57-0.1": "Games, puzzles, lessons and analysis on phones now show Sheru, the board, one line of moves and a few named buttons. The rest is under Options.",
+  "update.0-57-0.2": "The board keeps its size when a hint, a warning or a result appears.",
+  "update.0-57-0.3": "Boards are larger on tablets."
 }

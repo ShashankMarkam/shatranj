@@ -480,6 +480,7 @@ a.tile:hover { background: var(--mist); }
 
 /* Openings: library, detail and trainer */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+body > .sr-only { top: 0; } /* at the end of the page it would add a pixel of scroll */
 .op-page, .op-detail { display: flex; flex-direction: column; gap: var(--space); padding-bottom: calc(var(--space) * 3); }
 .op-rep { display: flex; align-items: center; gap: calc(var(--space) * 1.5); }
 .op-rep .grow, .op-var .grow { flex: 1; min-width: 0; }

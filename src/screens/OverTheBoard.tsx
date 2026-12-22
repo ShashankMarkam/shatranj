@@ -51,12 +51,11 @@ export default function OverTheBoard() {
         </div>
         <aside className="game-side">
           <p className="status" role="status"><strong>{status}</strong></p>
-          {moves.length === 0 && <p className="muted small" style={{ margin: 0 }}>{t('otb.intro')}</p>}
           <OpeningRow moves={moves} />
           <MoveList moves={path.sans.map((san) => ({ san }))} label={t('game.moves')} empty={t('otb.empty')} current={path.sans.length - 1} />
           <div className="lesson-foot">
             <button type="button" className="btn" disabled={moves.length < 2} onClick={finish}>{t('otb.finish')}</button>
-            <div className="ctls">
+            <div className="ctls named">
               <Ctl icon="undo" label={t('otb.undo')} disabled={!moves.length} onClick={() => setMoves(moves.slice(0, -1))} />
               <Ctl icon="flip" label={t('analysis.flip')} onClick={() => setFlipped(!flipped)} />
             </div>

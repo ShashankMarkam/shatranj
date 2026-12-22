@@ -48,10 +48,9 @@ export function TapSquare({ exercise: ex, status, shake, onRight, onWrong }: Exe
   return (
     <div className="stack">
       <Board orientation={orientation} fen={ex.fen} onTapSquare={toggle} highlights={highlights} interactive={active} shake={shake} />
-      {active && verdict && !verdict.correct && <p className="muted small">{t('screen.lesson.tapLegend')}</p>}
       {active && (
         <>
-          <p className="muted small" aria-live="polite">{t('screen.lesson.selectedCount', { count: tapped.size })}</p>
+          <p className="muted small" aria-live="polite">{verdict ? t('screen.lesson.tapLegend') : t('screen.lesson.selectedCount', { count: tapped.size })}</p>
           <button type="button" className="btn btn-ico" disabled={tapped.size === 0} onClick={check}><Ico name="check" /><span>{t('screen.lesson.check')}</span></button>
         </>
       )}

@@ -32,11 +32,13 @@ import { classify, winLoss, type MoveClass } from '../engine/review';
 import { useFitBoard } from '../ui/useFitBoard';
 import { setLastGame } from '../engine/lastGame';
 import { saveGame } from '../games/store';
-import { BoardCtls, Ctl, MoveList, OpeningRow, PlayerBar, fenAt, fmtClock, useOpeningName } from './gameParts';
+import { Act, BoardCtls, Ctl, MoveStrip, OptRow, MoveList, OpeningRow, PlayerBar, fenAt, fmtClock, useOpeningName } from './gameParts';
 import { seeMove, type Seen } from '../chess/comment';
 import { Bubble, PlayerTag, SHERU_IMG, Stage } from '../ui/Stage';
 import { Piece } from '../ui/Piece';
 import { LookFirstButton } from '../ui/LookFirstButton';
+import { LookFirst } from './LookFirst';
+import { Sheet } from '../ui/Sheet';
 
 type Colour = 'w' | 'b';
 type Reason = 'checkmate' | 'resign' | 'time' | 'stalemate' | 'repetition' | 'fifty' | 'material' | 'agreement';
@@ -168,6 +170,8 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
   const [seeBoard, setSeeBoard] = useState(false);
   const [at, setAt] = useState<number | null>(null); // looking back at an earlier position
   const [flipped, setFlipped] = useState(false);
+  const [menu, setMenu] = useState(false); // a phone's Options sheet
+  const [looking, setLooking] = useState(false);
   const [uciList, setUciList] = useState<string[]>([]); // the moves so far, for drawing (`ucis` is the engine's copy)
   const [mineSeen, setMineSeen] = useState<Seen | null>(null);
   const [theirSeen, setTheirSeen] = useState<Seen | null>(null);
@@ -438,23 +442,29 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
   // Sheru's words: your last move first (once it has been checked), then what the reply does
   const say = (who: 'you' | 'them', x: Seen) => t(`cm.${who}.${x.did}`, { piece: t(`piece.${x.piece}`), square: x.square, taken: x.taken ? t(`piece.${x.taken}`) : '' });
   const talk: string[] = [];
+  const theirBook = theirSeen && !theirSeen.threat && opening?.book; // one line names the opening for both moves
   if (coachOn && !over) {
     if (mineSeen) {
       const bad = tip && ['inaccuracy', 'mistake', 'blunder'].includes(tip.cls);
       if (bad) talk.push(t(`coach.${tip.cls}`, { san: tip.san }));
-      else if (mineOpening?.book) talk.push(t('cm.book', { name: mineOpening.name }));
+      else if (mineOpening?.book) { if (!theirBook) talk.push(t('cm.book', { name: mineOpening.name })); }
       else talk.push(`${tip ? `${t(`coach.${tip.cls}`)} ` : ''}${say('you', mineSeen)}`);
     }
-    if (theirSeen) talk.push(theirSeen.threat ? t('cm.threat', { target: t(`piece.${theirSeen.threat.target}`), square: theirSeen.threat.square }) : opening?.book ? t('cm.theirBook', { name: opening.name }) : say('them', theirSeen));
+    if (theirSeen) talk.push(theirSeen.threat ? t('cm.threat', { target: t(`piece.${theirSeen.threat.target}`), square: theirSeen.threat.square }) : theirBook ? t('cm.book', { name: opening.name }) : say('them', theirSeen));
     if (!talk.length) talk.push(t(you === 'w' ? 'cm.hiW' : 'cm.hiB'));
   }
+  const sheruPlays = bot.id === 'sheru';
+  const speaks = coachOn && engineState !== 'failed' && !over;
+  const words = note || engineState === 'loading' ? <p>{note || t('game.starting')}</p> : talk.map((x, i) => <p key={i}>{x}</p>);
   return (
-    <div className={`game${done ? ' done' : ''}`} style={{ ['--chrome' as string]: '300px' }} ref={gameRoot}>
+    <div className={`game${done ? ' done' : ''}${speaks && sheruPlays ? ' sheru-top' : ''}`} style={{ ['--chrome' as string]: '300px' }} ref={gameRoot}>
       <LeaveGuard when={!over && sans.length > 1} title={t('go.leave')} body={t('go.leaveBody')} stay={t('go.stay')} leave={t('go.leaveYes')} />
       <h1 className="sr-only">{t('bs.title', { name: botName })}</h1>
       <div className="game-grid">
         <div className={`game-board${flipped ? ' flipped' : ''}`}>
-          <PlayerBar icon="ghoda" img={bot.id === 'sheru' ? SHERU_IMG : undefined} name={botName} sub={`(${bot.rating})`} clock={clockOf(bots)} active={!over && turn === bots} low={lowOf(bots)} />
+          {/* on a phone Sheru speaks above the board, and when he is the opponent his clock sits beside him */}
+          {speaks && <div className="talk phone-only"><Bubble live>{words}</Bubble>{sheruPlays && timed && <span className={`clock${turn === bots ? ' run' : ''}${lowOf(bots) ? ' low' : ''}`}>{clockOf(bots)}</span>}</div>}
+          <PlayerBar icon="ghoda" img={sheruPlays ? SHERU_IMG : undefined} name={botName} sub={`(${bot.rating})`} clock={clockOf(bots)} active={!over && turn === bots} low={lowOf(bots)} />
           <Board fen={oldFen ?? fen} orientation={(you === 'w') !== flipped ? 'white' : 'black'} interactive={myTurn && !warn && at === null} onMove={tryMove} highlights={at === null ? highlights : {}} arrows={arrows} />
           <PlayerBar icon="kamal" avatar={avatar} name={myName || t('game.you')} flair={flair} clock={clockOf(you)} active={!over && turn === you} low={lowOf(you)} />
         </div>
@@ -469,20 +479,30 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
             <>
               <div className="side-body">
                 {warn ? <Nudge loose={warn.loose} onUndo={() => setWarn(null)} onKeep={() => applyMove(warn.uci)} />
-                  : coachOn && engineState === 'ready' && !over ? <Bubble live>{note ? <p>{note}</p> : talk.map((x, i) => <p key={i}>{x}</p>)}</Bubble>
-                  : <p className={`status${engineState === 'failed' ? ' bad' : ''}`} role="status">{status}</p>}
+                  : speaks ? <Bubble live>{words}</Bubble>
+                  : <p className={`status${engineState === 'failed' ? ' bad' : engineState === 'ready' && !note ? ' quiet' : ''}`} role="status">{status}</p>}
                 <OpeningRow moves={uciList} />
-                <MoveList moves={moves} label={t('game.moves')} empty={t('game.noMoves')} current={(at ?? sans.length) - 1} onPick={(i) => setAt(i + 1 >= sans.length ? null : i + 1)} />
+                <MoveStrip n={sans.length} at={at} onAt={setAt}>
+                  <MoveList moves={moves} label={t('game.moves')} empty={t('game.noMoves')} current={(at ?? sans.length) - 1} onPick={(i) => setAt(i + 1 >= sans.length ? null : i + 1)} />
+                </MoveStrip>
               </div>
               <div className="side-foot">
                 {over && <button type="button" className="btn" onClick={() => setSeeBoard(false)}>{t('go.back')}</button>}
                 {!over && (
-                  <div className="ctls" role="group" aria-label={t('gm.actions')}>
+                  <div className="ctls wide-only" role="group" aria-label={t('gm.actions')}>
                     {options.takeback && <Ctl icon="undo" label={t('bs.undo')} disabled={sans.length < 1 || (myTurn && sans.length < 2) || engineState !== 'ready'} onClick={takeBack} />}
                     {options.hints && <Ctl icon="bulb" label={t('game.hint')} disabled={!myTurn} onClick={askHint} />}
                     <LookFirstButton fen={fen} disabled={!myTurn} className="ctl" />
                     <Ctl icon="draw" label={t('game.draw')} disabled={!myTurn || sans.length < 2} onClick={offerDraw} />
                     <Ctl icon="flag" bad label={t('game.resign')} onClick={() => (sans.length < 2 ? navigate('/play') : setAsking(true))} />
+                  </div>
+                )}
+                {!over && (
+                  <div className="acts phone-only">
+                    <Act icon="scroll" label={t('gm.options')} onClick={() => setMenu(true)} />
+                    <Act icon="flag" label={t('game.resign')} onClick={() => (sans.length < 2 ? navigate('/play') : setAsking(true))} />
+                    {options.hints && <Act icon="bulb" label={t('game.hint')} disabled={!myTurn} onClick={askHint} />}
+                    {options.takeback && <Act icon="undo" label={t('bs.undo')} disabled={sans.length < 1 || (myTurn && sans.length < 2) || engineState !== 'ready'} onClick={takeBack} />}
                   </div>
                 )}
                 <BoardCtls n={sans.length} at={at} onAt={setAt} onFlip={() => setFlipped((f) => !f)} />
@@ -491,6 +511,16 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
           )}
         </aside>
       </div>
+      {menu && (
+        <Sheet title={t('gm.options')} onClose={() => setMenu(false)}>
+          <div className="list-rows">
+            <OptRow icon="eye" label={t('look.button')} disabled={!myTurn} onClick={() => { setMenu(false); setLooking(true); }} />
+            <OptRow icon="flip" label={t('gm.flip')} onClick={() => { setMenu(false); setFlipped((f) => !f); }} />
+            <OptRow icon="draw" label={t('gm.offerDraw')} disabled={!myTurn || sans.length < 2} onClick={() => { setMenu(false); offerDraw(); }} />
+          </div>
+        </Sheet>
+      )}
+      {looking && <LookFirst fen={fen} onClose={() => setLooking(false)} />}
       {asking && <Confirm title={t('go.resignQ')} body={t('go.resignBot', { name: botName })} yes={t('game.resign')} no={t('go.stay')} onNo={() => setAsking(false)} onYes={() => { setAsking(false); finish({ winner: bots, reason: 'resign' }); }} />}
     </div>
   );

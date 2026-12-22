@@ -122,5 +122,28 @@ function GameNav({ n, at, onAt }: { n: number; at: number | null; onAt: (at: num
 /** The second row of a game's controls: turn the board, and look back through the moves. */
 export function BoardCtls({ onFlip, ...nav }: { n: number; at: number | null; onAt: (at: number | null) => void; onFlip: () => void }) {
   const { t } = useTranslation();
-  return <div className="ctls" role="group" aria-label={t('gm.look')}><GameNav {...nav} /><Ctl icon="flip" label={t('gm.flip')} onClick={onFlip} /></div>;
+  return <div className="ctls wide-only" role="group" aria-label={t('gm.look')}><GameNav {...nav} /><Ctl icon="flip" label={t('gm.flip')} onClick={onFlip} /></div>;
+}
+
+/** The move list. On a phone it is one line with an arrow at each end; on a wide screen the arrows are in the panel's own row. */
+export function MoveStrip({ n, at, onAt, children }: { n: number; at: number | null; onAt: (at: number | null) => void; children: ReactNode }) {
+  const { t } = useTranslation();
+  const cur = at ?? n;
+  return (
+    <div className="strip">
+      <Ctl icon="prev" className="phone-only" label={t('gm.prev')} disabled={cur === 0} onClick={() => onAt(cur - 1)} />
+      {children}
+      <Ctl icon="fwd" className="phone-only" label={t('gm.next')} disabled={cur >= n} onClick={() => onAt(cur + 1 >= n ? null : cur + 1)} />
+    </div>
+  );
+}
+
+/** A phone game's button: a picture with its name under it. */
+export function Act({ icon, label, dot, disabled, onClick }: { icon: IconName; label: string; dot?: boolean; disabled?: boolean; onClick: () => void }) {
+  return <button type="button" className="act" disabled={disabled} onClick={onClick}><span className="tab-ico"><Icon name={icon} size={28} />{dot && <span className="dot" />}</span><span>{label}</span></button>;
+}
+
+/** One line in a game's Options sheet. */
+export function OptRow({ icon, label, disabled, onClick }: { icon: IconName; label: string; disabled?: boolean; onClick: () => void }) {
+  return <button type="button" disabled={disabled} onClick={onClick}><Icon name={icon} size={28} /><strong>{label}</strong></button>;
 }

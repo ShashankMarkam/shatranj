@@ -186,7 +186,7 @@ button.td-row + .td-row, .td-row + button.td-row { border-top: 1px solid var(--b
 .app-frame { padding-bottom: var(--tab-h, 0px); }
 /* --bars is what the top and bottom bars take from the window; --pad is the page's own space above and below */
 .app-frame { --pad: 32px; } .app-frame > main { position: relative; }
-.has-tabs { --tab-h: calc(59px + env(safe-area-inset-bottom)); --top-h: 53px; --bars: calc(var(--tab-h) + var(--top-h)); }
+.has-tabs { --tab-h: calc(59px + env(safe-area-inset-bottom)); --top-h: 54px; --bars: calc(var(--tab-h) + var(--top-h)); }
 .sidenav { display: none; }
 @media (min-width: 1024px) {
   .has-tabs { --tab-h: 0px; --top-h: 0px; --pad: 56px; }
@@ -339,14 +339,14 @@ button.td-row + .td-row, .td-row + button.td-row { border-top: 1px solid var(--b
 .lost { background: var(--mist); padding: 10px 12px; }
 .lost .spinner { width: 18px; height: 18px; border-width: 2px; }
 .lost .btn, .live-top .btn { width: auto; flex: none; }
-.chat-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.chat-chips { flex-wrap: wrap; }
 .chat-chips .chip { flex: none; }
 .player-bar .clock { font-size: 20px; padding: 4px 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .rv-acc { font-size: 44px; line-height: 1; font-weight: 600; }
 .rv-line { position: relative; height: 8px; margin: 8px 0; background: var(--border); border-radius: 99px; }
 .rv-line button { position: absolute; top: -8px; width: 24px; height: 24px; border: 4px solid transparent; background-clip: padding-box !important; border-radius: 50%; padding: 0; cursor: pointer; }
 @media (max-width: 899px) { .rv-summary .game-board, .rv-practise .game-board { display: none; } }
-@media (min-width: 900px) { .rv .game-side { height: auto; } .chat-chips { flex-wrap: wrap; } }
+@media (min-width: 900px) { .rv .game-side { height: auto; } }
 
 /* ---------- access choices ---------- */
 :root[data-safe] { --hl-right: #1F6FB2; --hl-wrong: #B4540A; }
@@ -547,7 +547,7 @@ html { scrollbar-gutter: stable; }
 .wl-lang { display: flex; justify-content: center; gap: 8px; } .wl-lang button { min-height: 32px; padding: 4px 12px; border: 0; border-radius: 6px; background: none; color: var(--text-2); font: inherit; font-size: 14px; cursor: pointer; } .wl-lang [aria-pressed='true'] { color: var(--text); font-weight: 700; }
 @media (min-width: 900px) { .wl { max-width: 1080px; grid-template-rows: none; grid-template-columns: minmax(0, 1.2fr) minmax(320px, 1fr); gap: 56px; align-items: center; } .wl-art { height: min(76dvh, 620px); } .wl-main { gap: 16px; } .wl-main h1 { font-size: 40px; } }
 .stat4 > span { display: grid; justify-items: center; text-align: center; gap: 2px; }
-@media (max-width: 639px) { .big-tiles strong { font-size: 13px; } .h-play .big-rows { grid-template-columns: 1fr 1fr; } .h-play .big-row { padding-inline: 6px; } }
+@media (max-width: 639px) { .big-tiles strong { font-size: 13px; } .h-play .big-rows { grid-template-columns: 1fr 1fr; } .h-play .big-row { padding-inline: 4px; gap: 6px; white-space: nowrap; font-size: 14px; } }
 @media (max-width: 1023px) { .h-streak { display: none !important; } }
 
 /* ---------- Game screens: board left, one framed panel right ---------- */
@@ -652,13 +652,48 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
   .game, .game .game-grid, .game .game-board { gap: 4px; }
   .game .player-bar { min-height: 34px; } .game .player-bar :is(img, .avatar) { width: 30px; height: 30px; }
   .game .side-body { gap: 4px; padding-top: 0; }
-  .game .bub-text { height: 62px; padding: 6px 12px; font-size: 13.5px; line-height: 1.3; }
-  .game .bub + .op-row { display: none; } /* Sheru names the opening himself */
-  .game .side-foot { padding: 0; gap: 0; } .game .ctl { height: 42px; } .game .ctls + .ctls { padding-top: 0; }
-  .game .movelist, .game .movelist-empty { min-height: 28px; }
+  .game .bub-text { height: clamp(58px, 11.4dvh, 88px); padding: 6px 12px; align-content: safe center; font-size: 13.5px; line-height: 1.3; }
+  .game :is(.bub, .nudge2) + .op-row { display: none; } /* Sheru names the opening himself */
+  .game .side-foot { padding: 0; gap: 0; } .game .ctl { height: 40px; } .game .ctls + .ctls { padding-top: 0; }
+  .game .movelist, .game .movelist-empty { height: 30px; min-height: 0; }
+  /* the warning lies over the controls, so it never takes room from the board */
+  .game .nudge2 { position: fixed; z-index: 7; left: 16px; right: 16px; bottom: calc(var(--tab-h, 0px) + 8px); min-height: 140px; align-content: center; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); }
 }
 /* a long list beside a board scrolls past it: the board stays */
 @media (min-width: 900px) { .split > :is(.px-board, .board-wrap, .stack:has(.board-wrap)) { position: sticky; top: calc(var(--top-h, 0px) + var(--pad) / 2); align-self: start; } }
 @media (max-width: 899px) { .game .op-row { gap: 6px; } .game .op-row .hicon { width: 18px; height: 18px; } .game .op-row > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; } }
 .op-controls .ctl { flex: none; width: 44px; }
 .app-frame > main:has(.cv) { padding-block: 0; }
+
+/* a puzzle's result: Sheru says it above the board, so the board keeps its size */
+.pz .prompt .bub-text { min-height: 62px; display: grid; align-content: center; } .pz .prompt .feedback { margin: 0; min-height: 0; text-align: left; font-size: 17px; font-weight: 700; }
+:is(.pz, .lesson) .explain-panel { animation: none; }
+@media (max-width: 899px) {
+  :is(.pz, .lesson) .explain-panel { padding: 0; border: 0; background: none; box-shadow: none; font-size: 14.5px; } .pz .px-more { display: none; }
+  .pz .rating-change { justify-content: center; }
+  .pz .lesson-foot { gap: 6px; padding-block: 0; }
+}
+
+/* ---------- Phones: one voice, the board, one line of moves, a few named buttons ---------- */
+@media (min-width: 900px) { .phone-only { display: none !important; } .strip { display: contents; } }
+@media (max-width: 899px) {
+  .wide-only { display: none !important; }
+  .talk { display: flex; align-items: center; gap: 10px; } .talk .bub { flex: 1; min-width: 0; align-items: center; }
+  .game .side-body > .bub, .status.quiet { display: none; }
+  .sheru-top .game-board > .player-bar:first-of-type, .sheru-top .talk + .player-bar { display: none; }
+  .strip { display: flex; align-items: center; gap: 4px; min-width: 0; } .strip > .movelist, .strip > .movelist-empty { flex: 1; min-width: 0; } .strip > .ctl { flex: 0 0 44px; }
+  .strip > .movelist-empty { display: grid; align-content: center; text-align: center; }
+  .acts, .px-tools { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; border-top: 1px solid var(--border); padding-top: 4px; }
+  .act, .px-tools > .ctl, .px-tools > .hint-btn, .named > .ctl { display: grid; justify-items: center; align-content: center; gap: 3px; width: 100%; height: 56px; padding: 0; border: 0; border-radius: 8px; background: none; box-shadow: none; color: var(--text); font-family: var(--font-label); font-size: 12px; font-weight: 600; line-height: 1.1; cursor: pointer; }
+  .px-tools > :is(.ctl, .hint-btn)::after, .named > .ctl::after { content: attr(aria-label); }
+  .px-tools > .hint-btn img { width: 28px; height: 28px; object-fit: contain; }
+  .act:disabled { opacity: .32; } .act:active, .px-tools > :active { background: var(--mist); }
+  .pz-mini { display: flex; align-items: center; gap: 4px; }
+  .pz .prompt h1 { font-size: 17px; } .pz .prompt .bub-text { height: 62px; }
+  .prompt.ask .bub { align-items: center; } .prompt.ask .bub .sheru-av { width: 40px; height: 40px; } .prompt.ask .bub-text { min-height: 72px; display: grid; align-content: center; padding: 8px 14px; }
+}
+.prompt.ask p { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.3; }
+.prompt.ask .said { font-size: 15px; font-weight: 500; }
+@media (min-width: 640px) and (max-width: 899px) { :is(.game, .fit-screen, .lesson) .board-wrap { max-width: 620px; } }
+@media (max-width: 899px) { .lesson .lesson-foot { padding-block: 0; } }
+@media (max-width: 899px) and (max-height: 700px) { .lesson, .lesson .stack { gap: 6px; } .lesson .lesson-top { margin-block: -6px; } .prompt.ask .bub-text { min-height: 60px; padding: 6px 12px; } .lesson .hint { padding: 8px 12px; } }
