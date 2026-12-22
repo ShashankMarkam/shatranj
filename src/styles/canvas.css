@@ -631,10 +631,13 @@ button.panel-row .grow { text-align: left; }
 .opt-row button[aria-checked='true'] { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--surface)); color: var(--text); }
 .opt-row button[aria-checked='true'] .hicon { filter: none; opacity: 1; }
 
-/* everything else on Play, under the board and the panel */
-.play-more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; padding: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+/* everything else on Play, under the board and the panel; the page is sized so all of it fits without scrolling */
+.play-more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 4px; margin-top: 10px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.play-more a { gap: 3px; padding: 6px 2px; font-size: 12.5px; white-space: nowrap; } .play-more .hicon { width: 28px; height: 28px; }
 @media (min-width: 640px) { .play-more { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-@media (min-width: 900px) and (min-height: 860px), (min-width: 1024px) and (min-height: 760px) { .play-page { --below: 128px; } }
+@media (min-width: 900px) and (min-height: 670px), (min-width: 1024px) and (min-height: 580px) { .play-page { --below: 78px; } }
+@media (max-width: 899px) { .play-page .side-tabs > * { padding-block: 8px 6px; } .play-page .big-row { min-height: 48px; } }
+@media (max-width: 639px) and (max-height: 735px) { .play-page .big-rows { grid-template-columns: 1fr 1fr; } .play-page .big-row { padding-inline: 4px; gap: 6px; font-size: 14px; white-space: nowrap; } }
 
 /* notifications */
 button.stat { padding: 0; border: 0; background: none; cursor: pointer; }

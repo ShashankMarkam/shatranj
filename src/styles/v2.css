@@ -61,10 +61,10 @@ h1, h2, h3, .display { font-weight: 800; letter-spacing: -.02em; }
 .tab { gap: 3px; }
 .tab::before { content: attr(aria-label); order: 2; font-family: var(--font-label); font-size: 11.5px; font-weight: 600; line-height: 1.1; letter-spacing: 0; color: var(--text-2); }
 .tab.active::before { color: var(--text); }
-/* only the page you are on is in colour; the rest of the menu is grey */
-:is(.tab, .sidenav-item):not([aria-current='page']) :is(.hicon, .avatar) { filter: grayscale(1); opacity: 0.8; }
+/* only the page or tab you are on is in colour; the rest is grey */
+:is(.tab, .sidenav-item, .side-tabs > *):not([aria-current='page'], [aria-selected='true']) :is(.hicon, .avatar) { filter: grayscale(1); opacity: 0.8; }
 /* the pale blue icons (Play, Me) need a stronger blue to read as selected */
-:is(.tab, .sidenav-item)[aria-current='page'] .wash[fill='#C7D8EC'] { fill: #6BA6EE; }
+:is(.tab, .sidenav-item, .side-tabs > *):is([aria-current='page'], [aria-selected='true']) .wash[fill='#C7D8EC'] { fill: #6BA6EE; }
 .tab.active::after { display: none; content: none; }
 
 /* no underlines anywhere */
