@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { TopBack } from '../ui/TopBack';
 import { Ico } from '../ui/Ico';
 import { Icon } from '../app/Icon';
+import { MAX_GUIDED_LEVEL } from '../content/levels';
+import { useSelfRating } from '../rating/self';
 import { useStats } from '../progress/useStats';
 import { MAX_FREEZES } from '../progress/streak';
 
@@ -12,6 +14,7 @@ const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 export default function StreakSheet() {
   const { t } = useTranslation();
   const stats = useStats();
+  const self = useSelfRating();
   return (
     <div className="pg">
       <TopBack to="/" title={t('streak.title')} />
@@ -31,11 +34,11 @@ export default function StreakSheet() {
         ))}
       </ol>
       <div className="panel">
-        <div className="panel-row"><span className="grow"><strong>{t('streak.freeze', { n: stats.freezes, max: MAX_FREEZES })}</strong><span className="muted small">{t('streak.freezeInfo')}</span></span><span className="badge">{t('streak.free')}</span></div>
+        <div className="panel-row"><span className="grow"><strong>{t('streak.freeze', { n: stats.freezes, max: MAX_FREEZES })}</strong><span className="muted small">{t('streak.freezeInfo')}</span></span></div>
         <div className="panel-row"><span className="grow"><span className="small">{t('streak.counts')}</span></span></div>
       </div>
       <p className="muted small">{t('streak.kind')}</p>
-      <div className="pg-foot"><Link className="btn btn-ico" to="/learn"><Ico name="next" /><span>{t('streak.go')}</span></Link></div>
+      <div className="pg-foot"><Link className="btn btn-ico" to={self.level > MAX_GUIDED_LEVEL ? `/train/level/${self.level}` : '/learn'}><Ico name="next" /><span>{t('streak.go')}</span></Link></div>
     </div>
   );
 }

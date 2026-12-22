@@ -1,3 +1,4 @@
+import { backTarget } from '../app/back';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -48,7 +49,7 @@ export default function BoardEditor() {
   return (
     <div className="fit-screen split" style={{ ['--chrome' as string]: '440px' }}>
       <header className="lesson-top">
-        <Link to="/train" className="icon-btn" aria-label={t('common.back')}>←</Link>
+        <Link to={backTarget('/analyze')} className="icon-btn" aria-label={t('common.back')}>←</Link>
         <h1 className="grow">{t('editor.title')}</h1>
       </header>
       <Board fen={fen} free orientation={flipped ? 'black' : 'white'} onTapSquare={place} />

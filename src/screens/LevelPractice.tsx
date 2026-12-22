@@ -37,5 +37,5 @@ export default function LevelPractice() {
   if (!set) {
     return <div className="fit-screen"><TopBack to="/learn" title={title} /><p className="muted" role="status">{t('train.loading')}</p></div>;
   }
-  return <Session key={`${level}-${round}`} backTo="/learn" title={title} set={set} onMore={() => { setSet(null); setRound((r) => r + 1); }} />;
+  return <Session key={`${level}-${round}`} backTo="/learn" backLabel={t('puzzle.backLearn')} title={title} set={set} onMore={() => { setSet(null); setRound((r) => r + 1); }} />;
 }

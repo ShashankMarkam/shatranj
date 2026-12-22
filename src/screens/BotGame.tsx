@@ -62,7 +62,7 @@ export default function BotGame() {
   const start = useMemo(() => { const f = params.get('fen'); try { return f ? new Chess(f).fen() : undefined; } catch { return undefined; } }, [params]);
   const tcParam = params.get('tc');
   const [colour, setColour] = useState<'w' | 'b' | 'r'>(start ? (start.split(' ')[1] as Colour) : 'w');
-  const [control, setControl] = useState<Control>(isControl(tcParam) ? tcParam : start ? 'none' : '10+5');
+  const [control, setControl] = useState<Control>(isControl(tcParam) ? tcParam : start ? 'none' : '10+0');
   const [options, setOptions] = useState(loadBotOptions);
   const [run, setRun] = useState<{ you: Colour; key: number } | null>(null);
 

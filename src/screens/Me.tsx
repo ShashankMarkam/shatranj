@@ -47,8 +47,6 @@ export default function Me() {
   const setTab = (v: 'stats' | 'settings') => setParams(v === 'settings' ? { tab: v } : {}, { replace: true });
   const self = useSelfRating();
   const stage = stageOf(self.rating);
-  // Four stamps up front: your newest ones, then the next ones to earn.
-  const shown = [...STAMPS.filter((st) => earnedMap.has(st.id)).sort((a, b) => (earnedMap.get(b.id) ?? '').localeCompare(earnedMap.get(a.id) ?? '')).slice(0, 3), ...STAMPS.filter((st) => !earnedMap.has(st.id))].slice(0, 4);
 
   return (
     <section className="page" aria-labelledby="screen-title">
@@ -65,19 +63,6 @@ export default function Me() {
       <Segmented label={t('me.tabs')} value={tab} options={[{ value: 'stats', label: t('me.tab.stats') }, { value: 'settings', label: t('me.settings') }]} onChange={setTab} />
       {tab === 'stats' ? (
       <>
-      <ul className="me-stamps" aria-label={t('me.stamps')}>
-        {shown.map((st) => {
-          const got = earnedMap.has(st.id);
-          return (
-            <li key={st.id}>
-              <button type="button" className="album-item" onClick={() => setOpenStamp(st.id)} aria-label={`${t(`stamp.${st.id}.name`)}, ${got ? t('me.earned') : t('me.locked')}`}>
-                <StampArt id={st.id} earned={got} size={64} />
-                <span className="tiny">{t(`stamp.${st.id}.name`)}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
       <div className="me-cards">
         <Link className="card me-card" to="/me/skills"><span className="muted tiny">{t('me.c.skills')}</span><strong>{focus ? t('me.c.next', { skill: t(`sk.${focus.id}`) }) : t('me.c.skills.v')}</strong></Link>
         <Link className="card me-card" to="/me/ratings"><span className="muted tiny">{t('me.c.rating')}</span><strong>{rating?.used ? rating[rating.used]?.rating : self.rating}</strong></Link>

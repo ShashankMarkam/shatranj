@@ -38,7 +38,7 @@ export default function Today() {
   const plan = [
     ...(due > 0 || (day?.reviews ?? 0) > 0 ? [{ id: 'warm', to: '/train/review', min: 3, done: due === 0, offline: true }] : []),
     ...(beyond
-      ? [{ id: 'level', to: `/train/level/${self.level}`, min: 10, done: (day?.puzzles ?? 0) > 0, offline: true }]
+      ? [{ id: 'level', to: `/train/level/${self.level}`, min: 10, done: (day?.puzzles ?? 0) >= 5, offline: true }] // five puzzles, as the streak counts it
       : [
           { id: 'skill', to: '/learn', min: 4, done: (day?.lessons ?? 0) > 0, offline: true },
           { id: 'apply', to: '/train/puzzle', min: 5, done: (day?.puzzles ?? 0) > 0, offline: true },

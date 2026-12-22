@@ -153,7 +153,7 @@ export default function Learn() {
               </Link>
             ))}
           </div>
-          <button type="button" className="btn secondary" onClick={() => setLevelId(MAX_GUIDED_LEVEL)}>{t('learn.reviewLow')}</button>
+          <button type="button" className="btn secondary" onClick={() => setLevelId(1)}>{t('learn.reviewLow')}</button>
         </>
       ) : (
         <div className="td-plan" role="list" aria-label={t(level.nameKey)}>
@@ -229,13 +229,13 @@ function UnitBody({ unit, real, path }: { unit: Unit; real: Set<string>; path: P
             {st !== 'locked' && real.has(id) ? (
               <Link className="lesson-row" to={`/lesson/${id}`}>
                 <span className="plan-no">{doneIds.has(id) ? '✓' : i + 1}</span>
-                <span className="grow">{t('learn.lesson', { n: i + 1 })}</span>
+                <span className="grow">{t(`lesson.${id}.title`)}</span>
                 <span className="lesson-state">{doneIds.has(id) ? t('learn.lessonDone') : t('learn.lessonTodo')}</span>
               </Link>
             ) : (
               <span className="lesson-row">
                 <span className="plan-no">{doneIds.has(id) ? '✓' : i + 1}</span>
-                <span className="grow">{t('learn.lesson', { n: i + 1 })}</span>
+                <span className="grow">{t(`lesson.${id}.title`)}</span>
                 <span className="lesson-state">{doneIds.has(id) ? t('learn.lessonDone') : ''}</span>
               </span>
             )}

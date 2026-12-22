@@ -26,8 +26,6 @@ import { track } from '../analytics/track';
 import { describeMove } from '../chess/speak';
 import { MoveList, fmtClock } from './gameParts';
 import { ReportBlock } from './ReportBlock';
-import { looseAfter, type Loose } from '../chess/nudge';
-import { Nudge } from '../ui/Nudge';
 import { usePrefs } from '../prefs/prefs';
 import { setLastGame } from '../engine/lastGame';
 
@@ -62,7 +60,6 @@ export default function LiveGame() {
   const [now, setNow] = useState(0);
   const [premove, setPremove] = useState<string | null>(null);
   const prefs = usePrefs();
-  const [warn, setWarn] = useState<{ uci: string; loose: Loose; fen: string } | null>(null);
   const root = useRef<HTMLDivElement>(null);
   useFitBoard(root);
   const chatOn = prefs.chat;
@@ -129,13 +126,6 @@ export default function LiveGame() {
   const last = g?.moves.at(-1);
   const highlights = last ? { [last.slice(0, 2) as Square]: ['last' as const], [last.slice(2, 4) as Square]: ['last' as const] } : {};
   const invite = `${location.origin}/g/${id}`;
-  // a nudge belongs to one position: once the position changes, it is gone
-  const shownWarn = warn && g && warn.fen === g.fen ? warn : null;
-  function tryMove(uci: string) {
-    const loose = prefs.nudge && g ? looseAfter(g.fen, uci) : null;
-    if (loose && g) setWarn({ uci, loose, fen: g.fen });
-    else send({ t: 'move', uci });
-  }
   function reviewIt() {
     if (!g) return;
     const opp = seatOf(them);
@@ -205,14 +195,12 @@ export default function LiveGame() {
       <div className="game-grid">
         <div className="game-board" style={link === 'lost' ? { opacity: 0.6 } : undefined}>
           <Bar seat={opp && prefs.hideNames && playing ? { ...opp, username: theirName, displayName: theirName, avatar: '', flair: '' } : opp} clock={left(them)} active={playing === true && turn === them} low={left(them) < 20_000 && playing === true} />
-          <Board fen={boardFen} orientation={you === 'b' ? 'black' : 'white'} interactive={link !== 'lost' && ((myTurn === true && !shownWarn) || premoveOn)} onMove={(uci) => (myTurn ? tryMove(uci) : setPremove(uci))} highlights={{ ...highlights, ...pre }} />
+          <Board fen={boardFen} orientation={you === 'b' ? 'black' : 'white'} interactive={link !== 'lost' && (myTurn === true || premoveOn)} onMove={(uci) => (myTurn ? send({ t: 'move', uci }) : setPremove(uci))} highlights={{ ...highlights, ...pre }} />
           <Bar seat={seatOf(you ?? 'w')} clock={left(you ?? 'w')} active={playing === true && turn === (you ?? 'w')} low={left(you ?? 'w') < 20_000 && playing === true} />
         </div>
         <aside className="game-side">
           {link === 'lost' ? (
             <div className="explain-panel nudge2"><p><strong>{t('live.lostTitle')}</strong></p><p>{t('live.lostBody')} {t('live.lostClock')}</p></div>
-          ) : shownWarn ? (
-            <Nudge loose={shownWarn.loose} onUndo={() => setWarn(null)} onKeep={() => { send({ t: 'move', uci: shownWarn.uci }); setWarn(null); }} />
           ) : (
             <p className={`status${error ? ' bad' : ''}`} role="status">{error ? t('live.errMove') : status}</p>
           )}

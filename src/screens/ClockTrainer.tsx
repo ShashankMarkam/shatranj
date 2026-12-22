@@ -10,14 +10,14 @@ import { useSelfRating } from '../rating/self';
 import { MOCK } from '../preview/mock';
 import { slowestPair, youTimes } from '../train/clockTimes';
 
-const PACES = ['3+2', '5+3', '10+5', '15+10'] as const;
+const PACES = ['3+2', '5+3', '10+0', '15+10'] as const;
 
 /** Clock trainer: pick a pace, play a game, then see where your time went on each of your moves. */
 export default function ClockTrainer() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const self = useSelfRating();
-  const [pace, setPace] = useState<(typeof PACES)[number]>('10+5');
+  const [pace, setPace] = useState<(typeof PACES)[number]>('10+0');
   const game = useLiveQuery(async (): Promise<GameRow | null> => (await db.games.orderBy('at').reverse().filter((g) => !!g.times?.length).first()) ?? null, []);
   const mine = game ? youTimes(game.times ?? [], game.you) : [];
   const max = Math.max(1, ...mine);

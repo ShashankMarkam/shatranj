@@ -1,7 +1,7 @@
 import type { Side } from '../openings/data';
 import { db } from '../progress/db';
 
-export const CONTROLS = { '3+2': { base: 3, inc: 2 }, '5+3': { base: 5, inc: 3 }, '10+5': { base: 10, inc: 5 }, '15+10': { base: 15, inc: 10 }, none: { base: 0, inc: 0 } } as const;
+export const CONTROLS = { '3+2': { base: 3, inc: 2 }, '5+3': { base: 5, inc: 3 }, '10+0': { base: 10, inc: 0 }, '15+10': { base: 15, inc: 10 }, none: { base: 0, inc: 0 } } as const;
 export type Control = keyof typeof CONTROLS;
 export const isControl = (v: string | null): v is Control => v !== null && v in CONTROLS;
 

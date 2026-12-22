@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import { createBrowserRouter } from 'react-router';
 import { Crash, NotFound } from '../screens/ErrorPages';
-import { AppShell, BoardPage, BoardPageWide, FullScreen, PlayPage, PlayPageWide, Root, TabPage, TabPageWide } from './AppShell';
+import { AppShell, BoardPage, BoardPageWide, FullScreen, PlayPage, PlayPageWide, Boot, Root, TabPage, TabPageWide } from './AppShell';
 import Today from '../screens/Today';
 import Learn from '../screens/Learn';
 import Train from '../screens/Train';
@@ -14,7 +14,7 @@ const page = (load: () => Promise<Record<string, unknown>>, name = 'default') =>
   lazy: async () => ({ Component: (await load())[name] as ComponentType }),
 });
 
-export const router = createBrowserRouter([{ Component: Root, children: [
+export const router = createBrowserRouter([{ Component: Root, HydrateFallback: Boot, children: [
   {
     Component: AppShell,
     ErrorBoundary: Crash,

@@ -13,7 +13,6 @@ import { MoveList } from './gameParts';
 import { START, parseInput } from '../chess/parseInput';
 import { LookFirstButton } from '../ui/LookFirstButton';
 import { usePrefs } from '../prefs/prefs';
-import { updateSettings } from '../progress/settings';
 
 const FULL = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
 const MOVETIME = 700;
@@ -23,6 +22,8 @@ const LINES = 3;
 export default function Analysis() {
   const { t } = useTranslation();
   const prefs = usePrefs();
+  const [evalHere, setEvalHere] = useState<boolean | null>(null); // this screen only; the setting stays as it is
+  const showEval = evalHere ?? prefs.showEval;
   // /train/analysis?fen=... opens a position (from the board editor); anything unreadable falls back to the start
   const [params] = useSearchParams();
   const fromUrl = parseInput(params.get('fen') ?? '');
@@ -160,17 +161,17 @@ export default function Analysis() {
     }
     return h;
   }, [last]);
-  const arrows = top && !over ? [{ from: top.uci.slice(0, 2), to: top.uci.slice(2, 4), tone: 'brand' as const }] : [];
+  const arrows = showEval && top && !over ? [{ from: top.uci.slice(0, 2), to: top.uci.slice(2, 4), tone: 'brand' as const }] : [];
 
   const items = path.sans.map((san) => ({ san }));
 
   return (
-    <div className="game review" style={{ ['--chrome' as string]: '482px' }}>
-      <TopBack to="/train" title={t('analysis.title')} />
+    <div className="game review" style={{ ['--chrome' as string]: showEval ? '506px' : '420px' }}>
+      <TopBack to="/analyze" title={t('analysis.title')} />
       <div className="game-grid">
         <div className="game-board">
           <div className="board-eval">
-            {prefs.showEval && (
+            {showEval && (
               <div className="evalbar" role="img" aria-label={`${t('review.engine', { engine: ENGINE_NAME })} ${evalLabel}`}>
               <div className="evalbar-white" style={{ height: `${share}%` }} />
               <span className={share >= 50 ? 'ev-low' : 'ev-high'}>{evalLabel}</span>
@@ -180,8 +181,8 @@ export default function Analysis() {
           </div>
         </div>
         <aside className="game-side">
-          <button type="button" className="btn secondary compact eval-toggle" onClick={() => void updateSettings({ showEval: !prefs.showEval })}>{t(prefs.showEval ? 'eval.hide' : 'eval.show')}</button>
-          <div className="panel-card" role="status">
+          <button type="button" className="btn secondary compact eval-toggle" onClick={() => setEvalHere(!showEval)}>{t(showEval ? 'eval.hide' : 'eval.show')}</button>
+          {(showEval || failed || over) && <div className="panel-card" role="status">
             {failed ? (
               <p className="status bad">{t('analysis.fail')}</p>
             ) : over ? (
@@ -190,14 +191,14 @@ export default function Analysis() {
               <ol className="enginelines" aria-label={t('analysis.lines')}>
                 {rows.map((r, i) => (
                   <li key={i}>
-                    {prefs.showEval && <><b>{r.score}</b>{' '}</>}<span>{r.san}</span>
+                    <b>{r.score}</b>{' '}<span>{r.san}</span>
                   </li>
                 ))}
               </ol>
             ) : (
               <p className="muted">{t('analysis.thinking')}</p>
             )}
-          </div>
+          </div>}
           <h2 className="side-h">{t('game.moves')}</h2>
           <MoveList moves={items} current={shown > 0 ? shown - 1 : undefined} onPick={(i) => setPly(i + 1)} label={t('game.moves')} empty={t('analysis.empty')} />
           <div className="lesson-foot">
@@ -207,7 +208,7 @@ export default function Analysis() {
               <button type="button" className="btn secondary compact" aria-label={t('review.next')} disabled={shown === path.sans.length} onClick={() => setPly(shown + 1)}>›</button>
               <button type="button" className="btn secondary compact" aria-label={t('review.last')} disabled={shown === path.sans.length} onClick={() => setPly(path.sans.length)}>»</button>
             </div>
-            <div className="nav4">
+            <div className="nav4 fit">
               <LookFirstButton fen={fen} />
               <button type="button" className="btn secondary compact" onClick={() => setFlipped(!flipped)}>{t('analysis.flip')}</button>
               <button type="button" className="btn secondary compact" onClick={() => reset(START, [])}>{t('analysis.reset')}</button>

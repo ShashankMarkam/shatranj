@@ -1,3 +1,4 @@
+import { backTarget } from '../app/back';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -168,7 +169,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
   return (
     <div ref={root} className="fit-screen split" style={{ ['--chrome' as string]: '345px' }}>
       <header className="lesson-top">
-        <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate(backTo)}>✕</button>
+        <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate(backTarget(backTo))}>✕</button>
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={set.length} aria-valuenow={index}
           aria-label={t('puzzle.progress', { n: index + 1, total: set.length })}>
           <div className="progress-fill" style={{ width: `${(index / set.length) * 100}%` }} />
@@ -177,8 +178,9 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
       </header>
       <div className="row-between meta-row">
         <span className="badge">{t('puzzle.yourRating', { n: stats?.rating ?? '…' })}</span>
-        <span className="streak-bar" role="img" aria-label={t('puzzle.streak', { count: stats?.streak ?? 0 })}>
-          {Array.from({ length: 10 }, (_, i) => {
+        <span className="streak-bar" role="img" aria-label={t('puzzle.streak', { count: stats?.streak ?? 0 })} title={t('puzzle.last10')}>
+          {/* your last ten puzzles; beside a single puzzle they would read as its progress */}
+          {set.length > 1 && Array.from({ length: 10 }, (_, i) => {
             const r = (stats?.recent ?? [])[i - (10 - (stats?.recent.length ?? 0))];
             return <i key={i} className={r === undefined ? '' : r ? 'ok' : 'miss'} />;
           })}

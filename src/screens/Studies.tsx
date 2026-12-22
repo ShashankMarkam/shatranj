@@ -19,7 +19,7 @@ export default function Studies() {
 
   return (
     <section className="stack">
-      <TopBack to="/train" title={t('studies.title')} />
+      <TopBack to="/analyze" title={t('studies.title')} />
       {rows && rows.length === 0 ? (
         <div className="card stack center">
           <p>{t('studies.empty')}</p>

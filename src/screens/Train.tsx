@@ -8,7 +8,6 @@ import { loadIndex, type PuzzleIndex, type PuzzleItem } from '../puzzles/store';
 import { missedCount } from '../puzzles/missed';
 import { dueCount } from '../review/queue';
 import { loadDaily } from './DailyPuzzle';
-import { puzzleLevelOf } from '../puzzles/levels';
 import { useSelfRating } from '../rating/self';
 import { CATEGORY_ICON, CATEGORY_WASH, THEME_CATEGORIES, THEME_ICON } from '../puzzles/themes';
 
@@ -30,7 +29,6 @@ export default function Train() {
     return () => { live = false; };
   }, []);
   const self = useSelfRating();
-  const yourLevel = puzzleLevelOf(self.rating);
   const missed = useLiveQuery(missedCount, []) ?? 0;
   const due = useLiveQuery(dueCount, []) ?? 0;
   const dailySolved = useLiveQuery(async () => (daily ? (await db.puzzleLog.where('puzzleId').equals(daily.id).toArray()).some((r) => r.correct) : false), [daily?.id]) ?? false;
@@ -51,12 +49,12 @@ export default function Train() {
           <Icon name="eye" size={36} />
           <span className="td-body"><strong>{t('train.review')}</strong><span className="muted small">{due ? t('tr.review.sub', { count: due, min: Math.max(1, Math.ceil(due / 3)) }) : t('train.review.none')}</span></span>
         </span>
-        <span className="btn compact">{t('tr.start')}</span>
+        {due > 0 ? <span className="btn compact">{t('tr.start')}</span> : <span className="chev" aria-hidden="true">›</span>}
       </Link>
 
       <div className="tr-grid">
         {([
-          [`/train/level/${yourLevel}`, 'goti', t('tr.puzzles'), t('tr.rating', { n: self.rating })],
+          [`/train/level/${self.level}`, 'goti', t('tr.puzzles'), t('tr.rating', { n: self.rating })],
           ['/train/woodpecker', 'patang', t('train.woodpecker'), t('tr.s.wood')],
           ['/train/openings', 'kitaab', t('train.openings'), t('tr.s.open')],
           ['/train/endgames', 'ghoda', t('train.endgames'), t('tr.s.end')],
@@ -72,7 +70,6 @@ export default function Train() {
           </Link>
         ))}
       </div>
-      <Link className="small tr-clock" to="/train/clock">{t('tr.clock')}</Link>
 
       <div className="tr-more">
         <Link className="card row-between tr-day" to="/train/puzzle">
@@ -81,6 +78,10 @@ export default function Train() {
         </Link>
         <Link className="card row-between tr-day" to="/play/mini">
           <span><strong>{t('mini.title')}</strong><span className="muted small block">{t('mini.sub')}</span></span>
+          <span className="chev" aria-hidden="true">›</span>
+        </Link>
+        <Link className="card row-between tr-day" to="/train/clock">
+          <span><strong>{t('clock.title')}</strong><span className="muted small block">{t('tr.clock')}</span></span>
           <span className="chev" aria-hidden="true">›</span>
         </Link>
       </div>

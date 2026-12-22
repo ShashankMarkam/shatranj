@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { usePrefs } from '../prefs/prefs';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
@@ -8,12 +9,12 @@ import { MiniBoard } from '../openings/MiniBoard';
 /** Analyze: your games, the analysis board, saved analysis and the board editor, all in one place. */
 export default function Analyze() {
   const { t } = useTranslation();
+  const prefs = usePrefs();
   const games = useLiveQuery(() => db.games.count(), []) ?? 0;
   const studies = useLiveQuery(() => db.studies.count(), []) ?? 0;
   const rows: { to: string; icon: IconName; id: string; chip?: number; sub?: string }[] = [
     { to: '/play/history', icon: 'kitaab', id: 'history', chip: games, sub: games ? t('play.history.sub', { count: games }) : t('play.history.none') },
     { to: '/play/review', icon: 'board', id: 'review' },
-    { to: '/train/analysis', icon: 'eye', id: 'board' },
     { to: '/train/studies', icon: 'goti', id: 'saved', chip: studies, sub: studies ? t('analyze.saved.sub', { count: studies }) : t('studies.sub') },
     { to: '/train/editor', icon: 'pawn', id: 'editor' },
     { to: '/play/games', icon: 'patang', id: 'online' },
@@ -32,7 +33,7 @@ export default function Analyze() {
       <Link className="card an-card" to="/train/analysis">
         <div className="an-board"><MiniBoard board="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR" label={t('an.boardAlt')} /></div>
         <div className="row-between">
-          <span className="muted small">{t('an.hidden')}</span>
+          <span><strong>{t('analyze.board')}</strong><span className="muted small block">{t(prefs.showEval ? 'analyze.board.sub' : 'an.hidden')}</span></span>
           <span className="btn secondary compact">{t('an.open')}</span>
         </div>
       </Link>

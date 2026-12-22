@@ -1,3 +1,4 @@
+import { backTarget } from '../app/back';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -23,7 +24,7 @@ export default function MiniGame() {
   const [round, setRound] = useState(0);
   return (
     <div className="fit-screen split" style={{ ['--chrome' as string]: '300px' }}>
-      <div className="row-between"><Link to="/train" className="icon-btn ico-link" aria-label={t('common.close')}>✕</Link><strong>{t('mini.title')}</strong><span className="badge">{t('mini.break')}</span></div>
+      <div className="row-between"><Link to={backTarget('/train')} className="icon-btn ico-link" aria-label={t('common.close')}>✕</Link><strong>{t('mini.title')}</strong><span className="badge">{t('mini.break')}</span></div>
       <Segmented<Kind> label={t('mini.pick')} value={kind} onChange={(k) => navigate(`/play/mini/${k}`, { replace: true })} options={KINDS.map((k) => ({ value: k, label: t(`piece.${k === 'knight' ? 'n' : k === 'king' ? 'k' : k[0]}`) }))} />
       <Round key={`${kind}-${round}`} kind={kind} round={round} onAgain={() => setRound((r) => r + 1)} />
     </div>

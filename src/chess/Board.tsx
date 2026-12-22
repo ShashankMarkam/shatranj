@@ -207,7 +207,7 @@ export function Board({
     lightSquareStyle: { backgroundColor: 'var(--sq-light)' },
     darkSquareStyle: { backgroundColor: 'var(--sq-dark)' },
     boardStyle: { borderRadius: 8, overflow: 'hidden' },
-    alphaNotationStyle: { fontSize: 11, fontWeight: 600, color: 'var(--text)', opacity: 0.7, bottom: 2, right: 4 },
+    alphaNotationStyle: { fontSize: 11, fontWeight: 600, color: 'var(--text)', bottom: 1, right: 3, lineHeight: 1, zIndex: 2, pointerEvents: 'none', textShadow: '0 0 2px var(--bg), 0 0 2px var(--bg), 0 0 3px var(--bg)' },
     numericNotationStyle: { fontSize: 11, fontWeight: 600, color: 'var(--text)', opacity: 0.7, top: 2, left: 3 },
     draggingPieceStyle: { transform: 'scale(1.15)' },
     canDragPiece: ({ piece }) => piece.pieceType.startsWith(turn),

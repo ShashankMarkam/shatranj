@@ -260,7 +260,7 @@ body { transition: background-color 0.3s ease, color 0.3s ease; }
 .plan.panel li.next { background: color-mix(in srgb, var(--brand-2) 16%, var(--surface)); box-shadow: inset 4px 0 0 var(--brand-2); }
 .panel-row { display: flex; align-items: center; gap: calc(var(--space) * 1.5); padding: calc(var(--space) * 1.25) calc(var(--space) * 1.5); min-height: 64px; color: var(--text); text-decoration: none; }
 .panel-row .grow { flex: 1; min-width: 0; }
-.panel-row:hover { background: var(--mist); }
+@media (hover: hover) { a.panel-row:hover, button.panel-row:hover { background: var(--mist); } }
 .panel-row:focus-visible { outline: 3px solid var(--brand-2); outline-offset: -3px; }
 @media (min-width: 900px) {
   .page-head { grid-template-columns: 1fr 1fr; align-items: center; }

@@ -138,7 +138,6 @@ button.td-row + .td-row, .td-row + button.td-row { border-top: 1px solid var(--b
 .tr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .tr-tile { display: grid; gap: 4px; padding: 12px; text-decoration: none; color: var(--text); align-content: start; }
 .tr-tile strong { font-weight: 600; }
-.tr-clock { font-weight: 600; }
 @media (min-width: 900px) { .tr-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* Play (canvas W06) */
@@ -150,8 +149,6 @@ button.td-row + .td-row, .td-row + button.td-row { border-top: 1px solid var(--b
 @media (min-width: 900px) { .pl-top { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* Me (canvas W08) */
-.me-stamps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.me-stamps .album-item { display: grid; justify-items: center; gap: 6px; width: 100%; background: none; border: 0; padding: 0; text-align: center; line-height: 1.2; color: var(--text); font: inherit; cursor: pointer; }
 .me-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .me-card { display: grid; gap: 2px; padding: 12px; text-decoration: none; color: var(--text); align-content: start; }
 .me-card strong { font-weight: 600; }
@@ -431,3 +428,9 @@ main input[type='checkbox'], main input[type='radio'] { width: 20px; height: 20p
 .level-mark:empty { display: none; }
 /* a page with a scrollbar and one without keep the same width */
 html { scrollbar-gutter: stable; }
+/* wide enough for the button to follow the content instead of the bottom of the screen */
+@media (min-width: 720px) { .pg { min-height: 0; } .pg-foot { margin-top: 8px !important; } .sheet-grab { display: none; } }
+@media (min-width: 720px) and (max-width: 1099px) { .tr-more > :last-child { grid-column: 1 / -1; } }
+@media (min-width: 1100px) { .tr-more { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.nav4.fit { display: flex; } .nav4.fit .btn { flex: 1 1 auto; width: auto; padding-inline: 8px; white-space: nowrap; }
+.stat { text-decoration: none; } a.stat, a.stat:visited { color: var(--text); } a.stat.at-risk { color: var(--text-2); }

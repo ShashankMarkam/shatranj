@@ -20,7 +20,6 @@ import { MoveList, type MoveItem } from './gameParts';
 import { usePrefs } from '../prefs/prefs';
 import { reasonFor } from '../chess/reason';
 import { addPositionCard } from '../review/queue';
-import { updateSettings } from '../progress/settings';
 
 const FULL = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
 const MOVETIME = 180;
@@ -69,6 +68,8 @@ export default function GameReview() {
 function Review({ game }: { game: FinishedGame }) {
   const { t } = useTranslation();
   const prefs = usePrefs();
+  const [evalHere, setEvalHere] = useState<boolean | null>(null); // this screen only; the setting stays as it is
+  const showEval = evalHere ?? prefs.showEval;
   const parsed = useMemo(() => parseGame(game.moves, game.start), [game]);
   const n = parsed.ucis.length;
   const [evals, setEvals] = useState<Score[]>([]);
@@ -216,7 +217,7 @@ function Review({ game }: { game: FinishedGame }) {
       <div className="game-grid">
         <div className="game-board">
           <div className="board-eval">
-            {prefs.showEval && (
+            {showEval && (
               <div className="evalbar" role="img" aria-label={`${t('review.engine', { engine: ENGINE_NAME })} ${evalLabel}`}>
                 <div className="evalbar-white" style={{ height: `${share}%` }} />
                 <span className={share >= 50 ? 'ev-low' : 'ev-high'}>{evalLabel}</span>
@@ -235,7 +236,7 @@ function Review({ game }: { game: FinishedGame }) {
               <p className="muted small" style={{ margin: 0 }}>{t('gimport.vs', { name: oppName })}{resultWord}</p>
               <div className="row-between" style={{ alignItems: 'flex-end' }}>
                 <div><span className="num rv-acc">{done ? accuracy(game.you) : '…'}</span><br /><span className="muted small">{t('review.accuracy')}{done && ` · ${t('rv.them', { n: accuracy(game.you === 'w' ? 'b' : 'w') })}`}</span></div>
-                <button type="button" className="link-btn small" onClick={() => void updateSettings({ showEval: !prefs.showEval })}>{t(prefs.showEval ? 'rv.hideGraph' : 'rv.showGraph')}</button>
+                <button type="button" className="link-btn small" onClick={() => setEvalHere(!showEval)}>{t(showEval ? 'rv.hideGraph' : 'rv.showGraph')}</button>
               </div>
               {state === 'running' && (
                 <div className="card" role="status" style={{ display: 'grid', gap: 8 }}>
@@ -246,7 +247,7 @@ function Review({ game }: { game: FinishedGame }) {
               )}
               {state === 'stopped' && <p className="muted small" role="status">{t('rv.stopped')}</p>}
               {state === 'failed' && <p className="status bad" role="status">{t('review.fail')}</p>}
-              {prefs.showEval && <Graph evals={evals} total={n + 1} current={shown} onPick={(p) => { setPly(p); setView('moves'); }} label={t('review.graph')} />}
+              {showEval && <Graph evals={evals} total={n + 1} current={shown} onPick={(p) => { setPly(p); setView('moves'); }} label={t('review.graph')} />}
               {done && (
                 <>
                   <div style={{ display: 'grid', gap: 6 }}>
@@ -313,7 +314,7 @@ function Review({ game }: { game: FinishedGame }) {
           )}
           {view === 'moves' && (
             <>
-              {prefs.showEval && <Graph evals={evals} total={n + 1} current={shown} onPick={setPly} label={t('review.graph')} />}
+              {showEval && <Graph evals={evals} total={n + 1} current={shown} onPick={setPly} label={t('review.graph')} />}
               <p className="note" role="status">{note ?? (shown === 0 ? t('review.start') : moveName(shown - 1))}</p>
               <MoveList moves={items} current={shown > 0 ? shown - 1 : undefined} onPick={(i) => setPly(i + 1)} followEnd={false} label={t('game.moves')} empty={t('game.noMoves')} />
               <div className="lesson-foot">
@@ -323,7 +324,7 @@ function Review({ game }: { game: FinishedGame }) {
                   <button type="button" className="btn secondary compact" aria-label={t('review.next')} disabled={shown === maxPly} onClick={() => setPly(shown + 1)}>›</button>
                   <button type="button" className="btn secondary compact" aria-label={t('review.last')} disabled={shown === maxPly} onClick={() => setPly(maxPly)}>»</button>
                 </div>
-                <button type="button" className="link-btn small" onClick={() => void updateSettings({ showEval: !prefs.showEval })}>{t(prefs.showEval ? 'eval.hide' : 'eval.show')}</button>
+                <button type="button" className="link-btn small" onClick={() => setEvalHere(!showEval)}>{t(showEval ? 'eval.hide' : 'eval.show')}</button>
                 <p className="muted tiny" style={{ margin: 0 }}>{t('review.engine', { engine: ENGINE_NAME })}</p>
               </div>
             </>

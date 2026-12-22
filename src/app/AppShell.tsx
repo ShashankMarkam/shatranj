@@ -10,6 +10,7 @@ import { useAccount } from '../sync/account';
 import { Avatar, useProfile } from '../profile/profile';
 import { INTRO_KEY } from '../screens/Welcome';
 import { useOnline } from './install';
+import { noteTab } from './back';
 
 function GoalRing({ done, goal }: { done: number; goal: number }) {
   const r = 9;
@@ -55,15 +56,15 @@ function Stats() {
 
   return (
     <div className="stats">
-      <span className={`stat streak${s.streak === 0 ? ' at-risk' : ''}`} aria-label={t('topbar.streak', { count: s.streak })} title={t('topbar.streak.tip')}>
+      <Link to="/me/streak" className={`stat streak${s.streak === 0 ? ' at-risk' : ''}`} aria-label={t('topbar.streak', { count: s.streak })} title={t('topbar.streak.tip')}>
         <Icon name="diya" size={22} width={4} /> {s.streak}
-      </span>
-      <span className="stat xp" aria-label={t('topbar.xp', { count: s.xp })} title={t('topbar.xp.tip')}>
+      </Link>
+      <Link to="/me" className="stat xp" aria-label={t('topbar.xp', { count: s.xp })} title={t('topbar.xp.tip')}>
         <Icon name="goti" size={20} width={4} /> {s.xp}
-      </span>
-      <span className="stat goal" role="img" aria-label={t('topbar.goal', { done: s.done, goal: s.goal })} title={t('topbar.goal.tip')}>
+      </Link>
+      <Link to="/me?tab=settings" className="stat goal" aria-label={t('topbar.goal', { done: s.done, goal: s.goal })} title={t('topbar.goal.tip')}>
         <GoalRing done={s.done} goal={s.goal} /> {s.done}/{s.goal}
-      </span>
+      </Link>
       <Bell />
     </div>
   );
@@ -172,8 +173,15 @@ function SideNav() {
 export const Root = () => <><ScrollRestoration /><Outlet /></>;
 
 /** Frame for Home, Practice and Profile: top bar, content column, bottom tabs. */
+/** What index.html shows before the app starts, kept up while the first page is fetched. */
+export function Boot() {
+  const { t } = useTranslation();
+  return <div className="boot"><img src="/icons/logo.svg" alt={t('app.name')} width="72" height="72" /></div>;
+}
+
 export function AppShell() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  useEffect(() => noteTab(pathname + search), [pathname, search]);
   const { signedIn } = useAccount();
   const settings = useLiveQuery(async () => (await db.settings.get('main')) ?? null, []);
   const online = useOnline();
