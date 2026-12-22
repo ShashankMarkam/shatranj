@@ -8,6 +8,7 @@ import { Ico } from '../ui/Ico';
 import { useFitBoard } from '../ui/useFitBoard';
 import { TopBack } from '../ui/TopBack';
 import { inLevel, loadTheme, logPuzzle, pickSession, solvedIds, type PuzzleItem } from '../puzzles/store';
+import { RatingCount } from '../ui/ResultArt';
 import { recordPuzzleSolved } from '../progress/recordPuzzle';
 import { usePuzzleStats } from '../puzzles/rating';
 import { playSound } from '../sound/sound';
@@ -194,7 +195,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
           <>
             <div className={`explain-panel ${status}`}>
               <div className={`feedback fb-${feedback}`} aria-live="polite">{text}</div>
-              {change && <p className="rating-change" aria-live="polite">{t('puzzle.ratingChange', { n: change.rating, delta: `${change.delta >= 0 ? '+' : '−'}${Math.abs(change.delta)}`, p: p.rating })}</p>}
+              {change && <p className="rating-change" aria-live="polite"><RatingCount from={change.rating - change.delta} to={change.rating} /> <span className="muted small">{t('rc.puzzle', { p: p.rating })}</span></p>}
               {p.themes.some((x) => i18n.exists(`ptheme.${x}`)) && <p className="small"><strong>{t('puzzle.ideas')}</strong> {p.themes.filter((x) => i18n.exists(`ptheme.${x}`)).slice(0, 3).map((x) => t(`ptheme.${x}`)).join(', ')}</p>}
               <a className="muted small" href={p.gameUrl} target="_blank" rel="noreferrer">{t('puzzle.fromGame')}</a>
             </div>

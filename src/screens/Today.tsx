@@ -3,7 +3,7 @@ import { loadSkills, nextFocus } from '../progress/skills';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
-import { LEVELS } from '../content/levels';
+import { LEVELS, MAX_GUIDED_LEVEL } from '../content/levels';
 import { loadPath } from '../progress/facts';
 import { currentUnitId } from '../progress/unlocks';
 import { today as todayDate } from '../progress/clock';
@@ -33,16 +33,22 @@ export default function Today() {
   const due = useLiveQuery(dueCount, []) ?? 0;
   // A game counts from local midnight; the games table stores UTC times.
   const gamesToday = useLiveQuery(() => db.games.where('at').aboveOrEqual(new Date(`${todayDate()}T00:00:00`).toISOString()).count(), []) ?? 0;
+  // Past the guided lessons the day is built on puzzles at your own level, not on lesson units.
+  const beyond = self.level > MAX_GUIDED_LEVEL;
   const plan = [
     ...(due > 0 || (day?.reviews ?? 0) > 0 ? [{ id: 'warm', to: '/train/review', min: 3, done: due === 0, offline: true }] : []),
-    { id: 'skill', to: '/learn', min: 4, done: (day?.lessons ?? 0) > 0, offline: true },
-    { id: 'apply', to: '/train/puzzle', min: 5, done: (day?.puzzles ?? 0) > 0, offline: true },
+    ...(beyond
+      ? [{ id: 'level', to: `/train/level/${self.level}`, min: 10, done: (day?.puzzles ?? 0) > 0, offline: true }]
+      : [
+          { id: 'skill', to: '/learn', min: 4, done: (day?.lessons ?? 0) > 0, offline: true },
+          { id: 'apply', to: '/train/puzzle', min: 5, done: (day?.puzzles ?? 0) > 0, offline: true },
+        ]),
     { id: 'game', to: '/play/game', min: 10, done: gamesToday > 0, offline: true },
   ];
   const next = plan.find((p) => !p.done);
   const totalMin = plan.reduce((n, p) => n + p.min, 0);
   const stage = stageOf(self.rating);
-  const skill = t(`unit.${unitId}.title`);
+  const skill = beyond && focus ? t(`sk.${focus.id}`) : t(`unit.${unitId}.title`);
 
   if (!next && plan.some((p) => p.done)) {
     // Day complete (canvas DoneForToday)
@@ -102,7 +108,7 @@ export default function Today() {
       </div>
       <Link className="btn btn-ico" to={next?.to ?? '/learn'}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
-        <span>{next?.id === 'warm' ? t('today.reviewCta', { n: due }) : t('today.continue', { skill })}</span>
+        <span>{next?.id === 'warm' ? t('today.reviewCta', { n: due }) : beyond && next ? t('today.go', { what: t(`today.plan.${next.id}`) }) : t('today.continue', { skill })}</span>
       </Link>
       <aside className="td-aside">
       <Link className="td-card" to="/me/streak">

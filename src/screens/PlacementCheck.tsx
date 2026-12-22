@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { StepChip } from '../ui/StepChip';
 import { useTranslation } from 'react-i18next';
-import { useLiveQuery } from 'dexie-react-hooks';
 import { Puzzle } from '../chess/exercise/Puzzle';
 import type { ExerciseStatus } from '../chess/exercise/shared';
 import type { PuzzleExercise } from '../chess/exercise/types';
@@ -24,8 +23,13 @@ export default function PlacementCheck() {
   const [pool, setPool] = useState<PlacementPool | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  // null means "no saved rating"; undefined means still loading.
-  const rating = useLiveQuery(async () => (await db.rating.get('main')) ?? null, [], undefined);
+  // The level to check: the one just chosen or imported. Read once, because finishing the check changes it.
+  const [chosen, setChosen] = useState<number | null>(null);
+  useEffect(() => {
+    let live = true;
+    void db.settings.get('main').then((s) => live && setChosen(s?.startLevel ?? 1));
+    return () => { live = false; };
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -46,10 +50,10 @@ export default function PlacementCheck() {
       </div>
     );
   }
-  if (!pool || (mode === 'six' && rating === undefined)) {
+  if (!pool || chosen === null) {
     return <div className="fit-screen">{head}<p className="muted" role="status">{t('train.loading')}</p></div>;
   }
-  const mapped = mode === 'six' ? rating?.mappedLevel ?? 1 : START_LEVEL;
+  const mapped = mode === 'six' ? chosen : START_LEVEL;
   return <Run key={mode} mode={mode} pool={pool} mapped={mapped} />;
 }
 
@@ -85,7 +89,7 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
   const back = <TopBack to="/start" title={t('screen.check.title')} />;
 
   async function finish(level: number) {
-    await updateSettings({ startLevel: level, selfRating: ratingOfLevel(level), selfSite: 'other', onboarded: true });
+    await updateSettings({ startLevel: level, ...(mode === 'six' && level === mapped ? {} : { selfRating: ratingOfLevel(level), selfSite: 'other' as const }), onboarded: true });
     navigate(`/start/result?l=${level}&s=${right}&t=${total}`, { replace: true });
   }
   async function skip() {

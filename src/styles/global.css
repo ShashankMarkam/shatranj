@@ -51,7 +51,7 @@ p { margin: 0 0 calc(var(--space) * 2); }
   background: var(--surface); border-bottom: 1px solid var(--border);
 }
 .topbar .column { display: flex; align-items: center; justify-content: space-between; padding-block: var(--space); }
-.topbar .brand { font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1; color: var(--text); }
+.topbar .brand { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1; color: var(--text); }
 .stats { display: flex; align-items: center; gap: calc(var(--space) * 2); font-weight: 600; }
 .stat { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; font-family: var(--font-label); font-weight: 600; font-size: 15px; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
 .stat svg { flex: none; display: block; }

@@ -421,7 +421,7 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
     const title = over.winner === null ? t('go.draw') : over.winner === you ? t('go.won') : t('go.lost');
     return (
       <GameOver
-        title={title} won={over.winner === you} sub={t('go.bot', { how: t(`go.by.${over.reason}`), count: nMoves })}
+        title={title} outcome={over.winner === null ? 'drew' : over.winner === you ? 'won' : 'lost'} sub={t('go.bot', { how: t(`go.by.${over.reason}`), count: nMoves })}
         onReview={sans.length > 1 ? review : undefined} onRematch={onRematch} rematchLabel={t('live.rematch')} onNew={onNew}
         shareText={t('game.shareText', { result: title, bot: botName, moves: nMoves })} onBoard={() => setSeeBoard(true)}
       />

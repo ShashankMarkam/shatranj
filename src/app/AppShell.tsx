@@ -74,7 +74,7 @@ function TopBar() {
   return (
     <header className="topbar">
       <div className="column">
-        <Link className="brand" to="/" title={t('topbar.brand')}>{t('app.name')}</Link>
+        <Link className="brand" to="/" title={t('topbar.brand')}><img src="/icons/logo.svg" alt="" width="28" height="28" />{t('app.name')}</Link>
         <Stats />
       </div>
     </header>

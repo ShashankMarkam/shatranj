@@ -59,7 +59,7 @@ export default function RatingImport() {
 
   async function thatsMe(result: RatingResult, chosen: ChosenRating) {
     await saveRating(result);
-    await updateSettings({ selfRating: chosen.rating, selfSite: result.site });
+    await updateSettings({ selfRating: chosen.rating, selfSite: result.site, startLevel: chosen.level });
     announceStamps(await awardStamps());
     navigate('/start/check');
   }

@@ -12,6 +12,7 @@ import { Sheet } from '../ui/Sheet';
 import { Confirm } from '../ui/Confirm';
 import { LeaveGuard } from '../ui/LeaveGuard';
 import { useFitBoard } from '../ui/useFitBoard';
+import { RatingCount } from '../ui/ResultArt';
 import { GameOver } from './GameOver';
 import { TopBack } from '../ui/TopBack';
 import { playSound } from '../sound/sound';
@@ -167,11 +168,11 @@ export default function LiveGame() {
     const title = !g.result ? t('go.aborted') : g.result === '1/2-1/2' ? t('go.draw') : won ? t('go.won') : t('go.lost');
     return (
       <GameOver
-        title={title} won={won} sub={g.result && g.reason ? t('go.live', { how: t(`live.reason.${g.reason}`), name: theirName, n: nMoves }) : t('live.aborted')}
+        title={title} outcome={!g.result ? null : g.result === '1/2-1/2' ? 'drew' : won ? 'won' : 'lost'} sub={g.result && g.reason ? t('go.live', { how: t(`live.reason.${g.reason}`), name: theirName, n: nMoves }) : t('live.aborted')}
         rating={change && (
           <div className="card fin-card">
             <span className="muted small">{t('go.rating', { speed: t(`live.speed.${speedOf(g.tc)}`) })}</span>
-            <span className="num" style={{ fontSize: 24 }}>{change.from} → {change.to} <span style={{ fontSize: 15, color: change.to >= change.from ? 'var(--hl-right)' : 'var(--hl-wrong)' }}>{change.to >= change.from ? '+' : '−'}{Math.abs(change.to - change.from)}</span></span>
+            <RatingCount from={change.from} to={change.to} />
           </div>
         )}
         onReview={g.moves.length > 1 ? reviewIt : undefined}

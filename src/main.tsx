@@ -20,9 +20,11 @@ import { registerSW } from 'virtual:pwa-register';
 import './app/install';
 import { UpdateToast, watchForUpdates } from './app/update';
 import { Tooltips } from './ui/Tooltips';
+import { repairStartLevel } from './rating/self';
 import { track } from './analytics/track';
 
 applyTheme();
+void repairStartLevel().catch(() => undefined);
 void track('app_open');
 startAutoSync();
 registerSW({ immediate: true });

@@ -27,12 +27,21 @@ export async function setSelfRating(rating: number, site: SelfSite): Promise<voi
   await updateSettings({ selfRating: r, selfSite: site, startLevel: levelForSelf(r, site), onboarded: true });
 }
 
+/** Until 0.45.0 the placement check could send a player who chose a higher rating back to level 1. Put those players where they belong. */
+export async function repairStartLevel(): Promise<void> {
+  const s = await db.settings.get('main');
+  if (s?.startLevel !== 1 || s.selfRating == null) return;
+  const level = levelForSelf(s.selfRating, s.selfSite ?? 'other');
+  if (level > 1) await updateSettings({ startLevel: level });
+}
+
 export interface SelfRating { rating: number; site: SelfSite; level: number; set: boolean }
 
 /** The self-set rating (400 until the player sets it), its source and the level it maps to. */
 export function useSelfRating(): SelfRating {
   const s = useLiveQuery(async () => (await db.settings.get('main')) ?? null, []);
-  const rating = s?.selfRating ?? DEFAULT_SELF;
+  // a new device gets the level from the cloud but not the rating, so show the level's rating
+  const rating = s?.selfRating ?? (s?.startLevel ? ratingOfLevel(s.startLevel) : DEFAULT_SELF);
   const site = s?.selfSite ?? 'chesscom';
   return { rating, site, level: s?.startLevel ?? levelForSelf(rating, site), set: s?.selfRating != null };
 }

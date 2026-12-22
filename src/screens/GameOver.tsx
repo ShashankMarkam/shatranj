@@ -2,12 +2,15 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../app/Icon';
 import { Ico } from '../ui/Ico';
+import type { Outcome } from '../games/store';
+import { ResultArt } from '../ui/ResultArt';
 import { SheruSays } from '../ui/bits';
 
 interface Props {
   title: string;
   sub: string;
-  won: boolean;
+  /** null when the game never really started. */
+  outcome: Outcome | null;
   rating?: ReactNode;
   onReview?: () => void;
   onRematch: () => void;
@@ -20,7 +23,7 @@ interface Props {
 }
 
 /** The end of any game: what happened, then review, rematch, a new game or share. */
-export function GameOver({ title, sub, won, rating, onReview, onRematch, rematchLabel, rematchOff, onNew, shareText, onBoard, children }: Props) {
+export function GameOver({ title, sub, outcome, rating, onReview, onRematch, rematchLabel, rematchOff, onNew, shareText, onBoard, children }: Props) {
   const { t } = useTranslation();
   const share = () => {
     if (typeof navigator.share === 'function') void navigator.share({ text: shareText }).catch(() => undefined);
@@ -29,11 +32,11 @@ export function GameOver({ title, sub, won, rating, onReview, onRematch, rematch
   return (
     <div className="pg fin go" role="status">
       <p className="eyebrow" style={{ marginTop: 12 }}>{t('go.result')}</p>
-      <span className="go-badge"><Icon name={won ? 'stamp' : 'board'} size={56} width={2.4} /></span>
+      {outcome ? <ResultArt outcome={outcome} /> : <span className="go-badge"><Icon name="board" size={56} width={2.4} /></span>}
       <h1 className="display">{title}</h1>
       <p className="muted">{sub}</p>
       {rating}
-      {onReview && <div style={{ textAlign: 'left', width: '100%' }}><SheruSays><p>{t(won ? 'go.sheru.won' : 'go.sheru')}</p></SheruSays></div>}
+      {onReview && <div style={{ textAlign: 'left', width: '100%' }}><SheruSays><p>{t(outcome === 'won' ? 'go.sheru.won' : 'go.sheru')}</p></SheruSays></div>}
       <button type="button" className="link-btn small" onClick={onBoard}>{t('go.board')}</button>
       {children}
       <div className="pg-foot">

@@ -23,7 +23,7 @@ h1, h2, h3, .display { font-weight: 800; letter-spacing: -.02em; }
 .sheet { border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: var(--e-overlay); border-top: 1px solid var(--border); padding-top: 8px; }
 .sheet-grab { width: 36px; height: 4px; border-radius: 2px; background: #D5D9DE; margin: 0 auto 4px; }
 .sheet-backdrop { background: rgba(20, 26, 40, .45); }
-.card, .panel { border: 1px solid var(--edge); }
+.card, .panel { border: 1px solid var(--border); }
 .card { padding: 16px 18px; }
 .explain-panel { box-shadow: var(--e-overlay); }
 

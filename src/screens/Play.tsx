@@ -56,13 +56,6 @@ export default function Play() {
             <div className="row-between"><span className="muted tiny">{t('online.sub')}</span><Link className="small" to="/play/online">{t('pl.custom')}</Link></div>
             <Link className="btn btn-ico" to={`/play/online?tc=${tc}&go=1`}><Ico name="search" /><span>{t('pl.find', { tc: label(tc) })}</span></Link>
           </section>
-        </div>
-        <div className="stack">
-          <div className="panel">
-            {rows.map(([to, icon, title, sub]) => (
-              <Link key={to} className="panel-row" to={to}><Icon name={icon} size={28} /><span className="grow"><strong>{title}</strong><span className="muted small">{sub}</span></span><span className="chev" aria-hidden="true">›</span></Link>
-            ))}
-          </div>
           <h2 style={{ margin: 0 }}>{t('play.bots')}</h2>
           <div className="panel">
             {MOCK.bots.map((b) => (
@@ -71,6 +64,13 @@ export default function Play() {
                 <span className="grow"><strong>{t(`bot.${b.id}`)} <span className="muted small num">{b.rating}</span></strong><span className="muted small">{t(`bot.level.${levelWords(b.rating)}`)} · {t(`bot.${b.id}.style`)}</span></span>
                 <span className="chev" aria-hidden="true">›</span>
               </Link>
+            ))}
+          </div>
+        </div>
+        <div className="stack">
+          <div className="panel">
+            {rows.map(([to, icon, title, sub]) => (
+              <Link key={to} className="panel-row" to={to}><Icon name={icon} size={28} /><span className="grow"><strong>{title}</strong><span className="muted small">{sub}</span></span><span className="chev" aria-hidden="true">›</span></Link>
             ))}
           </div>
         </div>

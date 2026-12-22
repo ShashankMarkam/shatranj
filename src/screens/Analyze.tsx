@@ -28,6 +28,7 @@ export default function Analyze() {
           <h1 id="screen-title" className="display">{t('analyze.title')}</h1>
         </div>
       </div>
+      <div className="two-up">
       <Link className="card an-card" to="/train/analysis">
         <div className="an-board"><MiniBoard board="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR" label={t('an.boardAlt')} /></div>
         <div className="row-between">
@@ -46,6 +47,7 @@ export default function Analyze() {
             {r.chip !== undefined ? <span className="count-chip">{r.chip}</span> : <span className="go" aria-hidden="true">›</span>}
           </Link>
         ))}
+      </div>
       </div>
     </section>
   );

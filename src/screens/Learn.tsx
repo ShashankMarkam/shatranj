@@ -5,7 +5,7 @@ import { LEVELS, MAX_GUIDED_LEVEL } from '../content/levels';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { availableLessons } from '../content/loadLesson';
-import { Icon } from '../app/Icon';
+import { Icon, type IconName } from '../app/Icon';
 import { Sheet } from '../ui/Sheet';
 import { loadPath, type PathState } from '../progress/facts';
 import { currentUnitId } from '../progress/unlocks';
@@ -14,7 +14,7 @@ import type { Unit } from '../chess/exercise/types';
 import { stageOf } from '../progress/stages';
 import { dueCount } from '../review/queue';
 import { Sheru } from '../ui/Sheru';
-import { Empty } from '../ui/Empty';
+import { loadSkills, nextFocus } from '../progress/skills';
 import { useSelfRating } from '../rating/self';
 
 type NodeState = 'done' | 'current' | 'open' | 'locked';
@@ -30,7 +30,7 @@ function stateOf(unit: Unit, path: PathState | undefined): NodeState {
 /** Units that teach one piece also have a mini-game with that piece. */
 const MINI: Record<string, string> = { 'L1-U02': 'rook', 'L1-U03': 'bishop', 'L1-U04': 'queen', 'L1-U05': 'knight', 'L1-U06': 'king' };
 
-const WIDE = '(min-width: 1100px)';
+const WIDE = '(min-width: 900px)';
 /** True on wide screens, where the picked unit shows beside the path instead of in a sheet. */
 function useWide(): boolean {
   return useSyncExternalStore(
@@ -51,8 +51,9 @@ export default function Learn() {
   const self = useSelfRating();
   const [picked, setPicked] = useState<number | null>(null);
   const path = useLiveQuery(loadPath, []);
-  const beyond = (settings?.startLevel ?? 1) > MAX_GUIDED_LEVEL;
-  const levelId = picked ?? Math.min(settings?.startLevel ?? 1, MAX_GUIDED_LEVEL);
+  const levelId = picked ?? settings?.startLevel ?? 1;
+  const skills = useLiveQuery(loadSkills, []);
+  const focus = skills && nextFocus(skills);
   const setLevelId = setPicked;
   const [open, setOpen] = useState<Unit | null>(null);
   const level = LEVELS.find((l) => l.id === levelId) ?? LEVELS[2];
@@ -66,7 +67,15 @@ export default function Learn() {
   const newPlayer = levelId === 1 && !!path && [...path.statuses.values()].every((s) => s !== 'done' && s !== 'testedOut');
   const current = level.units.find((u) => stateOf(u, path) === 'current') ?? level.units[0];
   const selected = open && level.units.includes(open) ? open : current;
-  // On a wide screen the concept index, study plan and imbalances sit in the left panel; on a phone they follow the path.
+  // Levels without lessons yet get a training list instead, so every level has a clear first step.
+  const atLevel: { id: string; to: string; icon: IconName; title?: string }[] = [
+    { id: 'puzzles', to: `/train/level/${level.id}`, icon: 'talwar' },
+    ...(focus ? [{ id: 'focus', to: focus.to, icon: 'eye' as const, title: t(`sk.${focus.id}`) }] : []),
+    { id: 'game', to: '/play/game', icon: 'ghoda' },
+    { id: 'endgames', to: '/train/endgames', icon: 'crown' },
+    { id: 'openings', to: '/train/openings', icon: 'kitaab' },
+  ];
+  // On a wide screen the concept index, study plan and imbalances sit in the right column; on a phone they follow the path.
   const guides = (
     <div className="panel">
       {([['/concepts', 'kitaab', 'concepts'], ['/study-plan', 'chand', 'plan'], ['/imbalances', 'eye', 'imb']] as const).map(([to, icon, k]) => (
@@ -84,13 +93,12 @@ export default function Learn() {
       <h2 className="side-h">{t('learn.switch')}</h2>
       <div className="level-grid" role="group" aria-label={t('learn.switch')}>
         {LEVELS.map((l) => {
-          const empty = l.units.length === 0;
-          const finished = !empty && l.units.every((u) => ['done', 'testedOut'].includes(path?.statuses.get(u.id) ?? ''));
+          const finished = l.units.length > 0 && l.units.every((u) => ['done', 'testedOut'].includes(path?.statuses.get(u.id) ?? ''));
           return (
-            <button key={l.id} type="button" className={`level-btn${empty ? ' soon' : ''}${finished ? ' finished' : ''}`} aria-pressed={l.id === levelId}
+            <button key={l.id} type="button" className={`level-btn${finished ? ' finished' : ''}`} aria-pressed={l.id === levelId}
               aria-label={`${t('learn.level', { n: l.id })}, ${t(l.nameKey)}`} onClick={() => setLevelId(l.id)}>
               <b>{l.id}</b>
-              <span className="level-mark" aria-hidden="true">{empty ? <Icon name="lock" size={14} width={4} /> : finished ? '✓' : '●'}</span>
+              <span className="level-mark" aria-hidden="true">{finished ? '✓' : l.id === (settings?.startLevel ?? 1) ? t('lp.you') : ''}</span>
             </button>
           );
         })}
@@ -100,7 +108,7 @@ export default function Learn() {
 
   return (
     <section className="learn" aria-labelledby="screen-title">
-      <div className="learn-side stack">
+      <header className="learn-head">
       <div className="ln-head">
         <div>
           <p className="eyebrow">{t('plan1.stage', { n: stage.id, name: t(`stage.${stage.key}`) })} · {t('learn.level', { n: level.id })}</p>
@@ -118,10 +126,7 @@ export default function Learn() {
       )}
 
       {wide && switcher}
-
-      {wide && guides}
-
-      </div>
+      </header>
 
       <div className="learn-main">
       {due > 0 && (
@@ -136,19 +141,20 @@ export default function Learn() {
           <span className="go" aria-hidden="true">›</span>
         </Link>
       )}
-      {beyond && (
-        <Link className="panel-row card" to={`/train/level/${settings?.startLevel}`}>
-          <Icon name="goti" size={36} />
-          <span className="grow"><strong>{t('learn.beyond', { max: MAX_GUIDED_LEVEL })}</strong><span className="muted small block">{t('learn.beyond.sub', { n: settings?.startLevel })}</span></span>
-          <span className="go" aria-hidden="true">›</span>
-        </Link>
-      )}
       {level.units.length === 0 ? (
-        <Empty>
-          <p>{t('learn.soonLevel', { n: level.id })}</p>
-          <Link className="btn" to={`/train/level/${level.id}`}>{t('learn.practiceLevel')}</Link>
-          <button type="button" className="btn secondary" onClick={() => setLevelId(1)}>{t('learn.reviewLow')}</button>
-        </Empty>
+        <>
+          <p className="muted" style={{ margin: 0 }}>{t('lp.intro', { max: MAX_GUIDED_LEVEL })}</p>
+          <div className="td-plan">
+            {atLevel.map((x, i) => (
+              <Link key={x.id} className={`td-row${i === 0 ? ' now' : ''}`} to={x.to}>
+                <Icon name={x.icon} size={32} />
+                <span className="td-body"><strong>{x.title ?? t(`lp.${x.id}`)}</strong><span className="muted small">{t(`lp.${x.id}.sub`)}</span></span>
+                <span className="chev" aria-hidden="true">›</span>
+              </Link>
+            ))}
+          </div>
+          <button type="button" className="btn secondary" onClick={() => setLevelId(MAX_GUIDED_LEVEL)}>{t('learn.reviewLow')}</button>
+        </>
       ) : (
         <div className="td-plan" role="list" aria-label={t(level.nameKey)}>
           {level.units.map((u, i) => {
@@ -184,11 +190,16 @@ export default function Learn() {
 
       </div>
 
-      {wide && selected && (
-        <aside className="learn-panel card stack" aria-label={t(selected.titleKey)}>
-          <p className="eyebrow">{t('learn.unitN', { n: level.units.indexOf(selected) + 1 })}</p>
-          <h2>{t(selected.titleKey)}</h2>
-          <UnitBody unit={selected} real={real} path={path} />
+      {wide && (
+        <aside className="learn-aside">
+          {selected && (
+            <section className="learn-panel card stack" aria-label={t(selected.titleKey)}>
+              <p className="eyebrow">{t('learn.unitN', { n: level.units.indexOf(selected) + 1 })}</p>
+              <h2>{t(selected.titleKey)}</h2>
+              <UnitBody unit={selected} real={real} path={path} />
+            </section>
+          )}
+          {guides}
         </aside>
       )}
       {open && !wide && (
