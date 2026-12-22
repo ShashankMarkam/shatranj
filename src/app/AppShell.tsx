@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, Outlet, useLocation } from 'react-router';
+import { Link, Navigate, Outlet, useLocation, ScrollRestoration } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
@@ -167,6 +167,9 @@ function SideNav() {
     </nav>
   );
 }
+
+/** Around every screen: a new page opens at its top, and Back returns to where you were. */
+export const Root = () => <><ScrollRestoration /><Outlet /></>;
 
 /** Frame for Home, Practice and Profile: top bar, content column, bottom tabs. */
 export function AppShell() {

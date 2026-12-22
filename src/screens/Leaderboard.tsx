@@ -1,3 +1,4 @@
+import { Flair } from '../profile/Flair';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +10,7 @@ import { Empty } from '../ui/Empty';
 
 type Speed = 'bullet' | 'blitz' | 'rapid' | 'classical' | 'daily';
 type Scope = 'all' | 'friends' | 'week';
-interface Entry { username: string; displayName: string; avatar: string; rating: number; games: number; you: boolean }
+interface Entry { username: string; displayName: string; avatar: string; flair?: string; rating: number; games: number; you: boolean }
 interface Data { minGames: number; me: { rating: number; games: number } | null; players: Entry[] }
 
 /** The best rated players for each time control, for everyone or just your friends. */
@@ -48,7 +49,7 @@ function Board() {
                   <span className="lb-rank">{i + 1}</span>
                   <Avatar avatar={p.avatar} size={40} />
                   <span className="grow">
-                    <strong>{p.displayName || p.username}</strong>
+                    <strong>{p.displayName || p.username} <Flair id={p.flair} /></strong>
                     <span className="muted small block">@{p.username} · {t('lb.games', { count: p.games })}</span>
                   </span>
                   <strong className="lb-rating">{p.rating}</strong>

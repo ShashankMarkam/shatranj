@@ -1,3 +1,4 @@
+import { useProfile } from '../profile/profile';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -139,6 +140,7 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
   const timed = control !== 'none';
   const firstTurn = (start?.split(' ')[1] ?? 'w') as Colour;
   const { t } = useTranslation();
+  const { flair } = useProfile();
   const navigate = useNavigate();
   const botName = t(`bot.${bot.id}`);
   const cfg = useMemo(() => botConfig(bot.rating), [bot.rating]);
@@ -435,7 +437,7 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
         <div className="game-board">
           <PlayerBar icon="ghoda" img={bot.id === 'sheru' ? SHERU_IMG : undefined} name={botName} sub={bot.level ? t('bs.lv', { n: bot.level }) : String(bot.rating)} clock={clockOf(bots)} active={!over && turn === bots} low={lowOf(bots)} />
           <Board fen={fen} orientation={you === 'w' ? 'white' : 'black'} interactive={myTurn && !warn} onMove={tryMove} highlights={highlights} arrows={arrows} />
-          <PlayerBar icon="kamal" img={undefined} name={t('game.you')} clock={clockOf(you)} active={!over && turn === you} low={lowOf(you)} />
+          <PlayerBar icon="kamal" img={undefined} name={t('game.you')} flair={flair} clock={clockOf(you)} active={!over && turn === you} low={lowOf(you)} />
         </div>
         <aside className="game-side">
           {warn ? (

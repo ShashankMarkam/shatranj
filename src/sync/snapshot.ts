@@ -11,7 +11,7 @@ export async function readSnapshot(): Promise<Snapshot> {
     v: 1, progress, units, daily, streak: streak ?? null, badges,
     puzzleLog: log.map((r) => ({ puzzleId: r.puzzleId, at: r.at, correct: r.correct, ratingAfter: r.ratingAfter, delta: r.delta, ...(r.themes && { themes: r.themes }) })),
     openingRep, openingCards, rating: rating ?? null,
-    profile: settings ? { onboarded: settings.onboarded, startLevel: settings.startLevel, dailyGoal: settings.dailyGoal, displayName: settings.displayName, username: settings.username, avatar: settings.avatar, profileAt: settings.profileAt } : null,
+    profile: settings ? { onboarded: settings.onboarded, startLevel: settings.startLevel, dailyGoal: settings.dailyGoal, displayName: settings.displayName, username: settings.username, avatar: settings.avatar, flair: settings.flair, profileAt: settings.profileAt } : null,
   };
 }
 
@@ -40,7 +40,7 @@ export async function applySnapshot(s: Snapshot): Promise<void> {
     if (p) {
       // a brand-new device skips onboarding because the cloud already knows the level and goal
       const setup = p.onboarded && !local?.onboarded ? { onboarded: true, startLevel: p.startLevel, dailyGoal: p.dailyGoal } : {};
-      const edit = (p.profileAt ?? '') > (local?.profileAt ?? '') ? { displayName: p.displayName, username: p.username, avatar: p.avatar, profileAt: p.profileAt } : {};
+      const edit = (p.profileAt ?? '') > (local?.profileAt ?? '') ? { displayName: p.displayName, username: p.username, avatar: p.avatar, flair: p.flair, profileAt: p.profileAt } : {};
       if (Object.keys(setup).length || Object.keys(edit).length) await updateSettings({ ...setup, ...edit });
     }
   });

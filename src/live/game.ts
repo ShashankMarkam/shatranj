@@ -3,7 +3,7 @@
 import { Chess } from 'chess.js';
 
 export type Color = 'w' | 'b';
-export interface Seat { sub: string; username: string; displayName: string; avatar: string; /** rating at the time of sitting down, with a ? while it is still settling */ rating?: number; prov?: boolean }
+export interface Seat { sub: string; username: string; displayName: string; avatar: string; flair?: string; /** rating at the time of sitting down, with a ? while it is still settling */ rating?: number; prov?: boolean }
 export interface TimeControl { base: number; inc: number } // seconds
 export type Result = '1-0' | '0-1' | '1/2-1/2';
 export type Speed = 'bullet' | 'blitz' | 'rapid' | 'classical' | 'daily';
@@ -221,7 +221,7 @@ export interface GameView {
   serverNow: number;
 }
 
-const pub = (x: Seat | null) => (x ? { username: x.username, displayName: x.displayName, avatar: x.avatar, rating: x.rating, prov: x.prov } : null);
+const pub = (x: Seat | null) => (x ? { username: x.username, displayName: x.displayName, avatar: x.avatar, flair: x.flair, rating: x.rating, prov: x.prov } : null);
 /** What a browser may see: no user ids, clocks already worked out for this moment. */
 export function view(s: GameState, now: number): GameView {
   return {

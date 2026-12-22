@@ -1,3 +1,4 @@
+import { Flair } from '../profile/Flair';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -41,7 +42,7 @@ export default function PrivacySettings() {
       {error && <p className="error" role="alert">{t('friends.errGeneric')}</p>}
       <Link className="card" to="/me/profile" style={{ display: 'flex', gap: 12, alignItems: 'center', textDecoration: 'none', color: 'inherit' }}>
         <Avatar avatar={profile.avatar} size={40} />
-        <span className="small"><strong>{profile.username ? `@${profile.username}` : t('me.guest')}</strong><br /><span className="muted">{t('profile.publicNote')}</span></span>
+        <span className="small"><strong>{profile.username ? `@${profile.username}` : t('me.guest')} <Flair id={profile.flair} /></strong><br /><span className="muted">{t('profile.publicNote')}</span></span>
       </Link>
       <div className="panel">
         <Link className="panel-row slim" to="/me/chat"><span className="grow"><strong>{t('cs.title')}</strong></span><span className="muted small">{t(prefs.chat ? 'cs.quick' : 'cs.off')}</span><span className="chev" aria-hidden="true">›</span></Link>

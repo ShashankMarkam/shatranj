@@ -14,7 +14,7 @@ export interface Snapshot {
   openingCards: Card[];
   rating: RatingRow | null;
   /** Only used to skip onboarding on a new device. */
-  profile: { onboarded: boolean; startLevel: number | null; dailyGoal: 1 | 3 | 5; displayName?: string; username?: string; avatar?: string; profileAt?: string } | null;
+  profile: { onboarded: boolean; startLevel: number | null; dailyGoal: 1 | 3 | 5; displayName?: string; username?: string; avatar?: string; flair?: string; profileAt?: string } | null;
 }
 
 export const EMPTY: Snapshot = { v: 1, progress: [], units: [], daily: [], streak: null, badges: [], puzzleLog: [], openingRep: [], openingCards: [], rating: null, profile: null };
@@ -61,7 +61,7 @@ function mergeProfile(a: Snapshot['profile'], b: Snapshot['profile']): Snapshot[
   if (!a || !b) return a ?? b;
   const setup = a.onboarded ? a : b.onboarded ? b : a;
   const edit = later(a.profileAt, b.profileAt) ? a : b;
-  return { onboarded: setup.onboarded, startLevel: setup.startLevel, dailyGoal: setup.dailyGoal, displayName: edit.displayName, username: edit.username, avatar: edit.avatar, profileAt: edit.profileAt };
+  return { onboarded: setup.onboarded, startLevel: setup.startLevel, dailyGoal: setup.dailyGoal, displayName: edit.displayName, username: edit.username, avatar: edit.avatar, flair: edit.flair, profileAt: edit.profileAt };
 }
 
 function mergeStreak(x: StreakRow, y: StreakRow): StreakRow {

@@ -1,3 +1,4 @@
+import { Flair } from '../profile/Flair';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -41,7 +42,7 @@ function Bar({ seat, clock, active, low }: { seat: GameView['white']; clock: num
     <div className="player-bar">
       <Avatar avatar={seat?.avatar ?? ''} size={36} />
       <span>
-        {seat ? <><strong>{seat.displayName || seat.username}</strong> <span className="muted small">@{seat.username}{seat.rating !== undefined && <> {seat.rating}{seat.prov ? '?' : ''}</>}</span></> : <span className="muted">{t('live.empty')}</span>}
+        {seat ? <><strong>{seat.displayName || seat.username} <Flair id={seat.flair} /></strong> <span className="muted small">@{seat.username}{seat.rating !== undefined && <> {seat.rating}{seat.prov ? '?' : ''}</>}</span></> : <span className="muted">{t('live.empty')}</span>}
       </span>
       <span className={`clock${active ? ' run' : ''}${low ? ' low' : ''}`}>{fmtClock(clock)}</span>
     </div>
@@ -203,7 +204,7 @@ export default function LiveGame() {
       )}
       <div className="game-grid">
         <div className="game-board" style={link === 'lost' ? { opacity: 0.6 } : undefined}>
-          <Bar seat={opp && prefs.hideNames && playing ? { ...opp, username: theirName, displayName: theirName, avatar: '' } : opp} clock={left(them)} active={playing === true && turn === them} low={left(them) < 20_000 && playing === true} />
+          <Bar seat={opp && prefs.hideNames && playing ? { ...opp, username: theirName, displayName: theirName, avatar: '', flair: '' } : opp} clock={left(them)} active={playing === true && turn === them} low={left(them) < 20_000 && playing === true} />
           <Board fen={boardFen} orientation={you === 'b' ? 'black' : 'white'} interactive={link !== 'lost' && ((myTurn === true && !shownWarn) || premoveOn)} onMove={(uci) => (myTurn ? tryMove(uci) : setPremove(uci))} highlights={{ ...highlights, ...pre }} />
           <Bar seat={seatOf(you ?? 'w')} clock={left(you ?? 'w')} active={playing === true && turn === (you ?? 'w')} low={left(you ?? 'w') < 20_000 && playing === true} />
         </div>

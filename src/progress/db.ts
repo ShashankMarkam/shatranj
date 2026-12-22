@@ -35,6 +35,8 @@ export interface SettingsRow {
   displayName?: string;
   username?: string;
   avatar?: string;
+  /** Small picture worn beside the name (src/profile/flairs.ts); empty for none. */
+  flair?: string;
   profileAt?: string;
   persisted?: boolean;
   /** Colour each square named in a lesson's text, and the same square on the board. */

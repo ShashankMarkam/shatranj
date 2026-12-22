@@ -1,3 +1,4 @@
+import { Flair } from '../profile/Flair';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +7,7 @@ import { TopBack } from '../ui/TopBack';
 import { RequireAccount } from './RequireAccount';
 import { Empty } from '../ui/Empty';
 
-interface Detail { club: { id: number; name: string; description: string; owner: string }; mine: boolean; joined: boolean; members: { username: string; displayName: string; avatar: string; owner: boolean }[] }
+interface Detail { club: { id: number; name: string; description: string; owner: string }; mine: boolean; joined: boolean; members: { username: string; displayName: string; avatar: string; flair?: string; owner: boolean }[] }
 const post = (body: unknown) => fetch('/api/clubs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
 /** One club: who is in it, and join, leave or delete. */
@@ -55,7 +56,7 @@ function ClubBody({ id }: { id: number }) {
         {d.members.map((m) => (
           <div key={m.username} className="panel-row">
             <Avatar avatar={m.avatar} size={40} />
-            <span className="grow"><strong>{m.displayName || m.username}</strong><span className="muted small block">@{m.username}{m.owner ? ` · ${t('club.ownerTag')}` : ''}</span></span>
+            <span className="grow"><strong>{m.displayName || m.username} <Flair id={m.flair} /></strong><span className="muted small block">@{m.username}{m.owner ? ` · ${t('club.ownerTag')}` : ''}</span></span>
           </div>
         ))}
       </div>

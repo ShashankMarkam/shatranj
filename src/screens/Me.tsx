@@ -1,3 +1,4 @@
+import { Flair } from '../profile/Flair';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -55,7 +56,7 @@ export default function Me() {
         <div className="me-head">
           <Avatar avatar={profile.avatar} />
           <div className="grow">
-            <h1 id="screen-title">{profile.name || t('me.guest')}</h1>
+            <h1 id="screen-title">{profile.name || t('me.guest')} <Flair id={profile.flair} size={26} /></h1>
             <p className="muted">{profile.username ? `@${profile.username} · ` : ''}{t('plan1.stage', { n: stage.id, name: t(`stage.${stage.key}`) })} · {self.rating} · {t('me.rank', { rank: t(`rank.${RANKS[rank.index]}`) })}</p>
           </div>
           <Link className="btn secondary compact" to="/me/profile">{t('me.editProfile')}</Link>

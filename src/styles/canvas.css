@@ -415,3 +415,18 @@ main input[type='checkbox'], main input[type='radio'] { width: 20px; height: 20p
 .rating-change .rc-n { font-size: 24px; }
 .hub-title { margin: 0; }
 @media (max-width: 899px) { .hub-title { display: none; } }
+
+/* Flairs: a small picture beside a name, and the picker */
+.flair { display: inline-block; vertical-align: -0.18em; flex: none; }
+.ep-me { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.ep-name { font-family: var(--font-display); font-size: 22px; overflow-wrap: anywhere; }
+.flair-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; margin-top: 6px; }
+.flair-pick { min-height: 48px; display: grid; place-items: center; padding: 0; font: inherit; font-size: 13px; cursor: pointer; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--r); }
+.flair-pick[aria-pressed='true'] { border: 2px solid var(--brand); background: var(--mist); }
+.flair-pick:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 2px; }
+@media (hover: hover) { .flair-pick:hover { background: var(--mist); } }
+/* .go is also the small arrow style, which is grey */
+.fin.go { color: var(--text); }
+:root[data-theme='dark'] .flair { filter: drop-shadow(0 0 .8px #fff) drop-shadow(0 0 .8px #fff); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .flair { filter: drop-shadow(0 0 .8px #fff) drop-shadow(0 0 .8px #fff); } }
+.level-mark:empty { display: none; }

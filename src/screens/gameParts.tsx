@@ -1,3 +1,4 @@
+import { Flair } from '../profile/Flair';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon, type IconName } from '../app/Icon';
@@ -11,11 +12,11 @@ export function fmtClock(ms: number): string {
 }
 
 /** Name, rating and (optional) clock, above or below the board. */
-export function PlayerBar({ icon, img, name, sub, clock, active, low }: { icon: IconName; img?: string; name: string; sub?: string; clock?: string; active?: boolean; low?: boolean }) {
+export function PlayerBar({ icon, img, name, flair, sub, clock, active, low }: { icon: IconName; img?: string; name: string; flair?: string; sub?: string; clock?: string; active?: boolean; low?: boolean }) {
   return (
     <div className="player-bar">
       {img ? <img className="sheru-av" src={img} alt="" width="32" height="32" /> : <span className="avatar"><Icon name={icon} size={26} width={2.8} /></span>}
-      <span><strong>{name}</strong>{sub && <> <span className="muted small">{sub}</span></>}</span>
+      <span><strong>{name} <Flair id={flair} /></strong>{sub && <> <span className="muted small">{sub}</span></>}</span>
       {clock !== undefined && <span className={`clock${active ? ' run' : ''}${low ? ' low' : ''}`}>{clock}</span>}
     </div>
   );

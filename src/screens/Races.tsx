@@ -1,3 +1,4 @@
+import { Flair } from '../profile/Flair';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +9,7 @@ import { RequireAccount } from './RequireAccount';
 import { Empty } from '../ui/Empty';
 
 interface Race { id: number; opponent: string; mine: number | null; theirs: number | null; waiting: boolean; result: 'win' | 'loss' | 'draw' | null }
-interface Friend { username: string; displayName: string; avatar: string }
+interface Friend { username: string; displayName: string; avatar: string; flair?: string }
 
 /** Puzzle races against friends: you each play the same puzzles when it suits you, and the higher score wins. */
 function Body() {
@@ -45,7 +46,7 @@ function Body() {
           {friends.map((f) => (
             <button key={f.username} type="button" className="panel-row" onClick={() => void challenge(f.username)}>
               <Avatar avatar={f.avatar} size={36} />
-              <span className="grow"><strong>{f.displayName || f.username}</strong><span className="muted small block">@{f.username}</span></span>
+              <span className="grow"><strong>{f.displayName || f.username} <Flair id={f.flair} /></strong><span className="muted small block">@{f.username}</span></span>
               <span className="chip-tag">{t('race.go')}</span>
             </button>
           ))}

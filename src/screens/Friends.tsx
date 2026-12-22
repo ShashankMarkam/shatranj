@@ -1,3 +1,4 @@
+import { Flair } from '../profile/Flair';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -6,10 +7,10 @@ import { Ico } from '../ui/Ico';
 import { PlayNav } from './PlayNav';
 import { RequireAccount } from './RequireAccount';
 
-interface Person { username: string; displayName: string; avatar: string; lastSeen: number }
+interface Person { username: string; displayName: string; avatar: string; flair?: string; lastSeen: number }
 interface Challenge extends Person { gameId: string; base: number; inc: number }
 interface Data { friends: Person[]; incoming: Person[]; outgoing: Person[]; challenges: Challenge[]; blocked: Person[]; acceptRequests: boolean; at: number }
-interface Found { username: string; displayName: string; avatar: string; relation: 'friend' | 'sent' | 'received' | null }
+interface Found { username: string; displayName: string; avatar: string; flair?: string; relation: 'friend' | 'sent' | 'received' | null }
 
 const post = (body: unknown) => fetch('/api/friends', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
@@ -18,7 +19,7 @@ function Row({ p, sub, children }: { p: Person; sub?: ReactNode; children?: Reac
     <div className="panel-row friend-row">
       <Avatar avatar={p.avatar} size={40} />
       <span className="grow">
-        <strong>{p.displayName || p.username}</strong>
+        <strong>{p.displayName || p.username} <Flair id={p.flair} /></strong>
         <span className="muted small block">@{p.username}{sub && <> · {sub}</>}</span>
       </span>
       {children && <div className="friend-actions">{children}</div>}

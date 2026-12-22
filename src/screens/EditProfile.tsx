@@ -1,3 +1,5 @@
+import { Flair } from '../profile/Flair';
+import { FLAIRS } from '../profile/flairs';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +17,7 @@ export default function EditProfile() {
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
   const [avatar, setAvatar] = useState('');
+  const [flair, setFlair] = useState('');
   const [error, setError] = useState('');
   const [cropping, setCropping] = useState<File | null>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -25,7 +28,7 @@ export default function EditProfile() {
     let live = true;
     void db.settings.get('main').then((r) => {
       if (!live) return;
-      setName(r?.displayName ?? ''); setUsername(r?.username ?? ''); setAvatar(r?.avatar ?? '');
+      setName(r?.displayName ?? ''); setUsername(r?.username ?? ''); setAvatar(r?.avatar ?? ''); setFlair(r?.flair ?? '');
     });
     return () => { live = false; };
   }, []);
@@ -38,21 +41,25 @@ export default function EditProfile() {
     // Signed in: claim the username on the server first, so a taken name is caught here and not discovered mid-game.
     if (signedIn && u) {
       try {
-        const r = await fetch('/api/me', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u, displayName: n, avatar }) });
+        const r = await fetch('/api/me', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u, displayName: n, avatar, flair }) });
         if (r.status === 409) return setError(t('profile.errTaken'));
         if (!r.ok) return setError(t('profile.errSave'));
       } catch {
         return setError(t('profile.errNetwork'));
       }
     }
-    await saveProfile({ name: n, username: u, avatar });
+    await saveProfile({ name: n, username: u, avatar, flair });
     navigate('/me');
   };
 
   return (
     <section className="pg edit-profile">
       <TopBack to="/me" title={t('profile.title')} />
-      <div className="center"><Avatar avatar={avatar} size={96} /></div>
+      <div className="ep-me">
+        <Avatar avatar={avatar} size={88} />
+        <strong className="ep-name">{name.trim() || t('me.guest')} <Flair id={flair} size={24} /></strong>
+        {username && <span className="muted small">@{username.trim().toLowerCase().replace(/^@/, '')}</span>}
+      </div>
 
       <div className="field">
         <span className="field-label">{t('profile.chooseIcon')}</span>
@@ -83,6 +90,14 @@ export default function EditProfile() {
         <span className="muted small">{t('profile.usernameHint')}</span>
         <span className="muted small">{t('profile.publicNote')}</span>
       </label>
+      <div className="field">
+        <span className="field-label" id="flair-label">{t('profile.flair')}</span>
+        <span className="muted small">{t('profile.flairHint')}</span>
+        <div className="flair-grid" role="group" aria-labelledby="flair-label">
+          <button type="button" className="flair-pick" aria-pressed={flair === ''} onClick={() => setFlair('')}>{t('profile.flairNone')}</button>
+          {FLAIRS.map((f) => <button key={f} type="button" className="flair-pick" aria-label={t(`flair.${f}`)} aria-pressed={flair === f} onClick={() => setFlair(f)}><Flair id={f} size={28} /></button>)}
+        </div>
+      </div>
       {cropping && <PhotoCrop file={cropping} onCancel={() => setCropping(null)} onDone={(url) => { setAvatar(url); setCropping(null); setError(''); }} />}
       {error && <p role="alert" className="error">{error}</p>}
       <div className="pg-foot"><button type="button" className="btn btn-ico" onClick={() => void save()}><Ico name="save" /><span>{t('profile.save')}</span></button></div>

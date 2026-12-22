@@ -9,11 +9,11 @@ export const AVATAR_ICONS: IconName[] = ['kamal', 'ghoda', 'diya', 'patang', 'ch
 export const NAME_MAX = 30;
 export const validUsername = (u: string): boolean => /^[a-z0-9_]{3,20}$/.test(u);
 
-export interface Profile { name: string; username: string; avatar: string }
+export interface Profile { name: string; username: string; avatar: string; flair: string }
 
 export function useProfile(): Profile {
   const s = useLiveQuery(() => db.settings.get('main'), []);
-  return { name: s?.displayName ?? '', username: s?.username ?? '', avatar: s?.avatar ?? '' };
+  return { name: s?.displayName ?? '', username: s?.username ?? '', avatar: s?.avatar ?? '', flair: s?.flair ?? '' };
 }
 
 /** Stamps the edit time so the newest edit wins when devices sync. */
@@ -22,6 +22,7 @@ export const saveProfile = (p: Partial<Profile>): Promise<void> =>
     ...(p.name !== undefined && { displayName: p.name }),
     ...(p.username !== undefined && { username: p.username }),
     ...(p.avatar !== undefined && { avatar: p.avatar }),
+    ...(p.flair !== undefined && { flair: p.flair }),
     profileAt: new Date().toISOString(),
   });
 
