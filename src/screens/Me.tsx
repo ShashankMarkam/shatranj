@@ -3,12 +3,10 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
-import { LanguagePicker } from '../app/LanguagePicker';
 import { Icon } from '../app/Icon';
 import { Segmented } from '../ui/Segmented';
 import { RANKS, rankOf } from '../progress/rank';
 import { useInstallPrompt } from '../app/install';
-import { setThemeChoice, useThemeChoice, type ThemeChoice } from '../app/theme';
 import { replayIntro } from '../ui/Splash';
 import { Sheet } from '../ui/Sheet';
 import { STAMPS, findStamp } from '../stamps/catalog';
@@ -39,7 +37,6 @@ export default function Me() {
   const [showReset, setShowReset] = useState(false);
   const [typed, setTyped] = useState('');
   const [resetting, setResetting] = useState(false);
-  const theme = useThemeChoice();
   const profile = useProfile();
   const earned = useLiveQuery(() => db.badges.toArray(), []);
   const earnedMap = new Map((earned ?? []).map((b) => [b.id, b.earnedAt]));
@@ -169,14 +166,16 @@ export default function Me() {
         <div className="cell r1c1">
           <h2>{t('me.settings')}</h2>
           <div className="panel auto-rows">
-            <div className="panel-row stacked">
-              <p className="field-label">{t('screen.profile.language')}</p>
-              <LanguagePicker />
-            </div>
-            <div className="panel-row stacked">
-              <p className="field-label">{t('theme.title')}</p>
-              <Segmented<ThemeChoice> label={t('theme.title')} value={theme} onChange={setThemeChoice} options={[{ value: 'system', label: t('theme.system') }, { value: 'light', label: t('theme.light') }, { value: 'dark', label: t('theme.dark') }]} />
-            </div>
+            {([['/me/display', 'eye', 'display'], ['/me/language', 'kitaab', 'language'], ['/me/data', 'chand', 'data']] as const).map(([to, icon, k]) => (
+              <Link key={k} className="panel-row" to={to}>
+                <Icon name={icon} size={36} />
+                <span className="grow">
+                  <strong>{t(`me.row.${k}`)}</strong>
+                  <span className="muted small block">{t(`me.row.${k}.sub`)}</span>
+                </span>
+                <span className="go" aria-hidden="true">›</span>
+              </Link>
+            ))}
             <div className="panel-row stacked">
               <p className="field-label">{t('me.goal')}</p>
               <Segmented label={t('me.goal')} value={goal} onChange={setGoal} options={([1, 3, 5] as const).map((n) => ({ value: n, label: t('me.goalN', { count: n }) }))} />
