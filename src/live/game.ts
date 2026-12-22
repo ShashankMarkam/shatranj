@@ -27,6 +27,8 @@ export interface GameState {
   result: Result | null;
   reason: Reason | null;
   drawOffer: Color | null;
+  /** who asked to take a move back (casual games only); missing on games made before this existed */
+  takeback?: Color | null;
   createdAt: number;
   startedAt: number | null;
   endedAt: number | null;
@@ -95,7 +97,7 @@ function end(s: GameState, result: Result | null, reason: Reason, now: number): 
   // freeze the clock of the side that was thinking, so the final times shown are true
   const clock = { ...s.clock };
   if (s.status === 'playing' && s.lastAt !== null) clock[turnOf(s)] = Math.max(0, clock[turnOf(s)] - (now - s.lastAt));
-  return { ...s, clock, status: 'ended', result, reason, drawOffer: null, lastAt: null, abortAt: null, endedAt: now };
+  return { ...s, clock, status: 'ended', result, reason, drawOffer: null, takeback: null, lastAt: null, abortAt: null, endedAt: now };
 }
 
 export function applyMove(s: GameState, sub: string, uci: string, now: number): Outcome {
@@ -117,7 +119,7 @@ export function applyMove(s: GameState, sub: string, uci: string, now: number): 
   if (isDaily(s.tc)) clock[me] = s.tc.base * 1000; // a daily move gets its full time again
   else if (s.lastAt !== null) clock[me] = clock[me] - (now - s.lastAt) + s.tc.inc * 1000;
   const moves = [...s.moves, uci];
-  let next: GameState = { ...s, moves, sans: [...s.sans, played.san], clock, drawOffer: null, lastAt: moves.length >= 2 ? now : null, abortAt: moves.length === 1 ? now + firstMoveMs(s.tc) : null };
+  let next: GameState = { ...s, moves, sans: [...s.sans, played.san], clock, drawOffer: null, takeback: null, lastAt: moves.length >= 2 ? now : null, abortAt: moves.length === 1 ? now + firstMoveMs(s.tc) : null };
   if (chess.isCheckmate()) next = end(next, me === 'w' ? '1-0' : '0-1', 'checkmate', now);
   else if (chess.isStalemate()) next = end(next, '1/2-1/2', 'stalemate', now);
   else if (chess.isInsufficientMaterial()) next = end(next, '1/2-1/2', 'insufficient', now);
@@ -150,8 +152,23 @@ export function offerDraw(s: GameState, sub: string, now: number): Outcome {
 
 export function declineDraw(s: GameState, sub: string): Outcome {
   const me = roleOf(s, sub);
-  if (!me || s.drawOffer !== other(me)) return no(s, 'noOffer');
-  return ok({ ...s, drawOffer: null });
+  if (!me || (s.drawOffer !== other(me) && s.takeback !== other(me))) return no(s, 'noOffer');
+  return ok({ ...s, drawOffer: null, takeback: null });
+}
+
+/** Ask to take back your last move, in casual games only. If the opponent already asked, this is a yes to them. */
+export function takeback(s: GameState, sub: string, now: number): Outcome {
+  const me = roleOf(s, sub);
+  if (s.status !== 'playing' || !me || s.rated) return no(s, 'notNow');
+  const asker = s.takeback === other(me) ? s.takeback : me;
+  // back to the asker's turn: their own move, plus the reply if there was one
+  const n = turnOf(s) === asker ? 2 : 1;
+  if (s.moves.length < n) return no(s, 'notNow');
+  if (asker === me) return ok({ ...s, takeback: me });
+  const clock = { ...s.clock, [turnOf(s)]: remaining(s, turnOf(s), now) };
+  if (isDaily(s.tc)) clock[asker] = s.tc.base * 1000;
+  const moves = s.moves.slice(0, -n);
+  return ok({ ...s, moves, sans: s.sans.slice(0, -n), clock, drawOffer: null, takeback: null, lastAt: moves.length >= 2 ? now : null, abortAt: moves.length < 2 ? now + firstMoveMs(s.tc) : null });
 }
 
 /** A timeout is a draw only when the winner could never checkmate: a bare king, or a single minor piece against a bare king. */
@@ -197,6 +214,8 @@ export interface GameView {
   result: Result | null;
   reason: Reason | null;
   drawOffer: Color | null;
+  /** undefined when the server is older than this feature */
+  takeback?: Color | null;
   rated: boolean;
   ratingChange: RatingChange | null;
   serverNow: number;
@@ -208,7 +227,7 @@ export function view(s: GameState, now: number): GameView {
   return {
     id: s.id, tc: s.tc, white: pub(s.white), black: pub(s.black), moves: s.moves, sans: s.sans, fen: replay(s.moves).fen(),
     clock: { w: remaining(s, 'w', now), b: remaining(s, 'b', now) }, running: s.status === 'playing' && s.lastAt !== null,
-    status: s.status, result: s.result, reason: s.reason, drawOffer: s.drawOffer, rated: s.rated, ratingChange: s.ratingChange, serverNow: now,
+    status: s.status, result: s.result, reason: s.reason, drawOffer: s.drawOffer, takeback: s.takeback ?? null, rated: s.rated, ratingChange: s.ratingChange, serverNow: now,
   };
 }
 

@@ -6,7 +6,7 @@ import { db } from '../progress/db';
 import { TopBack } from '../ui/TopBack';
 import { Segmented } from '../ui/Segmented';
 import { MiniBoard } from '../openings/MiniBoard';
-import { Icon } from '../app/Icon';
+import { Ico } from '../ui/Ico';
 import { setLastGame } from '../engine/lastGame';
 import { finalBoard, outcomeOf, type Outcome } from '../games/store';
 
@@ -27,10 +27,12 @@ export default function GameHistory() {
     <section className="stack">
       <TopBack to="/play" title={t('hist.title')} />
       {games && all.length === 0 ? (
-        <div className="card stack center">
-          <Icon name="board" size={64} />
-          <p>{t('hist.empty')}</p>
-          <Link className="btn" to="/play">{t('hist.play')}</Link>
+        <div className="pg fin" style={{ justifyContent: 'center', alignItems: 'center' }}>
+          <img className="sheru-av" src="/art/sheru-avatar.png" alt="" width="96" height="96" />
+          <h2 className="display" style={{ fontSize: 26 }}>{t('hist.none')}</h2>
+          <p className="muted">{t('hist.noneSub')}</p>
+          <Link className="btn btn-ico" to="/play/game"><Ico name="play" /><span>{t('pl.sheru')}</span></Link>
+          <Link className="btn secondary btn-ico" to="/play/friend"><Ico name="invite" /><span>{t('pl.invite')}</span></Link>
         </div>
       ) : (
         <>
@@ -44,7 +46,7 @@ export default function GameHistory() {
                   <div className="game-thumb"><MiniBoard board={finalBoard(g.moves)} flip={g.you === 'b'} /></div>
                   <div className="grow">
                     <strong>{t(`bot.${g.botId}`, { defaultValue: g.botId })} <span className="muted small">{g.botRating}</span></strong>
-                    <span className="muted small block">{t('hist.meta', { colour: t(g.you === 'w' ? 'hist.white' : 'hist.black'), moves: Math.ceil(g.moves.length / 2), tc: g.tc })}</span>
+                    <span className="muted small block">{t('hist.meta', { colour: t(g.you === 'w' ? 'hist.white' : 'hist.black'), moves: Math.ceil(g.moves.length / 2), tc: g.tc === 'none' ? t('bs.noClock') : g.tc })}</span>
                     <span className="muted small block">{new Date(g.at).toLocaleDateString()}</span>
                   </div>
                   <div className="game-actions">

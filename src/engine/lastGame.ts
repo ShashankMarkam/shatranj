@@ -1,5 +1,4 @@
-/** The most recent finished bot game, kept in memory only (rule 7: no game history is stored).
- *  It lives until the tab closes, so "Review your last game" works right after playing. */
+/** The most recent finished game, kept for this tab only, so a review survives a reload. */
 export interface FinishedGame {
   /** UCI moves from the starting position. */
   moves: string[];
@@ -11,11 +10,23 @@ export interface FinishedGame {
   result: string;
   /** Seconds each ply took, White's first. */
   times?: number[];
+  /** Where the game began, when it was not the normal start. */
+  start?: string;
+  /** The other player's name, when it is not a bot of ours. */
+  opponent?: string;
 }
 
+const KEY = 'shatranj-last-game';
 let last: FinishedGame | null = null;
-export const setLastGame = (g: FinishedGame) => { last = g; };
-export const getLastGame = () => last;
+export const setLastGame = (g: FinishedGame) => {
+  last = g;
+  try { sessionStorage.setItem(KEY, JSON.stringify(g)); } catch { /* private mode: memory still works */ }
+};
+export const getLastGame = (): FinishedGame | null => {
+  if (last) return last;
+  try { last = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as FinishedGame | null; } catch { last = null; }
+  return last;
+};
 
 /** A short built-in game so the review can be tried before you have played one (Black's last move is a blunder). */
 export const SAMPLE_GAME: FinishedGame = {

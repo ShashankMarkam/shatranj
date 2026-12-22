@@ -38,6 +38,7 @@ export interface SettingsRow {
   profileAt?: string;
   persisted?: boolean;
   /** Colour each square named in a lesson's text, and the same square on the board. */
+  chat?: boolean;
   squareColours?: boolean;
   /** Hours a week the player plans to practise, a rating goal with a date, and the highest stage exam passed. */
   weeklyHours?: number;

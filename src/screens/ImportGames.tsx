@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { Ico } from '../ui/Ico';
 import { TopBack } from '../ui/TopBack';
 import { Segmented } from '../ui/Segmented';
 import { Empty } from '../ui/Empty';
@@ -35,7 +36,7 @@ export default function ImportGames() {
   const open = (g: ImportedGame) => {
     const you = g.you ?? 'w';
     const opp = you === 'w' ? g.blackElo : g.whiteElo;
-    setLastGame({ moves: g.moves, you, botId: 'import', botRating: opp ?? 0, result: g.result });
+    setLastGame({ moves: g.moves, you, botId: 'import', botRating: opp ?? 0, result: g.result, opponent: you === 'w' ? g.black : g.white });
     go('/play/review');
   };
   const label = (g: ImportedGame) => {
@@ -45,19 +46,18 @@ export default function ImportGames() {
     return { opp, res };
   };
   return (
-    <div className="stack">
-      <TopBack to="/play" title={t('gimport.title')} />
+    <div className="pg">
+      <TopBack to="/analyze" title={t('gimport.title')} />
       <p className="muted">{t('gimport.intro')}</p>
-      <Segmented label={t('gimport.from')} value={site} onChange={(s) => { setSite(s); setGames(null); setError(''); }} options={[{ value: 'lichess', label: 'Lichess' }, { value: 'chesscom', label: 'Chess.com' }, { value: 'pgn', label: 'PGN' }]} />
+      <div className="field"><span className="field-label">{t('gimport.from')}</span><Segmented label={t('gimport.from')} value={site} onChange={(s) => { setSite(s); setGames(null); setError(''); }} options={[{ value: 'lichess', label: 'Lichess' }, { value: 'chesscom', label: 'Chess.com' }, { value: 'pgn', label: 'PGN' }]} /></div>
       {site === 'pgn' ? (
         <textarea className="input" rows={4} value={pgn} onChange={(e) => setPgn(e.target.value)} placeholder={t('gimport.pgn')} aria-label={t('gimport.pgn')} />
       ) : (
         <label className="field">
-          <span className="eyebrow">{t('gimport.username')}</span>
-          <input className="text-input" value={name} onChange={(e) => setName(e.target.value)} autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-invalid={!!name && !validUser(name)} />
+          <span className="field-label">{t('gimport.username')}</span>
+          <input className="input" value={name} onChange={(e) => setName(e.target.value)} autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-invalid={!!name && !validUser(name)} />
         </label>
       )}
-      <button type="button" className="btn" disabled={!ready || busy} onClick={() => void run()}>{busy ? t('gimport.loading') : t('gimport.go')}</button>
       {error && <p className="status bad" role="alert">{error}</p>}
       {games && games.length === 0 && <Empty pose="thoughtful"><p>{t('gimport.none')}</p></Empty>}
       {games && games.length > 0 && (
@@ -67,7 +67,7 @@ export default function ImportGames() {
             {games.map((g) => {
               const { opp, res } = label(g);
               return (
-                <button key={g.id} type="button" className="panel-row link-btn" onClick={() => open(g)}>
+                <button key={g.id} type="button" className="panel-row row-btn" onClick={() => open(g)}>
                   <span className="grow"><strong>{t('gimport.vs', { name: opp })}</strong><span className="muted small block">{res} · {t('gimport.moves', { count: Math.ceil(g.moves.length / 2) })}{g.date ? ` · ${g.date}` : ''}</span></span>
                   <span aria-hidden="true">›</span>
                 </button>
@@ -77,6 +77,7 @@ export default function ImportGames() {
         </>
       )}
       <p className="muted small">{t('gimport.privacy')}</p>
+      <div className="pg-foot"><button type="button" className={`btn btn-ico${games?.length ? ' secondary' : ''}`} disabled={!ready || busy} onClick={() => void run()}><Ico name="download" /><span>{busy ? t('gimport.loading') : t('gimport.go')}</span></button></div>
     </div>
   );
 }

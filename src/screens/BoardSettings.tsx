@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Board } from '../chess/Board';
 import { fenAfter } from '../chess/moves';
+import { Toggle } from '../ui/Toggle';
 import { TopBack } from '../ui/TopBack';
 import { Explained } from '../ui/Explained';
 import { Segmented } from '../ui/Segmented';
@@ -10,18 +11,6 @@ import { updateSettings } from '../progress/settings';
 import { playSound, type SoundTheme } from '../sound/sound';
 
 const START = 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4';
-
-function Toggle({ label, sub, on, onChange }: { label: string; sub?: string; on: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <div className="panel-row">
-      <span className="grow">
-        {label}
-        {sub && <span className="muted small block">{sub}</span>}
-      </span>
-      <button type="button" className="switch" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)}><i /></button>
-    </div>
-  );
-}
 
 /** Board colours, how you move, and sounds, with a live board to try them on. */
 export default function BoardSettings() {

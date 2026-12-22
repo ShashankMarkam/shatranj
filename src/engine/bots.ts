@@ -45,3 +45,8 @@ export function pickBotMove(cands: Candidate[], slipChance: number, rand: () => 
 export function levelWords(rating: number): 'new' | 'basics' | 'club' | 'sharp' {
   return rating < 900 ? 'new' : rating < 1250 ? 'basics' : rating < 1550 ? 'club' : 'sharp';
 }
+
+/** Sheru plays at 25 levels, 100 points apart. */
+export const SHERU_LEVELS = 25;
+export const sheruRating = (level: number): number => 300 + 100 * Math.max(1, Math.min(SHERU_LEVELS, level));
+export const sheruLevel = (rating: number): number => Math.max(1, Math.min(SHERU_LEVELS, Math.round((rating - 300) / 100)));

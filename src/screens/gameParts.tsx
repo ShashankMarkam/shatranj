@@ -8,12 +8,12 @@ export function fmtClock(ms: number): string {
 }
 
 /** Name, rating and (optional) clock, above or below the board. */
-export function PlayerBar({ icon, name, sub, clock, active, low }: { icon: IconName; name: string; sub?: string; clock?: string; active?: boolean; low?: boolean }) {
+export function PlayerBar({ icon, img, name, sub, clock, active, low }: { icon: IconName; img?: string; name: string; sub?: string; clock?: string; active?: boolean; low?: boolean }) {
   return (
     <div className="player-bar">
-      <span className="avatar"><Icon name={icon} size={26} width={2.8} /></span>
+      {img ? <img className="sheru-av" src={img} alt="" width="32" height="32" /> : <span className="avatar"><Icon name={icon} size={26} width={2.8} /></span>}
       <span><strong>{name}</strong>{sub && <> <span className="muted small">{sub}</span></>}</span>
-      {clock !== undefined && <span className={`clock${active ? ' on' : ''}${low ? ' low' : ''}`}>{clock}</span>}
+      {clock !== undefined && <span className={`clock${active ? ' run' : ''}${low ? ' low' : ''}`}>{clock}</span>}
     </div>
   );
 }

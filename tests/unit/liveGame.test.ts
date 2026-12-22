@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
-import { abort, applyMove, cannotMate, declineDraw, isAllowedTc, join, newGame, nextWake, offerDraw, pgn, remaining, resign, tick, view, FIRST_MOVE_MS, WAIT_MS, type GameState, type Seat } from '../../src/live/game';
+import { takeback, abort, applyMove, cannotMate, declineDraw, isAllowedTc, join, newGame, nextWake, offerDraw, pgn, remaining, resign, tick, view, FIRST_MOVE_MS, WAIT_MS, type GameState, type Seat } from '../../src/live/game';
 
 const A: Seat = { sub: 'a', username: 'anaya', displayName: 'Anaya', avatar: '' };
 const B: Seat = { sub: 'b', username: 'dev', displayName: 'Dev', avatar: 'diya' };
@@ -214,5 +214,26 @@ describe('daily games', () => {
     expect(tick(g, T0 + day(3) - 1)).toBe(g);
     expect(tick(g, T0 + day(3))).toMatchObject({ status: 'ended', reason: 'aborted' });
     expect(nextWake(g, T0)).toBe(T0 + day(3));
+  });
+});
+
+describe('taking a move back', () => {
+  it('needs the other player to agree, then returns to the asker\'s turn with the clocks kept', () => {
+    const s = play(started(), ['e2e4', 'e7e5', 'g1f3']); // Black to move, moves at T0+2000, +3000, +4000
+    const asked = takeback(s, 'a', T0 + 5000);
+    expect(asked).toMatchObject({ ok: true, state: { takeback: 'w', moves: ['e2e4', 'e7e5', 'g1f3'] } });
+    const done = takeback(asked.state, 'b', T0 + 7000);
+    expect(done).toMatchObject({ ok: true, state: { takeback: null, moves: ['e2e4', 'e7e5'], sans: ['e4', 'e5'], lastAt: T0 + 7000 } });
+    expect(done.state.clock.b).toBe(s.clock.b - 3000); // Black's thinking time still counts
+  });
+  it('also takes back the reply when it is already the asker\'s turn', () => {
+    const s = play(started(), ['e2e4', 'e7e5', 'g1f3', 'b8c6']);
+    expect(takeback(takeback(s, 'a', T0 + 9000).state, 'b', T0 + 9500).state.moves).toEqual(['e2e4', 'e7e5']);
+  });
+  it('is refused in rated games, with nothing to take back, and can be declined', () => {
+    const s = play(started(), ['e2e4', 'e7e5']);
+    expect(takeback({ ...s, rated: true }, 'a', T0 + 9000).ok).toBe(false);
+    expect(takeback(started(), 'a', T0 + 2000).ok).toBe(false);
+    expect(declineDraw(takeback(s, 'a', T0 + 9000).state, 'b').state.takeback).toBeNull();
   });
 });

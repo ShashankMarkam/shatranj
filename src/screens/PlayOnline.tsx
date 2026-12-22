@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { TopBack } from '../ui/TopBack';
-import { TIME_CONTROLS } from '../live/game';
+import { TIME_CONTROLS, isDaily, speedOf } from '../live/game';
 import { provisional } from '../live/glicko';
 import { RequireAccount } from './RequireAccount';
-import { RatedChoice, TimeGrid } from './TimeGrid';
+import { Ico } from '../ui/Ico';
+import { Toggle } from '../ui/Toggle';
+import { SheruSays } from '../ui/bits';
+import { TimeGrid } from './TimeGrid';
 
 interface Row { speed: string; rating: number; rd: number }
 const post = (body: unknown) => fetch('/api/live/seek', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -14,10 +17,13 @@ const post = (body: unknown) => fetch('/api/live/seek', { method: 'POST', header
 function OnlineBody() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [tc, setTc] = useState(2);
+  const [params] = useSearchParams();
+  const wanted = Number(params.get('tc') ?? 3);
+  const [tc, setTc] = useState(TIME_CONTROLS[wanted] && !isDaily(TIME_CONTROLS[wanted]) ? wanted : 3);
+
   const [rated, setRated] = useState(true);
   const [ratings, setRatings] = useState<Row[]>([]);
-  const [seeking, setSeeking] = useState(false);
+  const [seeking, setSeeking] = useState(params.get('go') === '1');
   const [secs, setSecs] = useState(0);
   const [error, setError] = useState('');
 
@@ -48,27 +54,30 @@ function OnlineBody() {
     return () => { stop = true; clearTimeout(timer); clearInterval(tick); void post({ cancel: true }).catch(() => undefined); };
   }, [seeking, tc, rated, navigate, t]);
 
+  const row = ratings.find((r) => r.speed === speedOf(TIME_CONTROLS[tc]));
+  const near = row ? `${row.rating}${provisional(row.rd) ? '?' : ''}` : '1500?';
   if (seeking) {
     return (
-      <div className="panel-card" role="status">
-        <h2 className="side-h">{t('online.looking')}</h2>
-        <p className="muted">{t('online.waited', { count: secs })}</p>
-        <p className="muted small">{t('online.widening')}</p>
-        <button type="button" className="btn secondary danger" onClick={() => { setSeeking(false); setSecs(0); }}>{t('live.cancel')}</button>
-      </div>
+      <>
+        <div className="card seek" role="status">
+          <span className="spinner" aria-hidden="true" />
+          <strong className="h3">{t('qm.near', { n: near })}</strong>
+          <span className="muted small num">{TIME_CONTROLS[tc].base / 60}+{TIME_CONTROLS[tc].inc} · {t(rated ? 'live.rated' : 'live.casual')} · {t('online.waited', { count: secs })}</span>
+          <span className="muted tiny">{t('online.widening')}</span>
+        </div>
+        {secs >= 45 && <SheruSays><p>{t('qm.long')}</p><Link className="small" to="/play/game">{t('pl.sheru')} ›</Link></SheruSays>}
+        <div className="pg-foot"><button type="button" className="btn secondary btn-ico" onClick={() => { setSeeking(false); setSecs(0); }}><Ico name="x" /><span>{t('common.cancel')}</span></button></div>
+      </>
     );
   }
   return (
     <>
-      <p className="muted small">
-        {ratings.length === 0 ? t('online.unrated') : ratings.map((r) => `${t(`live.speed.${r.speed}`)} ${r.rating}${provisional(r.rd) ? '?' : ''}`).join('  ')}
-      </p>
       <TimeGrid value={tc} onChange={setTc} />
-      <RatedChoice rated={rated} onChange={setRated} />
+      <div className="card row-between"><span className="muted small">{t('qm.rating', { speed: t(`live.speed.${speedOf(TIME_CONTROLS[tc])}`) })}</span><b className="num">{near}</b></div>
+      <div className="panel"><Toggle label={t('live.rated')} sub={t(rated ? 'live.ratedNote' : 'live.friendly')} on={rated} onChange={setRated} /></div>
+      <p className="muted tiny">{t('online.unrated')}</p>
       {error && <p role="alert" className="error">{error}</p>}
-      <div className="lesson-foot">
-        <button type="button" className="btn" onClick={() => { setError(''); setSeeking(true); }}>{t('online.find')}</button>
-      </div>
+      <div className="pg-foot"><button type="button" className="btn btn-ico" onClick={() => { setError(''); setSeeking(true); }}><Ico name="search" /><span>{t('online.find')}</span></button></div>
     </>
   );
 }
@@ -76,8 +85,8 @@ function OnlineBody() {
 export default function PlayOnline() {
   const { t } = useTranslation();
   return (
-    <section className="stack">
-      <TopBack to="/play" title={t('online.title')} />
+    <section className="pg">
+      <TopBack to="/play" title={t('pl.quick')} />
       <RequireAccount><OnlineBody /></RequireAccount>
     </section>
   );

@@ -1,9 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Chess } from 'chess.js';
 import { Board, type HighlightKind } from '../chess/Board';
 import { playUci } from '../chess/moves';
+import { Ico } from '../ui/Ico';
+import { LeaveGuard } from '../ui/LeaveGuard';
+import { useFitBoard } from '../ui/useFitBoard';
 import { TopBack } from '../ui/TopBack';
 import { MoveList } from './gameParts';
 import { setLastGame } from '../engine/lastGame';
@@ -12,6 +15,8 @@ import { setLastGame } from '../engine/lastGame';
 export default function OverTheBoard() {
   const { t } = useTranslation();
   const go = useNavigate();
+  const root = useRef<HTMLDivElement>(null);
+  useFitBoard(root);
   const [moves, setMoves] = useState<string[]>([]);
   const [flipped, setFlipped] = useState(false);
   const path = useMemo(() => {
@@ -38,23 +43,23 @@ export default function OverTheBoard() {
   };
   const status = path.mate ? t('otb.mate') : path.over ? t('otb.draw') : t(path.turn === 'w' ? 'otb.white' : 'otb.black');
   return (
-    <div className="game review" style={{ ['--chrome' as string]: '430px' }}>
+    <div className="game" style={{ ['--chrome' as string]: '330px' }} ref={root}>
+      <LeaveGuard when={moves.length > 1} allow="/play/review" title={t('go.leave')} body={t('otb.leave')} stay={t('go.stay')} leave={t('go.leaveYes')} />
       <TopBack to="/play" title={t('otb.title')} />
       <div className="game-grid">
         <div className="game-board">
+          <div className="row-between"><span className="badge">{status}</span><button type="button" className="btn secondary compact btn-ico" onClick={() => setFlipped(!flipped)}><Ico name="flip" /><span>{t('analysis.flip')}</span></button></div>
           <Board fen={path.fen} orientation={flipped ? 'black' : 'white'} onMove={(u) => setMoves([...moves, u])} highlights={highlights} />
         </div>
         <aside className="game-side">
-          <p className="muted">{t('otb.intro')}</p>
-          <p className="eyebrow" role="status">{status}</p>
+          {moves.length === 0 && <p className="muted small" style={{ margin: 0 }}>{t('otb.intro')}</p>}
           <h2 className="side-h">{t('game.moves')}</h2>
-          <MoveList moves={path.sans.map((san) => ({ san }))} label={t('game.moves')} empty={t('otb.empty')} />
+          <MoveList moves={path.sans.map((san) => ({ san }))} label={t('game.moves')} empty={t('otb.empty')} current={path.sans.length - 1} />
           <div className="lesson-foot">
-            <div className="nav4">
-              <button type="button" className="btn secondary compact" disabled={!moves.length} onClick={() => setMoves(moves.slice(0, -1))}>{t('otb.undo')}</button>
-              <button type="button" className="btn secondary compact" onClick={() => setFlipped(!flipped)}>{t('analysis.flip')}</button>
+            <div className="btn-row px-tools">
+              <button type="button" className="btn secondary icon-only" aria-label={t('otb.undo')} title={t('otb.undo')} disabled={!moves.length} onClick={() => setMoves(moves.slice(0, -1))}><Ico name="undo" /></button>
+              <button type="button" className="btn btn-ico" disabled={moves.length < 2} onClick={finish}><Ico name="check" /><span>{t('otb.finish')}</span></button>
             </div>
-            <button type="button" className="btn" disabled={moves.length < 2} onClick={finish}>{t('otb.finish')}</button>
           </div>
         </aside>
       </div>

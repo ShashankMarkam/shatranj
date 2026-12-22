@@ -3,8 +3,8 @@ export function Toggle({ label, sub, on, onChange }: { label: string; sub?: stri
   return (
     <div className="panel-row">
       <span className="grow">
-        {label}
-        {sub && <span className="muted small block">{sub}</span>}
+        <strong>{label}</strong>
+        {sub && <span className="muted small">{sub}</span>}
       </span>
       <button type="button" className="switch" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)}><i /></button>
     </div>

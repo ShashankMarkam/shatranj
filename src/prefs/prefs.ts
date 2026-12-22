@@ -26,12 +26,14 @@ export interface Prefs {
   humanBots: boolean;
   /** Write each square named in lesson text in its own colour and tint the same square on the board. */
   squareColours: boolean;
+  /** Quick phrases during online games. */
+  chat: boolean;
 }
 
 export const DEFAULT_PREFS: Prefs = {
   boardTheme: 'hawa', soundOn: true, soundTheme: 'soft', moveMethod: 'both',
   showLegal: true, coords: true, lastMove: true, autoQueen: false,
-  textSize: 'normal', calm: false, contrast: false, dataSaver: false, showEval: false, typeMoves: false, nudge: true, humanBots: true, squareColours: true,
+  textSize: 'normal', calm: false, contrast: false, dataSaver: false, showEval: false, typeMoves: false, nudge: true, humanBots: true, squareColours: true, chat: true,
 };
 
 /** Board colour themes. 'hawa' follows the app theme; the rest set their own squares (see board.css). */
@@ -56,6 +58,7 @@ export function usePrefs(): Prefs {
     soundTheme: row?.soundTheme ?? DEFAULT_PREFS.soundTheme,
     moveMethod: row?.moveMethod ?? DEFAULT_PREFS.moveMethod,
     showLegal: row?.showLegal ?? DEFAULT_PREFS.showLegal,
+    chat: row?.chat ?? DEFAULT_PREFS.chat,
     coords: row?.coords ?? DEFAULT_PREFS.coords,
     lastMove: row?.lastMove ?? DEFAULT_PREFS.lastMove,
     autoQueen: row?.autoQueen ?? DEFAULT_PREFS.autoQueen,

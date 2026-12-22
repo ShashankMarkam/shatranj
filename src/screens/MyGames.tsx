@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Icon } from '../app/Icon';
+import { Ico } from '../ui/Ico';
+import { Empty } from '../ui/Empty';
 import { TopBack } from '../ui/TopBack';
 import { RequireAccount } from './RequireAccount';
 
@@ -18,17 +19,17 @@ function Body() {
   }, []);
   if (games === undefined) return <p className="muted center">{t('lb.loading')}</p>;
   if (games === null) return <p className="status bad" role="status">{t('friends.errGeneric')}</p>;
-  if (games.length === 0) return <div className="card stack center"><p>{t('mygames.none')}</p><Link className="btn" to="/play/friend">{t('mygames.start')}</Link></div>;
+  if (games.length === 0) return <Empty><p>{t('mygames.none')}</p></Empty>;
   return (
     <div className="panel">
       {games.map((g) => (
         <Link key={g.id} className="panel-row" to={`/g/${g.id}`}>
-          <Icon name="patang" size={36} />
+          <span className="avatar" aria-hidden="true">{g.opponent.slice(0, 1).toUpperCase()}</span>
           <span className="grow">
             <strong>@{g.opponent}</strong>
             <span className="muted small block">{t('mygames.days', { count: g.days })}</span>
           </span>
-          {g.yourMove && <span className="chip-tag">{t('mygames.yourMove')}</span>}
+          {g.yourMove ? <span className="badge brand">{t('mygames.yourMove')}</span> : <span className="muted tiny">{t('mygames.wait')}</span>}
         </Link>
       ))}
     </div>
@@ -38,9 +39,10 @@ function Body() {
 export default function MyGames() {
   const { t } = useTranslation();
   return (
-    <section className="stack">
-      <TopBack to="/play" title={t('mygames.title')} />
-      <RequireAccount><Body /></RequireAccount>
+    <section className="pg">
+      <TopBack to="/play" title={t('dg.title')} />
+      <p className="muted small">{t('dg.sub')}</p>
+      <RequireAccount><Body /><div className="pg-foot"><Link className="btn btn-ico" to="/play/friend?daily=1"><Ico name="plus" /><span>{t('mygames.start')}</span></Link></div></RequireAccount>
     </section>
   );
 }

@@ -9,7 +9,16 @@ import { Segmented } from '../ui/Segmented';
 import { Icon } from '../app/Icon';
 import { MOCK } from '../preview/mock';
 import { Engine } from '../engine/engine';
-import { botConfig, levelWords } from '../engine/bots';
+import { SHERU_LEVELS, botConfig, levelWords, sheruLevel, sheruRating } from '../engine/bots';
+import { CONTROLS, isControl, loadBotOptions, repertoireLines, repertoireMove, saveBotOptions, type BotOptions, type Control } from '../engine/botGame';
+import { useSelfRating } from '../rating/self';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../progress/db';
+import { Confirm } from '../ui/Confirm';
+import { LeaveGuard } from '../ui/LeaveGuard';
+import { Toggle } from '../ui/Toggle';
+import { GameOver } from './GameOver';
+import { Ico } from '../ui/Ico';
 import { pickStyled, styleOf, thinkDelay } from '../engine/style';
 import { announce } from '../ui/announce';
 import { Maia, historyOf, maiaLevel } from '../engine/maia/maia';
@@ -31,97 +40,92 @@ type Colour = 'w' | 'b';
 type Reason = 'checkmate' | 'resign' | 'time' | 'stalemate' | 'repetition' | 'fifty' | 'material' | 'agreement';
 interface Over { winner: Colour | null; reason: Reason }
 
-const CONTROLS = { '5+3': { base: 5, inc: 3 }, '10+5': { base: 10, inc: 5 }, '15+10': { base: 15, inc: 10 } } as const;
-type Control = keyof typeof CONTROLS;
-const isControl = (v: string | null): v is Control => v !== null && v in CONTROLS;
 const FULL_STRENGTH = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
 /** The coach is a player preference kept on this device: after each of your moves it says how good it was. */
 const COACH_KEY = 'shatranj-coach';
 const COACH_MS = 350;
 const coachWanted = () => localStorage.getItem(COACH_KEY) === '1';
 
-/** Play a bot. Setup first (colour and time), then the game; Stockfish runs in a Web Worker. */
-export default function BotGame() {
-  const [params] = useSearchParams();
-  const bot = MOCK.bots.find((b) => b.id === params.get('bot')) ?? MOCK.bots[1];
-  const tcParam = params.get('tc');
-  const control: Control = isControl(tcParam) ? tcParam : '10+5';
-  const [setup, setSetup] = useState<{ colour: 'w' | 'b' | 'r'; control: Control } | null>({ colour: 'w', control });
-  const [run, setRun] = useState<{ you: Colour; control: Control; key: number } | null>(null);
+interface BotInfo { id: string; rating: number; level?: number }
+const SHERU_IMG = '/art/sheru-avatar.png';
+const nameKey = (b: BotInfo) => `bot.${b.id}`;
 
-  if (run) return <Game key={run.key} bot={bot} you={run.you} control={run.control} onNew={() => setRun(null)} />;
+/** Play a bot. Setup first (level, colour, time, help), then the game; Stockfish runs in a Web Worker.
+ *  `?fen=` starts from that position: "play on from here" in a review or the analysis board. */
+export default function BotGame() {
+  const [params, setParams] = useSearchParams();
+  const self = useSelfRating();
+  const ladder = MOCK.bots.find((b) => b.id === params.get('bot'));
+  const level = Number(params.get('level')) || sheruLevel(self.rating);
+  const bot: BotInfo = ladder ?? { id: 'sheru', rating: sheruRating(level), level };
+  const start = useMemo(() => { const f = params.get('fen'); try { return f ? new Chess(f).fen() : undefined; } catch { return undefined; } }, [params]);
+  const tcParam = params.get('tc');
+  const [colour, setColour] = useState<'w' | 'b' | 'r'>(start ? (start.split(' ')[1] as Colour) : 'w');
+  const [control, setControl] = useState<Control>(isControl(tcParam) ? tcParam : start ? 'none' : '10+5');
+  const [options, setOptions] = useState(loadBotOptions);
+  const [run, setRun] = useState<{ you: Colour; key: number } | null>(null);
+
+  if (run) return <Game key={run.key} bot={bot} you={run.you} control={control} start={start} options={options} onNew={() => setRun(null)} onRematch={() => setRun({ you: run.you === 'w' ? 'b' : 'w', key: Date.now() })} />;
   return (
     <Setup
-      bot={bot}
-      value={setup ?? { colour: 'w', control }}
-      onChange={setSetup}
-      onStart={() => {
-        const s = setup ?? { colour: 'w' as const, control };
-        setRun({ you: s.colour === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : s.colour, control: s.control, key: Date.now() });
-      }}
+      bot={bot} start={start} colour={colour} control={control} options={options}
+      onBot={(q) => setParams((p) => { const n = new URLSearchParams(p); n.delete('bot'); n.delete('level'); Object.entries(q).forEach(([k, v]) => n.set(k, v)); return n; }, { replace: true })}
+      onColour={setColour} onControl={setControl}
+      onOptions={(o) => { setOptions(o); saveBotOptions(o); }}
+      onStart={() => setRun({ you: colour === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : colour, key: Date.now() })}
     />
   );
 }
 
-type BotInfo = (typeof MOCK.bots)[number];
-
-function Setup({ bot, value, onChange, onStart }: { bot: BotInfo; value: { colour: 'w' | 'b' | 'r'; control: Control }; onChange: (v: { colour: 'w' | 'b' | 'r'; control: Control }) => void; onStart: () => void }) {
+function Setup({ bot, start, colour, control, options, onBot, onColour, onControl, onOptions, onStart }: {
+  bot: BotInfo; start?: string; colour: 'w' | 'b' | 'r'; control: Control; options: BotOptions;
+  onBot: (q: Record<string, string>) => void; onColour: (c: 'w' | 'b' | 'r') => void; onControl: (c: Control) => void; onOptions: (o: BotOptions) => void; onStart: () => void;
+}) {
   const { t } = useTranslation();
   const [coach, setCoach] = useState(coachWanted);
   const prefs = usePrefs();
-  const root = useRef<HTMLDivElement>(null);
-  useFitBoard(root);
+  const lines = useLiveQuery(() => db.openingCards.count(), []) ?? 0;
+  const isSheru = bot.id === 'sheru';
   return (
-    <div className="game setup-screen" style={{ ['--chrome' as string]: '340px' }} ref={root}>
-      <TopBack to="/play" title={t('game.title')} />
-      <div className="game-grid">
-        <div className="game-board">
-          <PlayerBar icon="ghoda" name={t(`bot.${bot.id}`)} sub={String(bot.rating)} />
-          <Board fen={new Chess().fen()} interactive={false} orientation={value.colour === 'b' ? 'black' : 'white'} />
-          <PlayerBar icon="kamal" name={t('game.you')} />
+    <div className="pg">
+      <TopBack to="/play" title={t('bs.title', { name: t(nameKey(bot)) })} />
+      <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+        {isSheru ? <img className="sheru-av" src={SHERU_IMG} alt="" width="52" height="52" /> : <span className="avatar big"><Icon name="ghoda" size={34} width={2.8} /></span>}
+        <div>
+          <h2 className="display" style={{ fontSize: 24 }}>{isSheru ? t('bs.level', { n: bot.level, rating: bot.rating }) : `${t(nameKey(bot))} · ${bot.rating}`}</h2>
+          <p className="muted small">{t(`bot.level.${levelWords(bot.rating)}`)}. {maiaLevel(bot.rating) !== null && bot.rating <= 2000 && prefs.humanBots ? t('bs.human') : t('bs.engine')}</p>
         </div>
-        <aside className="game-side">
-          <div className="panel-card">
-            <span className="avatar big setup-avatar"><Icon name="ghoda" size={44} width={2.8} /></span>
-            <h2>{t('game.setup', { name: t(`bot.${bot.id}`) })}</h2>
-            <p className="muted small">{t(`bot.level.${levelWords(bot.rating)}`)} · {t(`bot.${bot.id}.style`)} · {t('game.setup.sub', { rating: bot.rating })}</p>
-            {maiaLevel(bot.rating) !== null && prefs.humanBots && <p className="muted small">{t('bot.human')}</p>}
-            <p className="eyebrow">{t('game.colour')}</p>
-            <Segmented
-              label={t('game.colour')}
-              value={value.colour}
-              onChange={(colour) => onChange({ ...value, colour })}
-              options={[{ value: 'w', label: t('game.white') }, { value: 'b', label: t('game.black') }, { value: 'r', label: t('game.random') }]}
-            />
-            <p className="eyebrow">{t('game.time')}</p>
-            <Segmented
-              label={t('game.time')}
-              value={value.control}
-              onChange={(c) => onChange({ ...value, control: c })}
-              options={(Object.keys(CONTROLS) as Control[]).map((c) => ({ value: c, label: c }))}
-            />
-            <p className="eyebrow">{t('coach.label')}</p>
-            <Segmented<'off' | 'on'>
-              label={t('coach.label')}
-              value={coach ? 'on' : 'off'}
-              onChange={(v) => { setCoach(v === 'on'); localStorage.setItem(COACH_KEY, v === 'on' ? '1' : '0'); }}
-              options={[{ value: 'off', label: t('coach.off') }, { value: 'on', label: t('coach.on') }]}
-            />
-            <p className="muted small">{t('coach.sub')}</p>
-            <p className="eyebrow">{t('nudge.label')}</p>
-            <Segmented<'off' | 'on'>
-              label={t('nudge.label')}
-              value={prefs.nudge ? 'on' : 'off'}
-              onChange={(v) => void updateSettings({ nudge: v === 'on' })}
-              options={[{ value: 'off', label: t('coach.off') }, { value: 'on', label: t('coach.on') }]}
-            />
-            <p className="muted small">{t('nudge.sub')}</p>
-          </div>
-          <div className="lesson-foot">
-            <button type="button" className="btn" onClick={onStart}>{t('game.start')}</button>
-          </div>
-        </aside>
       </div>
+      <div className="two-up">
+        <div className="stack">
+          {isSheru && (
+            <div style={{ display: 'grid', gap: 4 }}>
+              <input type="range" min={1} max={SHERU_LEVELS} value={bot.level} aria-label={t('bs.slider')} aria-valuetext={t('bs.level', { n: bot.level, rating: bot.rating })} style={{ width: '100%', accentColor: 'var(--brand)', height: 32 }} onChange={(e) => onBot({ level: e.target.value })} />
+              <div className="row-between muted tiny"><span>{t('bs.end', { n: 1, rating: sheruRating(1) })}</span><span>{t('bs.end', { n: SHERU_LEVELS, rating: sheruRating(SHERU_LEVELS) })}</span></div>
+            </div>
+          )}
+          <div className="field"><span className="field-label">{t('game.colour')}</span>
+            <Segmented label={t('game.colour')} value={colour} onChange={onColour} options={[{ value: 'w', label: t('game.white') }, { value: 'r', label: t('game.random') }, { value: 'b', label: t('game.black') }]} />
+          </div>
+          <div className="field"><span className="field-label">{t('game.time')}</span>
+            <Segmented label={t('game.time')} value={control} onChange={onControl} options={(Object.keys(CONTROLS) as Control[]).map((c) => ({ value: c, label: c === 'none' ? t('bs.noClock') : c }))} />
+          </div>
+          {start && <p className="hint small"><span className="hint-tag">{t('bs.from')}</span>{t('bs.fromSub')}</p>}
+        </div>
+        <div className="stack">
+          <div className="panel">
+            {!start && lines > 0 && <Toggle label={t('bs.rep')} sub={t('bs.rep.sub')} on={options.repertoire} onChange={(repertoire) => onOptions({ ...options, repertoire })} />}
+            <Toggle label={t('bs.takeback')} on={options.takeback} onChange={(takeback) => onOptions({ ...options, takeback })} />
+            <Toggle label={t('nudge.label')} sub={t('bs.nudge.sub')} on={prefs.nudge} onChange={(v) => void updateSettings({ nudge: v })} />
+            <Toggle label={t('bs.hints')} on={options.hints} onChange={(hints) => onOptions({ ...options, hints })} />
+            <Toggle label={t('coach.label')} sub={t('coach.sub')} on={coach} onChange={(v) => { setCoach(v); localStorage.setItem(COACH_KEY, v ? '1' : '0'); }} />
+          </div>
+          <p className="muted small">{t('bs.also')} {MOCK.bots.map((b, i) => (
+            <span key={b.id}>{i > 0 && ', '}<button type="button" className="link-btn" aria-pressed={b.id === bot.id} title={t(`bot.${b.id}.style`)} onClick={() => onBot({ bot: b.id })}>{t(`bot.${b.id}`)} {b.rating}</button></span>
+          ))}{!isSheru && <>, <button type="button" className="link-btn" onClick={() => onBot({})}>{t('bot.sheru')}</button></>}</p>
+        </div>
+      </div>
+      <div className="pg-foot"><button type="button" className="btn btn-ico" onClick={onStart}><Ico name="play" /><span>{t('game.start')}</span></button></div>
     </div>
   );
 }
@@ -131,12 +135,14 @@ function kingSquare(chess: Chess, colour: Colour): string | null {
   return null;
 }
 
-function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control: Control; onNew: () => void }) {
+function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: BotInfo; you: Colour; control: Control; start?: string; options: BotOptions; onNew: () => void; onRematch: () => void }) {
+  const timed = control !== 'none';
+  const firstTurn = (start?.split(' ')[1] ?? 'w') as Colour;
   const { t } = useTranslation();
   const navigate = useNavigate();
   const botName = t(`bot.${bot.id}`);
   const cfg = useMemo(() => botConfig(bot.rating), [bot.rating]);
-  const chess = useRef(new Chess());
+  const chess = useRef(new Chess(start));
   const engine = useRef<Engine | null>(null);
   const searchId = useRef(0);
   const ucis = useRef<string[]>([]);
@@ -148,7 +154,7 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
   const lastTick = useRef(0);
   const ended = useRef(false);
   const [engineState, setEngineState] = useState<'loading' | 'ready' | 'failed'>('loading');
-  const [fen, setFen] = useState(() => new Chess().fen());
+  const [fen, setFen] = useState(() => new Chess(start).fen());
   const [sans, setSans] = useState<string[]>([]);
   const [last, setLast] = useState<{ from: string; to: string } | null>(null);
   const [over, setOver] = useState<Over | null>(null);
@@ -156,12 +162,15 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
   const [view, setView] = useState({ w: baseMs, b: baseMs });
   const [note, setNote] = useState<string | null>(null);
   const [hint, setHint] = useState<{ from: string; to: string } | null>(null);
-  const [resignArmed, setResignArmed] = useState(false);
+  const [asking, setAsking] = useState(false); // the resign sheet
+  const [seeBoard, setSeeBoard] = useState(false);
+  const lines = useRef<string[][]>([]);
+  useEffect(() => { if (options.repertoire && !start) void repertoireLines(you).then((l) => { lines.current = l; }, () => undefined); }, [options.repertoire, start, you]);
   const { nudge: nudgeOn, humanBots } = usePrefs();
   const [warn, setWarn] = useState<{ uci: string; loose: Loose } | null>(null);
   // Bots near 1100 to 1700 play from a network trained on human games, when it can be downloaded; otherwise Stockfish plays for them.
   const level = maiaLevel(bot.rating);
-  const wantMaia = humanBots && level !== null;
+  const wantMaia = humanBots && level !== null && !start && bot.rating <= 2000; // the networks need the game from move 1, and top out near 1900
   const maia = useRef<Maia | null>(null);
   const [maiaState, setMaiaState] = useState<'off' | 'loading' | 'ready' | 'failed'>(wantMaia ? 'loading' : 'off');
   useEffect(() => {
@@ -182,10 +191,10 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
     setThinking(false);
     setOver(o);
     const result = o.winner === 'w' ? '1-0' : o.winner === 'b' ? '0-1' : '1/2-1/2';
-    setLastGame({ moves: [...ucis.current], you, botId: bot.id, botRating: bot.rating, result, times: [...times.current] });
-    void saveGame({ moves: [...ucis.current], you, botId: bot.id, botRating: bot.rating, result, tc: control, times: [...times.current] });
+    setLastGame({ moves: [...ucis.current], you, botId: bot.id, botRating: bot.rating, result, times: timed ? [...times.current] : undefined, start });
+    if (!start) void saveGame({ moves: [...ucis.current], you, botId: bot.id, botRating: bot.rating, result, tc: control, ...(timed && { times: [...times.current] }) });
     void track('game_done', 'bot');
-  }, [you, bot.id, bot.rating, control]);
+  }, [you, bot.id, bot.rating, control, start, timed]);
 
   const applyMove = useCallback((uci: string) => {
     const c = chess.current;
@@ -244,12 +253,13 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
     setThinking(true);
     const fenNow = chess.current.fen();
     const style = styleOf(bot.id);
-    const lowClock = clocks.current[bots] < 30000;
+    const lowClock = timed && clocks.current[bots] < 30000;
     // three candidates at least, so the bot's style has real moves to choose between
     const fromStockfish = () =>
       engine.current!.search(fenNow, { movetime: cfg.movetime, multiPv: Math.max(3, cfg.multiPv), options: cfg.options }).then((lines) =>
         pickStyled(fenNow, lines.map((l) => ({ uci: l.uci, cp: scoreToCp(l.score) })), cfg.slipChance, style, ucis.current.length, Math.random, lowClock));
-    const pick = maia.current ? maia.current.move(historyOf(ucis.current), Math.random).then((u) => u ?? fromStockfish(), fromStockfish) : fromStockfish();
+    const booked = repertoireMove(lines.current, ucis.current, Math.random);
+    const pick = booked ? Promise.resolve(booked) : maia.current ? maia.current.move(historyOf(ucis.current), Math.random).then((u) => u ?? fromStockfish(), fromStockfish) : fromStockfish();
     pick.then((uci) => {
       if (id !== searchId.current) return;
       const wait = thinkDelay(style, fenNow, uci, ucis.current.at(-1), Math.random, lowClock);
@@ -260,11 +270,11 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
       }, Math.max(0, wait - (performance.now() - started)));
     }, () => setEngineState('failed'));
     return () => clearTimeout(timer);
-  }, [engineState, maiaState, fen, over, bots, cfg, applyMove, bot.id]);
+  }, [engineState, maiaState, fen, over, bots, cfg, applyMove, bot.id, timed]);
 
   // Clocks.
   useEffect(() => {
-    if (over) return;
+    if (over || !timed) return;
     const iv = setInterval(() => {
       const now = performance.now();
       if (ucis.current.length >= 2 && !ended.current) {
@@ -283,13 +293,7 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
       setView({ w: clocks.current.w, b: clocks.current.b });
     }, 200);
     return () => clearInterval(iv);
-  }, [over, finish]);
-
-  useEffect(() => {
-    if (!resignArmed) return;
-    const to = setTimeout(() => setResignArmed(false), 3000);
-    return () => clearTimeout(to);
-  }, [resignArmed]);
+  }, [over, finish, timed]);
 
   const myTurn = !over && turn === you && engineState === 'ready';
   const gameRoot = useRef<HTMLDivElement>(null);
@@ -325,7 +329,7 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
   // right after your move: how did it compare?
   useEffect(() => {
     const e = coachEng.current;
-    if (!coachOn || !e || sans.length === 0 || (sans.length % 2 === 1 ? 'w' : 'b') !== you) return;
+    if (!coachOn || !e || sans.length === 0 || ((sans.length % 2 === 1) === (firstTurn === 'w') ? 'w' : 'b') !== you) return;
     setTip(null);
     if (chess.current.isGameOver()) return;
     const run = ++coachRun.current;
@@ -374,9 +378,18 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
     else setNote(t('game.drawDeclined', { name: botName }));
   }
 
-  function resign() {
-    if (!resignArmed) return setResignArmed(true);
-    finish({ winner: bots, reason: 'resign' });
+  /** Takes back the bot's reply and your move (or only your move, while the bot is still thinking). */
+  function takeBack() {
+    const c = chess.current;
+    const n = c.turn() === you ? 2 : 1;
+    if (over || ucis.current.length < n) return;
+    searchId.current++;
+    for (let i = 0; i < n; i++) { c.undo(); ucis.current.pop(); times.current.pop(); }
+    setThinking(false); setHint(null); setNote(null); setWarn(null); setTip(null);
+    setSans((x) => x.slice(0, -n));
+    const prev = ucis.current.at(-1);
+    setLast(prev ? { from: prev.slice(0, 2), to: prev.slice(2, 4) } : null);
+    setFen(c.fen());
   }
 
   function review() {
@@ -400,19 +413,29 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
     if (note) return note;
     return pos.isCheck() && turn === you ? t('game.check') : t('game.yourMove');
   })();
-  const resultText = over
-    ? `${over.winner === null ? t('game.drawn') : over.winner === you ? t('game.win') : t('game.lose')} ${t(`game.by.${over.reason}`)}`
-    : null;
-  const lowOf = (c: Colour) => !over && view[c] < 30000 && sans.length >= 2;
+  const lowOf = (c: Colour) => timed && !over && view[c] < 30000 && sans.length >= 2;
+  const clockOf = (c: Colour) => (timed ? fmtClock(view[c]) : undefined);
+  const nMoves = Math.ceil(sans.length / 2);
 
+  if (over && !seeBoard) {
+    const title = over.winner === null ? t('go.draw') : over.winner === you ? t('go.won') : t('go.lost');
+    return (
+      <GameOver
+        title={title} won={over.winner === you} sub={t('go.bot', { how: t(`go.by.${over.reason}`), count: nMoves })}
+        onReview={sans.length > 1 ? review : undefined} onRematch={onRematch} rematchLabel={t('live.rematch')} onNew={onNew}
+        shareText={t('game.shareText', { result: title, bot: botName, moves: nMoves })} onBoard={() => setSeeBoard(true)}
+      />
+    );
+  }
   return (
     <div className="game" style={{ ['--chrome' as string]: '350px' }} ref={gameRoot}>
-      <TopBack to="/play" title={t('game.title')} />
+      <LeaveGuard when={!over && sans.length > 1} title={t('go.leave')} body={t('go.leaveBody')} stay={t('go.stay')} leave={t('go.leaveYes')} />
+      <h1 className="sr-only">{t('bs.title', { name: botName })}</h1>
       <div className="game-grid">
         <div className="game-board">
-          <PlayerBar icon="ghoda" name={botName} sub={String(bot.rating)} clock={fmtClock(view[bots])} active={!over && turn === bots} low={lowOf(bots)} />
+          <PlayerBar icon="ghoda" img={bot.id === 'sheru' ? SHERU_IMG : undefined} name={botName} sub={bot.level ? t('bs.lv', { n: bot.level }) : String(bot.rating)} clock={clockOf(bots)} active={!over && turn === bots} low={lowOf(bots)} />
           <Board fen={fen} orientation={you === 'w' ? 'white' : 'black'} interactive={myTurn && !warn} onMove={tryMove} highlights={highlights} arrows={arrows} />
-          <PlayerBar icon="kamal" name={t('game.you')} clock={fmtClock(view[you])} active={!over && turn === you} low={lowOf(you)} />
+          <PlayerBar icon="kamal" img={undefined} name={t('game.you')} clock={clockOf(you)} active={!over && turn === you} low={lowOf(you)} />
         </div>
         <aside className="game-side">
           {warn ? (
@@ -425,27 +448,20 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
           <MoveList moves={moves} label={t('game.moves')} empty={t('game.noMoves')} current={sans.length - 1} />
           <div className="lesson-foot">
             {over ? (
-              <>
-                <p className="result" role="status"><Icon name="stamp" size={28} width={2.6} /> {resultText}</p>
-                <div className="grid2">
-                  <button type="button" className="btn" onClick={review}>{t('game.review')}</button>
-                  <button type="button" className="btn secondary" onClick={onNew}>{t('game.again')}</button>
-                </div>
-                <button type="button" className="btn secondary compact" onClick={() => { const text = t('game.shareText', { result: resultText, bot: botName, moves: Math.ceil(sans.length / 2) }); if (navigator.share) void navigator.share({ text, url: location.origin }).catch(() => undefined); else window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${location.origin}`)}`, '_blank', 'noopener'); }}>{t('game.share')}</button>
-              </>
+              <button type="button" className="btn btn-ico" onClick={() => setSeeBoard(false)}><Ico name="back" /><span>{t('go.back')}</span></button>
             ) : (
-              <div className="grid3 four">
-                <LookFirstButton fen={fen} disabled={!myTurn} />
-                <button type="button" className="btn secondary compact" disabled={!myTurn} onClick={askHint}>{t('game.hint')}</button>
-                <button type="button" className="btn secondary compact" disabled={!myTurn || sans.length < 2} onClick={offerDraw}>{t('game.draw')}</button>
-                <button type="button" className={`btn secondary compact danger`} disabled={engineState === 'failed'} onClick={resign}>
-                  {resignArmed ? t('game.resignSure') : t('game.resign')}
-                </button>
+              <div className="acts">
+                {options.takeback && <button type="button" className="act" disabled={sans.length < 1 || (myTurn && sans.length < 2) || engineState !== 'ready'} onClick={takeBack}><Ico name="undo" /><span>{t('bs.undo')}</span></button>}
+                {options.hints && <button type="button" className="act" disabled={!myTurn} onClick={askHint}><Ico name="bulb" /><span>{t('game.hint')}</span></button>}
+                <LookFirstButton fen={fen} disabled={!myTurn} className="act" />
+                <button type="button" className="act" disabled={!myTurn || sans.length < 2} onClick={offerDraw}><Ico name="draw" /><span>{t('game.draw')}</span></button>
+                <button type="button" className="act bad" onClick={() => (sans.length < 2 ? navigate('/play') : setAsking(true))}><Ico name="flag" /><span>{t('game.resign')}</span></button>
               </div>
             )}
           </div>
         </aside>
       </div>
+      {asking && <Confirm title={t('go.resignQ')} body={t('go.resignBot', { name: botName })} yes={t('game.resign')} no={t('go.stay')} onNo={() => setAsking(false)} onYes={() => { setAsking(false); finish({ winner: bots, reason: 'resign' }); }} />}
     </div>
   );
 }

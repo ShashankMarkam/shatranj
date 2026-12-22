@@ -3,7 +3,7 @@ import type { GameRow } from '../progress/db';
 
 export interface MoveTally { white: number; draw: number; black: number }
 
-/** Your own games that began with these moves (SAN), counted by the move played next. */
+/** Your own games that began with these moves (UCI, as games are stored), counted by the move played next. */
 export function tallyNext(games: Pick<GameRow, 'moves' | 'result'>[], path: string[]): Map<string, MoveTally> {
   const out = new Map<string, MoveTally>();
   for (const g of games) {
@@ -19,9 +19,4 @@ export function tallyNext(games: Pick<GameRow, 'moves' | 'result'>[], path: stri
 /** SAN of a UCI move in this position, or null when it is not legal. */
 export function sanAt(fen: string, uci: string): string | null {
   try { return new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] ?? 'q' }).san; } catch { return null; }
-}
-
-/** UCI of a SAN move in this position, or null when it is not legal. */
-export function uciOf(fen: string, san: string): string | null {
-  try { const m = new Chess(fen).move(san); return m.from + m.to + (m.promotion ?? ''); } catch { return null; }
 }

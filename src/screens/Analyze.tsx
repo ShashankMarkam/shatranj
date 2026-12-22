@@ -18,7 +18,7 @@ export default function Analyze() {
     { to: '/train/editor', icon: 'pawn', id: 'editor' },
     { to: '/play/games', icon: 'patang', id: 'online' },
     { to: '/play/import', icon: 'kitaab', id: 'import' },
-    { to: '/train/openings', icon: 'kitaab', id: 'explorer' },
+    { to: '/train/openings/explore', icon: 'kitaab', id: 'explorer' },
   ];
   return (
     <section className="page" aria-labelledby="screen-title">
@@ -38,7 +38,7 @@ export default function Analyze() {
       <div className="panel">
         {rows.map((r) => (
           <Link key={r.id} className="panel-row" to={r.to}>
-            <Icon name={r.icon} size={36} />
+            <Icon name={r.icon} size={28} />
             <span className="grow">
               <strong>{t(`analyze.${r.id}`)}</strong>
               <span className="muted small block">{r.sub ?? t(`analyze.${r.id}.sub`)}</span>

@@ -1,12 +1,14 @@
 import { useState } from 'react';
+import { Ico } from '../ui/Ico';
 import { useTranslation } from 'react-i18next';
 
 const REASONS = ['cheating', 'abuse', 'offensive', 'other'] as const;
 
 /** After a game: report the opponent, or block them (two taps). */
-export function ReportBlock({ username, gameId }: { username: string; gameId: string }) {
+export function ReportBlock({ username, gameId, startOpen = false }: { username: string; gameId: string; startOpen?: boolean }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
+  const [why, setWhy] = useState<(typeof REASONS)[number]>('cheating');
   const [armed, setArmed] = useState(false);
   const [done, setDone] = useState<'' | 'reported' | 'blocked' | 'error'>('');
   async function call(url: string, body: unknown, ok: 'reported' | 'blocked') {
@@ -16,27 +18,21 @@ export function ReportBlock({ username, gameId }: { username: string; gameId: st
     } catch {
       setDone('error');
     }
-    setOpen(false);
     setArmed(false);
   }
   if (done === 'reported' || done === 'blocked') return <p className="muted small" role="status">{t(`report.${done}`)}</p>;
+  if (!open) return <button type="button" className="link-btn small muted" onClick={() => setOpen(true)}>{t('report.open', { name: `@${username}` })}</button>;
   return (
-    <div className="stack">
+    <div className="stack" style={{ textAlign: 'left' }}>
       {done === 'error' && <p role="alert" className="error">{t('report.err')}</p>}
-      {open ? (
-        <div className="grid2">
-          {REASONS.map((r) => (
-            <button key={r} type="button" className="btn secondary compact" onClick={() => void call('/api/report', { username, gameId, reason: r }, 'reported')}>{t(`report.reason.${r}`)}</button>
-          ))}
-        </div>
-      ) : (
-        <div className="grid2">
-          <button type="button" className="btn secondary compact" onClick={() => setOpen(true)}>{t('report.btn', { name: `@${username}` })}</button>
-          <button type="button" className="btn secondary danger compact" onClick={() => (armed ? void call('/api/friends', { action: 'block', username }, 'blocked') : setArmed(true))}>
-            {armed ? t('report.blockSure') : t('report.block')}
-          </button>
-        </div>
-      )}
+      <div className="panel" role="radiogroup" aria-label={t('report.why')}>
+        {REASONS.map((r) => (
+          <label key={r} className="panel-row slim"><input type="radio" name="report-reason" checked={why === r} onChange={() => setWhy(r)} /><span className="grow">{t(`report.reason.${r}`)}</span></label>
+        ))}
+      </div>
+      <p className="muted small">{t('report.what')}</p>
+      <button type="button" className="btn btn-ico" onClick={() => void call('/api/report', { username, gameId, reason: why }, 'reported')}><Ico name="send" /><span>{t('report.send')}</span></button>
+      <button type="button" className="btn danger-outline btn-ico" onClick={() => (armed ? void call('/api/friends', { action: 'block', username }, 'blocked') : setArmed(true))}><Ico name="userx" /><span>{armed ? t('report.blockSure') : t('report.block')}</span></button>
     </div>
   );
 }

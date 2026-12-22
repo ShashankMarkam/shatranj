@@ -5,11 +5,14 @@ import { Chess } from 'chess.js';
 import { Board, type HighlightKind } from '../chess/Board';
 import { playUci } from '../chess/moves';
 import { TopBack } from '../ui/TopBack';
-import { Icon } from '../app/Icon';
+import { Ico } from '../ui/Ico';
+import { SheruSays } from '../ui/bits';
+import { useFitBoard } from '../ui/useFitBoard';
+import { sheruLevel } from '../engine/bots';
 import { Engine } from '../engine/engine';
 import { ENGINE_NAME } from '../app/about';
 import { barShare, formatScore, scoreToCp, toWhite, winPercent, type Score } from '../engine/score';
-import { CLASS_SYMBOL, averageAccuracy, classify, winLoss, type MoveClass } from '../engine/review';
+import { CLASS_SYMBOL, averageAccuracy, classify, winLoss } from '../engine/review';
 import { SAMPLE_GAME, getLastGame, type FinishedGame } from '../engine/lastGame';
 import { MoveList, type MoveItem } from './gameParts';
 import { usePrefs } from '../prefs/prefs';
@@ -19,12 +22,11 @@ import { updateSettings } from '../progress/settings';
 
 const FULL = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
 const MOVETIME = 180;
-const CLASSES: MoveClass[] = ['top', 'good', 'inaccuracy', 'mistake', 'blunder'];
 
 interface Parsed { fens: string[]; sans: string[]; ucis: string[]; turns: ('w' | 'b')[]; ends: Score | null }
 
-function parseGame(moves: string[]): Parsed {
-  const c = new Chess();
+function parseGame(moves: string[], start?: string): Parsed {
+  const c = new Chess(start);
   const fens = [c.fen()];
   const sans: string[] = [];
   const ucis: string[] = [];
@@ -48,17 +50,13 @@ export default function GameReview() {
   const [game, setGame] = useState<FinishedGame | null>(() => getLastGame());
   if (!game) {
     return (
-      <div className="game">
-        <TopBack to="/play" title={t('review.title')} />
-        <div className="empty-state">
-          <Icon name="board" size={64} />
-          <h2>{t('review.noGame')}</h2>
-          <p className="muted">{t('review.noGame.sub')}</p>
-          <div className="stack">
-            <Link className="btn" to="/play">{t('review.playBot')}</Link>
-            <button type="button" className="btn secondary" onClick={() => setGame(SAMPLE_GAME)}>{t('review.sample')}</button>
-          </div>
-        </div>
+      <div className="pg fin" style={{ justifyContent: 'center', alignItems: 'center' }}>
+        <img className="sheru-av" src="/art/sheru-avatar.png" alt="" width="96" height="96" />
+        <h1 className="display" style={{ fontSize: 26 }}>{t('review.noGame')}</h1>
+        <p className="muted">{t('review.noGame.sub')}</p>
+        <Link className="btn btn-ico" to="/play/game"><Ico name="play" /><span>{t('pl.sheru')}</span></Link>
+        <Link className="btn secondary btn-ico" to="/play/import"><Ico name="download" /><span>{t('gimport.title')}</span></Link>
+        <button type="button" className="link-btn" onClick={() => setGame(SAMPLE_GAME)}>{t('review.sample')}</button>
       </div>
     );
   }
@@ -68,7 +66,7 @@ export default function GameReview() {
 function Review({ game }: { game: FinishedGame }) {
   const { t } = useTranslation();
   const prefs = usePrefs();
-  const parsed = useMemo(() => parseGame(game.moves), [game]);
+  const parsed = useMemo(() => parseGame(game.moves, game.start), [game]);
   const n = parsed.ucis.length;
   const [evals, setEvals] = useState<Score[]>([]);
   const [bests, setBests] = useState<string[]>([]);
@@ -78,6 +76,11 @@ function Review({ game }: { game: FinishedGame }) {
   const [tryIdx, setTryIdx] = useState<number | null>(null);
   const [tryResult, setTryResult] = useState<'right' | 'wrong' | null>(null);
   const stopRef = useRef(false);
+  const [view, setView] = useState<'summary' | 'moment' | 'practise' | 'moves'>('summary');
+  const [at, setAt] = useState(0); // which key moment
+  const [skip, setSkip] = useState<Set<number>>(new Set()); // moments left out of practice
+  const root = useRef<HTMLDivElement>(null);
+  useFitBoard(root);
 
   useEffect(() => {
     stopRef.current = false;
@@ -136,7 +139,6 @@ function Review({ game }: { game: FinishedGame }) {
     const a = averageAccuracy(rows.filter((r) => r.mover === side).map((r) => r.loss));
     return a === null ? t('rating.none') : `${Math.round(a)}%`;
   };
-  const counts = CLASSES.map((c) => ({ id: c, n: rows.filter((r) => r.mover === game.you && r.cls === c).length }));
   const swings = useMemo(
     () => rows.map((r, i) => ({ ...r, i })).filter((r) => r.mover === game.you && r.loss >= 10 && bests[r.i]).sort((a, b) => b.loss - a.loss).slice(0, 3)
       .map((s) => ({ ...s, reason: reasonFor(parsed.fens[s.i], parsed.ucis[s.i], bests[s.i]) })),
@@ -191,85 +193,138 @@ function Review({ game }: { game: FinishedGame }) {
     note = `${head}\n${body}`;
   }
 
+  const moveName = (i: number) => `${Math.floor(i / 2) + 1}${parsed.turns[i] === 'w' ? '.' : '…'} ${parsed.sans[i]}`;
+  const m = swings[at];
+  const openMoment = (i: number) => { setAt(i); setView('moment'); endTry(swings[i].i + 1); };
+  const oppName = game.opponent ?? (game.botId === 'otb' ? t('otb.title') : t(`bot.${game.botId}`, { defaultValue: game.botId }));
+  const resultWord = game.result === '*' ? '' : ` · ${game.result === '1/2-1/2' ? t('hist.drew') : (game.result === '1-0') === (game.you === 'w') ? t('hist.won') : t('hist.lost')}`;
+  const picked = swings.filter((x) => !skip.has(x.i));
+  const back = view === 'summary' ? '/play/history' : null;
+  const toneOf = (cls: string) => (cls === 'blunder' ? 'var(--hl-wrong)' : 'var(--brand-2)');
+
   return (
-    <div className="game review" style={{ ['--chrome' as string]: '430px' }}>
-      <TopBack to="/play" title={t('review.title')} />
+    <div className={`game rv rv-${view}`} style={{ ['--chrome' as string]: '430px' }} ref={root}>
+      {back ? <TopBack to={back} title={t('review.title')} /> : (
+        <header className="topback">
+          <button type="button" className="icon-btn" aria-label={t('common.back')} onClick={() => { endTry(); setView('summary'); }}>←</button>
+          <h1>{view === 'moment' && m ? `${t('rv.moveN', { n: Math.floor(m.i / 2) + 1 })} · ${t(`moment.${m.reason.key}`)}` : view === 'practise' ? t('rv.practise') : t('game.moves')}</h1>
+        </header>
+      )}
       <div className="game-grid">
         <div className="game-board">
           <div className="board-eval">
             {prefs.showEval && (
               <div className="evalbar" role="img" aria-label={`${t('review.engine', { engine: ENGINE_NAME })} ${evalLabel}`}>
-              <div className="evalbar-white" style={{ height: `${share}%` }} />
-              <span className={share >= 50 ? 'ev-low' : 'ev-high'}>{evalLabel}</span>
-            </div>
+                <div className="evalbar-white" style={{ height: `${share}%` }} />
+                <span className={share >= 50 ? 'ev-low' : 'ev-high'}>{evalLabel}</span>
+              </div>
             )}
-            <Board fen={fen} interactive={trying && tryResult !== 'right'} onMove={(u) => { if (tryIdx !== null) setTryResult(u === bests[tryIdx] ? 'right' : 'wrong'); }} orientation={game.you === 'w' ? 'white' : 'black'} highlights={highlights} />
+            <Board
+              fen={fen} interactive={trying && tryResult !== 'right'} orientation={game.you === 'w' ? 'white' : 'black'} highlights={highlights}
+              onMove={(u) => { if (tryIdx !== null) setTryResult(u === bests[tryIdx] ? 'right' : 'wrong'); }}
+              arrows={view === 'moment' && m && (!trying || tryResult === 'right') && shown === m.i + 1 ? [{ from: bests[m.i].slice(0, 2), to: bests[m.i].slice(2, 4), tone: 'right' }] : []}
+            />
           </div>
-          {prefs.showEval && <Graph evals={evals} total={n + 1} current={shown} onPick={setPly} label={t('review.graph')} />}
         </div>
         <aside className="game-side">
-          <button type="button" className="btn secondary compact eval-toggle" onClick={() => void updateSettings({ showEval: !prefs.showEval })}>{t(prefs.showEval ? 'eval.hide' : 'eval.show')}</button>
-          {state === 'running' && (
-            <div className="panel-card" role="status">
-              <p>{t('review.analysing', { n: Math.min(evals.length + 1, n + 1), total: n + 1 })}</p>
-              <div className="progress"><div className="progress-bar" style={{ width: `${pct}%` }} /></div>
-              <button type="button" className="btn secondary compact" onClick={() => { stopRef.current = true; setState('stopped'); }}>{t('review.cancel')}</button>
-            </div>
-          )}
-          {state === 'failed' && <p className="status bad" role="status">{t('review.fail')}</p>}
-          {done && (
-            <div className="panel-card summary">
-              <div className="acc-row">
-                <div><p className="eyebrow">{t('review.accWhite')}</p><p className="rating-mid">{accuracy('w')}</p></div>
-                <div><p className="eyebrow">{t('review.accBlack')}</p><p className="rating-mid">{accuracy('b')}</p></div>
+          {view === 'summary' && (
+            <>
+              <p className="muted small" style={{ margin: 0 }}>{t('gimport.vs', { name: oppName })}{resultWord}</p>
+              <div className="row-between" style={{ alignItems: 'flex-end' }}>
+                <div><span className="num rv-acc">{done ? accuracy(game.you) : '…'}</span><br /><span className="muted small">{t('review.accuracy')}{done && ` · ${t('rv.them', { n: accuracy(game.you === 'w' ? 'b' : 'w') })}`}</span></div>
+                <button type="button" className="link-btn small" onClick={() => void updateSettings({ showEval: !prefs.showEval })}>{t(prefs.showEval ? 'rv.hideGraph' : 'rv.showGraph')}</button>
               </div>
-              <ul className="quality" aria-label={t('review.quality')}>
-                {counts.map((c) => (
-                  <li key={c.id} className={c.id}><span aria-hidden="true">{CLASS_SYMBOL[c.id] || '•'}</span> {c.n} <span className="small">{t(`review.${c.id === 'inaccuracy' ? 'slips' : c.id === 'mistake' ? 'mistake' : c.id}`)}</span></li>
-                ))}
-              </ul>
-              {swings.length > 0 && (
-                <div className="swings">
-                  <p className="eyebrow">{t('review.swings')}</p>
-                  {swings.map((s) => (
-                    <div key={s.i} className="moment">
-                      <button type="button" className="btn secondary compact" onClick={() => setPly(s.i + 1)}>
-                        {Math.floor(s.i / 2) + 1}{s.mover === 'w' ? '.' : '…'} {parsed.sans[s.i]} {CLASS_SYMBOL[s.cls]}
-                      </button>
-                      <p className="small">{t('review.looksLike')} {reasonText(s.reason)}</p>
-                      <button type="button" className="btn secondary compact" onClick={() => startTry(s.i)}>{t('review.try')}</button>
-                    </div>
-                  ))}
-                  <button type="button" className="btn compact" disabled={added > 0} onClick={() => { void Promise.all(swings.map((s) => addPositionCard(parsed.fens[s.i], [bests[s.i]], 'game'))).then(() => setAdded(swings.length)); }}>
-                    {added > 0 ? t('review.added', { count: added }) : t('review.addAll', { count: swings.length })}
-                  </button>
+              {state === 'running' && (
+                <div className="card" role="status" style={{ display: 'grid', gap: 8 }}>
+                  <span className="small">{t('review.analysing', { n: Math.min(evals.length + 1, n + 1), total: n + 1 })}</span>
+                  <div className="bar"><i style={{ width: `${pct}%` }} /></div>
+                  <button type="button" className="link-btn small" onClick={() => { stopRef.current = true; setState('stopped'); }}>{t('review.cancel')}</button>
                 </div>
               )}
-            </div>
+              {state === 'stopped' && <p className="muted small" role="status">{t('rv.stopped')}</p>}
+              {state === 'failed' && <p className="status bad" role="status">{t('review.fail')}</p>}
+              {prefs.showEval && <Graph evals={evals} total={n + 1} current={shown} onPick={(p) => { setPly(p); setView('moves'); }} label={t('review.graph')} />}
+              {done && (
+                <>
+                  <div style={{ display: 'grid', gap: 6 }}>
+                    <div className="rv-line">{swings.map((x, i) => <button key={x.i} type="button" aria-label={moveName(x.i)} style={{ left: `${(x.i / Math.max(1, n - 1)) * 94}%`, background: toneOf(x.cls) }} onClick={() => openMoment(i)} />)}</div>
+                    <div className="row-between muted tiny"><span>{t('rv.moveN', { n: 1 })}</span><span>{t('rv.moveN', { n: Math.ceil(n / 2) })}</span></div>
+                  </div>
+                  <SheruSays><p>{swings.length === 0 ? t('rv.clean') : <>{t('rv.count', { count: swings.length })} <strong>{t('rv.big', { what: t(`moment.${swings[0].reason.key}`), n: Math.floor(swings[0].i / 2) + 1 })}</strong></>}</p></SheruSays>
+                  {swings.length > 0 && (
+                    <div className="panel">
+                      {swings.map((x, i) => (
+                        <button key={x.i} type="button" className="panel-row row-btn" onClick={() => openMoment(i)}>
+                          <span className="plan-no" style={{ background: toneOf(x.cls), borderColor: toneOf(x.cls), color: x.cls === 'blunder' ? '#fff' : '#23242C' }}>{x.cls === 'blunder' ? '!' : '?'}</span>
+                          <span className="grow"><strong>{t(`moment.${x.reason.key}`)}</strong><span className="muted tiny">{t('rv.moveN', { n: Math.floor(x.i / 2) + 1 })} · {t(`review.class.${x.cls}`)}</span></span>
+                          <span className="chev" aria-hidden="true">›</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+              <div className="lesson-foot">
+                {done && swings.length > 0 && <button type="button" className="btn btn-ico" onClick={() => setView('practise')}><Ico name="train" /><span>{t('rv.practiseN', { count: swings.length })}</span></button>}
+                <button type="button" className="btn secondary btn-ico" onClick={() => { setPly(0); setView('moves'); }}><Ico name="play" /><span>{t('rv.step')}</span></button>
+              </div>
+            </>
           )}
-          <h2 className="side-h">{t('game.moves')}</h2>
-          <MoveList moves={items} current={shown > 0 ? shown - 1 : undefined} onPick={(i) => setPly(i + 1)} followEnd={false} label={t('game.moves')} empty={t('game.noMoves')} />
-          <div className="lesson-foot">
-            {trying ? (
-              <>
-                <p className="note" role="status">{tryResult === 'right' ? t('review.tryRight', { san: rows[tryIdx]?.bestSan }) : tryResult === 'wrong' ? t('review.tryWrong') : t('review.tryPrompt', { san: parsed.sans[tryIdx] })}</p>
-                <div className="nav4">
-                  {tryResult !== 'right' && <button type="button" className="btn secondary compact" onClick={() => { setTryResult('right'); }}>{t('review.tryShow')}</button>}
-                  <button type="button" className="btn compact" onClick={() => endTry(tryIdx + 1)}>{t('review.tryDone')}</button>
+          {view === 'moment' && m && (
+            <>
+              <div className={`explain-panel${tryResult === 'right' ? ' solved' : ''}`} role="status">
+                {trying ? (
+                  <p className={tryResult === 'right' ? 'feedback fb-right' : tryResult === 'wrong' ? 'feedback fb-tryAgain' : 'feedback'}>{tryResult === 'right' ? t('review.tryRight', { san: m.bestSan }) : tryResult === 'wrong' ? t('review.tryWrong') : t('review.tryPrompt', { san: parsed.sans[m.i] })}</p>
+                ) : <p className="feedback fb-tryAgain">{t('rv.played', { san: parsed.sans[m.i], best: m.bestSan })}</p>}
+                {(!trying || tryResult === 'right') && <p>{t('review.looksLike')} {reasonText(m.reason)}</p>}
+              </div>
+              <p className="muted small" style={{ margin: 0 }}>{t('rv.of', { n: at + 1, total: swings.length })}</p>
+              <div className="lesson-foot">
+                <div className="grid2">
+                  {trying && tryResult !== 'right'
+                    ? <button type="button" className="btn secondary btn-ico" onClick={() => endTry(m.i + 1)}><Ico name="eye" /><span>{t('review.tryShow')}</span></button>
+                    : <button type="button" className="btn btn-ico" onClick={() => startTry(m.i)}><Ico name="think" /><span>{t('rv.tryIt')}</span></button>}
+                  <button type="button" className="btn secondary btn-ico" onClick={() => (at + 1 < swings.length ? openMoment(at + 1) : (endTry(), setView('practise')))}><Ico name="next" /><span>{at + 1 < swings.length ? t('rv.next') : t('rv.practise')}</span></button>
                 </div>
-              </>
-            ) : (
-              <p className="note" role="status">{note ?? (shown === 0 ? t('review.start') : '')}</p>
-            )}
-            <div className="nav4">
-              <button type="button" className="btn secondary compact" aria-label={t('review.first')} disabled={shown === 0} onClick={() => setPly(0)}>«</button>
-              <button type="button" className="btn secondary compact" aria-label={t('review.prev')} disabled={shown === 0} onClick={() => setPly(shown - 1)}>‹</button>
-              <button type="button" className="btn secondary compact" aria-label={t('review.next')} disabled={shown === maxPly} onClick={() => setPly(shown + 1)}>›</button>
-              <button type="button" className="btn secondary compact" aria-label={t('review.last')} disabled={shown === maxPly} onClick={() => setPly(maxPly)}>»</button>
-            </div>
-            {done && swings.length > 0 && <Link className="btn" to="/train">{t('review.practice')}</Link>}
-            <p className="muted small credit">{t('review.engine', { engine: ENGINE_NAME })}</p>
-          </div>
+                <Link className="btn secondary btn-ico" to={`/play/game?level=${sheruLevel(game.botRating || 1000)}&fen=${encodeURIComponent(parsed.fens[m.i])}`}><Ico name="bot" /><span>{t('rv.playOn', { n: Math.floor(m.i / 2) + 1 })}</span></Link>
+              </div>
+            </>
+          )}
+          {view === 'practise' && (
+            <>
+              <h2 className="display" style={{ fontSize: 26, margin: 0 }}>{t('rv.addQ')}</h2>
+              <div className="panel">
+                {swings.map((x) => (
+                  <label key={x.i} className="panel-row slim"><input type="checkbox" checked={!skip.has(x.i)} disabled={added > 0} onChange={() => setSkip((o) => { const c = new Set(o); if (!c.delete(x.i)) c.add(x.i); return c; })} /><span className="grow">{t('rv.moveN', { n: Math.floor(x.i / 2) + 1 })} · {t(`moment.${x.reason.key}`)}</span></label>
+                ))}
+              </div>
+              <p className="hint small"><span className="hint-tag">{t('rv.whyTag')}</span>{t('rv.why')}</p>
+              <div className="lesson-foot">
+                {added > 0
+                  ? <Link className="btn btn-ico" to="/train/review"><Ico name="train" /><span>{t('rv.open')}</span></Link>
+                  : <button type="button" className="btn btn-ico" disabled={!picked.length} onClick={() => void Promise.all(picked.map((x) => addPositionCard(parsed.fens[x.i], [bests[x.i]], 'game'))).then(() => setAdded(picked.length))}><Ico name="addlist" /><span>{t('rv.add', { count: picked.length })}</span></button>}
+                {added > 0 && <p className="muted small" role="status" style={{ margin: 0 }}>{t('review.added', { count: added })}</p>}
+                <button type="button" className="btn secondary btn-ico" onClick={() => setView('summary')}><Ico name="back" /><span>{t('rv.back')}</span></button>
+              </div>
+            </>
+          )}
+          {view === 'moves' && (
+            <>
+              {prefs.showEval && <Graph evals={evals} total={n + 1} current={shown} onPick={setPly} label={t('review.graph')} />}
+              <p className="note" role="status">{note ?? (shown === 0 ? t('review.start') : moveName(shown - 1))}</p>
+              <MoveList moves={items} current={shown > 0 ? shown - 1 : undefined} onPick={(i) => setPly(i + 1)} followEnd={false} label={t('game.moves')} empty={t('game.noMoves')} />
+              <div className="lesson-foot">
+                <div className="nav4">
+                  <button type="button" className="btn secondary compact" aria-label={t('rv.nav.first')} disabled={shown === 0} onClick={() => setPly(0)}>«</button>
+                  <button type="button" className="btn secondary compact" aria-label={t('review.prev')} disabled={shown === 0} onClick={() => setPly(shown - 1)}>‹</button>
+                  <button type="button" className="btn secondary compact" aria-label={t('review.next')} disabled={shown === maxPly} onClick={() => setPly(shown + 1)}>›</button>
+                  <button type="button" className="btn secondary compact" aria-label={t('review.last')} disabled={shown === maxPly} onClick={() => setPly(maxPly)}>»</button>
+                </div>
+                <button type="button" className="link-btn small" onClick={() => void updateSettings({ showEval: !prefs.showEval })}>{t(prefs.showEval ? 'eval.hide' : 'eval.show')}</button>
+                <p className="muted tiny" style={{ margin: 0 }}>{t('review.engine', { engine: ENGINE_NAME })}</p>
+              </div>
+            </>
+          )}
         </aside>
       </div>
     </div>

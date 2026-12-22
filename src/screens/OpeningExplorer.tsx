@@ -9,7 +9,7 @@ import { Segmented } from '../ui/Segmented';
 import { useOpenings } from '../openings/useOpenings';
 import { nameAt } from '../openings/data';
 import { bookMoves, buildTree, nodeAt } from '../openings/tree';
-import { sanAt, tallyNext, uciOf } from '../openings/explore';
+import { sanAt, tallyNext } from '../openings/explore';
 import { moveText, replay } from '../openings/replay';
 import { db } from '../progress/db';
 
@@ -24,19 +24,15 @@ export default function OpeningExplorer() {
   const tree = useMemo(() => (data ? buildTree(data.families.flatMap((f) => f.lines)) : null), [data]);
   const rp = useMemo(() => replay(path), [path]);
   const fen = rp.fens[path.length];
-  const mine = useMemo(() => tallyNext(games ?? [], rp.sans), [games, rp]);
+  const mine = useMemo(() => tallyNext(games ?? [], path), [games, path]);
   const book = tree ? bookMoves(tree, path) : [];
   const no = `${Math.floor(path.length / 2) + 1}${path.length % 2 ? '…' : '.'}`;
   const name = data ? nameAt(data, path) : null;
   const fam = data && [...data.families].reverse().find((f) => f.base.uci.length <= path.length && f.base.uci.every((m, i) => m === path[i]));
   const rows = view === 'book'
     ? book.map((uci) => ({ uci, san: sanAt(fen, uci) ?? uci, label: data ? nameAt(data, [...path, uci]) : null, lines: nodeAt(tree!, [...path, uci])?.lines ?? 0 }))
-    : [...mine.entries()].sort((a, b) => sum(b[1]) - sum(a[1])).map(([san, n]) => ({ uci: '', san, label: null, lines: sum(n) }));
+    : [...mine.entries()].sort((a, b) => sum(b[1]) - sum(a[1])).map(([uci, n]) => ({ uci, san: sanAt(fen, uci) ?? uci, label: null, lines: sum(n) }));
   function play(uci: string) { if (sanAt(fen, uci)) setPath([...path, uci]); }
-  function playSan(san: string) {
-    const c = uciOf(fen, san);
-    if (c) setPath([...path, c]);
-  }
   return (
     <div className="fit-screen split" style={{ ['--chrome' as string]: '360px' }}>
       <TopBack to="/train/openings" title={t('ox.title')} />
@@ -58,10 +54,10 @@ export default function OpeningExplorer() {
         {rows.length > 0 && (
           <div className="panel ox-rows">
             {rows.slice(0, 12).map((r) => {
-              const tally = mine.get(r.san);
+              const tally = mine.get(r.uci);
               const n = tally ? sum(tally) : 0;
               return (
-                <button key={r.san} type="button" className="panel-row slim" onClick={() => (r.uci ? play(r.uci) : playSan(r.san))}>
+                <button key={r.uci} type="button" className="panel-row slim" onClick={() => play(r.uci)}>
                   <span className="num" style={{ width: 64, flex: 'none' }}>{no}{r.san}</span>
                   <span className="grow">
                     {view === 'book' && <span className="small">{r.label ?? t('ox.book')}</span>}

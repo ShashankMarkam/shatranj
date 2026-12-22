@@ -3,7 +3,7 @@
 // Reachable only through the Pages site's service binding (workers_dev is off), which checks the player's session first.
 import type { D1Like } from '../functions/_lib/auth';
 import { loadRating, saveRating } from '../functions/_lib/ratings';
-import { abort, applyMove, declineDraw, isAllowedTc, isChatPhrase, isDaily, turnOf, join, newGame, nextWake, offerDraw, pgn, resign, roleOf, speedOf, tick, view, type Color, type GameState, type Seat } from '../src/live/game';
+import { takeback, abort, applyMove, declineDraw, isAllowedTc, isChatPhrase, isDaily, turnOf, join, newGame, nextWake, offerDraw, pgn, resign, roleOf, speedOf, tick, view, type Color, type GameState, type Seat } from '../src/live/game';
 import { provisional, ratingFromHeader, rateGame } from '../src/live/glicko';
 import { LobbyCore } from '../src/live/lobby';
 
@@ -167,6 +167,7 @@ export class Game {
       : m.t === 'resign' ? resign(s, sub, now)
       : m.t === 'abort' ? abort(s, sub, now)
       : m.t === 'draw' ? offerDraw(s, sub, now)
+      : m.t === 'takeback' ? takeback(s, sub, now)
       : m.t === 'decline' ? declineDraw(s, sub)
       : null;
     if (!r) return;

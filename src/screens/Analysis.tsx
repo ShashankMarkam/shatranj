@@ -202,7 +202,7 @@ export default function Analysis() {
           <MoveList moves={items} current={shown > 0 ? shown - 1 : undefined} onPick={(i) => setPly(i + 1)} label={t('game.moves')} empty={t('analysis.empty')} />
           <div className="lesson-foot">
             <div className="nav4">
-              <button type="button" className="btn secondary compact" aria-label={t('review.first')} disabled={shown === 0} onClick={() => setPly(0)}>«</button>
+              <button type="button" className="btn secondary compact" aria-label={t('rv.nav.first')} disabled={shown === 0} onClick={() => setPly(0)}>«</button>
               <button type="button" className="btn secondary compact" aria-label={t('review.prev')} disabled={shown === 0} onClick={() => setPly(shown - 1)}>‹</button>
               <button type="button" className="btn secondary compact" aria-label={t('review.next')} disabled={shown === path.sans.length} onClick={() => setPly(shown + 1)}>›</button>
               <button type="button" className="btn secondary compact" aria-label={t('review.last')} disabled={shown === path.sans.length} onClick={() => setPly(path.sans.length)}>»</button>

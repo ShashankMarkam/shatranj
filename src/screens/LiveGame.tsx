@@ -6,12 +6,18 @@ import { Board } from '../chess/Board';
 import { moveKind } from '../chess/moves';
 import type { Square } from '../chess/exercise/types';
 import { Avatar } from '../profile/profile';
-import { Icon } from '../app/Icon';
+import { Ico } from '../ui/Ico';
+import { Empty } from '../ui/Empty';
+import { Sheet } from '../ui/Sheet';
+import { Confirm } from '../ui/Confirm';
+import { LeaveGuard } from '../ui/LeaveGuard';
+import { useFitBoard } from '../ui/useFitBoard';
+import { GameOver } from './GameOver';
 import { TopBack } from '../ui/TopBack';
 import { playSound } from '../sound/sound';
 import { GoogleButton } from './GoogleButton';
 import { useLiveGame } from '../live/useLiveGame';
-import { CHAT_PHRASES, speedOf, type Color, type GameView } from '../live/game';
+import { CHAT_PHRASES, isDaily, speedOf, type Color, type GameView } from '../live/game';
 import { logRating } from '../rating/history';
 import { announce } from '../ui/announce';
 import { track } from '../analytics/track';
@@ -36,7 +42,7 @@ function Bar({ seat, clock, active, low }: { seat: GameView['white']; clock: num
       <span>
         {seat ? <><strong>{seat.displayName || seat.username}</strong> <span className="muted small">@{seat.username}{seat.rating !== undefined && <> {seat.rating}{seat.prov ? '?' : ''}</>}</span></> : <span className="muted">{t('live.empty')}</span>}
       </span>
-      <span className={`clock${active ? ' on' : ''}${low ? ' low' : ''}`}>{fmtClock(clock)}</span>
+      <span className={`clock${active ? ' run' : ''}${low ? ' low' : ''}`}>{fmtClock(clock)}</span>
     </div>
   );
 }
@@ -47,12 +53,17 @@ export default function LiveGame() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { game: g, link, error, rematch, receivedAt, you, chat, send } = useLiveGame(id);
-  const [armed, setArmed] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  const [seeBoard, setSeeBoard] = useState(false);
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(0);
   const [premove, setPremove] = useState<string | null>(null);
   const prefs = usePrefs();
   const [warn, setWarn] = useState<{ uci: string; loose: Loose; fen: string } | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  useFitBoard(root);
+  const chatOn = prefs.chat;
   const prev = useRef({ fen: START, plies: 0, ended: false });
 
   useEffect(() => { if (rematch.go) navigate(`/g/${rematch.go}`, { replace: true }); }, [rematch.go, navigate]);
@@ -94,13 +105,12 @@ export default function LiveGame() {
     return (
       <section className="stack">
         <TopBack to="/play" title={t('live.title')} />
-        <div className="panel-card">
-          <Icon name="chai" size={44} />
+        <Empty pose="thoughtful">
           <p>{t(`live.link.${link}`)}</p>
           {link === 'unauthorized' && <GoogleButton />}
           {link === 'noUsername' && <Link className="btn" to="/me/profile">{t('live.setUsername')}</Link>}
           {link !== 'unauthorized' && link !== 'noUsername' && <Link className="btn secondary" to="/play">{t('live.backPlay')}</Link>}
-        </div>
+        </Empty>
       </section>
     );
   }
@@ -127,7 +137,7 @@ export default function LiveGame() {
   function reviewIt() {
     if (!g) return;
     const opp = seatOf(them);
-    setLastGame({ moves: [...g.moves], you: you ?? 'w', botId: opp?.username ?? 'online', botRating: opp?.rating ?? 0, result: g.result ?? '*' });
+    setLastGame({ moves: [...g.moves], you: you ?? 'w', botId: opp?.username ?? 'online', botRating: opp?.rating ?? 0, result: g.result ?? '*', opponent: opp?.displayName || opp?.username });
     navigate('/play/review');
   }
   const premoveOn = playing === true && !myTurn && !!you;
@@ -145,41 +155,75 @@ export default function LiveGame() {
   }
   const opponentOffered = playing && g?.drawOffer === them;
   const iOffered = playing && g?.drawOffer === you;
+  const theyAskBack = playing && g?.takeback === them;
+  const iAskBack = playing && g?.takeback === you;
+  const canBack = g?.takeback !== undefined && !g.rated;
+  const opp = seatOf(them);
+  const change = ended && you ? g?.ratingChange?.[you] : undefined;
+  const nMoves = Math.ceil((g?.moves.length ?? 0) / 2);
+
+  if (ended && g && !seeBoard) {
+    const won = !!g.result && g.result !== '1/2-1/2' && (g.result === '1-0') === (you === 'w');
+    const title = !g.result ? t('go.aborted') : g.result === '1/2-1/2' ? t('go.draw') : won ? t('go.won') : t('go.lost');
+    return (
+      <GameOver
+        title={title} won={won} sub={g.result && g.reason ? t('go.live', { how: t(`live.reason.${g.reason}`), name: theirName, n: nMoves }) : t('live.aborted')}
+        rating={change && (
+          <div className="card fin-card">
+            <span className="muted small">{t('go.rating', { speed: t(`live.speed.${speedOf(g.tc)}`) })}</span>
+            <span className="num" style={{ fontSize: 24 }}>{change.from} → {change.to} <span style={{ fontSize: 15, color: change.to >= change.from ? 'var(--hl-right)' : 'var(--hl-wrong)' }}>{change.to >= change.from ? '+' : '−'}{Math.abs(change.to - change.from)}</span></span>
+          </div>
+        )}
+        onReview={g.moves.length > 1 ? reviewIt : undefined}
+        onRematch={() => send({ t: 'rematch' })} rematchOff={!g.result || rematch.asked === you}
+        rematchLabel={rematch.asked && rematch.asked !== you ? t('live.accept.short') : rematch.asked === you ? t('go.asked') : t('live.rematch')}
+        onNew={() => navigate('/play/online')} onBoard={() => setSeeBoard(true)}
+        shareText={t('game.shareText', { result: title, bot: theirName, moves: nMoves })}
+      >
+        {rematch.asked && rematch.asked !== you && <p><strong>{t('live.rematchTheir', { name: theirName })}</strong></p>}
+        {opp && <ReportBlock username={opp.username} gameId={id} />}
+      </GameOver>
+    );
+  }
 
   return (
-    <div className="game" style={{ ['--chrome' as string]: waiting ? '470px' : ended ? '490px' : '392px' }}>
-      <TopBack to="/play" title={t('live.title')} />
+    <div className="game" style={{ ['--chrome' as string]: waiting ? '470px' : '430px' }} ref={root}>
+      <LeaveGuard when={playing === true && !!g && !isDaily(g.tc)} allow={rematch.go ? '/g/' : undefined} title={t('go.leave')} body={t('go.leaveLive')} stay={t('go.stay')} leave={t('go.leaveYes')} />
+      <div className="row-between live-top">
+        <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Link to="/play" className="icon-btn ico-link" aria-label={t('common.back')}>←</Link><h1 className="sr-only">{t('live.title')}</h1>
+          {g && <span className="badge dark">{isDaily(g.tc) ? t('mygames.dayShort', { count: g.tc.base / 86400 }) : `${g.tc.base / 60}+${g.tc.inc}`} · {t(g.rated ? 'live.rated' : 'live.casual')}</span>}</span>
+        {opp && <button type="button" className="link-btn small" onClick={() => setReporting(true)}>{t('live.report')}</button>}
+      </div>
+      {link === 'lost' && (
+        <div className="card row-between lost" role="alert">
+          <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}><span className="spinner" aria-hidden="true" /><strong>{t('live.again')}</strong></span>
+          <button type="button" className="btn compact btn-ico" onClick={() => location.reload()}><Ico name="refresh" /><span>{t('live.tryNow')}</span></button>
+        </div>
+      )}
       <div className="game-grid">
-        <div className="game-board">
-          <Bar seat={seatOf(them)} clock={left(them)} active={playing === true && turn === them} low={left(them) < 20_000 && playing === true} />
-          <Board fen={boardFen} orientation={you === 'b' ? 'black' : 'white'} interactive={(myTurn === true && !shownWarn) || premoveOn} onMove={(uci) => (myTurn ? tryMove(uci) : setPremove(uci))} highlights={{ ...highlights, ...pre }} />
+        <div className="game-board" style={link === 'lost' ? { opacity: 0.6 } : undefined}>
+          <Bar seat={opp} clock={left(them)} active={playing === true && turn === them} low={left(them) < 20_000 && playing === true} />
+          <Board fen={boardFen} orientation={you === 'b' ? 'black' : 'white'} interactive={link !== 'lost' && ((myTurn === true && !shownWarn) || premoveOn)} onMove={(uci) => (myTurn ? tryMove(uci) : setPremove(uci))} highlights={{ ...highlights, ...pre }} />
           <Bar seat={seatOf(you ?? 'w')} clock={left(you ?? 'w')} active={playing === true && turn === (you ?? 'w')} low={left(you ?? 'w') < 20_000 && playing === true} />
         </div>
         <aside className="game-side">
-          {premove && premoveOn && <button type="button" className="chip" onClick={() => setPremove(null)}>{t('live.cancelPremove')}</button>}
-          {shownWarn && <Nudge loose={shownWarn.loose} onUndo={() => setWarn(null)} onKeep={() => { send({ t: 'move', uci: shownWarn.uci }); setWarn(null); }} />}
-          <p className={`status${error || link === 'lost' ? ' bad' : ''}`} role="status">{error ? t('live.errMove') : status}</p>
-          {link === 'lost' && (
-            <div className="panel-card" role="alert">
-              <strong>{t('live.lostTitle')}</strong>
-              <p className="small">{t('live.lostBody')}</p>
-              <button type="button" className="btn secondary compact" onClick={() => location.reload()}>{t('live.tryNow')}</button>
-            </div>
+          {link === 'lost' ? (
+            <div className="explain-panel nudge2"><p><strong>{t('live.lostTitle')}</strong></p><p>{t('live.lostBody')} {t('live.lostClock')}</p></div>
+          ) : shownWarn ? (
+            <Nudge loose={shownWarn.loose} onUndo={() => setWarn(null)} onKeep={() => { send({ t: 'move', uci: shownWarn.uci }); setWarn(null); }} />
+          ) : (
+            <p className={`status${error ? ' bad' : ''}`} role="status">{error ? t('live.errMove') : status}</p>
           )}
-          {ended && g?.ratingChange && you && (() => {
-            const c = g.ratingChange[you];
-            const d = c.to - c.from;
-            return <p className="muted small">{t('live.ratingChange', { from: c.from, to: c.to, delta: d > 0 ? `+${d}` : `${d}` })}</p>;
-          })()}
+          {premove && premoveOn && <button type="button" className="chip" onClick={() => setPremove(null)}>{t('live.cancelPremove')}</button>}
           {chat && g && <p className="chat-line" role="status"><strong>{(chat.c === you ? t('game.you') : theirName) || t('game.you')}:</strong> {t(`chat.phrase${chat.k}`)}</p>}
-          {g && !ended && <p className="muted small">{t(g.rated ? 'live.ratedNote' : 'live.friendly')}</p>}
           {waiting ? (
             <div className="panel-card">
               <h2 className="side-h">{t('live.inviteTitle')}</h2>
               <input className="input" readOnly value={invite} aria-label={t('live.inviteTitle')} onFocus={(e) => e.currentTarget.select()} />
+              <a className="btn btn-ico" href={`https://wa.me/?text=${encodeURIComponent(t('live.waText', { url: invite }))}`} target="_blank" rel="noreferrer"><Ico name="send" /><span>{t('live.wa')}</span></a>
               <div className="grid2">
-                <button type="button" className="btn" onClick={() => void copy()}>{copied ? t('live.copied') : t('live.copy')}</button>
-                {typeof navigator.share === 'function' && <button type="button" className="btn secondary" onClick={() => void navigator.share({ url: invite }).catch(() => undefined)}>{t('live.share')}</button>}
+                <button type="button" className="btn secondary btn-ico" onClick={() => void copy()}><Ico name={copied ? 'check' : 'file'} /><span>{copied ? t('live.copied') : t('live.copy')}</span></button>
+                {typeof navigator.share === 'function' && <button type="button" className="btn secondary btn-ico" onClick={() => void navigator.share({ url: invite }).catch(() => undefined)}><Ico name="share" /><span>{t('live.share')}</span></button>}
               </div>
             </div>
           ) : (
@@ -188,8 +232,8 @@ export default function LiveGame() {
               <MoveList moves={(g?.sans ?? []).map((san) => ({ san }))} label={t('game.moves')} empty={t('game.noMoves')} current={(g?.sans.length ?? 0) - 1} />
             </>
           )}
-          {playing && (
-            <div className="chips" role="group" aria-label={t('chat.label')}>
+          {playing && chatOn && (
+            <div className="chips chat-chips" role="group" aria-label={t('chat.label')}>
               {Array.from({ length: CHAT_PHRASES }, (_, k) => (
                 <button key={k} type="button" className="chip" onClick={() => send({ t: 'chat', k })}>{t(`chat.phrase${k}`)}</button>
               ))}
@@ -197,32 +241,31 @@ export default function LiveGame() {
           )}
           <div className="lesson-foot">
             {ended ? (
-              <div className="grid2">
-                <button type="button" className="btn" disabled={!g?.result || rematch.asked === you} onClick={() => send({ t: 'rematch' })}>
-                  {rematch.asked && rematch.asked !== you ? t('live.rematchTheir', { name: theirName }) : rematch.asked === you ? t('live.rematchAsked', { name: theirName }) : t('live.rematch')}
-                </button>
-                <Link className="btn secondary" to="/play">{t('live.backPlay')}</Link>
-                {g && g.moves.length > 1 && <button type="button" className="btn secondary" style={{ gridColumn: '1 / -1' }} onClick={reviewIt}>{t('live.review')}</button>}
-                {seatOf(them) && <div style={{ gridColumn: '1 / -1' }}><ReportBlock username={seatOf(them)!.username} gameId={id} /></div>}
-              </div>
+              <button type="button" className="btn btn-ico" onClick={() => setSeeBoard(false)}><Ico name="back" /><span>{t('go.back')}</span></button>
             ) : waiting ? (
-              <button type="button" className="btn secondary danger" onClick={() => send({ t: 'abort' })}>{t('live.cancel')}</button>
-            ) : opponentOffered ? (
-              <div className="grid2">
-                <button type="button" className="btn" onClick={() => send({ t: 'draw' })}>{t('live.accept')}</button>
-                <button type="button" className="btn secondary" onClick={() => send({ t: 'decline' })}>{t('live.decline')}</button>
-              </div>
-            ) : (g?.moves.length ?? 0) < 2 ? (
-              <button type="button" className="btn secondary danger" disabled={!playing} onClick={() => send({ t: 'abort' })}>{t('live.abort')}</button>
+              <button type="button" className="btn danger-outline btn-ico" onClick={() => send({ t: 'abort' })}><Ico name="x" /><span>{t('live.cancel')}</span></button>
+            ) : opponentOffered || theyAskBack ? (
+              <>
+                <p className="small" style={{ margin: 0 }} role="status"><strong>{t(theyAskBack ? 'live.backAsk' : 'live.drawAsk', { name: theirName })}</strong></p>
+                <div className="grid2">
+                  <button type="button" className="btn btn-ico" onClick={() => send({ t: theyAskBack ? 'takeback' : 'draw' })}><Ico name="check" /><span>{t('live.accept.short')}</span></button>
+                  <button type="button" className="btn secondary btn-ico" onClick={() => send({ t: 'decline' })}><Ico name="x" /><span>{t('live.decline')}</span></button>
+                </div>
+              </>
             ) : (
-              <div className="grid2">
-                <button type="button" className="btn secondary" disabled={iOffered} onClick={() => send({ t: 'draw' })}>{iOffered ? t('live.drawOffered') : t('game.draw')}</button>
-                <button type="button" className="btn secondary danger" onClick={() => { if (!armed) return setArmed(true); setArmed(false); send({ t: 'resign' }); }}>{armed ? t('game.resignSure') : t('game.resign')}</button>
+              <div className="acts">
+                <button type="button" className="act" disabled={!playing || iOffered || (g?.moves.length ?? 0) < 2} onClick={() => send({ t: 'draw' })}><Ico name="draw" /><span>{iOffered ? t('go.asked') : t('game.draw')}</span></button>
+                {canBack && <button type="button" className="act" disabled={!playing || iAskBack || (g?.moves.length ?? 0) < (myTurn ? 2 : 1)} onClick={() => send({ t: 'takeback' })}><Ico name="undo" /><span>{iAskBack ? t('go.asked') : t('live.takeback')}</span></button>}
+                {(g?.moves.length ?? 0) < 2
+                  ? <button type="button" className="act bad" disabled={!playing} onClick={() => send({ t: 'abort' })}><Ico name="x" /><span>{t('live.abort')}</span></button>
+                  : <button type="button" className="act bad" disabled={!playing} onClick={() => setAsking(true)}><Ico name="flag" /><span>{t('game.resign')}</span></button>}
               </div>
             )}
           </div>
         </aside>
       </div>
+      {asking && <Confirm title={t('go.resignQ')} body={t(g?.rated ? 'go.resignRated' : 'go.resignBot', { name: theirName })} yes={t('game.resign')} no={t('go.stay')} onNo={() => setAsking(false)} onYes={() => { setAsking(false); send({ t: 'resign' }); }} />}
+      {reporting && opp && <Sheet title={t('live.reportTitle', { name: theirName })} onClose={() => setReporting(false)}><ReportBlock username={opp.username} gameId={id} startOpen /></Sheet>}
     </div>
   );
 }
