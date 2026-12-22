@@ -5966,5 +5966,7 @@
   "update.0-42-0.title": "Better on tablets, plus fixes",
   "update.0-42-0.1": "Tablets now use the full width. Bots always follow your saved openings when you ask them to. Going back after an online game no longer starts a new search.",
   "update.0-43-0.title": "Take-backs in friendly online games",
-  "update.0-43-0.1": "Made a slip in a casual online game? Ask to take the move back. Your opponent decides. Rated games do not allow it."
+  "update.0-43-0.1": "Made a slip in a casual online game? Ask to take the move back. Your opponent decides. Rated games do not allow it.",
+  "update.0-44-0.title": "Clearer menu",
+  "update.0-44-0.1": "The side menu on computers now has icons. On every screen size, the page you are on is in colour and the rest are grey."
 }

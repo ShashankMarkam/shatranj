@@ -69,7 +69,6 @@ p { margin: 0 0 calc(var(--space) * 2); }
   min-height: 56px; border-radius: 4px; position: relative; color: var(--text-2); text-decoration: none;
 }
 .tab .hicon { display: block; }
-.tab:not(.active) .hicon, .tab:not(.active) .avatar { opacity: 0.72; }
 .tab .avatar { border: 1.5px solid var(--border); }
 .tab.active .avatar { border-color: var(--brand); }
 .tab.active { color: var(--text); }

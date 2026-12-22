@@ -118,17 +118,24 @@ function sectionOf(path: string): Section {
   return 'me';
 }
 
+const NAV_ICON: Record<Section, IconName> = { today: 'diya', learn: 'kitaab', train: 'goti', play: 'patang', analyze: 'board', friends: 'chai', me: 'person' };
+
+/** A menu entry's picture: Me shows your own photo or avatar once you have one. */
+function NavIcon({ id, size }: { id: Section; size: number }) {
+  const { avatar } = useProfile();
+  return id === 'me' && avatar ? <Avatar avatar={avatar} size={size + 2} /> : <Icon name={NAV_ICON[id]} size={size} width={3.2} />;
+}
+
 function TabBar() {
   const { t } = useTranslation();
-  const { avatar } = useProfile();
   const here = sectionOf(useLocation().pathname);
-  const tabs: { id: Section; to: string; icon: IconName; label: string }[] = [
-    { id: 'today', to: '/', icon: 'diya', label: t('tab.today') },
-    { id: 'learn', to: '/learn', icon: 'kitaab', label: t('tab.learn') },
-    { id: 'train', to: '/train', icon: 'goti', label: t('tab.train') },
-    { id: 'play', to: '/play', icon: 'patang', label: t('tab.play') },
-    { id: 'analyze', to: '/analyze', icon: 'board', label: t('tab.analyze') },
-    { id: 'me', to: '/me', icon: 'person', label: t('tab.me') },
+  const tabs: { id: Section; to: string; label: string }[] = [
+    { id: 'today', to: '/', label: t('tab.today') },
+    { id: 'learn', to: '/learn', label: t('tab.learn') },
+    { id: 'train', to: '/train', label: t('tab.train') },
+    { id: 'play', to: '/play', label: t('tab.play') },
+    { id: 'analyze', to: '/analyze', label: t('tab.analyze') },
+    { id: 'me', to: '/me', label: t('tab.me') },
   ];
   return (
     <nav className="tabbar" aria-label={t('app.name')}>
@@ -137,7 +144,7 @@ function TabBar() {
           const on = tab.id === here || (tab.id === 'play' && here === 'friends');
           return (
             <Link key={tab.id} to={tab.to} aria-label={tab.label} aria-current={on ? 'page' : undefined} className={`tab${on ? ' active' : ''}`}>
-              {tab.id === 'me' && avatar ? <Avatar avatar={avatar} size={32} /> : <Icon name={tab.icon} size={30} width={3.2} />}
+              <NavIcon id={tab.id} size={30} />
             </Link>
           );
         })}
@@ -154,7 +161,7 @@ function SideNav() {
   return (
     <nav className="sidenav" aria-label={t('app.name')}>
       <Link className="sidenav-brand" to="/"><img src="/icons/logo.svg" alt="" width="32" height="32" /><span>{t('app.name')}</span></Link>
-      {items.map(([id, to]) => <Link key={id} className="sidenav-item" to={to} aria-current={id === here ? 'page' : undefined}>{t(id === 'friends' ? 'nav.friends' : `tab.${id}`)}</Link>)}
+      {items.map(([id, to]) => <Link key={id} className="sidenav-item" to={to} aria-current={id === here ? 'page' : undefined}><NavIcon id={id} size={26} />{t(id === 'friends' ? 'nav.friends' : `tab.${id}`)}</Link>)}
       <Stats />
       <p className="sidenav-sheru"><img className="sheru-av" src="/art/sheru-avatar.png" alt="" width="36" height="36" /><span className="tiny muted">{t('nav.sheru')}</span></p>
     </nav>
