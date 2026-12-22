@@ -159,6 +159,13 @@ export default function LiveGame() {
           {premove && premoveOn && <button type="button" className="chip" onClick={() => setPremove(null)}>{t('live.cancelPremove')}</button>}
           {shownWarn && <Nudge loose={shownWarn.loose} onUndo={() => setWarn(null)} onKeep={() => { send({ t: 'move', uci: shownWarn.uci }); setWarn(null); }} />}
           <p className={`status${error || link === 'lost' ? ' bad' : ''}`} role="status">{error ? t('live.errMove') : status}</p>
+          {link === 'lost' && (
+            <div className="panel-card" role="alert">
+              <strong>{t('live.lostTitle')}</strong>
+              <p className="small">{t('live.lostBody')}</p>
+              <button type="button" className="btn secondary compact" onClick={() => location.reload()}>{t('live.tryNow')}</button>
+            </div>
+          )}
           {ended && g?.ratingChange && you && (() => {
             const c = g.ratingChange[you];
             const d = c.to - c.from;

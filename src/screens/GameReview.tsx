@@ -74,6 +74,9 @@ function Review({ game }: { game: FinishedGame }) {
   const [bests, setBests] = useState<string[]>([]);
   const [state, setState] = useState<'running' | 'done' | 'failed' | 'stopped'>('running');
   const [ply, setPly] = useState(0);
+  // Try it yourself: the position before a key moment, and what happened when you tried it
+  const [tryIdx, setTryIdx] = useState<number | null>(null);
+  const [tryResult, setTryResult] = useState<'right' | 'wrong' | null>(null);
   const stopRef = useRef(false);
 
   useEffect(() => {
@@ -158,9 +161,12 @@ function Review({ game }: { game: FinishedGame }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [maxPly]);
 
-  const fen = parsed.fens[shown];
-  const lastMove = shown > 0 ? parsed.ucis[shown - 1] : null;
-  const row = shown > 0 ? rows[shown - 1] : undefined;
+  const trying = tryIdx !== null;
+  const fen = trying ? parsed.fens[tryIdx] : parsed.fens[shown];
+  const lastMove = trying ? (tryIdx > 0 ? parsed.ucis[tryIdx - 1] : null) : shown > 0 ? parsed.ucis[shown - 1] : null;
+  const startTry = (i: number) => { setTryIdx(i); setTryResult(null); };
+  const endTry = (to?: number) => { setTryIdx(null); setTryResult(null); if (to !== undefined) setPly(to); };
+  const row = !trying && shown > 0 ? rows[shown - 1] : undefined;
   const highlights = useMemo(() => {
     const h: Record<string, HighlightKind[]> = {};
     if (lastMove) {
@@ -197,7 +203,7 @@ function Review({ game }: { game: FinishedGame }) {
               <span className={share >= 50 ? 'ev-low' : 'ev-high'}>{evalLabel}</span>
             </div>
             )}
-            <Board fen={fen} interactive={false} orientation={game.you === 'w' ? 'white' : 'black'} highlights={highlights} />
+            <Board fen={fen} interactive={trying && tryResult !== 'right'} onMove={(u) => { if (tryIdx !== null) setTryResult(u === bests[tryIdx] ? 'right' : 'wrong'); }} orientation={game.you === 'w' ? 'white' : 'black'} highlights={highlights} />
           </div>
           {prefs.showEval && <Graph evals={evals} total={n + 1} current={shown} onPick={setPly} label={t('review.graph')} />}
         </div>
@@ -231,6 +237,7 @@ function Review({ game }: { game: FinishedGame }) {
                         {Math.floor(s.i / 2) + 1}{s.mover === 'w' ? '.' : '…'} {parsed.sans[s.i]} {CLASS_SYMBOL[s.cls]}
                       </button>
                       <p className="small">{t('review.looksLike')} {reasonText(s.reason)}</p>
+                      <button type="button" className="btn secondary compact" onClick={() => startTry(s.i)}>{t('review.try')}</button>
                     </div>
                   ))}
                   <button type="button" className="btn compact" disabled={added > 0} onClick={() => { void Promise.all(swings.map((s) => addPositionCard(parsed.fens[s.i], [bests[s.i]], 'game'))).then(() => setAdded(swings.length)); }}>
@@ -243,7 +250,17 @@ function Review({ game }: { game: FinishedGame }) {
           <h2 className="side-h">{t('game.moves')}</h2>
           <MoveList moves={items} current={shown > 0 ? shown - 1 : undefined} onPick={(i) => setPly(i + 1)} followEnd={false} label={t('game.moves')} empty={t('game.noMoves')} />
           <div className="lesson-foot">
-            <p className="note" role="status">{note ?? (shown === 0 ? t('review.start') : '')}</p>
+            {trying ? (
+              <>
+                <p className="note" role="status">{tryResult === 'right' ? t('review.tryRight', { san: rows[tryIdx]?.bestSan }) : tryResult === 'wrong' ? t('review.tryWrong') : t('review.tryPrompt', { san: parsed.sans[tryIdx] })}</p>
+                <div className="nav4">
+                  {tryResult !== 'right' && <button type="button" className="btn secondary compact" onClick={() => { setTryResult('right'); }}>{t('review.tryShow')}</button>}
+                  <button type="button" className="btn compact" onClick={() => endTry(tryIdx + 1)}>{t('review.tryDone')}</button>
+                </div>
+              </>
+            ) : (
+              <p className="note" role="status">{note ?? (shown === 0 ? t('review.start') : '')}</p>
+            )}
             <div className="nav4">
               <button type="button" className="btn secondary compact" aria-label={t('review.first')} disabled={shown === 0} onClick={() => setPly(0)}>«</button>
               <button type="button" className="btn secondary compact" aria-label={t('review.prev')} disabled={shown === 0} onClick={() => setPly(shown - 1)}>‹</button>

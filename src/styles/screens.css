@@ -883,3 +883,6 @@ a.lesson-row:hover { border-color: var(--brand); }
 .time-bars .bar { fill: var(--brand-2); }
 .time-bars .bar-hot { fill: var(--brand); }
 .calc-type .text-input { text-transform: none; letter-spacing: 0; }
+
+.panel-row.link-btn { width: 100%; text-align: left; background: none; border: 0; border-radius: 0; font: inherit; color: inherit; cursor: pointer; }
+.field { display: grid; gap: 6px; }

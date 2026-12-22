@@ -431,6 +431,7 @@ function Game({ bot, you, control, onNew }: { bot: BotInfo; you: Colour; control
                   <button type="button" className="btn" onClick={review}>{t('game.review')}</button>
                   <button type="button" className="btn secondary" onClick={onNew}>{t('game.again')}</button>
                 </div>
+                <button type="button" className="btn secondary compact" onClick={() => { const text = t('game.shareText', { result: resultText, bot: botName, moves: Math.ceil(sans.length / 2) }); if (navigator.share) void navigator.share({ text, url: location.origin }).catch(() => undefined); else window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${location.origin}`)}`, '_blank', 'noopener'); }}>{t('game.share')}</button>
               </>
             ) : (
               <div className="grid3 four">

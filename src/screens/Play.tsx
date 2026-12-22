@@ -144,6 +144,22 @@ export default function Play() {
               </span>
               <span className="go" aria-hidden="true">›</span>
             </Link>
+            <Link className="panel-row" to="/play/otb">
+              <Icon name="board" size={36} />
+              <span className="grow">
+                <strong>{t('otb.title')}</strong>
+                <span className="muted small block">{t('otb.sub')}</span>
+              </span>
+              <span className="go" aria-hidden="true">›</span>
+            </Link>
+            <Link className="panel-row" to="/play/import">
+              <Icon name="kitaab" size={36} />
+              <span className="grow">
+                <strong>{t('gimport.title')}</strong>
+                <span className="muted small block">{t('gimport.sub')}</span>
+              </span>
+              <span className="go" aria-hidden="true">›</span>
+            </Link>
             <Link className="panel-row" to="/play/friend">
               <Icon name="chai" size={36} />
               <span className="grow">
