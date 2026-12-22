@@ -5624,5 +5624,22 @@
   "pl.quick": "Quick match",
   "update.0-29-0.title": "New Train and Play hubs",
   "update.0-29-0.1": "Train opens on your review queue with eight clear tiles: puzzles, Woodpecker, openings, endgames, calculation, your games, quick modes and board vision.",
-  "update.0-29-0.2": "Play now starts with Play Sheru, Invite a friend and Quick match, with Friends and Clubs one tap away."
+  "update.0-29-0.2": "Play now starts with Play Sheru, Invite a friend and Quick match, with Friends and Clubs one tap away.",
+  "me.c.skills": "Skill map",
+  "me.c.skills.v": "Every idea we teach",
+  "me.c.rating": "Rating",
+  "me.c.week": "This week",
+  "me.c.week.v": "See your report",
+  "me.c.path": "The Path",
+  "me.c.path.v": "Stage {{n}} of 6",
+  "an.hidden": "Evaluation hidden, so you think for yourself",
+  "an.open": "Open board",
+  "an.boardAlt": "A chess board in the starting position",
+  "analyze.import": "Import games",
+  "analyze.import.sub": "From Chess.com or Lichess, or paste a PGN",
+  "analyze.explorer": "Opening explorer",
+  "analyze.explorer.sub": "Browse every opening and its lines",
+  "update.0-30-0.title": "New Me and Analyse pages",
+  "update.0-30-0.1": "Me now opens with your stamps and four quick cards: skill map, rating, this week and the Path.",
+  "update.0-30-0.2": "Analyse starts with a board card and adds Import games and the Opening explorer."
 }

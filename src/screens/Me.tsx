@@ -22,6 +22,8 @@ import { CURRENT_VERSION } from '../content/updates';
 import { AccountPanel } from './AccountPanel';
 import { Avatar, useProfile } from '../profile/profile';
 import { signOut } from '../sync/account';
+import { stageOf } from '../progress/stages';
+import { useSelfRating } from '../rating/self';
 
 /** Me: profile, stamps, badges, settings. */
 export default function Me() {
@@ -43,6 +45,10 @@ export default function Me() {
   const earnedMap = new Map((earned ?? []).map((b) => [b.id, b.earnedAt]));
   const [openStamp, setOpenStamp] = useState<string | null>(null);
   const [tab, setTab] = useState<'stats' | 'settings'>('stats');
+  const self = useSelfRating();
+  const stage = stageOf(self.rating);
+  // Four stamps up front: the ones you have, then the next ones to earn.
+  const shown = [...STAMPS.filter((st) => earnedMap.has(st.id)), ...STAMPS.filter((st) => !earnedMap.has(st.id))].slice(0, 4);
 
   return (
     <section className="page" aria-labelledby="screen-title">
@@ -51,13 +57,33 @@ export default function Me() {
           <Avatar avatar={profile.avatar} />
           <div className="grow">
             <h1 id="screen-title">{profile.name || t('me.guest')}</h1>
-            <p className="muted">{profile.username ? `@${profile.username} · ` : ''}{t('me.rank', { rank: t(`rank.${RANKS[rank.index]}`) })}</p>
+            <p className="muted">{profile.username ? `@${profile.username} · ` : ''}{t('plan1.stage', { n: stage.id, name: t(`stage.${stage.key}`) })} · {self.rating} · {t('me.rank', { rank: t(`rank.${RANKS[rank.index]}`) })}</p>
           </div>
           <Link className="btn secondary compact" to="/me/profile">{t('me.editProfile')}</Link>
         </div>
       </div>
       <Segmented label={t('me.tabs')} value={tab} options={[{ value: 'stats', label: t('me.tab.stats') }, { value: 'settings', label: t('me.settings') }]} onChange={setTab} />
       {tab === 'stats' ? (
+      <>
+      <ul className="me-stamps" aria-label={t('me.stamps')}>
+        {shown.map((st) => {
+          const got = earnedMap.has(st.id);
+          return (
+            <li key={st.id}>
+              <button type="button" className="album-item" onClick={() => setOpenStamp(st.id)} aria-label={`${t(`stamp.${st.id}.name`)}, ${got ? t('me.earned') : t('me.locked')}`}>
+                <StampArt id={st.id} earned={got} size={64} />
+                <span className="tiny">{t(`stamp.${st.id}.name`)}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="me-cards">
+        <Link className="card me-card" to="/concepts"><span className="muted tiny">{t('me.c.skills')}</span><strong>{t('me.c.skills.v')}</strong></Link>
+        <Link className="card me-card" to="/me/ratings"><span className="muted tiny">{t('me.c.rating')}</span><strong>{rating?.used ? rating[rating.used]?.rating : self.rating}</strong></Link>
+        <Link className="card me-card" to="/me/week"><span className="muted tiny">{t('me.c.week')}</span><strong>{t('me.c.week.v')}</strong></Link>
+        <Link className="card me-card" to="/me/path"><span className="muted tiny">{t('me.c.path')}</span><strong>{t('me.c.path.v', { n: stage.id })}</strong></Link>
+      </div>
       <div className="rows">
         <div className="cell r1c1">
           <h2>{t('me.progress')}</h2>
@@ -135,6 +161,7 @@ export default function Me() {
           </div>
         </div>
       </div>
+      </>
       ) : (
       <>
       <AccountPanel />

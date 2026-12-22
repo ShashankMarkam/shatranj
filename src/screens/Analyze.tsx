@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { Icon, type IconName } from '../app/Icon';
-import { Scribble } from '../ui/Scribble';
+import { MiniBoard } from '../openings/MiniBoard';
 
 /** Analyze: your games, the analysis board, saved analysis and the board editor, all in one place. */
 export default function Analyze() {
@@ -17,6 +17,8 @@ export default function Analyze() {
     { to: '/train/studies', icon: 'goti', id: 'saved', chip: studies, sub: studies ? t('analyze.saved.sub', { count: studies }) : t('studies.sub') },
     { to: '/train/editor', icon: 'pawn', id: 'editor' },
     { to: '/play/games', icon: 'patang', id: 'online' },
+    { to: '/play/import', icon: 'kitaab', id: 'import' },
+    { to: '/train/openings', icon: 'kitaab', id: 'explorer' },
   ];
   return (
     <section className="page" aria-labelledby="screen-title">
@@ -24,9 +26,15 @@ export default function Analyze() {
         <div>
           <p className="eyebrow">{t('analyze.eyebrow')}</p>
           <h1 id="screen-title" className="display">{t('analyze.title')}</h1>
-          <Scribble />
         </div>
       </div>
+      <Link className="card an-card" to="/train/analysis">
+        <div className="an-board"><MiniBoard board="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR" label={t('an.boardAlt')} /></div>
+        <div className="row-between">
+          <span className="muted small">{t('an.hidden')}</span>
+          <span className="btn secondary compact">{t('an.open')}</span>
+        </div>
+      </Link>
       <div className="panel">
         {rows.map((r) => (
           <Link key={r.id} className="panel-row" to={r.to}>
