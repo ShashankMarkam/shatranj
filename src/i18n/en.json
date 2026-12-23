@@ -6236,5 +6236,8 @@
   "update.0-59-0.title": "A new game review",
   "update.0-59-0.1": "Every move gets a badge on the board, and Sheru explains what went wrong. Tap Show why to watch it happen, or Retry to find the better move yourself.",
   "update.0-59-0.2": "The summary compares both players: accuracy, each phase of the game and the moves that turned it. Then replay all your mistakes in a row.",
-  "update.0-59-0.3": "The analysis board can play the moves by itself, and you can tap an engine line to play it."
+  "update.0-59-0.3": "The analysis board can play the moves by itself, and you can tap an engine line to play it.",
+  "update.0-59-1.title": "Steadier reviews",
+  "update.0-59-1.1": "Reviewing the same game again now gives the same marks, and your turning points are listed from the biggest down.",
+  "update.0-59-1.2": "The evaluation switch has its own icon, and the analysis board has a clear button to turn it on."
 }

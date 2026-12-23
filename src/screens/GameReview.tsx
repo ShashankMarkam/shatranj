@@ -28,7 +28,7 @@ import { useOpenings } from '../openings/useOpenings';
 import { addPositionCard } from '../review/queue';
 
 const FULL = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
-const MOVETIME = 200;
+const LOOK = { nodes: 100_000, movetime: 500, multiPv: 2 }; // a fixed amount of work, so a second review agrees with the first
 const RUSHED_S = 3; // an error played faster than this was rushed
 
 interface Parsed { fens: string[]; sans: string[]; ucis: string[]; turns: Colour[]; ends: Score | null }
@@ -80,7 +80,7 @@ function useChecked(parsed: Parsed) {
             const turn = parsed.fens[i].split(' ')[1] as Colour;
             if (i === parsed.fens.length - 1 && parsed.ends) out.push({ score: parsed.ends, lines: [] });
             else {
-              const lines = (await e.search(parsed.fens[i], { movetime: MOVETIME, multiPv: 2, options: FULL })).map((l) => ({ uci: l.uci, pv: l.pv, score: toWhite(l.score, turn) }));
+              const lines = (await e.search(parsed.fens[i], { ...LOOK, options: FULL })).map((l) => ({ uci: l.uci, pv: l.pv, score: toWhite(l.score, turn) }));
               out.push({ score: lines[0]?.score ?? { cp: 0 }, lines });
             }
             if (dead) return;
@@ -177,7 +177,10 @@ function Review({ game }: { game: FinishedGame }) {
   }, [ready, seen, parsed, book, game]);
   const phases = useMemo(() => phasesOf(parsed.fens), [parsed]);
   const errors = useMemo(() => rows.flatMap((r, i) => (r.mover === you && isError(r.grade) && r.best ? [i] : [])), [rows, you]);
-  const ranked = useMemo(() => [...errors].sort((a, b) => rows[b].loss - rows[a].loss), [errors, rows]);
+  const ranked = useMemo(() => {
+    const turn = (i: number) => swing(seen[i].score, seen[i + 1].score, you);
+    return [...errors].sort((a, b) => turn(a) - turn(b));
+  }, [errors, seen, you]);
   const moments = useMemo(() => rows.flatMap((r, i) => (isMoment(r, you) ? [i + 1] : [])), [rows, you]);
 
   const goTo = (p: number) => { setMode(null); setPeek(null); setPly(p); };
@@ -278,7 +281,8 @@ function Review({ game }: { game: FinishedGame }) {
   const at = lastMove?.slice(2, 4) ?? 'a1';
   const [f, r] = ['abcdefgh'.indexOf(at[0]), Number(at[1]) - 1];
   const mark = onSquare ? { square: at, el: <SquareMark key={`${shown}-${onSquare}`} grade={onSquare} file={you === 'w' ? f : 7 - f} rank={you === 'w' ? r : 7 - r} /> } : undefined;
-  const curScore = why ? null : tryer ? seen[tryer.i]?.score : seen[shown]?.score;
+  // a line of best moves is worth what its first position is worth
+  const curScore = why ? seen[why.head === 'better' || why.head === 'theirs' ? shown - 1 : shown]?.score : tryer ? seen[tryer.i]?.score : seen[shown]?.score;
 
   // ---------- Sheru ----------
   const big = ranked[0];
@@ -343,7 +347,7 @@ function Review({ game }: { game: FinishedGame }) {
     san, time: game.times?.[i], rushed: rows[i]?.rushed,
     mark: rows[i] && rows[i].grade !== 'good' && rows[i].grade !== 'best' && rows[i].grade !== 'book' ? <MoveBadge grade={rows[i].grade} size={17} /> : undefined,
   }));
-  const oppName = game.opponent ?? (game.botId === 'otb' ? t('otb.title') : t(`bot.${game.botId}`, { defaultValue: game.botId }));
+  const oppName = game.opponent ?? t(`bot.${game.botId}`, { defaultValue: game.botId });
   const graph = seen.length > 0 && (
     <EvalGraph
       scores={seen.map((s) => s.score)} total={n + 1} at={Math.min(ply, n)} marks={rows.flatMap((x, i) => (isSlip(x.grade) || x.grade === 'brilliant' || x.grade === 'great' ? [{ ply: i + 1, grade: x.grade }] : []))}
@@ -359,7 +363,7 @@ function Review({ game }: { game: FinishedGame }) {
         title={view === 'drill' && !drillOver ? `${t('rv.fix')} ${drill.at + 1}/${errors.length}` : view === 'drill' ? t('rv.fix') : t('review.title')}
       >
         {view !== 'summary' && <Ctl icon="bot" label={t('rv.playOn', { n: Math.floor(here / 2) + 1 })} onClick={() => navigate(`/play/game?level=${sheruLevel(game.botRating || 1000)}&fen=${encodeURIComponent(parsed.fens[here])}`)} />}
-        {view === 'coach' && <Ctl icon="eye" label={t(showEval ? 'eval.hide' : 'eval.show')} on={showEval} onClick={() => setShowEval(!showEval)} />}
+        {view === 'coach' && <Ctl icon="evalbar" label={t(showEval ? 'eval.hide' : 'eval.show')} on={showEval} onClick={() => setShowEval(!showEval)} />}
       </TopBack>
       <div className="game-grid">
         <div className="game-board">
@@ -388,7 +392,7 @@ function Review({ game }: { game: FinishedGame }) {
                 {graph}
                 <Scoreboard
                   rows={rows} done={state === 'done'} you={you} them={them} phases={phases} game={game}
-                  names={[me.name || t('game.you'), oppName]} faces={[<Avatar key="y" avatar={me.avatar} size={32} />, game.botId === 'sheru' ? <img key="s" className="sheru-av" src={SHERU_IMG} alt="" width="32" height="32" /> : <span key="t" className="avatar"><Icon name="ghoda" size={24} width={2.8} /></span>]}
+                  names={game.botId === 'otb' ? [t('game.white'), t('game.black')] : [me.name || t('game.you'), oppName]} faces={[<Avatar key="y" avatar={me.avatar} size={32} />, game.botId === 'sheru' ? <img key="s" className="sheru-av" src={SHERU_IMG} alt="" width="32" height="32" /> : <span key="t" className="avatar"><Icon name="ghoda" size={24} width={2.8} /></span>]}
                 >
                   {ranked.length > 0 && (
                     <div className="panel rv-moments">

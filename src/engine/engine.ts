@@ -11,6 +11,8 @@ export interface SearchLine {
 
 export interface SearchOptions {
   movetime: number;
+  /** Stop after this many positions, so the same search gives the same answer each time. `movetime` stays the limit on slow devices. */
+  nodes?: number;
   multiPv?: number;
   options?: Record<string, string | number | boolean>;
 }
@@ -88,7 +90,7 @@ export class Engine {
       };
       this.listeners.add(onInfo);
       this.send(`position fen ${fen}`);
-      this.send(`go movetime ${Math.round(opts.movetime)}`);
+      this.send(`go movetime ${Math.round(opts.movetime)}${opts.nodes ? ` nodes ${opts.nodes}` : ''}`);
       const best = await this.waitFor((l) => l.startsWith('bestmove'));
       this.listeners.delete(onInfo);
       const lines = [...byPv.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => v);

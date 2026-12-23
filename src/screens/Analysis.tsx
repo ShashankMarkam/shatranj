@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Chess } from 'chess.js';
 import { Board, type HighlightKind } from '../chess/Board';
 import { playUci } from '../chess/moves';
+import { Icon } from '../app/Icon';
 import { TopBack } from '../ui/TopBack';
 import { Engine, type SearchLine } from '../engine/engine';
 import { formatScore, scoreToCp, toWhite, type Score } from '../engine/score';
@@ -166,9 +167,9 @@ export default function Analysis() {
   const items = path.sans.map((san) => ({ san }));
 
   return (
-    <div className="game an" style={{ ['--chrome' as string]: showEval ? '386px' : '290px' }}>
+    <div className="game an" style={{ ['--chrome' as string]: showEval ? '386px' : '342px' }}>
       <TopBack to="/analyze" title={t('analysis.title')}>
-        <Ctl icon="eye" label={t(showEval ? 'eval.hide' : 'eval.show')} on={showEval} onClick={() => setEvalHere(!showEval)} />
+        <Ctl icon="evalbar" label={t(showEval ? 'eval.hide' : 'eval.show')} on={showEval} onClick={() => setEvalHere(!showEval)} />
       </TopBack>
       <div className="game-grid">
         <div className="game-board">
@@ -179,6 +180,7 @@ export default function Analysis() {
         </div>
         <aside className="side game-side">
           <div className="side-body">
+            {!showEval && !over && !failed && <button type="button" className="btn secondary" onClick={() => setEvalHere(true)}><Icon name="evalbar" size={22} /> {t('eval.show')}</button>}
             {(showEval || failed || over) && (failed ? (
               <p className="status bad" role="status">{t('analysis.fail')}</p>
             ) : over ? (
