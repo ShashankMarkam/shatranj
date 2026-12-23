@@ -26,7 +26,7 @@ export default function PlacementResult() {
   return (
     <div className="cv" style={{ padding: 0, gap: 0 }}>
       <header className="pr-top"><Link to="/start/check" className="icon-btn" aria-label={t('common.back')}><Icon name="back" size={22} /></Link></header>
-      <div className="cv" style={{ padding: 'max(24px, calc(20dvh - 93px)) 24px 28px', gap: 14, textAlign: 'center', alignItems: 'center' }}>
+      <div className="cv" style={{ padding: 'max(24px, calc(calc(0.2 * var(--vh)) - 93px)) 24px 28px', gap: 14, textAlign: 'center', alignItems: 'center' }}>
         <div className="st-wrap">
           <div className="st">
             <div className="st-in">

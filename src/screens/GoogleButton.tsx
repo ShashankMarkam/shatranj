@@ -7,5 +7,5 @@ export function GoogleButton() {
   useEffect(() => {
     if (accountsEnabled && ref.current) void showSignIn(ref.current).catch(() => undefined);
   }, []);
-  return <div ref={ref} />;
+  return <div ref={ref} className="gis" />;
 }

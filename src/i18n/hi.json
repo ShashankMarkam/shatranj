@@ -1,6 +1,7 @@
 {
   "_review": [
     "ac.delete.do",
+    "ac.delete.short",
     "ac.delete.sub",
     "ac.get",
     "ac.guest",
@@ -12141,5 +12142,6 @@
   "puzzle.one.hard": "यह दोहराने में वापस आएगी। पहले शह, मार और खतरे देखें।",
   "drill.close.sharp": "तेज़ और सही। अच्छी आदतें ऐसी ही होती हैं।",
   "drill.close.steady": "अच्छी गति। अब लगातार कुछ और सही करने की कोशिश करें।",
-  "drill.close.slow": "थोड़ा धीरे चलें। पहले सही, फिर तेज़।"
+  "drill.close.slow": "थोड़ा धीरे चलें। पहले सही, फिर तेज़।",
+  "ac.delete.short": "ऑनलाइन सेव की हुई हर चीज़ हट जाती है"
 }

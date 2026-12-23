@@ -17,6 +17,7 @@ export default function AccountSettings() {
   const [word, setWord] = useState('');
   const [deleted, setDeleted] = useState<boolean | null>(null);
   const [resetting, setResetting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [typed, setTyped] = useState('');
   const field = { autoCapitalize: 'characters', autoCorrect: 'off', autoComplete: 'off', spellCheck: false } as const;
   return (
@@ -36,15 +37,8 @@ export default function AccountSettings() {
       )}
       <div className="panel">
         <button type="button" className="panel-row row-btn" onClick={() => { setTyped(''); setResetting(true); }}><span className="grow"><strong>{t('me.reset')}</strong><span className="muted small">{t('ac.reset.sub')}</span></span><span className="chev" aria-hidden="true">›</span></button>
+        {signedIn && <button type="button" className="panel-row row-btn" onClick={() => { setWord(''); setDeleting(true); }}><span className="grow"><strong>{t('account.deleteCloud')}</strong><span className="muted small">{t('ac.delete.short')}</span></span><span className="chev" aria-hidden="true">›</span></button>}
       </div>
-      {signedIn && (
-        <div className="card stack" style={{ borderTop: '3px solid var(--hl-wrong)' }}>
-          <strong>{t('account.deleteCloud')}</strong>
-          <p className="muted small">{t('ac.delete.sub')}</p>
-          <label className="field"><span className="field-label">{t('reset.type', { word: DELETE_WORD })}</span><input className="input" value={word} onChange={(e) => setWord(e.target.value)} {...field} /></label>
-          <button type="button" className="btn danger btn-ico" disabled={word.trim() !== DELETE_WORD || busy} onClick={() => { setBusy(true); void deleteCloudCopy().then((ok) => { setDeleted(ok); setWord(''); }).finally(() => setBusy(false)); }}><Ico name="trash" /><span>{t('ac.delete.do')}</span></button>
-        </div>
-      )}
       {deleted !== null && <p className={deleted ? 'muted small' : 'error'} role="status">{t(deleted ? 'account.deleted' : 'profile.errNetwork')}</p>}
       {resetting && (
         <Sheet title={t('me.reset')} onClose={() => !busy && setResetting(false)}>
@@ -52,6 +46,14 @@ export default function AccountSettings() {
           <label className="field"><span className="field-label">{t('reset.type', { word: RESET_WORD })}</span><input className="input" value={typed} onChange={(e) => setTyped(e.target.value)} {...field} /></label>
           <button type="button" className="btn danger btn-ico" disabled={!resetConfirmed(typed) || busy} onClick={() => { setBusy(true); void signOut().then(resetAll).then(() => { window.location.href = '/'; }); }}><Ico name="trash" /><span>{t('reset.confirm')}</span></button>
           <button type="button" className="btn secondary btn-ico" disabled={busy} onClick={() => setResetting(false)}><span>{t('common.cancel')}</span></button>
+        </Sheet>
+      )}
+      {deleting && (
+        <Sheet title={t('account.deleteCloud')} onClose={() => !busy && setDeleting(false)}>
+          <p className="muted">{t('ac.delete.sub')}</p>
+          <label className="field"><span className="field-label">{t('reset.type', { word: DELETE_WORD })}</span><input className="input" value={word} onChange={(e) => setWord(e.target.value)} {...field} /></label>
+          <button type="button" className="btn danger btn-ico" disabled={word.trim() !== DELETE_WORD || busy} onClick={() => { setBusy(true); void deleteCloudCopy().then((ok) => { setDeleted(ok); setWord(''); setDeleting(false); }).finally(() => setBusy(false)); }}><Ico name="trash" /><span>{t('ac.delete.do')}</span></button>
+          <button type="button" className="btn secondary btn-ico" disabled={busy} onClick={() => setDeleting(false)}><span>{t('common.cancel')}</span></button>
         </Sheet>
       )}
     </section>

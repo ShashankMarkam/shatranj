@@ -108,7 +108,7 @@ export async function showSignIn(el: HTMLElement): Promise<void> {
   const g = await loadGis();
   if (!started) g.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onCredential, ux_mode: 'popup' });
   started = true;
-  g.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: 260 });
+  g.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: Math.min(260, Math.max(200, el.clientWidth || 260)) });
 }
 
 export async function signOut(): Promise<void> {

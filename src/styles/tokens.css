@@ -32,6 +32,8 @@
   --font: "Mukta", "Noto Sans", system-ui, sans-serif;
   --font-display: "Baloo 2", "Mukta", system-ui, sans-serif;
   --font-label: "Poppins", "Mukta", system-ui, sans-serif;
+  /* the window in the page's own pixels: larger text zooms the page, and plain dvh/vw would overshoot by that much */
+  --zoom: 1; --vh: calc(100dvh / var(--zoom)); --vw: calc(100vw / var(--zoom));
   --step-0: 16px;
   --step-1: 17px;
   --step-2: 20px;

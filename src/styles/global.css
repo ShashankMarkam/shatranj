@@ -90,7 +90,7 @@ p { margin: 0 0 calc(var(--space) * 2); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* lesson */
-.lesson { --board-cap: calc((100dvh - var(--bars, 0px)) - var(--chrome, 330px)); display: flex; flex-direction: column; gap: calc(var(--space) * 1.5); min-height: calc(100dvh - var(--bars, 0px) - var(--pad)); }
+.lesson { --board-cap: calc((var(--vh) - var(--bars, 0px)) - var(--chrome, 330px)); display: flex; flex-direction: column; gap: calc(var(--space) * 1.5); min-height: calc(var(--vh) - var(--bars, 0px) - var(--pad)); }
 /* The board shrinks to leave room for the pinned answer area, so nothing needs scrolling. */
 .lesson-foot {
   margin-top: auto; position: sticky; bottom: var(--tab-h, 0px); z-index: 6; display: grid; gap: var(--space);
