@@ -6,8 +6,6 @@ import { Puzzle } from '../chess/exercise/Puzzle';
 import type { ExerciseStatus } from '../chess/exercise/shared';
 import type { PuzzleExercise } from '../chess/exercise/types';
 import { Ico } from '../ui/Ico';
-import { Bubble } from '../ui/Stage';
-import { Piece } from '../ui/Piece';
 import { Ctl } from './gameParts';
 import { useFitBoard } from '../ui/useFitBoard';
 import { TopBack } from '../ui/TopBack';
@@ -18,8 +16,11 @@ import { usePuzzleStats } from '../puzzles/rating';
 import { playSound } from '../sound/sound';
 import { Icon } from '../app/Icon';
 import { addPositionCard } from '../review/queue';
+import { ideaOf } from '../puzzles/idea';
+import { SheruSays } from '../ui/bits';
+import { LastBoard, PuzzleSays, type PuzzleFeedback } from '../ui/PuzzleSays';
+import type { Why } from '../chess/why';
 
-type Feedback = 'none' | 'tryAgain' | 'right' | 'answer' | 'illegal';
 
 /** Plays a set of up to 10 puzzles from one theme and level. */
 export default function PuzzlePlay() {
@@ -66,14 +67,14 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
   const [index, setIndex] = useState(0);
   const [tries, setTries] = useState(0);
   const [status, setStatus] = useState<ExerciseStatus>('active');
-  const [feedback, setFeedback] = useState<Feedback>('none');
+  const [feedback, setFeedback] = useState<PuzzleFeedback>('none');
   const [shake, setShake] = useState(0);
+  const [why, setWhy] = useState<Why | null>();
   const [canContinue, setCanContinue] = useState(false);
   const [firstTry, setFirstTry] = useState(0);
   const [finished, setFinished] = useState(false);
   const [change, setChange] = useState<{ rating: number; delta: number } | null>(null);
   const [gain, setGain] = useState(0); // rating won or lost over the set
-  const [queued, setQueued] = useState(0);
   const [helped, setHelped] = useState(false); // a hint was used on this puzzle
   const [saved, setSaved] = useState(false);
   const stats = usePuzzleStats();
@@ -92,25 +93,28 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
   }
 
   if (finished) {
-    return (
+    const one = set.length === 1;
+    const share = firstTry / set.length;
+    return (<>
+      <LastBoard fen={set[index].fen} line={set[index].solution} />
       <div className="pg fin">
         <p className="eyebrow" style={{ marginTop: 16 }}>{title}</p>
-        <h1 className="display">{t('puzzle.doneTitle')}</h1>
-        <p className="rating-big">{firstTry}<span className="muted" style={{ fontSize: 28 }}>/{set.length}</span></p>
-        <p className="muted">{t('puzzle.doneScore', { ok: firstTry, total: set.length })}</p>
+        <h1 className="display">{one ? t(firstTry ? 'puzzle.one.right' : 'puzzle.one.wrong') : t('puzzle.doneTitle')}</h1>
+        {!one && <p className="rating-big">{firstTry}<span className="muted" style={{ fontSize: 28 }}>/{set.length}</span></p>}
+        {!one && <p className="muted">{t('puzzle.doneScore', { ok: firstTry, total: set.length })}</p>}
         {stats && (
           <div className="card fin-card">
             <span className="muted small">{t('tr.puzzleRating')}</span>
             <span className="num" style={{ fontSize: 22 }}>{stats.rating}{gain !== 0 && <span style={{ color: gain > 0 ? 'var(--hl-right)' : 'var(--hl-wrong)', fontSize: 15 }}> {gain > 0 ? '+' : '−'}{Math.abs(gain)}</span>}</span>
           </div>
         )}
-        {queued > 0 && <p className="small muted">{t('rv.misses', { count: queued })}</p>}
+        <SheruSays><p>{t(one ? (firstTry ? 'puzzle.one.great' : 'puzzle.one.hard') : `puzzle.set.${share >= 0.8 ? 'great' : share >= 0.5 ? 'good' : 'hard'}`)}</p></SheruSays>
         <div className="pg-foot">
           {onMore && <button type="button" className="btn btn-ico" onClick={onMore}><Ico name="next" /><span>{t('puzzle.again')}</span></button>}
           <Link className={`btn btn-ico${onMore ? ' secondary' : ''}`} to={backTo}><Ico name="back" /><span>{backLabel ?? t('puzzle.backTheme')}</span></Link>
         </div>
       </div>
-    );
+    </>);
   }
 
   const p = set[index];
@@ -120,7 +124,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
   };
   const whiteToMove = p.fen.split(' ')[1] === 'w';
 
-  function resolve(next: ExerciseStatus, fb: Feedback) {
+  function resolve(next: ExerciseStatus, fb: PuzzleFeedback) {
     setStatus(next);
     setFeedback(fb);
     setCanContinue(false);
@@ -138,8 +142,9 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
     playSound(tries === 0 ? 'right' : 'wrong');
     resolve('solved', 'right');
   }
-  function onWrong() {
+  function onWrong(reason?: Why | null) {
     const n = tries + 1;
+    setWhy(reason);
     setTries(n);
     setShake((s) => s + 1);
     if (n === 1) { setFeedback('tryAgain'); return; }
@@ -148,7 +153,6 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
   function giveUp() {
     log(false);
     void addPositionCard(p.fen, p.solution, 'puzzle');
-    setQueued((q) => q + 1);
     setSaved(true);
     playSound('wrong');
     resolve('revealed', 'answer');
@@ -165,9 +169,6 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
     setChange(null);
     setCanContinue(false);
   }
-  const text = {
-    none: '', tryAgain: t('puzzle.tryAgain'), right: t('puzzle.right'), answer: t('puzzle.shown'), illegal: t('puzzle.illegal'),
-  }[feedback];
 
   return (
     <div ref={root} className="fit-screen split pz" style={{ ['--chrome' as string]: '345px' }}>
@@ -191,7 +192,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
           <span className="streak-n"><Icon name="diya" size={18} width={4} /> {stats?.streak ?? 0}</span>
         </span>
       </div>
-      <div className="prompt" aria-live="polite"><Bubble>{text ? <p className={`feedback fb-${feedback}`}>{text}</p> : <h1><Piece code={whiteToMove ? 'wK' : 'bK'} size={30} />{t(whiteToMove ? 'puzzle.whiteToMove' : 'puzzle.blackToMove')}</h1>}</Bubble></div>
+      <PuzzleSays white={whiteToMove} feedback={feedback} why={why} idea={ideaOf(p.themes)} />
       <Puzzle key={p.id} exercise={ex} status={status} shake={shake} onRight={onRight} onWrong={onWrong} onIllegal={() => setFeedback('illegal')}
         onHint={() => setHelped(true)}
         tools={<Ctl icon="last" label={t('puzzle.showAnswer')} onClick={giveUp} />}

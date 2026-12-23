@@ -68,7 +68,7 @@ export default function Today() {
     <section className="home" aria-labelledby="screen-title">
       <h1 id="screen-title" className="sr-only">{t('app.name')}</h1>
       <div className="h-head">
-        <Link className="h-me" to="/me"><Avatar avatar={profile.avatar} size={44} /><strong>{profile.name || t('me.guest')}</strong><Flair id={profile.flair} size={22} /></Link>
+        <Link className="h-me" to="/me"><Avatar avatar={profile.avatar} size={44} /><span className="h-who"><strong>{profile.name || t('me.guest')} <Flair id={profile.flair} size={18} /></strong>{(day?.goalMet || stats.streak > 0) && <span className="muted small">{day?.goalMet ? t('h.met') : t('h.keep', { count: stats.streak })}</span>}</span></Link>
         <Link className="h-streak" to="/me/streak"><Icon name="diya" size={34} /><strong>{t('today.streak', { count: stats.streak })}</strong></Link>
       </div>
       {due > 0 && <Link className="h-due" to="/train/review"><Icon name="eye" size={26} /><strong>{t('h.due', { count: due })}</strong><Ico name="fwd" /></Link>}

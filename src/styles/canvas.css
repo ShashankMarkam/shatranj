@@ -590,7 +590,7 @@ html { scrollbar-gutter: stable; }
 .side-body > * { flex-shrink: 0; } a.ico-btn, a.ico-btn:visited { color: var(--text); }
 
 /* ---------- Puzzles, lessons and trainers: the same framed panel beside the board ---------- */
-.prompt h1 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 19px; line-height: 1.2; }
+:is(.prompt h1, .prompt h2) { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 19px; line-height: 1.2; }
 .pz-rate { display: inline-flex; align-items: center; gap: 8px; font-size: 24px; line-height: 1; } .pz-rate b { font-weight: 700; }
 .px-tools .ctl { flex: 0 0 52px; height: 48px; border: 1px solid var(--border); background: var(--surface); }
 @media (max-width: 899px) { .pz .bub { align-items: center; } .pz .bub .sheru-av { width: 40px; height: 40px; } .pz .bub-text { padding: 8px 14px; } .px-tools { justify-content: center; } }
@@ -892,3 +892,13 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
 :is(.desk-board, .stage-board) .miniboard { border-radius: 8px; box-shadow: none; }
 /* two buttons in a narrow panel share it by the length of their words */
 @media (min-width: 900px) { .side-foot .foot-row > .btn:not(.sq) { flex: 1 1 auto; padding-inline: 10px; white-space: nowrap; } }
+/* what Sheru says over a puzzle: the verdict in colour, the reason in plain words; the box keeps one height so the board never moves */
+.told { margin: 0; font-size: 14.5px; line-height: 1.32; } .told strong { font-size: 16px; }
+.pz .prompt .bub-text { min-height: 68px; } @media (max-width: 899px) { .pz .prompt .bub-text { height: 68px; padding-block: 6px; } .told { font-size: 13.5px; line-height: 1.28; } .told strong { font-size: 15px; } }
+.to-move { display: flex; align-items: center; gap: 8px; } 
+.h-who { display: grid; min-width: 0; } .h-who > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fin .says-card { text-align: left; }
+/* a page that brings its own board picture replaces the frame's */
+.desk > .desk-board:has(~ .desk-board) { display: none; }
+/* the last row of a drill's panel keeps the same space below it as beside it */
+@media (min-width: 900px) { .split > .lesson-foot, .pz.split > .lesson-foot { bottom: auto; padding-bottom: 4px; } }

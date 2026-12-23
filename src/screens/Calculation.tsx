@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Board } from '../chess/Board';
 import { Ico } from '../ui/Ico';
 import { useFitBoard } from '../ui/useFitBoard';
+import { Bubble } from '../ui/Stage';
+import { Piece } from '../ui/Piece';
 import { TopBack } from '../ui/TopBack';
 import { loadPlacement, type PuzzleItem } from '../puzzles/store';
 import { useSelfRating } from '../rating/self';
@@ -81,7 +83,7 @@ export default function Calculation() {
     <div ref={root} className="fit-screen split calc" style={{ ['--chrome' as string]: '330px' }}>
       <TopBack to="/train" title={t('calc.title')} />
       <div className="row-between">
-        <h2 className="prompt" style={{ fontSize: 20 }}>{phase === 'look' ? t('cl.look') : phase === 'type' ? t('cl.find') : t(ok ? 'calc.right' : 'calc.wrong')}</h2>
+        <div className="prompt grow" aria-live="polite"><Bubble><h2><Piece code={white ? 'wK' : 'bK'} size={30} />{phase === 'look' ? t('cl.look') : phase === 'type' ? t('cl.find') : t(ok ? 'calc.right' : 'calc.wrong')}</h2></Bubble></div>
         {phase === 'look' && <span className="clock run">0:{String(left).padStart(2, '0')}</span>}
         {phase === 'type' && peek > 0 && <span className="clock run">0:0{peek}</span>}
       </div>

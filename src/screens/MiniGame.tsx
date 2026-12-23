@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Board, type HighlightKind } from '../chess/Board';
-import { SheruSays } from '../ui/bits';
+import { Bubble } from '../ui/Stage';
 import { Ico } from '../ui/Ico';
 import { Segmented } from '../ui/Segmented';
 import { Empty } from '../ui/Empty';
@@ -25,7 +25,7 @@ export default function MiniGame() {
   const [round, setRound] = useState(0);
   return (
     <div className="fit-screen split" style={{ ['--chrome' as string]: '300px' }}>
-      <div className="row-between"><Link to={backTarget('/train')} className="icon-btn ico-link" aria-label={t('common.close')}><Icon name="close" size={20} /></Link><h1 className="h-bar">{t('mini.title')}</h1><span className="badge">{t('mini.break')}</span></div>
+      <header className="lesson-top"><Link to={backTarget('/train')} className="icon-btn ico-link" aria-label={t('common.close')}><Icon name="close" size={20} /></Link><h1 className="grow">{t('mini.title')}</h1><span className="badge">{t('mini.break')}</span></header>
       <Segmented<Kind> label={t('mini.pick')} value={kind} onChange={(k) => navigate(`/play/mini/${k}`, { replace: true })} options={KINDS.map((k) => ({ value: k, label: t(`piece.${k === 'knight' ? 'n' : k === 'king' ? 'k' : k[0]}`).replace(/^./, (c) => c.toUpperCase()) }))} />
       <Round key={`${kind}-${round}`} kind={kind} round={round} onAgain={() => setRound((r) => r + 1)} />
     </div>
@@ -63,7 +63,7 @@ function Round({ kind, round, onAgain }: { kind: Kind; round: number; onAgain: (
 
   return (
     <>
-      <p className="prompt">{t('mini.goal', { n: left.length })}</p>
+      <div className="prompt"><Bubble><p><strong>{t('mini.goal', { n: left.length })}</strong> {t(`mini.${kind}`)}</p></Bubble></div>
       <Board fen={fenOf(kind, pos)} free interactive={!done} onTapSquare={tap} highlights={highlights} />
       <div className="lesson-foot">
         {done ? (
@@ -76,7 +76,7 @@ function Round({ kind, round, onAgain }: { kind: Kind; round: number; onAgain: (
             <Link className="btn secondary btn-ico" to="/train"><Ico name="back" /><span>{t('puzzle.backTrain')}</span></Link>
           </>
         ) : (
-          <SheruSays live><p>{t('mini.status', { moves, par: level.par })}</p></SheruSays>
+          <p className="muted small" aria-live="polite">{t('mini.status', { moves, par: level.par })}</p>
         )}
       </div>
     </>

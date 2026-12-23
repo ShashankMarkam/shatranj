@@ -10,6 +10,7 @@ import { useFitBoard } from '../ui/useFitBoard';
 import { TopBack } from '../ui/TopBack';
 import { Segmented } from '../ui/Segmented';
 import { SheruSays } from '../ui/bits';
+import { Piece } from '../ui/Piece';
 import { LeaveGuard } from '../ui/LeaveGuard';
 import { Ico } from '../ui/Ico';
 import { loadPlacement, type PuzzleItem } from '../puzzles/store';
@@ -167,6 +168,7 @@ export default function PuzzleMode() {
             {over && board4}
             {!over && <p className="rating-big">{score}</p>}
             {newBest && !raceId && <p><span className="badge brand">{t('modes.newBest')}</span></p>}
+            {over && seen > 0 && <SheruSays><p>{t(`drill.close.${acc >= 85 ? 'sharp' : acc >= 60 ? 'steady' : 'slow'}`)}</p></SheruSays>}
             {raceLine && <p role="status"><strong>{raceLine}</strong></p>}
           </>
         ) : (
@@ -198,7 +200,7 @@ export default function PuzzleMode() {
       </header>
       {board4}
       <div className="row-between">
-        <h1 className="prompt">{t(whiteToMove ? 'puzzle.whiteToMove' : 'puzzle.blackToMove')}</h1>
+        <h1 className="prompt to-move"><Piece code={whiteToMove ? 'wK' : 'bK'} size={26} />{t(whiteToMove ? 'cl.white' : 'cl.black')}</h1>
         <span className="small muted" aria-live="polite">{note}</span>
       </div>
       <Puzzle key={`${p.id}-${index}`} look={false} exercise={ex} status={status} shake={shake} onRight={onRight} onWrong={onWrong} onIllegal={() => undefined}

@@ -1,4 +1,8 @@
 {
+  "update.0-64-0.title": "Sheru explains more",
+  "update.0-64-0.1": "When a puzzle move fails, Sheru tells you why. When it is over, he says what made it work.",
+  "update.0-64-0.2": "Games, puzzle sets, timed drills and mini-games now end with a word from Sheru and one clear next step.",
+  "update.0-64-0.3": "On a wide screen, the end of a set shows how the last puzzle finished.",
   "update.0-63-0.title": "A better board",
   "update.0-63-0.1": "A piece you drag stays exactly where you drop it, and its legal squares show while you hold it.",
   "update.0-63-0.2": "A king in check glows red on every board, and captured pieces show beside each player.",

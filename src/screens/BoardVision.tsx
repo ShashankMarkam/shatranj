@@ -66,6 +66,7 @@ export default function BoardVision() {
     if (ok || drill === 'colour') setTarget((cur) => randomSquare(cur));
   }
 
+  const acc = tries ? Math.round((score / tries) * 100) : 0;
   const mm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   if (phase !== 'run') {
     const over = phase === 'over';
@@ -82,8 +83,9 @@ export default function BoardVision() {
           <>
             <h2 className="display">{t('vision.over')}</h2>
             <p className="rating-big">{score}</p>
-            <p className="muted">{t('vision.acc', { n: tries ? Math.round((score / tries) * 100) : 0 })}</p>
+            <p className="muted">{t('vision.acc', { n: acc })}</p>
             {newBest && <p><span className="badge brand">{t('vision.newBest')}</span></p>}
+            {tries > 0 && <SheruSays><p>{t(`drill.close.${acc >= 85 ? 'sharp' : acc >= 60 ? 'steady' : 'slow'}`)}</p></SheruSays>}
           </>
         ) : (
           <>
