@@ -15,6 +15,7 @@ import { playSound } from '../sound/sound';
 import { SheruSays } from '../ui/bits';
 import { LastBoard, PuzzleSays, type PuzzleFeedback } from '../ui/PuzzleSays';
 import type { Why } from '../chess/why';
+import { Loading } from '../ui/Loading';
 
 
 /** Review: the things you got wrong in lessons, back for another look. Each card says which unit it came from. */
@@ -28,7 +29,7 @@ export default function Review() {
     return () => { live = false; };
   }, [round]);
   const title = t('review.title');
-  if (!set) return <div className="fit-screen"><TopBack to="/train" title={title} /><p className="muted" role="status">{t('train.loading')}</p></div>;
+  if (!set) return <Loading to="/train" title={title} />;
   if (set.length === 0) {
     return (
       <div className="fit-screen">

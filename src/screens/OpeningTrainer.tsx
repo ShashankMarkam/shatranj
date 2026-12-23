@@ -18,6 +18,7 @@ import { HintBtn } from '../ui/bits';
 import { LookFirstButton } from '../ui/LookFirstButton';
 import { addPositionCard } from '../review/queue';
 import { Chess } from 'chess.js';
+import { Loading } from '../ui/Loading';
 
 interface Item { card: Card; retry: boolean }
 type Phase = 'learn' | 'practice' | 'result';
@@ -55,7 +56,7 @@ export default function OpeningTrainer() {
   if (failed) {
     return <div className="fit-screen"><TopBack to={back} title={title} /><div className="card stack"><p>{t('train.loadError')}</p><button type="button" className="btn secondary" onClick={retry}>{t('train.retry')}</button></div></div>;
   }
-  if (!data || !queue) return <div className="fit-screen"><TopBack to={back} title={title} /><p className="muted" role="status">{t('train.loading')}</p></div>;
+  if (!data || !queue) return <Loading to={back} title={title} />;
   if (queue.length === 0) {
     return (
       <div className="fit-screen">

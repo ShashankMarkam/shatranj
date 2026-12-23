@@ -6,12 +6,25 @@ import { useTranslation } from 'react-i18next';
 export function Sheet({ title, onClose, children, tall = false }: { title: string; onClose: () => void; children: ReactNode; /** Fixed at 90% of the screen height: the parts you give `.sheet-fixed` stay put and a `.sheet-scroll` part scrolls. */ tall?: boolean }) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  useEffect(() => { close.current = onClose; });
+  // Once per opening: a page that redraws (a running clock) must not pull the cursor out of a box you are typing in.
   useEffect(() => {
-    ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const before = document.activeElement as HTMLElement | null;
+    const box = ref.current;
+    box?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close.current();
+      if (e.key !== 'Tab' || !box) return;
+      const stops = [...box.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input:not(:disabled), select, textarea')];
+      const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
+      if (document.activeElement !== edge && box.contains(document.activeElement) && !(e.shiftKey && document.activeElement === box)) return;
+      e.preventDefault();
+      stops[e.shiftKey ? stops.length - 1 : 0]?.focus();
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+    return () => { window.removeEventListener('keydown', onKey); before?.focus?.(); };
+  }, []);
   return (
     <div className="sheet-backdrop" onClick={onClose}>
       <div

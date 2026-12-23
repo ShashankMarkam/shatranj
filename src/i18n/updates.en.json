@@ -1,4 +1,8 @@
 {
+  "update.0-66-0.title": "Smoother to use",
+  "update.0-66-0.1": "Tiles lift under the mouse, buttons give a little when pressed, and the menu entry you open nods.",
+  "update.0-66-0.2": "On a slow connection, a thin line at the top shows the next page is on its way.",
+  "update.0-66-0.3": "Fixed: a pop-up no longer takes the cursor away while you type during a live game.",
   "update.0-65-0.title": "Calmer pages",
   "update.0-65-0.1": "Every page now uses the same headings and text sizes, and page names are no longer written twice.",
   "update.0-65-0.2": "Find your level now uses the full-size board, like the puzzles.",

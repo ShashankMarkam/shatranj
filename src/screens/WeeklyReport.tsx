@@ -9,6 +9,7 @@ import { db } from '../progress/db';
 import { habitOf, loadWeek } from '../progress/weekly';
 import { goalProgress } from '../progress/goal';
 import { useSelfRating } from '../rating/self';
+import { Wait } from '../ui/Loading';
 
 /** This week in three wins, one habit and your goal, as a card you can send on WhatsApp. */
 export default function WeeklyReport() {
@@ -17,7 +18,7 @@ export default function WeeklyReport() {
   const profile = useProfile();
   const w = useLiveQuery(loadWeek, []);
   const goal = useLiveQuery(async () => (await db.settings.get('main'))?.goal ?? null, []);
-  if (!w) return <div className="stack"><TopBack to="/me" title={t('week.title')} /><p className="muted" role="status">{t('train.loading')}</p></div>;
+  if (!w) return <div className="stack"><TopBack to="/me" title={t('week.title')} /><Wait /></div>;
 
   const wins: string[] = [];
   if (w.accNow !== null && w.accBefore !== null && w.accNow > w.accBefore) wins.push(t('week.win.accuracy', { a: w.accBefore, b: w.accNow }));

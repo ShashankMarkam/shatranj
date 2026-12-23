@@ -5,6 +5,7 @@ import { TopBack } from '../ui/TopBack';
 import { loadMissed } from '../puzzles/missed';
 import type { PuzzleItem } from '../puzzles/store';
 import { Session } from './PuzzlePlay';
+import { Loading } from '../ui/Loading';
 
 /** Replay the puzzles you got wrong (newest first, up to 30). One solved first try drops off the list. */
 export default function MissedPuzzles() {
@@ -17,7 +18,7 @@ export default function MissedPuzzles() {
     return () => { live = false; };
   }, [round]);
   const title = t('train.missed');
-  if (!set) return <div className="fit-screen"><TopBack to="/train" title={title} /><p className="muted" role="status">{t('train.loading')}</p></div>;
+  if (!set) return <Loading to="/train" title={title} />;
   if (set.length === 0) {
     return (
       <div className="fit-screen">

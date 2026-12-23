@@ -9,6 +9,7 @@ import { PUZZLE_BANDS, PUZZLE_LEVELS, puzzleLevelOf } from '../puzzles/levels';
 import { THEME_LESSONS } from '../content/themeLessons';
 import { useSelfRating } from '../rating/self';
 import { inLevel, loadTheme, solvedIds, type PuzzleItem } from '../puzzles/store';
+import { Wait } from '../ui/Loading';
 
 /** Pick a level for one puzzle theme. */
 export default function ThemeLevels() {
@@ -59,7 +60,7 @@ export default function ThemeLevels() {
           <button type="button" className="btn secondary btn-ico" onClick={() => { setFailed(false); setAttempt((a) => a + 1); }}><Ico name="retry" /><span>{t('train.retry')}</span></button>
         </div>
       )}
-      {!failed && !items && <p className="muted" role="status">{t('train.loading')}</p>}
+      {!failed && !items && <Wait />}
       {items && (
         <>
           <p className="muted small">{t('train.pickLevel')}</p>

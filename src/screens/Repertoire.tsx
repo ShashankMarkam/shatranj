@@ -9,6 +9,7 @@ import { useOpenings } from '../openings/useOpenings';
 import { countCards, type Card } from '../openings/srs';
 import { db } from '../progress/db';
 import { today } from '../progress/clock';
+import { Wait } from '../ui/Loading';
 
 /** The openings you chose to play, White and Black, with what is due. */
 export default function Repertoire() {
@@ -23,7 +24,7 @@ export default function Repertoire() {
     <div className="pg">
       <TopBack to="/train/openings" title={t('openings.rep.title')}>{all.due > 0 && <span className="badge brand">{t('rp.due', { count: all.due })}</span>}</TopBack>
       {failed && <div className="card stack"><p>{t('train.loadError')}</p><button type="button" className="btn secondary btn-ico" onClick={retry}><Ico name="retry" /><span>{t('train.retry')}</span></button></div>}
-      {!failed && (!data || !cards) && <p className="muted" role="status">{t('train.loading')}</p>}
+      {!failed && (!data || !cards) && <Wait />}
       {data && cards && fams.length === 0 && <Empty pose="thoughtful"><p>{t('openings.rep.empty')}</p></Empty>}
       <div className="two-up">
         {data && (['w', 'b'] as const).map((side) => {

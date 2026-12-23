@@ -52,7 +52,7 @@
 .lv-hint button{width:44px;height:44px;padding:0;display:inline-grid;place-items:center;color: var(--link)}
 .hint-btn{width:88px;height:56px;display:grid;place-items:center;background:var(--sq-dark);border:1.5px solid var(--hint-edge);border-radius:var(--r);box-shadow:inset 0 -3px 0 color-mix(in srgb, var(--sq-dark) 70%, #1d2a44);cursor:pointer;padding:0;overflow:hidden;transition:background .25s ease,transform .1s ease}
 .hint-btn img{transition:filter .25s ease}
-.hint-btn:hover{background:color-mix(in srgb, var(--sq-dark) 92%, #1d2a44)}
+@media (hover: hover) { .hint-btn:hover{background:color-mix(in srgb, var(--sq-dark) 92%, #1d2a44)} }
 .hint-btn:active{transform:translateY(2px)}
 .hint-btn.on{background:color-mix(in srgb, var(--brand-2) 60%, var(--sq-dark))}
 .hint-btn.on img{filter:brightness(1.08)}
@@ -468,7 +468,7 @@ html { scrollbar-gutter: stable; }
 .big-rows { display: grid; gap: 8px; }
 .big-row { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-family: var(--font-label); font-weight: 600; text-decoration: none; }
 .big-row, .big-row:visited, .list-rows a, .list-rows a:visited, .big-tiles a, .big-tiles a:visited, .icon-tiles a, .icon-tiles a:visited, .h-card, .h-card:visited, .h-head a, .h-head a:visited, .h-due, .h-due:visited { color: var(--text); }
-.big-row:hover, .list-rows > :hover, .big-tiles a:hover, .icon-tiles a:hover, .h-card:hover, .h-due:hover { background: var(--mist); }
+@media (hover: hover) { .big-row:hover, .list-rows > :hover, .h-due:hover { background: var(--mist); } }
 .icon-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .icon-tiles a { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 12px 4px; border-radius: 8px; font-size: 13px; line-height: 1.25; font-weight: 500; text-align: center; text-decoration: none; }
 .list-rows { display: grid; gap: 4px; }
@@ -517,9 +517,9 @@ html { scrollbar-gutter: stable; }
 @media (min-width: 640px) { .big-tiles[style*='8'] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* learn path */
-.ico-btn { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 0; border-radius: 8px; background: none; color: var(--text); cursor: pointer; } .ico-btn:hover { background: var(--mist); } .ico-btn:disabled { opacity: .3; cursor: default; background: none; }
+.ico-btn { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 0; border-radius: 8px; background: none; color: var(--text); cursor: pointer; } @media (hover: hover) { .ico-btn:hover { background: var(--mist); } } .ico-btn:disabled { opacity: .3; cursor: default; background: none; }
 .lv-step { display: flex; align-items: center; gap: 4px; padding: 8px; }
-.lv-step .lv-name { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 1px; padding: 4px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; } .lv-step .lv-name:hover { background: var(--mist); } .lv-name h1 { margin: 0; font-size: 20px; line-height: 1.2; }
+.lv-step .lv-name { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 1px; padding: 4px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; } @media (hover: hover) { .lv-step .lv-name:hover { background: var(--mist); } } .lv-name h1 { margin: 0; font-size: 20px; line-height: 1.2; }
 .lp { position: relative; } .lp ul { list-style: none; margin: 0; padding: 0; } .lp li { position: absolute; left: 0; right: 0; display: flex; align-items: center; }
 .lp-line { position: absolute; left: 0; top: 0; } .lp-line path { fill: none; stroke: var(--border); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1 13; }
 .lp-node { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
@@ -905,3 +905,22 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
 @media (min-width: 900px) { .split > .lesson-foot, .pz.split > .lesson-foot { bottom: auto; padding-bottom: 4px; } }
 /* the result of a game or a set is the one thing on its page, so it is a size up */
 .fin h1.display, .fin h1 { font-size: 28px; }
+/* One feel for everything you can press: tiles lift under a mouse, and whatever you press gives a little. */
+:is(.tile, .big-tiles a, .icon-tiles a, .h-card, .big-row, .h-due, .list-rows > *, .panel-row, .ctl, .act, .ico-btn, .icon-btn, .flair-pick, .op-card, .me-stats > a, .lesson-row) { transition: transform .14s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease; }
+:is(a, button):is(.tile, .big-tiles *, .icon-tiles *, .h-card, .big-row, .h-due, .panel-row, .ctl, .act, .ico-btn, .icon-btn, .seg, .tab, .flair-pick, .op-card, .me-stats *):active:not(:disabled) { transform: scale(.97); }
+@media (hover: hover) {
+  :is(.big-tiles a, .icon-tiles a, a.tile, .h-card, .me-stats > a, .op-card):hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--brand) 45%, var(--border)); box-shadow: 0 6px 16px rgba(35, 46, 74, .08); }
+  .icon-btn:not(:disabled):hover { background: var(--mist); }
+  .btn:not(.secondary, :disabled):hover { filter: brightness(.93); }
+  .btn.secondary:not(:disabled):hover, .seg:not([aria-pressed='true'], [aria-checked='true'], [aria-current]):hover { background: var(--mist); }
+}
+/* the menu entry you just opened gives a small nod */
+:is(.tab, .sidenav-item)[aria-current='page'] > :first-child { animation: nod .3s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes nod { 40% { transform: translateY(-3px) scale(1.1); } }
+/* Sheru's verdict lands instead of just appearing */
+.told strong { display: inline-block; animation: land .26s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes land { from { transform: scale(.8); opacity: 0; } }
+/* waiting: nothing for a moment, so a quick load never flickers */
+.wait { display: flex; align-items: center; gap: 10px; margin: 0; animation: wash-in .2s .35s both; }
+.going { position: fixed; inset: 0 0 auto; z-index: 60; height: 3px; background: linear-gradient(90deg, transparent, var(--brand), var(--brand-2), transparent) 0 0 / 40% 100% no-repeat; animation: wash-in .2s .2s both, going 1.1s linear infinite; }
+@keyframes going { from { background-position: -70% 0; } to { background-position: 170% 0; } }

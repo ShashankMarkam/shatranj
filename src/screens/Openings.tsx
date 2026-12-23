@@ -15,6 +15,7 @@ import {
   type Filters, type SortBy, type ViewKind,
 } from '../openings/filter';
 import { countCards, type Card } from '../openings/srs';
+import { Wait } from '../ui/Loading';
 
 const NO_CARDS: Card[] = [];
 const PAGE = 24;
@@ -97,7 +98,7 @@ export default function Openings() {
           <button type="button" className="btn secondary" onClick={retry}>{t('train.retry')}</button>
         </div>
       )}
-      {!failed && !data && <p className="muted" role="status">{t('train.loading')}</p>}
+      {!failed && !data && <Wait />}
       {data && (
         <>
           <p className="muted small" role="status">{t('openings.count', { shown: Math.min(shown, total), total })}</p>

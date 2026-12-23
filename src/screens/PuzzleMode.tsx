@@ -17,6 +17,7 @@ import { loadPlacement, type PuzzleItem } from '../puzzles/store';
 import { usePuzzleStats } from '../puzzles/rating';
 import { STORM_PENALTY, STORM_SECONDS, comboBonus, loadBest, runOrder, saveBest, seeded, type Mode } from '../puzzles/modes';
 import { playSound } from '../sound/sound';
+import { Loading } from '../ui/Loading';
 
 type Phase = 'intro' | 'run' | 'over';
 
@@ -143,7 +144,7 @@ export default function PuzzleMode() {
   const p = order?.[index % (order?.length || 1)];
 
   if (failed) return <div className="fit-screen"><TopBack to={back} title={title} /><p>{t('train.loadError')}</p></div>;
-  if (!order || !p) return <div className="fit-screen"><TopBack to={back} title={title} /><p className="muted" role="status">{t('train.loading')}</p></div>;
+  if (!order || !p) return <Loading to={back} title={title} />;
 
   const acc = seen ? Math.round((solved / seen) * 100) : 0;
   const score = phase === 'intro' && race?.mine != null ? race.mine : solved;

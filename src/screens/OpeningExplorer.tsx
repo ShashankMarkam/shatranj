@@ -12,6 +12,7 @@ import { bookMoves, buildTree, nodeAt } from '../openings/tree';
 import { sanAt, tallyNext } from '../openings/explore';
 import { moveText, replay } from '../openings/replay';
 import { db } from '../progress/db';
+import { Wait } from '../ui/Loading';
 
 /** Walk through the opening book move by move, and see how each move went in your own games. */
 export default function OpeningExplorer() {
@@ -49,7 +50,7 @@ export default function OpeningExplorer() {
         </div>
         <Segmented label={t('ox.view')} value={view} onChange={setView} options={[{ value: 'book', label: t('ox.book') }, { value: 'mine', label: t('ox.mine') }]} />
         {failed && <div className="card stack"><p>{t('train.loadError')}</p><button type="button" className="btn secondary btn-ico" onClick={retry}><Ico name="retry" /><span>{t('train.retry')}</span></button></div>}
-        {!failed && !data && <p className="muted" role="status">{t('train.loading')}</p>}
+        {!failed && !data && <Wait />}
         {data && rows.length === 0 && <p className="muted small">{t(view === 'book' ? 'ox.noBook' : 'ox.noMine')}</p>}
         {rows.length > 0 && (
           <div className="panel ox-rows">

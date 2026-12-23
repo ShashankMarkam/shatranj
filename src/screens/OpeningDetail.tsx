@@ -17,6 +17,7 @@ import { moveText, replay } from '../openings/replay';
 import { addLines, essentialLines, removeFamily, removeLine, setFamilySide } from '../openings/store';
 import { INTERVALS, type Card } from '../openings/srs';
 import { Empty } from '../ui/Empty';
+import { Loading } from '../ui/Loading';
 
 const NO_CARDS: Card[] = [];
 const PAGE = 30;
@@ -49,7 +50,7 @@ export default function OpeningDetail() {
       </div>
     );
   }
-  if (!data) return <div className="fit-screen"><TopBack to="/train/openings" title={t('train.openings')} /><p className="muted" role="status">{t('train.loading')}</p></div>;
+  if (!data) return <Loading to="/train/openings" title={t('train.openings')} />;
   if (!fam || !chosen || !rp) {
     return (
       <div className="fit-screen">

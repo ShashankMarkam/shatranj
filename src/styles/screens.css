@@ -195,7 +195,8 @@ body { transition: background-color 0.3s ease, color 0.3s ease; }
 
 .topbar .brand { white-space: nowrap; font-size: 20px; }
 .topbar .stats { gap: calc(var(--space) * 1.25); }
-.topbar .column { gap: 4px; }
+/* long numbers never push the bar wider than the screen: the name drops to a hidden second line and the logo stays */
+.topbar .column { gap: 4px; } .topbar .brand { flex: 0 1 auto; flex-wrap: wrap; min-width: 28px; height: 28px; overflow: hidden; } .topbar .brand span { line-height: 28px; } .topbar .stats { flex: none; }
 
 /* Lesson complete: buttons pinned so they never fall below the fold */
 .complete.stack { display: flex; flex-direction: column; min-height: calc(100dvh - var(--bars, 0px) - var(--pad)); gap: var(--space); }
@@ -281,7 +282,6 @@ body { transition: background-color 0.3s ease, color 0.3s ease; }
 .panel.auto-rows { grid-auto-rows: auto; }
 .tiles { grid-template-columns: 1fr 1fr; }
 .tile { display: grid; align-content: center; gap: 4px; padding: calc(var(--space) * 1.5); color: var(--text); text-decoration: none; min-height: 84px; }
-a.tile:hover { background: var(--mist); }
 .tile b { font-family: var(--font-label); font-weight: 500; font-size: 28px; line-height: 1.1; }
 .hero-row { background: color-mix(in srgb, var(--pink) 16%, var(--surface)) !important; }
 .panel .is-soon { opacity: 1; }

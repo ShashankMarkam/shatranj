@@ -1,7 +1,7 @@
 import { useSettings } from '../progress/settings';
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, Navigate, Outlet, useLocation, useNavigationType, ScrollRestoration } from 'react-router';
+import { Link, Navigate, Outlet, useLocation, useNavigation, useNavigationType, ScrollRestoration } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
@@ -43,7 +43,7 @@ function GoalRing({ done, goal }: { done: number; goal: number }) {
 
 /** Streak, points and today's goal. In the top bar on phones, in the side menu on wide screens. */
 function Stats() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   // The dev date panel moves "today"; re-read the numbers when it does.
   const [tick, setTick] = useState(0);
   useEffect(() => {
@@ -73,7 +73,7 @@ function Stats() {
         <Icon name="diya" size={22} width={4} /> {s.streak}
       </Link>
       <Link to="/me/stamps" className="stat xp" aria-label={t('topbar.xp', { count: s.xp })} title={t('topbar.xp.tip')}>
-        <Icon name="sparkle" size={20} width={4} /> {s.xp}
+        <Icon name="sparkle" size={20} width={4} /> {s.xp < 10000 ? s.xp : new Intl.NumberFormat(i18n.language, { notation: 'compact', maximumFractionDigits: 1 }).format(s.xp)}
       </Link>
       <Link to="/me?tab=settings" className="stat goal" aria-label={t('topbar.goal', { done: s.done, goal: s.goal })} title={t('topbar.goal.tip')}>
         <GoalRing done={s.done} goal={s.goal} /> {s.done}/{s.goal}
@@ -88,7 +88,7 @@ function TopBar({ quiet = false }: { quiet?: boolean }) {
   return (
     <header className="topbar">
       <div className="column">
-        <Link className="brand" to="/" title={t('topbar.brand')}><img src="/icons/logo.svg" alt="" width="28" height="28" />{t('app.name')}</Link>
+        <Link className="brand" to="/" title={t('topbar.brand')}><img src="/icons/logo.svg" alt="" width="28" height="28" /><span>{t('app.name')}</span></Link>
         <div className="stats">{!quiet && <Stats />}<Bell /></div>
       </div>
     </header>
@@ -113,6 +113,11 @@ function Bell() {
       {open && createPortal(<Suspense fallback={null}><Notifications inbox={inbox} due={due} signedIn={signedIn} onClose={() => setOpen(false)} /></Suspense>, document.body)}
     </>
   );
+}
+
+/** A thin line across the top while the next page is still downloading, so a tap on a slow connection is never silent. */
+function Going() {
+  return useNavigation().state === 'loading' ? <span className="going" aria-hidden="true" /> : null;
 }
 
 type Section = 'today' | 'learn' | 'train' | 'play' | 'analyze' | 'friends' | 'me';
@@ -179,7 +184,8 @@ function SideNav() {
 
 /** Around every screen: a new page opens at its top, and Back returns to where you were. */
 // every fresh page load has the key 'default', so keep those positions apart by address
-export const Root = () => <><ScrollRestoration getKey={(l) => (l.key === 'default' ? l.pathname : l.key)} /><Outlet /></>;
+export const Root = () => <><Going />
+      <ScrollRestoration getKey={(l) => (l.key === 'default' ? l.pathname : l.key)} /><Outlet /></>;
 
 /** Frame for Home, Practice and Profile: top bar, content column, bottom tabs. */
 /** What index.html shows before the app starts, kept up while the first page is fetched. */

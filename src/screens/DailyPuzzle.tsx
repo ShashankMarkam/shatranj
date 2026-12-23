@@ -6,6 +6,7 @@ import { today } from '../progress/clock';
 import { loadPlacement, type PuzzleItem } from '../puzzles/store';
 import { pickDaily } from '../puzzles/daily';
 import { Session } from './PuzzlePlay';
+import { Loading } from '../ui/Loading';
 
 /** Level to draw today's puzzle from: the player's start level, or 1. */
 export async function loadDaily(): Promise<PuzzleItem | null> {
@@ -23,7 +24,7 @@ export default function DailyPuzzle() {
     return () => { live = false; };
   }, []);
   const title = t('train.daily.title');
-  if (state === 'loading') return <div className="fit-screen"><TopBack to="/train" title={title} /><p className="muted" role="status">{t('train.loading')}</p></div>;
+  if (state === 'loading') return <Loading to="/train" title={title} />;
   if (state === 'failed') return <div className="fit-screen"><TopBack to="/train" title={title} /><p>{t('train.loadError')}</p></div>;
   return <Session backTo="/train" backLabel={t('puzzle.backTrain')} title={title} set={[state]} />;
 }

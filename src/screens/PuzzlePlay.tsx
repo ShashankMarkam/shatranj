@@ -21,6 +21,7 @@ import { ALL_THEME_IDS } from '../puzzles/themes';
 import { SheruSays } from '../ui/bits';
 import { LastBoard, PuzzleSays, type PuzzleFeedback } from '../ui/PuzzleSays';
 import type { Why } from '../chess/why';
+import { Wait } from '../ui/Loading';
 
 
 /** Plays a set of up to 10 puzzles from one theme and level. */
@@ -56,7 +57,7 @@ export default function PuzzlePlay() {
     return (
       <div className="fit-screen">
         <TopBack to={`/train/${theme}`} title={t(`ptheme.${theme}`)} />
-        <p className="muted" role="status">{t('train.loading')}</p>
+        <Wait />
       </div>
     );
   }

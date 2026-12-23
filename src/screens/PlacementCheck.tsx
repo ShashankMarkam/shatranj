@@ -18,6 +18,7 @@ import { ideaOf } from '../puzzles/idea';
 import { loadPlacement, type PuzzleItem } from '../puzzles/store';
 import { levelAfterSix, pickSix, SIX, type PlacementPool } from '../placement/sixPuzzleCheck';
 import { nextLevel, pickAt, resultLevel, START_LEVEL, TEN } from '../placement/tenPuzzleTest';
+import { Wait } from '../ui/Loading';
 
 type Mode = 'six' | 'ten';
 
@@ -57,7 +58,7 @@ export default function PlacementCheck() {
     );
   }
   if (!pool || chosen === null) {
-    return <div className="fit-screen">{head}<p className="muted" role="status">{t('train.loading')}</p></div>;
+    return <div className="fit-screen">{head}<Wait /></div>;
   }
   const mapped = mode === 'six' ? chosen : START_LEVEL;
   return <Run key={mode} mode={mode} pool={pool} mapped={mapped} />;
@@ -91,7 +92,7 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
   }, [skipCheck, mapped, navigate]);
   const [ten, setTen] = useState<PuzzleItem | null>(() => (mode === 'ten' ? pickAt(pool, START_LEVEL, new Set()) : null));
 
-  if (skipCheck) return <div className="fit-screen"><p className="muted" role="status">{t('train.loading')}</p></div>;
+  if (skipCheck) return <div className="fit-screen"><Wait /></div>;
 
   const p: PuzzleItem | null = mode === 'six' ? six[index] ?? null : ten;
   const back = <TopBack to="/start" title={t('screen.check.title')} />;

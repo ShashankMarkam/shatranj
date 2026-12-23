@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { TopBack } from '../ui/TopBack';
 import { loadPlacement, pickSession, solvedIds, type PuzzleItem } from '../puzzles/store';
 import { Session } from './PuzzlePlay';
+import { Loading } from '../ui/Loading';
 
 /** Practice puzzles for one level, drawn from that level's placement puzzles. */
 export default function LevelPractice() {
@@ -35,7 +36,7 @@ export default function LevelPractice() {
     );
   }
   if (!set) {
-    return <div className="fit-screen"><TopBack to="/learn" title={title} /><p className="muted" role="status">{t('train.loading')}</p></div>;
+    return <Loading to="/learn" title={title} />;
   }
   return <Session key={`${level}-${round}`} backTo="/learn" backLabel={t('puzzle.backLearn')} title={title} set={set} onMore={() => { setSet(null); setRound((r) => r + 1); }} />;
 }
