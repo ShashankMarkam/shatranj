@@ -46,7 +46,7 @@ export default function StageExam() {
         ))}
       </div>
       <p className="muted tiny">{t('exam.early')}</p>
-      <div className="pg-foot">
+      <div className="pg-foot duo">
         {already
           ? <p role="status"><strong>{t('exam.passed', { name })}</strong></p>
           : ready || !nextPart

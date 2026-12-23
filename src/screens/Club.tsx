@@ -7,6 +7,7 @@ import { Avatar } from '../profile/profile';
 import { TopBack } from '../ui/TopBack';
 import { RequireAccount } from './RequireAccount';
 import { Empty } from '../ui/Empty';
+import { Confirm } from '../ui/Confirm';
 
 interface Detail { club: { id: number; name: string; description: string; owner: string }; mine: boolean; joined: boolean; members: { username: string; displayName: string; avatar: string; flair?: string; owner: boolean }[] }
 const post = (body: unknown) => fetch('/api/clubs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -46,13 +47,14 @@ function ClubBody({ id }: { id: number }) {
         <p className="muted small">{t('club.members', { count: d.members.length })}{d.club.owner && ` · ${t('club.owner', { name: d.club.owner })}`}</p>
         {error && <p className="status bad" role="status">{error}</p>}
         {d.mine ? (
-          <button type="button" className="btn secondary danger" onClick={() => { if (!armed) return setArmed(true); void act('delete'); }}>{armed ? t('club.deleteSure') : t('club.delete')}</button>
+          <button type="button" className="btn secondary danger" onClick={() => setArmed(true)}>{t('club.delete')}</button>
         ) : d.joined ? (
           <button type="button" className="btn secondary" onClick={() => void act('leave')}>{t('club.leave')}</button>
         ) : (
           <button type="button" className="btn" onClick={() => void act('join')}>{t('club.join')}</button>
         )}
       </div>
+      {armed && <Confirm title={t('club.delQ', { name: d.club.name })} body={t('club.delBody')} yes={t('club.delete')} icon="trash" onYes={() => void act('delete')} onNo={() => setArmed(false)} />}
       <div className="panel">
         {d.members.map((m) => (
           <div key={m.username} className="panel-row">

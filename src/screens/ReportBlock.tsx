@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Ico } from '../ui/Ico';
 import { useTranslation } from 'react-i18next';
+import { Confirm } from '../ui/Confirm';
 
 const REASONS = ['cheating', 'abuse', 'leaving', 'offensive', 'other'] as const;
 
@@ -24,6 +25,7 @@ export function ReportBlock({ username, gameId, startOpen = false }: { username:
   if (!open) return <button type="button" className="link-btn small muted" onClick={() => setOpen(true)}>{t('report.open', { name: `@${username}` })}</button>;
   return (
     <div className="stack" style={{ textAlign: 'left' }}>
+      {armed && <Confirm title={t('report.blockQ', { name: `@${username}` })} body={t('report.blockBody')} yes={t('report.block')} icon="userx" onYes={() => void call('/api/friends', { action: 'block', username }, 'blocked')} onNo={() => setArmed(false)} />}
       {done === 'error' && <p role="alert" className="error">{t('report.err')}</p>}
       <div className="panel" role="radiogroup" aria-label={t('report.why')}>
         {REASONS.map((r) => (
@@ -32,7 +34,7 @@ export function ReportBlock({ username, gameId, startOpen = false }: { username:
       </div>
       <p className="muted small">{t('report.what')}</p>
       <button type="button" className="btn btn-ico" onClick={() => void call('/api/report', { username, gameId, reason: why }, 'reported')}><Ico name="send" /><span>{t('report.send')}</span></button>
-      <button type="button" className="btn danger-outline btn-ico" onClick={() => (armed ? void call('/api/friends', { action: 'block', username }, 'blocked') : setArmed(true))}><Ico name="userx" /><span>{armed ? t('report.blockSure') : t('report.block')}</span></button>
+      <button type="button" className="btn danger-outline btn-ico" onClick={() => setArmed(true)}><Ico name="userx" /><span>{t('report.block')}</span></button>
     </div>
   );
 }

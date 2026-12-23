@@ -5,6 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, type StudyRow } from '../progress/db';
 import { showDate } from '../progress/dates';
 import { TopBack } from '../ui/TopBack';
+import { Confirm } from '../ui/Confirm';
 
 /** Analysis you saved from the analysis board, grouped by the collection name you give each one. Stays on this device. */
 export default function Studies() {
@@ -50,7 +51,7 @@ export default function Studies() {
                       <span className="row-actions">
                         <button type="button" className="btn compact" onClick={() => navigate(`/train/analysis?study=${r.id}`)}>{t('studies.open')}</button>
                         <button type="button" className="btn secondary compact" onClick={() => setEditing(r.id ?? null)}>{t('studies.edit')}</button>
-                        <button type="button" className={`btn secondary compact danger${armed === r.id ? ' armed' : ''}`} onClick={() => { if (armed !== r.id) return setArmed(r.id ?? null); setArmed(null); if (r.id != null) void db.studies.delete(r.id); }}>{armed === r.id ? t('studies.sure') : t('studies.delete')}</button>
+                        <button type="button" className="btn secondary compact danger" onClick={() => setArmed(r.id ?? null)}>{t('studies.delete')}</button>
                       </span>
                     </>
                   )}
@@ -60,6 +61,7 @@ export default function Studies() {
           </div>
         ))
       )}
+      {armed !== null && <Confirm title={t('studies.delQ')} body={t('studies.delBody')} yes={t('studies.delete')} icon="trash" onYes={() => { void db.studies.delete(armed); setArmed(null); }} onNo={() => setArmed(null)} />}
       <p className="muted small center">{t('studies.note')}</p>
     </section>
   );

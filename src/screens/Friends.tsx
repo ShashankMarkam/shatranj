@@ -8,6 +8,7 @@ import { Waiting } from '../ui/Waiting';
 import { Ico } from '../ui/Ico';
 import { PlayStage } from './PlayNav';
 import { RequireAccount } from './RequireAccount';
+import { Confirm } from '../ui/Confirm';
 
 type Person = InboxPerson & { lastSeen?: number };
 interface Found { username: string; displayName: string; avatar: string; flair?: string; relation: 'friend' | 'sent' | 'received' | null }
@@ -127,15 +128,14 @@ function FriendsBody() {
         </>
       )}
 
+      {armed && <Confirm title={t('friends.removeQ', { name: `@${armed}` })} body={t('friends.removeBody')} yes={t('friends.remove')} icon="userx" onYes={() => void act({ action: 'remove', username: armed })} onNo={() => setArmed('')} />}
       <h2>{t('friends.title')}</h2>
       {!data ? (failed ? <p className="muted small" role="status">{t('friends.errGeneric')}</p> : <Waiting />) : <div className="panel">
         {!data.friends?.length && <p className="muted small panel-row">{t('friends.none')}</p>}
         {data.friends?.map((p) => (
           <Row key={p.username} p={p} sub={ago(p.lastSeen)}>
             <Link className="ico-btn" to={`/play/friend?to=${encodeURIComponent(p.username)}`} aria-label={t('friends.challenge')} title={t('friends.challenge')}><Ico name="swords" size={22} /></Link>
-            {armed === p.username
-              ? <button type="button" className="btn secondary compact danger" onClick={() => void act({ action: 'remove', username: p.username })}>{t('friends.removeSure')}</button>
-              : <button type="button" className="ico-btn" aria-label={t('friends.remove')} title={t('friends.remove')} onClick={() => setArmed(p.username)}><Ico name="x" size={20} /></button>}
+            <button type="button" className="ico-btn" aria-label={t('friends.remove')} title={t('friends.remove')} onClick={() => setArmed(p.username)}><Ico name="x" size={20} /></button>
           </Row>
         ))}
       </div>}

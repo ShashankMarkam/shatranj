@@ -1,4 +1,8 @@
 {
+  "update.0-62-0.title": "Clearer choices",
+  "update.0-62-0.1": "Deleting or removing something always asks in the same way, and says what happens.",
+  "update.0-62-0.2": "Puzzle themes that shared one icon now have their own, and Mate in 1 to 5 show their number.",
+  "update.0-62-0.3": "On an upright tablet, Learn, Play and Analyse also show a board.",
   "update.0-61-0.title": "Every page uses the whole screen",
   "update.0-61-0.1": "On a computer, settings keep their list on the left, and drills and Play pages keep a board beside them.",
   "update.0-61-0.2": "The board keeps its size when a lesson moves from the lesson to the questions, and the Check button is in the panel.",

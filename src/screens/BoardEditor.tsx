@@ -1,6 +1,6 @@
 import { TopBack } from '../ui/TopBack';
 import { Icon } from '../app/Icon';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { defaultPieces } from 'react-chessboard';
@@ -8,6 +8,7 @@ import { Board } from '../chess/Board';
 import { START } from '../chess/parseInput';
 import { EMPTY_KINGS, cellsOf, fenOf, problemWith, type Rights } from '../chess/editor';
 import { Segmented } from '../ui/Segmented';
+import { useFitBoard } from '../ui/useFitBoard';
 
 const WHITE = ['K', 'Q', 'R', 'B', 'N', 'P'];
 const ALL_RIGHTS: Rights = { K: true, Q: true, k: true, q: true };
@@ -22,6 +23,8 @@ export default function BoardEditor() {
   const [tool, setTool] = useState('P'); // a piece letter, or 'x' to erase
   const [flipped, setFlipped] = useState(false);
   const [copied, setCopied] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useFitBoard(root);
   const fen = fenOf(cells, turn, rights);
   const problem = problemWith(fen);
 
@@ -48,7 +51,7 @@ export default function BoardEditor() {
   );
 
   return (
-    <div className="fit-screen split" style={{ ['--chrome' as string]: '462px' }}>
+    <div ref={root} className="fit-screen split" style={{ ['--chrome' as string]: '400px' }}>
       <TopBack to="/analyze" title={t('editor.title')} />
       <Board fen={fen} free orientation={flipped ? 'black' : 'white'} onTapSquare={place} />
       <div className="lesson-foot stack">
@@ -59,13 +62,13 @@ export default function BoardEditor() {
         </div>
         <Segmented label={t('editor.turn')} value={turn} onChange={setTurn}
           options={[{ value: 'w', label: t('editor.whiteMoves') }, { value: 'b', label: t('editor.blackMoves') }]} />
-        {problem && <p className="feedback fb-tryAgain" role="status">{t(`editor.problem.${problem}`)}</p>}
         <div className="trio">
           <button type="button" className="btn secondary compact" title={t('editor.startTitle')} onClick={() => { setCells(cellsOf(START)); setRights(ALL_RIGHTS); setTurn('w'); }}>{t('editor.start')}</button>
           <button type="button" className="btn secondary compact" onClick={() => { setCells(cellsOf(EMPTY_KINGS)); setRights(ALL_RIGHTS); }}>{t('editor.clear')}</button>
           <button type="button" className="btn secondary compact" onClick={() => setFlipped(!flipped)}>{t('editor.flip')}</button>
         </div>
-        <button type="button" className="btn" disabled={!!problem} onClick={() => navigate(`/train/analysis?fen=${encodeURIComponent(fen)}`)}>{t('editor.analyse')}</button>
+        <button type="button" className="btn why" disabled={!!problem} onClick={() => navigate(`/train/analysis?fen=${encodeURIComponent(fen)}`)}>{t(problem ? `editor.problem.${problem}` : 'editor.analyse')}</button>
+        <span className="visually-hidden" role="status">{problem && t(`editor.problem.${problem}`)}</span>
         <details className="more">
           <summary>{t('editor.more')}</summary>
           <div className="row-between wrap">

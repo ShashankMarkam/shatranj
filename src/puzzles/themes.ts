@@ -29,18 +29,18 @@ import type { IconName } from '../app/Icon';
 
 /** Hand-drawn icon for each puzzle theme. */
 export const THEME_ICON: Record<string, IconName> = {
-  fork: 'fork', pin: 'pin', skewer: 'skewer', discoveredAttack: 'eye', discoveredCheck: 'eye', doubleCheck: 'eye',
-  xRayAttack: 'eye', exposedKing: 'crown', deflection: 'clear', attraction: 'magnet', clearance: 'clear',
+  fork: 'fork', pin: 'pin', skewer: 'skewer', discoveredAttack: 'reveal', discoveredCheck: 'revealcheck', doubleCheck: 'twochecks',
+  xRayAttack: 'xray', exposedKing: 'crown', deflection: 'undo', attraction: 'magnet', clearance: 'clear',
   interference: 'link', intermezzo: 'clock', zugzwang: 'hourglass', quietMove: 'chand', sacrifice: 'blast',
-  defensiveMove: 'shield', capturingDefender: 'talwar', hangingPiece: 'goti', trappedPiece: 'cage',
-  advancedPawn: 'pawn', promotion: 'up', collinearMove: 'patang', enPassant: 'pawn', attackingF2F7: 'talwar',
-  mate: 'crown', mateIn1: 'crown', mateIn2: 'crown', mateIn3: 'crown', mateIn4: 'crown', mateIn5: 'crown',
+  defensiveMove: 'shield', capturingDefender: 'rook', hangingPiece: 'goti', trappedPiece: 'cage',
+  advancedPawn: 'pawn', promotion: 'up', collinearMove: 'patang', enPassant: 'passant', attackingF2F7: 'talwar',
+  mate: 'crown', mateIn1: 'n1', mateIn2: 'n2', mateIn3: 'n3', mateIn4: 'n4', mateIn5: 'n5',
   backRankMate: 'rook', arabianMate: 'ghoda', cornerMate: 'board', killBoxMate: 'cage', epauletteMate: 'crown',
-  hookMate: 'crown', morphysMate: 'crown', operaMate: 'crown', pillsburysMate: 'crown', swallowstailMate: 'crown',
+  hookMate: 'rook', morphysMate: 'bishop', operaMate: 'kitaab', pillsburysMate: 'bishop', swallowstailMate: 'crown',
   endgame: 'chand', pawnEndgame: 'pawn', rookEndgame: 'rook', bishopEndgame: 'bishop', knightEndgame: 'ghoda',
   queenEndgame: 'crown', queenRookEndgame: 'rook',
-  opening: 'kitaab', middlegame: 'board', kingsideAttack: 'talwar', queensideAttack: 'talwar', advantage: 'surya', crushing: 'blast',
-  oneMove: 'tick', short: 'clock', long: 'clock', veryLong: 'clock',
+  opening: 'kitaab', middlegame: 'board', kingsideAttack: 'talwar', queensideAttack: 'crown', advantage: 'surya', crushing: 'blast',
+  oneMove: 'n1', short: 'n2', long: 'n3', veryLong: 'n4',
 };
 
 export const CATEGORY_ICON: Record<ThemeCategory, IconName> = {
