@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Toggle } from './Toggle';
 import { Segmented } from './Segmented';
 import { PIECE_STYLES, pieceSet } from '../chess/pieces';
-import { BOARD_THEMES, ANIM_SPEEDS, usePrefs, type Prefs } from '../prefs/prefs';
+import { BOARD_THEMES, ANIM_SPEEDS, usePrefs, type Prefs, voiceAllowed } from '../prefs/prefs';
 import { updateSettings } from '../progress/settings';
 
 const set = (patch: Partial<Prefs>) => void updateSettings(patch);
@@ -45,16 +45,16 @@ export function PieceSwatches() {
 
 /** How a game behaves while you play it. Used on the Gameplay settings page and in the in-game sheet. */
 export function PlayToggles() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const p = usePrefs();
   const rows: [keyof Prefs, string][] = [
     ['confirmMove', 'gp.confirmMove'], ['premove', 'gp.premove'], ['confirmResign', 'gp.confirmResign'], ['autoQueen', 'bset.autoQueen'],
     ['showLegal', 'bset.legal'], ['lastMove', 'bset.lastMove'], ['coords', 'bset.coords'], ['lowTime', 'gp.lowTime'],
-    ['hideRatings', 'gp.hideRatings'], ['focus', 'gp.focus'], ['soundOn', 'me.sound'], ['botChat', 'gp.botChat'],
+    ['hideRatings', 'gp.hideRatings'], ['focus', 'gp.focus'], ['soundOn', 'me.sound'], ['sheruVoice', 'voice.label'], ['botChat', 'gp.botChat'],
   ];
   return (
     <div className="panel">
-      {rows.map(([key, label]) => <Toggle key={key} label={t(label)} on={p[key] as boolean} onChange={(v) => set({ [key]: v })} />)}
+      {rows.filter(([key]) => key !== 'sheruVoice' || voiceAllowed(p, i18n.language)).map(([key, label]) => <Toggle key={key} label={t(label)} on={p[key] as boolean} onChange={(v) => set({ [key]: v })} />)}
     </div>
   );
 }

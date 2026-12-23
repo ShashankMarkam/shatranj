@@ -4743,6 +4743,9 @@
   "bot.human": "Plays like a person: its moves come from a network trained on real games, so it makes human mistakes. Downloads about 1.3 MB once.",
   "acc.human": "Bots play like people",
   "acc.human.sub": "Downloads 1.3 MB the first time",
+  "credits.voice.name": "Kokoro voice",
+  "credits.voice.licence": "Apache-2.0",
+  "credits.voice.what": "Sheru's voice. An open voice model made by hexgrad, used once to record his lines. No real person is speaking.",
   "credits.maia.name": "Maia chess networks",
   "credits.maia.licence": "GPL-3.0",
   "credits.maia.what": "Trained on millions of real games by the Maia Chess project (CSSLab, University of Toronto). They make the bots play like people. Runs on your device.",
@@ -6039,5 +6042,8 @@
   "club.kickQ": "Remove {{name}}?",
   "club.kickBody": "They leave the club and can only come back if they are let in again.",
   "club.newLinkQ": "Make a new link?",
-  "club.newLinkBody": "The link you already shared will stop working."
+  "club.newLinkBody": "The link you already shared will stop working.",
+  "voice.label": "Sheru's voice",
+  "voice.on": "Turn Sheru's voice on",
+  "voice.off": "Turn Sheru's voice off"
 }

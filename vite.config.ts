@@ -38,6 +38,8 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           { urlPattern: ({ url }) => url.pathname.startsWith('/puzzles/'), handler: 'CacheFirst', options: { cacheName: 'puzzles', cacheableResponse: { statuses: [200] } } },
+          // Sheru's recorded lines are saved as he says them
+          { urlPattern: ({ url }) => /^\/voice\/.+\.mp3$/.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'voice', cacheableResponse: { statuses: [200] } } },
           // the human-like bot networks (about 1.3 MB each) are saved the first time a bot uses one
           { urlPattern: ({ url }) => /^\/engine\/maia-\d+\.pb\.gz$/.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'maia', cacheableResponse: { statuses: [200] } } },
         ],

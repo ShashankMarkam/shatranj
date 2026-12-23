@@ -14,6 +14,7 @@ export interface SettingsRow {
   installTipShown: boolean;
   analyticsOptIn: boolean;
   soundOn?: boolean;
+  sheruVoice?: boolean;
   /** Board and play preferences. They stay on this device (not part of account sync). */
   soundTheme?: 'soft' | 'wood' | 'chime';
   boardTheme?: string;

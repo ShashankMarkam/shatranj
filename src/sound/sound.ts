@@ -41,7 +41,8 @@ export function setSoundPrefs(p: { on: boolean; theme: SoundTheme }): void {
   theme = p.theme;
 }
 
-function context(): AudioContext | null {
+/** One audio context for the whole app: the first tap wakes it. */
+export function audioContext(): AudioContext | null {
   const C = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!C) return null;
   ctx ??= new C();
@@ -81,7 +82,7 @@ function tone(c: AudioContext, x: Tone): void {
 export function playSound(kind: SoundKind, force?: SoundTheme): void {
   if (!on && !force) return;
   try {
-    const c = context();
+    const c = audioContext();
     if (c) for (const x of SOUNDS[force ?? theme][kind]) tone(c, x);
   } catch {
     /* sound is a nicety; never block play */

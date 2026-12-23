@@ -1,6 +1,8 @@
 import { setPieceStyle } from '../chess/pieces';
 import { useSettings } from '../progress/settings';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { setVoiceOn } from '../voice/voice';
 import { setSoundPrefs, type SoundTheme } from '../sound/sound';
 import { SAVER_KEY, isLowEnd } from './device';
 
@@ -12,6 +14,8 @@ export interface Prefs {
   boardTheme: string;
   soundOn: boolean;
   soundTheme: SoundTheme;
+  /** Sheru says his lines out loud. Until you choose, it follows the sound setting. */
+  sheruVoice: boolean;
   moveMethod: 'both' | 'click' | 'drag';
   showLegal: boolean;
   coords: boolean;
@@ -59,7 +63,7 @@ export interface Prefs {
 }
 
 export const DEFAULT_PREFS: Prefs = {
-  boardTheme: 'hawa', soundOn: true, soundTheme: 'soft', moveMethod: 'both',
+  boardTheme: 'hawa', soundOn: true, sheruVoice: true, soundTheme: 'soft', moveMethod: 'both',
   showLegal: true, coords: true, lastMove: true, autoQueen: false,
   pieceStyle: 'standard', anim: 'normal', confirmMove: false, confirmResign: true, premove: true, lowTime: true, hideRatings: false, focus: false, botChat: true, homePlay: true, homeRecent: true, notifyFriends: true, notifyReviews: true,
   textSize: 'normal', calm: false, contrast: false, dataSaver: false, showEval: false, typeMoves: false, nudge: true, humanBots: true, squareColours: true, chat: true, hideNames: false, moveNames: 'letters', speakMoves: false, safeColours: false, readFont: false,
@@ -85,6 +89,7 @@ export function usePrefs(): Prefs {
     boardTheme: row?.boardTheme ?? DEFAULT_PREFS.boardTheme,
     soundOn: row?.soundOn ?? DEFAULT_PREFS.soundOn,
     soundTheme: row?.soundTheme ?? DEFAULT_PREFS.soundTheme,
+    sheruVoice: row?.sheruVoice ?? row?.soundOn ?? DEFAULT_PREFS.sheruVoice,
     moveMethod: row?.moveMethod ?? DEFAULT_PREFS.moveMethod,
     showLegal: row?.showLegal ?? DEFAULT_PREFS.showLegal,
     hideNames: row?.hideNames ?? false,
@@ -122,14 +127,19 @@ export function usePrefs(): Prefs {
   };
 }
 
+/** Sheru stays quiet with the data saver, while moves are read out loud, and in Hindi (the recordings are English). */
+export const voiceAllowed = (p: Prefs, language: string): boolean => !p.dataSaver && !p.speakMoves && /^en/.test(language);
+
 /** Mounted once: pushes the saved board theme and sound choice to the page. */
 export function PrefsEffects() {
   const p = usePrefs();
+  const { i18n } = useTranslation();
   useEffect(() => {
     document.documentElement.setAttribute('data-board', p.boardTheme);
     try { localStorage.setItem(BOARD_KEY, p.boardTheme); } catch { /* storage blocked */ }
   }, [p.boardTheme]);
   useEffect(() => { setSoundPrefs({ on: p.soundOn, theme: p.soundTheme }); }, [p.soundOn, p.soundTheme]);
+  useEffect(() => { setVoiceOn(p.sheruVoice && voiceAllowed(p, i18n.language)); });
   useEffect(() => { setPieceStyle(p.pieceStyle); }, [p.pieceStyle]);
   useEffect(() => {
     const el = document.documentElement;

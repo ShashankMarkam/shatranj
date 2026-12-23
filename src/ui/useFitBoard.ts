@@ -9,7 +9,12 @@ const SMALLEST = 160; // px: below this the board stops being readable, so a scr
  */
 export function useFitBoard(root: RefObject<HTMLElement | null>) {
   const [, again] = useReducer((n: number) => n + 1, 0);
-  useEffect(() => { window.addEventListener('resize', again); return () => window.removeEventListener('resize', again); }, []);
+  useEffect(() => {
+    const fonts = document.fonts as FontFaceSet | undefined; // the words can grow by a line when the app's font arrives
+    window.addEventListener('resize', again);
+    fonts?.addEventListener('loadingdone', again);
+    return () => { window.removeEventListener('resize', again); fonts?.removeEventListener('loadingdone', again); };
+  }, []);
   useLayoutEffect(() => {
     const el = root.current;
     const board = el?.querySelector('.board');
