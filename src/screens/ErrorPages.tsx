@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Empty } from '../ui/Empty';
+import { shouldReload } from '../app/update';
 
 /** Any address that matches no screen: an old link or a typo. Shown inside the app shell. */
 export function NotFound() {
@@ -14,9 +16,12 @@ export function NotFound() {
   );
 }
 
-/** A screen crashed. Shown on its own, since the shell may be what broke. */
+/** A screen crashed. Shown on its own, since the shell may be what broke. If only an update got in the way, the page loads again by itself. */
 export function Crash() {
   const { t } = useTranslation();
+  const [reload] = useState(shouldReload);
+  useEffect(() => { if (reload) window.location.reload(); }, [reload]);
+  if (reload) return null;
   return (
     <main className="column narrow">
       <Empty pose="worried">

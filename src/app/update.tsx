@@ -21,6 +21,22 @@ export function checkOnReturn(registration: Pick<ServiceWorkerRegistration, 'upd
   });
 }
 
+// An open copy of the app asks for a file that a newer version has replaced: Vite reports it here.
+let missingFile = false;
+window.addEventListener('vite:preloadError', () => { missingFile = true; });
+
+let decided: boolean | undefined;
+/** After a crash: true when a file was missing and a reload into the new version is worth trying. Once a minute at most, so it can never loop. */
+export function shouldReload(): boolean {
+  if (!missingFile) return false;
+  if (decided !== undefined) return decided; // one answer per page load, however often the crash page renders
+  try {
+    decided = !(Date.now() - Number(sessionStorage.getItem('reloadedAt')) < 60_000);
+    if (decided) sessionStorage.setItem('reloadedAt', String(Date.now()));
+  } catch { decided = false; } // no storage, no way to count: show the crash page instead
+  return decided;
+}
+
 /** "A new version is ready" with a button to reload. Never reloads by itself. */
 export function UpdateToast() {
   const { t } = useTranslation();

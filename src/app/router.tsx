@@ -15,10 +15,9 @@ const page = (load: () => Promise<Record<string, unknown>>, name = 'default') =>
   lazy: async () => ({ Component: (await load())[name] as ComponentType }),
 });
 
-export const router = createBrowserRouter([{ Component: Root, HydrateFallback: Boot, children: [
+export const router = createBrowserRouter([{ Component: Root, HydrateFallback: Boot, ErrorBoundary: Crash, children: [
   {
     Component: AppShell,
-    ErrorBoundary: Crash,
     children: [
       { index: true, Component: Today },
       { path: 'learn', Component: Learn },
