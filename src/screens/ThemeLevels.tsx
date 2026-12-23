@@ -40,7 +40,7 @@ export default function ThemeLevels() {
   return (
     <div className="pg">
       <TopBack to={`/train/themes/${cat.id}`} title={t(`pcat.${cat.id}`)} />
-      <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+      <div style={{ display: 'flex', gap: 9, alignItems: 'center' }}>
         <Icon name={THEME_ICON[theme] ?? 'board'} size={56} />
         <div>
           <h2 className="display">{t(`ptheme.${theme}`)}</h2>
@@ -49,8 +49,8 @@ export default function ThemeLevels() {
       </div>
       {THEME_LESSONS[theme] && (
         <Link className="panel-row card" to={`/train/${theme}/learn`}>
-          <Icon name="kitaab" size={28} />
-          <span className="grow"><strong>{t('tl.card', { theme: t(`ptheme.${theme}`) })}</strong><span className="muted small">{t('tl.card.sub')}</span></span>
+          <Icon name="kitaab" size={34} />
+          <span className="grow"><strong>{t('tl.card')}</strong><span className="muted small">{t('tl.card.sub')}</span></span>
           <span className="chev" aria-hidden="true">›</span>
         </Link>
       )}

@@ -374,13 +374,13 @@ function Review({ game }: { game: FinishedGame }) {
         title={view === 'drill' && !drillOver ? `${t('rv.fix')} ${drill.at + 1}/${errors.length}` : view === 'drill' ? t('rv.fix') : t('review.title')}
       >
         {view !== 'summary' && <Ctl icon="bot" label={t('rv.playOn', { n: Math.floor(here / 2) + 1 })} onClick={() => navigate(`/play/game?level=${sheruLevel(game.botRating || 1000)}&fen=${encodeURIComponent(parsed.fens[here])}`)} />}
-        {view === 'coach' && <Ctl icon="evalbar" label={t(showEval ? 'eval.hide' : 'eval.show')} on={showEval} onClick={() => setShowEval(!showEval)} />}
+        {view === 'coach' && <Ctl icon="evalbar" className="phone-only" label={t(showEval ? 'eval.hide' : 'eval.show')} on={showEval} onClick={() => setShowEval(!showEval)} />}
       </TopBack>
       <div className="game-grid">
         <div className="game-board">
           {view !== 'summary' && <div className="talk phone-only">{bubble}</div>}
           <div className="board-eval">
-            {showEval && view !== 'drill' && <EvalBar score={curScore} flip={you === 'b'} />}
+            {showEval && view === 'coach' && <EvalBar score={curScore} flip={you === 'b'} />}
             <Board
               fen={fen} orientation={orientation} highlights={highlights} arrows={arrows} mark={mark}
               interactive={!!tryer && (tryer.state === 'ask' || tryer.state === 'wrong')} onMove={(u) => void onTry(u)}

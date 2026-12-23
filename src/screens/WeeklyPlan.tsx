@@ -38,7 +38,7 @@ export default function WeeklyPlan() {
       </div>
       <div className="field">
         <span className="field-label">{t('plan.goal')}</span>
-        <div className="card row-between" style={{ padding: 12 }}>
+        <div className="card row-between">
           <span>
             <strong>{goal ? t('plan.goal.set', { n: goal.target, date: fmt(goal.by) }) : t('plan.goal.none')}</strong>
             {gp && <><br /><span className="muted tiny">{t('week.progress', { pct: gp.pct })} {gp.onTrack ? t('week.onTrack') : t('week.behind')}</span></>}

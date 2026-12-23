@@ -327,5 +327,9 @@
   "update.0-84-0.2": "The flag shows their country, and changes if they moved.",
   "update.0-84-0.3": "The list of players shows faces and flags too.",
   "update.0-84-0.4": "More room for Sheru's comments on small phones.",
-  "update.0-84-0.5": "Fewer buttons under the board in famous games and on the analysis board: the rest are under Options."
+  "update.0-84-0.5": "Fewer buttons under the board in famous games and on the analysis board: the rest are under Options.",
+  "update.0-85-0.title": "Tidier screens",
+  "update.0-85-0.1": "Famous games: the players, the board and the comments share one edge, and the board is bigger.",
+  "update.0-85-0.2": "The bar beside the board is gone where a graph already shows who is ahead.",
+  "update.0-85-0.3": "Headings, rows and cards now line up on Analyse, Mini-games, Solo chess, Woodpecker and more."
 }

@@ -1,7 +1,6 @@
-import { Icon } from '../app/Icon';
-import { backTarget } from '../app/back';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
+import { TopBack } from '../ui/TopBack';
 import { useTranslation } from 'react-i18next';
 import { Board, type HighlightKind } from '../chess/Board';
 import { Bubble } from '../ui/Stage';
@@ -26,7 +25,7 @@ export default function MiniGame() {
   const [round, setRound] = useState(0);
   return (
     <div className="fit-screen split" style={{ ['--chrome' as string]: '300px' }}>
-      <header className="lesson-top"><Link to={backTarget('/train')} className="icon-btn ico-link" aria-label={t('common.close')}><Icon name="close" size={20} /></Link><h1 className="grow">{t('mini.title')}</h1><span className="badge">{t('mini.break')}</span></header>
+      <TopBack to="/train" title={t('mini.title')} />
       <Segmented<Kind> label={t('mini.pick')} value={kind} onChange={(k) => navigate(`/play/mini/${k}`, { replace: true })} options={KINDS.map((k) => ({ value: k, label: t(`piece.${k === 'knight' ? 'n' : k === 'king' ? 'k' : k[0]}`).replace(/^./, (c) => c.toUpperCase()) }))} />
       <Round key={`${kind}-${round}`} kind={kind} round={round} onAgain={() => setRound((r) => r + 1)} />
     </div>

@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { TopBack } from '../ui/TopBack';
 import { useTranslation } from 'react-i18next';
 import { Board, type HighlightKind } from '../chess/Board';
-import { backTarget } from '../app/back';
-import { Icon } from '../app/Icon';
 import { Ico } from '../ui/Ico';
 import { Segmented } from '../ui/Segmented';
 import { playSound } from '../sound/sound';
@@ -19,7 +17,7 @@ export default function SoloChess() {
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9));
   return (
     <div className="fit-screen split" style={{ ['--chrome' as string]: '300px' }}>
-      <header className="lesson-top"><Link to={backTarget('/train')} className="icon-btn ico-link" aria-label={t('common.close')}><Icon name="close" size={20} /></Link><h1 className="grow">{t('solo.title')}</h1></header>
+      <TopBack to="/train" title={t('solo.title')} />
       <Segmented<Size> label={t('solo.size')} value={size} onChange={setSize} options={(Object.keys(SIZES) as Size[]).map((s) => ({ value: s, label: t(`solo.${s}`) }))} />
       <Round key={`${size}-${seed}`} count={SIZES[size]} seed={seed} onNext={() => setSeed((s) => s + 1)} />
     </div>
