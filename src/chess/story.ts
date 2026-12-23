@@ -56,6 +56,15 @@ function isPassed(c: Chess, square: Square): boolean {
  * What a solution does on this very board, move by move, from the solver's side: the key idea first, then how it ends.
  * Only what the position proves is said; a line it cannot describe gives nothing.
  */
+/** The piece worth `worth` that just moved is taken by `reply`, for less than it cost: a gift, not a trade. */
+function givenUp(c: Chess, reply: string | undefined, worth: number): boolean {
+  const after = new Chess(c.fen());
+  const to = c.history({ verbose: true }).at(-1)?.to;
+  const r = reply && playUci(after, reply);
+  if (!r || r.to !== to) return false;
+  return worth - (after.moves({ verbose: true }).some((x) => x.to === to) ? VALUE[r.piece] : 0) >= 1;
+}
+
 export function storyOf(fen: string, line: string[]): Beat[] {
   const c = new Chess(fen);
   const me = c.turn();
@@ -86,7 +95,7 @@ export function storyOf(fen: string, line: string[]): Beat[] {
     if (checkers.length > 1) beats.push({ key: 'double', params: p });
     else if (opened) beats.push({ key: 'discovered', params: { ...p, by: c.get(opened)!.type } });
     else if (hit.length > 1 && !offered) beats.push({ key: 'fork', params: { ...p, a: hit[0].type, as: hit[0].square, b: hit[1].type, bs: hit[1].square } });
-    else if (offered && i + 1 < line.length && line[i + 1].slice(2, 4) === m.to) beats.push({ key: 'offer', params: { ...p, square: m.to } });
+    else if (offered && givenUp(c, line[i + 1], VALUE[m.piece] - (m.captured ? VALUE[m.captured] : 0))) beats.push({ key: 'offer', params: { ...p, square: m.to } });
     else if (beam) beats.push({ key: beam.key, params: { ...p, front: beam.front, back: beam.back } });
     else if (m.captured && !before.isAttacked(m.to, other(me))) beats.push({ key: 'free', params: { ...p, taken: m.captured, square: m.to } });
     else if (m.promotion) beats.push({ key: 'promote', params: { ...p, square: m.to } });

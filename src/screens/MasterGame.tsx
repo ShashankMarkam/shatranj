@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Chess, type Square } from 'chess.js';
-import { Board, type Arrow, type BoardProps } from '../chess/Board';
-import { playUci, sanOf } from '../chess/moves';
+import { Board, type BoardProps } from '../chess/Board';
+import { fenAfter, playUci, sanOf } from '../chess/moves';
 import { Bubble } from '../ui/Stage';
 import { TopBack } from '../ui/TopBack';
 import { Waiting } from '../ui/Waiting';
@@ -12,18 +12,25 @@ import { EvalGraph, MoveBadge, SquareMark } from './reviewParts';
 import { Ctl, EvalBar, MoveList, PlayCtls, lastMarks } from './gameParts';
 import { MastersSheet } from './MastersSheet';
 import { useLines } from '../engine/useLines';
-import { scoreToCp, toWhite, type Score } from '../engine/score';
-import type { Grade } from '../engine/grade';
+import { formatScore, scoreToCp, toWhite, winPercent, type Score } from '../engine/score';
+import { OK_LOSS, type Grade } from '../engine/grade';
 import { findGame, type MasterGame as Game } from '../library/library';
 import { guessPlies, guessPoints, ideaChoices, slips } from '../library/guess';
 import { greatById, notesOf, plyOf, type Idea } from '../content/greats';
-import { loadGreatText, type GreatText } from '../content/greatsText';
+import { loadChoices, loadGreatText, type GreatText } from '../content/greatsText';
+import { useOpenings } from '../openings/useOpenings';
+import { usePrefs } from '../prefs/prefs';
+import { useThinking } from '../ui/useThinking';
 import { finishStep } from '../coach/steps';
 import { CoachNext } from '../coach/CoachNext';
 import { db } from '../progress/db';
 
 const HOME = '/analyze/classics';
 const cpScore = (cp: number): Score => (Math.abs(cp) > 9000 ? { mate: Math.sign(cp) * (10000 - Math.abs(cp)) || Math.sign(cp) } : { cp });
+/** A move that could have been played, how it goes on, and White's score after it. */
+interface Choice { line: string[]; cp: number }
+const NOTHING: Choice[] = [];
+const moveNo = (ply: number) => `${Math.ceil(ply / 2)}${ply % 2 ? '.' : '…'}`;
 /** The part of a name a crowd would shout. */
 const short = (name: string) => name.split(' ').at(-1)!;
 
@@ -55,27 +62,39 @@ function Viewer({ game }: { game: Game }) {
   useEffect(() => {
     if (great) void loadGreatText(i18n.language).then((all) => setText(all[great.id]));
   }, [great, i18n.language]);
+  const [stored, setStored] = useState<Choice[][] | null>(null);
+  useEffect(() => {
+    if (great) void loadChoices().then((all) => setStored(all[great.id].map((c) => c.map((x) => { const [line, cp] = x.split('|'); return { line: line.split(','), cp: Number(cp) }; }))));
+  }, [great]);
+  const { data: book } = useOpenings();
+  const thinking = useThinking();
 
-  const { fens, sans } = useMemo(() => {
+  const { fens, sans, took } = useMemo(() => {
     const c = new Chess();
     const f = [c.fen()];
     const s: string[] = [];
-    for (const u of game.moves) { const m = playUci(c, u); if (!m) break; s.push(m.san); f.push(c.fen()); }
-    return { fens: f, sans: s };
+    const k: (string | undefined)[] = []; // where a piece was just taken, so the next move can be a taking back
+    for (const u of game.moves) { const m = playUci(c, u); if (!m) break; s.push(m.san); k.push(m.captured && m.to); f.push(c.fen()); }
+    return { fens: f, sans: s, took: k };
   }, [game]);
   const n = sans.length;
   const hero = notes?.hero ?? (game.result === 'b' ? 'b' : 'w');
   const [at, setAt] = useState(() => Math.min(n, Math.max(0, Number(params.get('at')) || 0)));
   const [side, setSide] = useState<'w' | 'b'>(hero);
-  const [on, setOn] = useState(false); // the engine
+  const saver = usePrefs().dataSaver;
+  const [wanted, setOn] = useState<boolean | null>(null);
+  const on = !great && (wanted ?? !saver); // the engine: the famous games come with its answers
+  const [alt, setAlt] = useState<{ i: number; step: number } | null>(null); // looking at a move that was not played
+  const goTo = (ply: number) => { setAlt(null); setAt(ply); };
   const [more, setMore] = useState(false); // the same position in other games
   const [scan, setScan] = useState<{ cp: number[]; best: string[] } | null>(null); // a game nobody has scored yet
   const guessing = params.get('mode') === 'guess';
-  const lines = useLines(fens[at], on && !guessing, 2);
+  const [asked, setAsked] = useState<number | null>(null); // a move just guessed, whose alternatives are wanted
+  const lines = useLines(fens[guessing ? asked ?? 0 : Math.max(0, at - 1)], guessing ? !great && asked !== null : on && at > 0, 3, 500);
   const { get } = lines;
 
-  // the first time the engine is turned on, it also reads the whole game for the graph
-  const scoring = on && !great && !guessing;
+  // it also reads the whole game once, for the graph and the slips
+  const scoring = on && !guessing;
   useEffect(() => {
     if (!scoring) return;
     let gone = false;
@@ -105,71 +124,125 @@ function Viewer({ game }: { game: Game }) {
     return [...told, ...slips(cp ?? []).filter((s) => !told.some((m) => m.ply === s.ply))].sort((a, b) => a.ply - b.ply);
   }, [notes, cp]);
 
+  const choices = (great ? stored?.[at - 1] : lines.rows) ?? NOTHING;
+  const line = alt && at > 0 ? choices[alt.i]?.line : undefined;
+  const step = (d: number) => {
+    if (line && alt) setAlt(alt.step + d < 1 ? null : { ...alt, step: Math.min(line.length, alt.step + d) });
+    else goTo(Math.max(0, Math.min(n, at + d)));
+  };
+  const onStep = useRef(step);
+  useEffect(() => { onStep.current = step; });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement) return;
-      if (e.key === 'ArrowLeft') setAt((p) => Math.max(0, p - 1));
-      if (e.key === 'ArrowRight') setAt((p) => Math.min(n, p + 1));
+      const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+      if (d && !e.defaultPrevented && !(e.target instanceof HTMLInputElement)) onStep.current(d);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [n]);
+  }, []);
 
   const title = text?.title ?? `${short(game.white)} vs ${short(game.black)}`;
-  const label = (ply: number) => `${Math.ceil(ply / 2)}${ply % 2 ? '.' : '…'} ${sans[ply - 1]}`;
+  const label = (ply: number) => `${moveNo(ply)} ${sans[ply - 1]}`;
   if (guessing) {
-    return <Guess game={game} fens={fens} side={side} title={title} text={text} cp={great?.cp} best={great && best} get={get}
-      onBack={(ply) => { setAt(ply); setParams({ g: game.id }, { replace: true }); }} />;
+    return <Guess game={game} fens={fens} side={side} title={title} text={text} cp={great?.cp} best={great && best} get={get} choicesAt={(ply) => (great ? stored?.[ply] : ply === asked ? lines.rows : undefined) ?? NOTHING} onAsk={setAsked}
+      onBack={(ply) => { goTo(ply); setParams({ g: game.id }, { replace: true }); }} />;
   }
 
   const mark = marks.find((m) => m.ply === at);
-  const last = marks.filter((m) => m.ply <= at).at(-1);
-  const moment = notes?.moments.find((m) => plyOf(m.at) === last?.ply);
-  const own = notes?.words?.find((w) => plyOf(w.at) === last?.ply);
+  const moment = notes?.moments.find((m) => plyOf(m.at) === at);
+  const own = notes?.words?.find((w) => plyOf(w.at) === at);
   const next = marks.find((m) => m.ply > at);
-  let says: ReactNode;
-  if (at === 0 || !last) {
-    says = great ? text && <><p>{text.why}</p><p><b>{short(game.white)}:</b> {text.white}</p><p><b>{short(game.black)}:</b> {text.black}</p></> : <p>{t('lib.hello')}</p>;
-  } else {
+  const from = at - 1; // the position the move was chosen in
+  const played = game.moves[from];
+  const white = at % 2 === 1;
+  const player = short(white ? game.white : game.black);
+  const about = (uci: string, reply?: string, then?: string, slip = false) => thinking.idea(fens[from], uci, { took: took[from - 1], next: reply, later: then, slip });
+
+  let says: ReactNode, spoken: string;
+  if (at === 0) {
+    spoken = great ? `${text?.why ?? ''}${text?.white ?? ''}${text?.black ?? ''}` : t('lib.hello');
+    says = great ? text && <><p>{text.why}</p><p><b>{short(game.white)}:</b> {text.white}</p><p><b>{short(game.black)}:</b> {text.black}</p></> : <p>{spoken}</p>;
+  } else if (line && alt) {
+    spoken = about(line[0], line[1], line[2])[0];
+    const c = new Chess(fens[from]);
+    const rest = line.map((u) => playUci(c, u)?.san).slice(1).join(' ');
     says = (
       <>
-        <strong className="mg-at"><MoveBadge grade={last.grade} size={18} />{label(last.ply)}</strong>
-        <p>{moment ? text?.m[moment.at] : t(`lib.${last.grade}`, { best: best?.[last.ply - 1] ? sanOf(fens[last.ply - 1], best[last.ply - 1]) : '' })}</p>
+        <strong className="mg-at">{moveNo(at)} {sanOf(fens[from], line[0])}<span className="muted">{t('lib.instead', { san: sans[from] })}</span></strong>
+        <p>{spoken}</p>
+        {rest && <p>{t('lib.goes', { line: rest })}</p>}
+      </>
+    );
+  } else {
+    // what the move cost the player who made it, in winning chances
+    const lost = cp?.[at] === undefined ? 0 : (winPercent(cp[from]) - winPercent(cp[at])) * (white ? 1 : -1);
+    const top = best?.[from];
+    const slip = lost >= OK_LOSS && !!top && top !== played;
+    const opening = book?.nameByPrefix.get(game.moves.slice(0, at).join(' '));
+    const grade: Grade | null = mark?.grade ?? (opening ? 'book' : top === played ? 'best' : slip ? 'inaccuracy' : cp?.[at] !== undefined ? 'good' : null);
+    const told = moment && text?.m[moment.at];
+    const idea = [...(opening ? [t('lib.opening', { name: opening })] : []), ...about(played, game.moves[at], game.moves[at + 1], slip)].slice(0, 2);
+    const rest = [...idea, ...(slip && top ? [thinking.slip(fens[from], played, top, lost >= 10 && best?.[at] ? sanOf(fens[at], best[at]) : undefined)] : [])].join(' ');
+    spoken = told ?? rest;
+    says = (
+      <>
+        <strong className="mg-at">{grade && <MoveBadge grade={grade} size={18} />}{label(at)}{cp?.[at] !== undefined && <span className="muted num">{formatScore(cpScore(cp[at]))}</span>}</strong>
+        <p>{told ?? <><b>{t('lib.idea', { name: player })}</b> {rest}</>}</p>
         {own && text?.words?.[own.at] && <p className="mg-own"><b>{t('lib.own', { name: short(own.by) })}</b> {text.words[own.at]} <a href={own.url} target="_blank" rel="noreferrer">{own.from}</a></p>}
       </>
     );
   }
-  const top = lines.rows[0];
-  const arrows: Arrow[] = on && top && !lines.over ? [{ from: top.uci.slice(0, 2) as Square, to: top.uci.slice(2, 4) as Square, tone: 'brand' }]
-    : mark && (mark.grade === 'blunder' || mark.grade === 'mistake') && best?.[at - 1] ? [{ from: best[at - 1].slice(0, 2) as Square, to: best[at - 1].slice(2, 4) as Square, tone: 'right' }] : [];
-  const score = lines.score ?? (cp?.[at] !== undefined ? cpScore(cp[at]) : null);
+  const slipped = !line && mark && (mark.grade === 'blunder' || mark.grade === 'mistake') ? best?.[from] : undefined;
+  const shownLine = line?.slice(0, alt!.step);
+  const fen = shownLine ? shownLine.reduce((f, u) => fenAfter(f, u) ?? f, fens[from]) : fens[at];
+  const score = line ? cpScore(choices[alt!.i].cp) : cp?.[at] !== undefined ? cpScore(cp[at]) : null;
   return (
     <Frame title={title} game={game} side={side} score={cp || on ? score : undefined}
-      board={{ fen: fens[at], arrows, highlights: lastMarks(game.moves[at - 1]), interactive: false, mark: mark && badge(game.moves[at - 1], mark.grade, side) }}
+      board={{ fen, arrows: slipped ? [{ from: slipped.slice(0, 2) as Square, to: slipped.slice(2, 4) as Square, tone: 'right' }] : [], highlights: lastMarks(shownLine?.at(-1) ?? played), interactive: false, mark: !line && mark ? badge(played, mark.grade, side) : undefined }}
       foot={<>
-        <PlayCtls n={n} at={at} onAt={setAt} end={marks.length > 0 ? <button type="button" className="btn compact btn-ico mg-next" title={t('lib.nextTitle')} disabled={!next} onClick={() => next && setAt(next.ply)}><span>{t('lib.next')}</span><Ico name="next" /></button> : undefined} />
-        <div className="ctls named">
+        {line && alt
+          ? <PlayCtls key="alt" n={line.length} at={alt.step} onAt={(x) => (x ? setAlt({ ...alt, step: x }) : setAlt(null))} end={<Ctl icon="back" label={t('lib.backToGame')} onClick={() => setAlt(null)} />} />
+          : <PlayCtls key="game" n={n} at={at} onAt={goTo} wait={Math.min(9000, 1400 + 40 * spoken.length)} end={<Ctl icon="sparkle" label={t('lib.next')} disabled={!next} onClick={() => next && goTo(next.ply)} />} />}
+        <div className="ctls">
           <Ctl icon="chai" label={t('lib.guess')} onClick={() => setParams({ g: game.id, mode: 'guess' }, { replace: true })} />
-          <Ctl icon="evalbar" label={t('lib.engine')} on={on} onClick={() => setOn(!on)} />
-          <Ctl icon="kitaab" label={t('lib.mastersBtn')} onClick={() => setMore(true)} />
-          <Ctl icon="talwar" label={t('lib.play')} disabled={at === n} onClick={() => navigate(`/play/game?fen=${encodeURIComponent(fens[at])}`)} />
+          {!great && <Ctl icon="evalbar" label={t('lib.engine')} on={on} onClick={() => { setAlt(null); setOn(!on); }} />}
+          <Ctl icon="board" label={t('lib.board')} onClick={() => navigate(`/train/analysis?fen=${encodeURIComponent(fen)}`)} />
+          <Ctl icon="kitaab" label={t('lib.masters')} onClick={() => setMore(true)} />
+          <Ctl icon="talwar" label={t('lib.play')} disabled={at === n} onClick={() => navigate(`/play/game?fen=${encodeURIComponent(fen)}`)} />
           <Ctl icon="flip" label={t('lib.flip')} onClick={() => setSide(side === 'w' ? 'b' : 'w')} />
         </div>
       </>}
     >
-      {on && (lines.failed ? <p className="status bad" role="status">{t('analysis.fail')}</p> : (
-        <ol className="enginelines" aria-label={t('analysis.lines')}>
-          {[0, 1].map((i) => lines.rows[i]).map((r, i) => (
-            <li key={i}>{r ? <Link className="mg-line" to={`/train/analysis?fen=${encodeURIComponent(fens[at])}`}><b className={`num${r.ahead ? '' : ' dark'}`}>{r.score}</b><span><strong>{r.san[0]}</strong> {r.san.slice(1).join(' ')}</span></Link>
-              : i === 0 && !lines.over ? <span className="muted small">{t('analysis.thinking')}</span> : null}</li>
-          ))}
-        </ol>
-      ))}
-      <Bubble live>{says}</Bubble>
-      {cp && <EvalGraph scores={cp.map(cpScore)} total={n + 1} at={at} marks={marks} name={(p) => (p ? label(p) : t('lib.start'))} onAt={setAt} onHover={() => undefined} />}
-      <MoveList moves={sans.map((san) => ({ san }))} label={t('game.moves')} current={at ? at - 1 : undefined} onPick={(i) => setAt(i + 1)} followEnd={false} />
-      {more && <MastersSheet fen={fens[at]} onClose={() => setMore(false)} />}
+      <div className="mg-talk">
+        <Bubble live>{says}</Bubble>
+        {at > 0 && (lines.failed ? <p className="status bad" role="status">{t('analysis.fail')}</p>
+          : (great || on) && <Choices fen={fens[from]} played={played} best={best?.[from]} choices={choices} open={alt?.i} why={(c) => (c.line[0] === played ? about(played, game.moves[at], game.moves[at + 1]) : about(c.line[0], c.line[1], c.line[2]))[0]} onPick={(i) => setAlt(alt?.i === i ? null : { i, step: 1 })} />)}
+      </div>
+      {(great || on) && <EvalGraph scores={Array.from({ length: n + 1 }, (_, i) => cpScore(cp?.[i] ?? 0))} total={n + 1} at={at} marks={marks} name={(p) => (p ? label(p) : t('lib.start'))} onAt={goTo} onHover={() => undefined} />}
+      <MoveList moves={sans.map((san) => ({ san }))} label={t('game.moves')} current={at ? from : undefined} onPick={(i) => goTo(i + 1)} followEnd={false} />
+      {more && <MastersSheet fen={fen} onClose={() => setMore(false)} />}
     </Frame>
+  );
+}
+
+/** What could have been played, best first: a tap shows it on the board. A phone has room for the moves alone; a computer also says what each is for. */
+function Choices({ fen, played, best, choices, open, why, onPick }: { fen: string; played: string; best?: string; choices: Choice[]; open?: number; why: (c: Choice) => string | undefined; onPick: (i: number) => void }) {
+  const { t } = useTranslation();
+  return (
+    <ol className="mg-alts" aria-label={t('lib.choices')}>
+      {[0, 1, 2].map((i) => {
+        const c = choices[i];
+        if (!c) return <li key={i} className="none" />;
+        const was = c.line[0] === played, first = c.line[0] === best || (!best && i === 0);
+        return (
+          <li key={i}>
+            <button type="button" className={was ? 'was' : ''} aria-pressed={open === i} title={[first && t('lib.bestMove'), was && t('lib.playedMove')].filter(Boolean).join(', ') || undefined} onClick={() => onPick(i)}>
+              {first && <MoveBadge grade="best" size={16} />}<strong>{sanOf(fen, c.line[0])}</strong><b className="num">{formatScore(cpScore(c.cp))}</b><span>{why(c)}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -182,9 +255,9 @@ function badge(uci: string, grade: Grade, side: 'w' | 'b') {
 /** The board with everything said about it beside it, the same in both ways of using a game. */
 function Frame({ title, game, side, score, board, onBack, children, foot }: { title: string; game: Game; side: 'w' | 'b'; /** Left out: no bar. */ score?: Score | null; board: BoardProps; onBack?: () => void; children: ReactNode; foot: ReactNode }) {
   const { t } = useTranslation();
-  const elo = (e: number) => (e ? ` (${e})` : '');
+  const elo = (e: number) => (e ? <span className="mg-elo"> ({e})</span> : null);
   return (
-    <div className="game an mg" style={{ ['--chrome' as string]: '384px' }}>
+    <div className="game an mg" style={{ ['--chrome' as string]: '396px' }}>
       <TopBack to={HOME} title={title} onBack={onBack} />
       <div className="game-grid">
         <div className="game-board"><div className="board-eval">
@@ -193,7 +266,7 @@ function Frame({ title, game, side, score, board, onBack, children, foot }: { ti
         </div></div>
         <aside className="side game-side">
           <div className="side-body">
-            <p className="mg-who small"><strong>{game.white}</strong>{elo(game.whiteElo)} <b className="num">{t(`lib.r.${game.result}`)}</b> <strong>{game.black}</strong>{elo(game.blackElo)}<span className="muted">, {game.year}</span></p>
+            <p className="mg-who small" title={`${game.white}, ${game.black}`}><strong>{game.white}</strong>{elo(game.whiteElo)} <b className="num">{t(`lib.r.${game.result}`)}</b> <strong>{game.black}</strong>{elo(game.blackElo)}<span className="muted">, {game.year}</span></p>
             {children}
           </div>
           <div className="side-foot">{foot}</div>
@@ -204,9 +277,9 @@ function Frame({ title, game, side, score, board, onBack, children, foot }: { ti
 }
 
 /** Guess the move, the way coaches use master games: find it, compare, and say what it was for. */
-function Guess({ game, fens, side, title, text, cp, best, get, onBack }: {
+function Guess({ game, fens, side, title, text, cp, best, get, choicesAt, onAsk, onBack }: {
   game: Game; fens: string[]; side: 'w' | 'b'; title: string; text: GreatText | null; cp?: number[]; best?: string[];
-  get: ReturnType<typeof useLines>['get']; onBack: (ply: number) => void;
+  get: ReturnType<typeof useLines>['get']; choicesAt: (ply: number) => Choice[]; onAsk: (ply: number) => void; onBack: (ply: number) => void;
 }) {
   const { t } = useTranslation();
   const notes = greatById(game.id) && notesOf(game.id);
@@ -216,17 +289,19 @@ function Guess({ game, fens, side, title, text, cp, best, get, onBack }: {
   const [idea, setIdea] = useState<Idea | null>(null);
   const [total, setTotal] = useState(0);
   const [lost, setLost] = useState(false);
+  const [alt, setAlt] = useState<number | null>(null);
   const done = k >= plies.length;
   const ply = plies[k] ?? game.moves.length - 1;
   const real = game.moves[ply];
   const name = short(side === 'w' ? game.white : game.black);
   const moment = notes?.moments.find((m) => plyOf(m.at) === ply + 1);
+  const thinking = useThinking();
   const answered = tried !== null && tried.points !== null;
   const asking = answered && moment?.idea && !idea;
 
   async function guess(uci: string) {
     if (tried) return;
-    if (uci === real) { setTried({ uci, points: 3 }); setTotal(total + 3); return; }
+    if (uci === real) { setTried({ uci, points: 3 }); setTotal(total + 3); onAsk(ply); return; }
     setTried({ uci, points: null });
     const after = (u: string) => { const c = new Chess(fens[ply]); playUci(c, u); return c; };
     const value = async (c: Chess) => {
@@ -237,12 +312,12 @@ function Guess({ game, fens, side, title, text, cp, best, get, onBack }: {
     try {
       const mine = await value(after(uci));
       const points = guessPoints(false, side, cp?.[ply + 1] ?? await value(after(real)), mine);
-      setTried({ uci, points }); setTotal(total + points);
+      setTried({ uci, points }); setTotal(total + points); onAsk(ply);
     } catch { setLost(true); setTried({ uci, points: 0 }); }
   }
   function go() {
     const end = k + 1 >= plies.length;
-    setK(k + 1); setTried(null); setIdea(null);
+    setK(k + 1); setTried(null); setIdea(null); setAlt(null);
     if (end) { void db.meta.put({ key: `guess:${game.id}`, value: String(Math.round((total / (3 * plies.length)) * 100)) }); void finishStep('master'); }
   }
 
@@ -258,30 +333,38 @@ function Guess({ game, fens, side, title, text, cp, best, get, onBack }: {
       <>
         <strong className="mg-at"><MoveBadge grade={tried.points === 3 ? 'great' : tried.points === 2 ? 'best' : tried.points === 1 ? 'good' : 'miss'} size={18} />{lost || (tried.points === 0 && tried.uci === real) ? t('lib.g.off', { real: san(real) }) : t(`lib.g.${tried.points}`, { san: san(tried.uci), real: san(real), name })}</strong>
         {asking ? <p>{t('lib.why')}</p> : moment && <p>{idea && <b>{t(idea === moment.idea ? 'lib.yes' : 'lib.no', { idea: t(`idea.${moment.idea!}`) })} </b>}{text?.m[moment.at]}</p>}
+        {!asking && !moment && <p><b>{t('lib.idea', { name })}</b> {thinking.idea(fens[ply], real, { next: game.moves[ply + 1], later: game.moves[ply + 2] }).join(' ')}</p>}
       </>
     );
   }
   const shown = answered ? ply + 1 : ply;
+  const choices = answered && !asking && !done ? choicesAt(ply) : NOTHING;
+  const idea1 = (line: string[]) => thinking.idea(fens[ply], line[0], { next: line[1], later: line[2] });
+  const other = alt !== null ? choices[alt]?.line : undefined;
+  if (other) says = <><strong className="mg-at">{san(other[0])}<span className="muted">{t('lib.instead', { san: san(real) })}</span></strong><p>{idea1(other).join(' ')}</p></>;
   return (
     <Frame title={title} game={game} side={side} onBack={() => onBack(shown)}
       board={{
-        fen: fens[done ? fens.length - 1 : shown], interactive: !tried && !done, onMove: (u) => void guess(u),
-        highlights: lastMarks(game.moves[(done ? fens.length - 1 : shown) - 1]),
-        arrows: tried && tried.uci !== real ? [{ from: tried.uci.slice(0, 2) as Square, to: tried.uci.slice(2, 4) as Square, tone: 'muted' }] : [],
+        fen: other ? fenAfter(fens[ply], other[0]) ?? fens[ply] : fens[done ? fens.length - 1 : shown], interactive: !tried && !done, onMove: (u) => void guess(u),
+        highlights: lastMarks(other?.[0] ?? game.moves[(done ? fens.length - 1 : shown) - 1]),
+        arrows: tried && tried.uci !== real && !other ? [{ from: tried.uci.slice(0, 2) as Square, to: tried.uci.slice(2, 4) as Square, tone: 'muted' }] : [],
       }}
       foot={done || !plies.length ? (
         <div className="foot-row">
-          <button type="button" className="btn btn-ico" onClick={() => onBack(0)}><Ico name="play" /><span>{t('lib.watch')}</span></button>
-          <Link className="btn secondary btn-ico" to={HOME}><Ico name="next" /><span>{t('lib.another')}</span></Link>
+          <button type="button" className="btn btn-ico" title={t('lib.watch')} aria-label={t('lib.watch')} onClick={() => onBack(0)}><Ico name="play" /></button>
+          <Link className="btn secondary btn-ico" to={HOME} title={t('lib.another')} aria-label={t('lib.another')}><Ico name="next" /></Link>
         </div>
       ) : asking ? (
         <div className="mg-ideas">{ideaChoices(moment.idea!, ply).map((x) => <button key={x} type="button" className="btn secondary" onClick={() => setIdea(x)}>{t(`idea.${x}`)}</button>)}</div>
       ) : (
-        tried ? <button type="button" className="btn btn-ico" disabled={!answered} onClick={go}><Ico name="next" /><span>{t('common.continue')}</span></button>
-          : <button type="button" className="btn secondary btn-ico" onClick={() => setTried({ uci: real, points: 0 })}><Ico name="eye" /><span>{t('lib.show')}</span></button>
+        tried ? <button type="button" className="btn btn-ico" title={t('common.continue')} aria-label={t('common.continue')} disabled={!answered} onClick={go}><Ico name="next" /></button>
+          : <button type="button" className="btn secondary btn-ico" title={t('lib.show')} aria-label={t('lib.show')} onClick={() => { setTried({ uci: real, points: 0 }); onAsk(ply); }}><Ico name="eye" /></button>
       )}
     >
-      <Bubble live>{says}</Bubble>
+      <div className="mg-talk">
+        <Bubble live>{says}</Bubble>
+        {choices.length > 0 && <Choices fen={fens[ply]} played={real} best={best?.[ply]} choices={choices} open={alt ?? undefined} why={(c) => idea1(c.line[0] === real ? game.moves.slice(ply, ply + 3) : c.line)[0]} onPick={(i) => setAlt(alt === i ? null : i)} />}
+      </div>
       {done && <CoachNext />}
       {!done && plies.length > 0 && <div className="mg-dots" role="img" aria-label={t('lib.count', { n: k + 1, of: plies.length })}>{plies.map((p, i) => <i key={p} className={i < k ? 'on' : i === k ? 'now' : ''} />)}</div>}
     </Frame>

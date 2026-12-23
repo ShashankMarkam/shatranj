@@ -128,7 +128,7 @@ export function EvalBar({ score, flip = false }: { score?: Score | null; flip?: 
 }
 
 /** First, previous, play, next, last. Playing steps through the moves by itself until the end or until you take over. */
-export function PlayCtls({ n, at, onAt, auto = false, end }: { n: number; at: number; onAt: (at: number) => void; auto?: boolean; /** Stands in for the jump to the last move. */ end?: ReactNode }) {
+export function PlayCtls({ n, at, onAt, auto = false, wait = 1100, end }: { n: number; at: number; onAt: (at: number) => void; auto?: boolean; /** Time on each move while it plays by itself, in ms. */ wait?: number; /** Stands in for the jump to the last move. */ end?: ReactNode }) {
   const { t } = useTranslation();
   const [on, setOn] = useState(auto);
   const step = useRef(onAt);
@@ -136,9 +136,9 @@ export function PlayCtls({ n, at, onAt, auto = false, end }: { n: number; at: nu
   const running = on && at < n;
   useEffect(() => {
     if (!running) return;
-    const id = setTimeout(() => { if (at + 1 >= n) setOn(false); step.current(at + 1); }, 1100);
+    const id = setTimeout(() => { if (at + 1 >= n) setOn(false); step.current(at + 1); }, wait);
     return () => clearTimeout(id);
-  }, [running, at, n]);
+  }, [running, at, n, wait]);
   const go = (x: number) => { setOn(false); onAt(x); };
   return (
     <div className="ctls" role="group" aria-label={t('gm.look')}>

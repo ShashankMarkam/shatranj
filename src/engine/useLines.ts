@@ -5,7 +5,7 @@ import { Engine, type SearchLine } from './engine';
 import { formatScore, scoreToCp, toWhite, type Score } from './score';
 
 export const FULL = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
-export interface LineRow { uci: string; score: string; ahead: boolean; san: string[] }
+export interface LineRow { uci: string; score: string; ahead: boolean; san: string[]; /** The same line as squares, and its score in centipawns. */ line: string[]; cp: number }
 
 /** Stockfish's best lines for one position while `on`, the score from White's side, and the engine itself for other questions. */
 export function useLines(fen: string, on: boolean, multiPv: number, movetime = 700) {
@@ -41,7 +41,7 @@ export function useLines(fen: string, on: boolean, multiPv: number, movetime = 7
     const san: string[] = [];
     for (const u of l.pv.slice(0, 6)) { const m = playUci(c, u); if (!m) break; san.push(m.san); }
     const white = toWhite(l.score, turn);
-    return { uci: l.uci, score: formatScore(white), ahead: scoreToCp(white) >= 0, san };
+    return { uci: l.uci, score: formatScore(white), ahead: scoreToCp(white) >= 0, san, line: l.pv.slice(0, 5), cp: scoreToCp(white) };
   }), [lines, fen, turn]);
   const ends: Score | null = board.isCheckmate() ? { cp: turn === 'w' ? -10000 : 10000 } : over ? { cp: 0 } : null;
   return { rows, score: ends ?? (lines[0] ? toWhite(lines[0].score, turn) : null), over, mate: board.isCheckmate(), failed, get };

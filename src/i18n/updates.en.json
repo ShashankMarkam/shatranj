@@ -1,4 +1,9 @@
 {
+  "update.0-83-0.title": "Sheru explains every move of the famous games",
+  "update.0-83-0.1": "Every move now has a comment: what the player wanted, and what a mistake let go.",
+  "update.0-83-0.2": "The best move and the other choices stand beside it. Tap one to see it on the board.",
+  "update.0-83-0.3": "A calmer panel: pictures instead of big buttons, and nothing jumps between moves.",
+  "update.0-83-0.4": "It works in all 8,000 games, and in Guess the move too.",
   "update.0-82-0.title": "See it before you play it",
   "update.0-82-0.1": "Many units now start by asking you to point: the pinned piece, the guard you can take, every square the king can run to. Then you find the move.",
   "update.0-82-0.2": "Each new unit opens with one small, clear picture of its idea.",
