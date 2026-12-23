@@ -1,14 +1,13 @@
 import { Icon } from '../app/Icon';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SheruFace, Spoken } from '../voice/Spoken';
 
 /** Sheru's face beside a small card: how he talks on every canvas screen. */
 export function SheruSays({ children, live = false }: { children: ReactNode; live?: boolean }) {
   return (
     <div className="says">
-      <SheruFace><img className="sheru-av" src="/art/sheru-avatar.webp" alt="" width="44" height="44" /></SheruFace>
-      <Spoken className="card says-card" aria-live={live ? 'polite' : undefined}>{children}</Spoken>
+      <img className="sheru-av" src="/art/sheru-avatar.webp" alt="" width="44" height="44" />
+      <div className="card says-card" aria-live={live ? 'polite' : undefined}>{children}</div>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { TopBack } from '../ui/TopBack';
 import { Ico } from '../ui/Ico';
 import { Icon } from '../app/Icon';
+import { GoalStat } from '../app/Stats';
 import { MAX_GUIDED_LEVEL } from '../content/levels';
 import { useSelfRating } from '../rating/self';
 import { useStats } from '../progress/useStats';
@@ -23,6 +24,7 @@ export default function StreakSheet() {
           <h2 className="display">{t('today.streak', { count: stats.streak })}</h2>
           <p className="muted small">{t('streak.best', { count: stats.best })}</p>
         </div>
+        <div className="sk-goal"><span className="muted small">{t('me.goal')}</span><GoalStat /></div>
       </div>
       <StreakCalendar />
       <div className="panel">

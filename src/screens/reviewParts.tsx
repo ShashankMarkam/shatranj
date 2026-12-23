@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SHERU_IMG } from '../ui/Stage';
-import { SheruFace, Spoken } from '../voice/Spoken';
 import type { Grade } from '../engine/grade';
 import { formatScore, scoreToCp, winPercent, type Score } from '../engine/score';
 
@@ -58,10 +57,10 @@ export function CoachBubble({ mood, head, children }: { mood: Mood; head?: React
   return (
     <div className="bub rv-bub">
       <span className={`rv-face ${mood}`} key={mood}>
-        <SheruFace><img className="sheru-av" src={SHERU_IMG} alt="" width="52" height="52" /></SheruFace>
+        <img className="sheru-av" src={SHERU_IMG} alt="" width="52" height="52" />
         {EMOTE[mood] && <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{EMOTE[mood]}</svg>}
       </span>
-      <Spoken className="bub-text" aria-live="polite">{head && <div className="rv-head">{head}</div>}{children}</Spoken>
+      <div className="bub-text" aria-live="polite">{head && <div className="rv-head">{head}</div>}{children}</div>
     </div>
   );
 }

@@ -4,10 +4,8 @@ import { createPortal } from 'react-dom';
 import { Link, Navigate, Outlet, useLocation, useNavigation, useNavigationType, ScrollRestoration } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../progress/db';
-import { CLOCK_EVENT, today } from '../progress/clock';
-import { displayStreak } from '../progress/streak';
 import { Icon, type IconName } from './Icon';
+import { Stats } from './Stats';
 import { Ico } from '../ui/Ico';
 import { usePrefs } from '../prefs/prefs';
 import { useAccount } from '../sync/account';
@@ -32,63 +30,6 @@ function useEnter(): string {
   return type !== 'POP' && (TABBED.includes(pathname) || (type === 'REPLACE' && pathname.startsWith('/play/clubs/'))) ? ' still' : '';
 }
 
-function GoalRing({ done, goal }: { done: number; goal: number }) {
-  const r = 9;
-  const c = 2 * Math.PI * r;
-  const frac = goal > 0 ? Math.min(done / goal, 1) : 0;
-  return (
-    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-      <circle cx="11" cy="11" r={r} fill="none" stroke="var(--border)" strokeWidth="3" />
-      <circle
-        cx="11" cy="11" r={r} fill="none" stroke="var(--brand)" strokeWidth="3"
-        strokeDasharray={c} strokeDashoffset={c * (1 - frac)}
-        strokeLinecap="round" transform="rotate(-90 11 11)"
-      />
-    </svg>
-  );
-}
-
-/** Streak, points and today's goal. In the top bar on phones, in the side menu on wide screens. */
-function Stats() {
-  const { t, i18n } = useTranslation();
-  // The dev date panel moves "today"; re-read the numbers when it does.
-  const [tick, setTick] = useState(0);
-  useEffect(() => {
-    const on = () => setTick((n) => n + 1);
-    window.addEventListener(CLOCK_EVENT, on);
-    return () => window.removeEventListener(CLOCK_EVENT, on);
-  }, []);
-  const stats = useLiveQuery(async () => {
-    const [streak, settings, daily] = await Promise.all([
-      db.streak.get('main'),
-      db.settings.get('main'),
-      db.daily.toArray(),
-    ]);
-    const day = today();
-    return {
-      streak: displayStreak(streak, day),
-      xp: daily.reduce((sum, d) => sum + d.xp, 0),
-      done: (daily.find((d) => d.date === day)?.lessons ?? 0) + Math.floor((daily.find((d) => d.date === day)?.puzzles ?? 0) / 10),
-      goal: settings?.dailyGoal ?? 1,
-    };
-  }, [tick]);
-  const s = stats ?? { streak: 0, xp: 0, done: 0, goal: 1 };
-
-  return (
-    <>
-      <Link to="/me/streak" className={`stat streak${s.streak === 0 ? ' at-risk' : ''}`} aria-label={t('topbar.streak', { count: s.streak })} title={t('topbar.streak.tip')}>
-        <Icon name="diya" size={22} width={4} /> {s.streak}
-      </Link>
-      <Link to="/me/stamps" className="stat xp" aria-label={t('topbar.xp', { count: s.xp })} title={t('topbar.xp.tip')}>
-        <Icon name="sparkle" size={20} width={4} /> {s.xp < 10000 ? s.xp : new Intl.NumberFormat(i18n.language, { notation: 'compact', maximumFractionDigits: 1 }).format(s.xp)}
-      </Link>
-      <Link to="/me?tab=settings" className="stat goal" aria-label={t('topbar.goal', { done: s.done, goal: s.goal })} title={t('topbar.goal.tip')}>
-        <GoalRing done={s.done} goal={s.goal} /> {s.done}/{s.goal}
-      </Link>
-    </>
-  );
-}
-
 /** `quiet` is for inner pages: the logo and the bell, without the counters. */
 function TopBar({ quiet = false }: { quiet?: boolean }) {
   const { t } = useTranslation();
@@ -96,7 +37,7 @@ function TopBar({ quiet = false }: { quiet?: boolean }) {
     <header className="topbar">
       <div className="column">
         <Link className="brand" to="/" title={t('topbar.brand')}><img src="/icons/logo.svg" alt="" width="28" height="28" /><span>{t('app.name')}</span></Link>
-        <div className="stats">{!quiet && <Stats />}<SearchButton /><Bell /></div>
+        <div className="stats">{!quiet && <Stats brief />}<SearchButton /><Bell /></div>
       </div>
     </header>
   );

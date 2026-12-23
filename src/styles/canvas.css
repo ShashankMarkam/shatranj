@@ -384,14 +384,6 @@ html { scrollbar-gutter: stable; }
 .sheru-av { display: block; border-radius: 6px; object-fit: cover; flex: none; background: var(--sheru-bg); }
 .piece-art { display: inline-block; flex: none; line-height: 0; } .piece-art > svg { width: 100%; height: 100%; }
 
-/* Sheru's picture is the switch for his voice: a small speaker sits on its corner, and rings while he talks */
-.sheru-face { position: relative; flex: none; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; border-radius: 8px; line-height: 0; }
-.sheru-face > svg:last-child { position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: var(--brand); color: var(--on-brand); box-shadow: 0 0 0 2px var(--surface); }
-.sheru-face[aria-pressed='false'] > svg:last-child { background: var(--surface); color: var(--text-2); box-shadow: 0 0 0 1.5px var(--border); }
-.sheru-face.talking > svg:last-child { animation: face-talk 1s ease-in-out infinite; }
-/* on a phone he sits on the bubble's top corner, so the words keep the full width and the board stays in view */
-@media (max-width: 639px) { .intro-say { position: relative; } .intro-say .bubble { flex: 1; } .intro-say .sheru-face { position: absolute; z-index: 1; top: -26px; right: 14px; } .intro-say .sheru-av { width: 46px; height: 46px; box-shadow: 0 0 0 2px var(--surface); } }
-@keyframes face-talk { 50% { box-shadow: 0 0 0 2px var(--surface), 0 0 0 6px color-mix(in srgb, var(--brand) 35%, transparent); } }
 .bub { display: flex; align-items: flex-start; gap: 14px; }
 .bub-text { position: relative; flex: 1; min-width: 0; padding: 12px 14px; border-radius: 8px; background: var(--mist); color: var(--text); font-size: 15px; line-height: 1.4; }
 .bub-text::before { content: ''; position: absolute; left: -7px; top: 18px; border: 7px solid transparent; border-right-color: var(--mist); border-left: 0; }
@@ -473,7 +465,7 @@ html { scrollbar-gutter: stable; }
 .wl-art { position: relative; overflow: hidden; display: grid; place-items: end center; min-height: 160px; border-radius: 8px; background: #E1EBF5; }
 .wl-art img { position: absolute; bottom: 0; height: 96%; max-width: 92%; object-fit: contain; }
 .wl-main { display: grid; gap: 12px; align-content: center; } .wl-main h1 { margin: 0 0 4px; font-size: 28px; line-height: 1.15; }
-.wl-brand { display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-size: 24px; }
+.wl-brand { display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-size: 24px; } .wl-brand img { border-radius: 8px; }
 .wl-main .signin-slot { min-height: 44px; display: grid; justify-items: center; }
 .wl-lang { display: flex; justify-content: center; gap: 8px; } .wl-lang button { min-height: 32px; padding: 4px 12px; border: 0; border-radius: 6px; background: none; color: var(--text-2); font: inherit; font-size: 14px; cursor: pointer; } .wl-lang [aria-pressed='true'] { color: var(--text); font-weight: 700; }
 @media (min-width: 900px), (min-width: 640px) and (max-height: 480px) { .wl { max-width: 1080px; grid-template-rows: none; grid-template-columns: minmax(0, 1.2fr) minmax(320px, 1fr); gap: 56px; align-items: center; } .wl-art { height: min(calc(0.76 * var(--vh)), 620px); } .wl-main { gap: 16px; } .wl-main h1 { font-size: 40px; } }
@@ -555,7 +547,7 @@ html { scrollbar-gutter: stable; }
 button.panel-row .grow { text-align: left; }
 .tc-grid .seg { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
 .tc-grid .seg[aria-pressed='true'], .tc-grid .seg[aria-checked='true'] { border-color: var(--brand); background: var(--brand); }
-@media (max-width: 420px) { .panel-row.friend-row { gap: 8px; padding-inline: 12px; } .topbar .stats { gap: 6px; } .topbar .column { padding-inline: 12px; } }
+@media (max-width: 420px) { .panel-row.friend-row { gap: 8px; padding-inline: 12px; } .topbar .stats { gap: 14px; } .topbar .column { padding-inline: 12px; } }
 
 /* setup choices as picture switches: one row, coloured when on */
 .opt-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
@@ -663,7 +655,7 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
 
 /* streak: the lamp's own orange, in light and dark */
 .cal { --flame: #F2B04C; }
-.sk-hero { display: flex; align-items: center; gap: 14px; } .sk-hero > div { display: grid; gap: 2px; } .sk-hero p { margin: 0; }
+.sk-hero { display: flex; align-items: center; gap: 14px; } .sk-hero > div { display: grid; gap: 2px; } .sk-hero p { margin: 0; } .sk-goal { margin-left: auto; justify-items: end; } .sk-goal .stat { min-height: 28px; font-size: 18px; }
 .sk-hero .td-ico { width: 60px; height: 60px; } .sk-hero h2 { margin: 0; font-size: 28px; line-height: 1.1; }
 .cal { padding: 10px 14px 12px; display: grid; gap: 6px; }
 .cal header { display: flex; align-items: center; gap: 4px; } .cal header h2 { margin: 0; font-size: 17px; } .cal header > .muted { flex: 1; padding-left: 8px; white-space: nowrap; } .cal header .ctl { flex: 0 0 44px; }
@@ -717,7 +709,7 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
 
 /* Sheru coaching */
 .rv-face { position: relative; flex: none; } .rv-face > svg { color: var(--text); position: absolute; right: -8px; top: -8px; width: 24px; height: 24px; animation: badge-pop .3s .1s cubic-bezier(.3, 1.6, .5, 1) backwards; }
-.rv-face.proud img { animation: face-hop .5s ease-out; } .rv-face.shock img { animation: face-shake .4s ease-out; } .rv-face.worry img { transform: rotate(-4deg); } .rv-face.think img { transform: rotate(3deg); }
+.rv-face.proud > img { animation: face-hop .5s ease-out; } .rv-face.shock > img { animation: face-shake .4s ease-out; } .rv-face.worry > img { transform: rotate(-4deg); } .rv-face.think > img { transform: rotate(3deg); }
 @keyframes face-hop { 40% { transform: translateY(-7px) rotate(-3deg); } 70% { transform: translateY(0); } 85% { transform: translateY(-3px); } }
 @keyframes face-shake { 20%, 60% { transform: translateX(-3px); } 40%, 80% { transform: translateX(3px); } }
 .rv-head { display: flex; align-items: center; gap: 8px; min-width: 0; }

@@ -8,7 +8,6 @@ import { LessonIntro } from './LessonIntro';
 import { LookFirst } from './LookFirst';
 import type { Why } from '../chess/why';
 import { hintStages } from '../chess/hints';
-import { Spoken } from '../voice/Spoken';
 import { shouldAutoLook } from '../chess/look';
 import { ExerciseView } from '../chess/exercise/ExerciseView';
 import type { ExerciseStatus } from '../chess/exercise/shared';
@@ -207,7 +206,7 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
 
       <div className="lesson-foot">
         {status === 'active' && (whyText || (hintsShown > 0 && stages.length > 0)) && (
-          <Spoken as="p" className="hint small" aria-live="polite">{whyText && hintsShown < 2 ? whyText : <Explained text={t(stages[hintsShown - 1].key, { ...stages[hintsShown - 1].params, piece: t(`piece.${stages[hintsShown - 1].params?.piece ?? 'p'}`) })} />}</Spoken>
+          <p className="hint small" aria-live="polite">{whyText && hintsShown < 2 ? whyText : <Explained text={t(stages[hintsShown - 1].key, { ...stages[hintsShown - 1].params, piece: t(`piece.${stages[hintsShown - 1].params?.piece ?? 'p'}`) })} />}</p>
         )}
         {status === 'active' && (looks || hintsShown < stages.length) && (
           <div className="btn-row px-tools">
@@ -217,10 +216,10 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
         )}
 
         {status !== 'active' && (
-          <Spoken className={`explain-panel ${status}`}>
+          <div className={`explain-panel ${status}`}>
             <p><Explained text={t(ex.explainKey)} /></p>
             {status === 'revealed' && <p className="muted">{t(rushed && looks ? 'habit.rushing' : `habit.${ex.type}`)}</p>}
-          </Spoken>
+          </div>
         )}
         {status !== 'active' && (
           <button type="button" className="btn btn-ico" disabled={!canContinue} onClick={next}><Ico name="next" /><span>{t('screen.lesson.continue')}</span></button>

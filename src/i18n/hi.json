@@ -477,12 +477,6 @@
     "credits.lucide.licence",
     "credits.lucide.name",
     "credits.lucide.what",
-    "credits.voice.licence",
-    "credits.voice.name",
-    "credits.voice.what",
-    "voice.label",
-    "voice.off",
-    "voice.on",
     "credits.maia.licence",
     "credits.maia.name",
     "credits.maia.what",
@@ -10761,9 +10755,6 @@
   "bot.human": "इंसान जैसा खेलता है: इसकी चालें असली खेलों से सीखे नेटवर्क से आती हैं, इसलिए यह इंसानों जैसी गलतियाँ करता है। एक बार लगभग 1.3 MB डाउनलोड होता है।",
   "acc.human": "बॉट इंसानों की तरह खेलें",
   "acc.human.sub": "पहली बार 1.3 MB डाउनलोड होता है",
-  "credits.voice.name": "Kokoro आवाज़",
-  "credits.voice.licence": "Apache-2.0",
-  "credits.voice.what": "शेरू की आवाज़। hexgrad का बनाया खुला वॉइस मॉडल, जिससे उसकी पंक्तियाँ एक बार रिकॉर्ड की गईं। कोई असली व्यक्ति नहीं बोल रहा।",
   "credits.maia.name": "Maia शतरंज नेटवर्क",
   "credits.maia.licence": "GPL-3.0",
   "credits.maia.what": "Maia Chess प्रोजेक्ट (CSSLab, टोरंटो विश्वविद्यालय) ने इन्हें लाखों असली खेलों से सिखाया है। ये बॉट को इंसानों जैसा खेलाते हैं। आपके डिवाइस पर चलता है।",
@@ -12060,8 +12051,5 @@
   "club.kickQ": "{{name}} को हटाएँ?",
   "club.kickBody": "वे क्लब से बाहर हो जाएँगे और दोबारा अनुमति मिलने पर ही लौट सकेंगे।",
   "club.newLinkQ": "नया लिंक बनाएँ?",
-  "club.newLinkBody": "पहले भेजा गया लिंक काम करना बंद कर देगा।",
-  "voice.label": "शेरू की आवाज़",
-  "voice.on": "शेरू की आवाज़ चालू करें",
-  "voice.off": "शेरू की आवाज़ बंद करें"
+  "club.newLinkBody": "पहले भेजा गया लिंक काम करना बंद कर देगा।"
 }

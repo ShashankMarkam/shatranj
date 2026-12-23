@@ -3,7 +3,6 @@ import { Link } from 'react-router';
 import { MiniBoard } from '../openings/MiniBoard';
 import { Avatar } from '../profile/profile';
 import { Flair } from '../profile/Flair';
-import { SheruFace, Spoken } from '../voice/Spoken';
 
 export const START_BOARD = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
 export const SHERU_IMG = '/art/sheru-avatar.webp';
@@ -23,8 +22,8 @@ export function PlayerTag({ img, avatar = '', name, rating, flair, clock }: { im
 export function Bubble({ children, live }: { children: ReactNode; live?: boolean }) {
   return (
     <div className="bub">
-      <SheruFace><img className="sheru-av" src={SHERU_IMG} alt="" width="52" height="52" /></SheruFace>
-      <Spoken className="bub-text" aria-live={live ? 'polite' : undefined}>{children}</Spoken>
+      <img className="sheru-av" src={SHERU_IMG} alt="" width="52" height="52" />
+      <div className="bub-text" aria-live={live ? 'polite' : undefined}>{children}</div>
     </div>
   );
 }

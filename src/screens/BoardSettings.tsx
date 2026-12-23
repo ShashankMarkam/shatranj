@@ -6,7 +6,7 @@ import { Toggle } from '../ui/Toggle';
 import { TopBack } from '../ui/TopBack';
 import { Explained } from '../ui/Explained';
 import { Segmented } from '../ui/Segmented';
-import { usePrefs, type Prefs, voiceAllowed } from '../prefs/prefs';
+import { usePrefs, type Prefs } from '../prefs/prefs';
 import { AnimationPicker, PieceSwatches, ThemeSwatches } from '../ui/GameOptions';
 import { updateSettings } from '../progress/settings';
 import { playSound, type SoundTheme } from '../sound/sound';
@@ -23,7 +23,7 @@ const PRESETS = [
 
 /** Board colours, how you move, and sounds, with a live board to try them on. */
 export default function BoardSettings() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const p = usePrefs();
   const [fen, setFen] = useState(START);
   const set = (patch: Partial<Prefs>) => void updateSettings(patch);
@@ -72,7 +72,6 @@ export default function BoardSettings() {
 
         <div className="panel">
           <Toggle label={t('me.sound')} on={p.soundOn} onChange={(v) => set({ soundOn: v })} />
-          {voiceAllowed(p, i18n.language) && <Toggle label={t('voice.label')} on={p.sheruVoice} onChange={(v) => set({ sheruVoice: v })} />}
           <div className="panel-row pick">
             <strong>{t('bset.sound')}</strong>
             <Segmented label={t('bset.sound')} value={p.soundTheme} onChange={(v) => { set({ soundTheme: v }); if (p.soundOn) playSound('capture', v); }}

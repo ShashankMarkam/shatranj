@@ -3,20 +3,19 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { Board, type Arrow } from '../chess/Board';
+import { Sheru, type Pose } from '../ui/Sheru';
 import { Ico } from '../ui/Ico';
 import { useFitBoard } from '../ui/useFitBoard';
-import { SHERU_IMG } from '../ui/Stage';
-import { SheruFace, Spoken } from '../voice/Spoken';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 /** Lesson 0 for someone who has never played: five short cards, then on to the first lesson. Texts are `what.<step>.<line>`. */
-const STEPS: { fen: string; lines: number; arrows?: Arrow[] }[] = [
-  { fen: START, lines: 2 },
-  { fen: START, lines: 2 },
-  { fen: START, lines: 2, arrows: [{ from: 'g1', to: 'f3', tone: 'right' }, { from: 'e2', to: 'e4', tone: 'right' }] },
-  { fen: 'R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1', lines: 3, arrows: [{ from: 'a8', to: 'g8', tone: 'muted' }] },
-  { fen: START, lines: 2 },
+const STEPS: { pose: Pose; fen: string; lines: number; arrows?: Arrow[] }[] = [
+  { pose: 'happy', fen: START, lines: 2 },
+  { pose: 'thoughtful', fen: START, lines: 2 },
+  { pose: 'happy', fen: START, lines: 2, arrows: [{ from: 'g1', to: 'f3', tone: 'right' }, { from: 'e2', to: 'e4', tone: 'right' }] },
+  { pose: 'surprised', fen: 'R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1', lines: 3, arrows: [{ from: 'a8', to: 'g8', tone: 'muted' }] },
+  { pose: 'cheer', fen: START, lines: 2 },
 ];
 
 export default function WhatIsChess() {
@@ -36,11 +35,11 @@ export default function WhatIsChess() {
         </div>
       </header>
       <div className="intro-say">
-        <SheruFace><img className="sheru-av" src={SHERU_IMG} alt="" width="52" height="52" /></SheruFace>
-        <Spoken className="bubble">
+        <Sheru pose={s.pose} size={84} />
+        <div className="bubble">
           <h1 className="intro-title">{t(`what.${step + 1}.title`)}</h1>
           {Array.from({ length: s.lines }, (_, i) => <p key={i}>{t(`what.${step + 1}.${i + 1}`)}</p>)}
-        </Spoken>
+        </div>
       </div>
       <Board fen={s.fen} free interactive={false} arrows={s.arrows} />
       <div className="lesson-foot">
