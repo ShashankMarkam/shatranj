@@ -1,7 +1,9 @@
 import { Piece } from '../ui/Piece';
 import { Avatar } from '../profile/profile';
 import { Flair } from '../profile/Flair';
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ENGINE_NAME } from '../app/about';
+import { barShare, formatScore, type Score } from '../engine/score';
 import { Chess } from 'chess.js';
 import { playUci } from '../chess/moves';
 import { nameAt } from '../openings/data';
@@ -30,9 +32,12 @@ export function PlayerBar({ icon, img, avatar, name, flair, sub, clock, active, 
 
 export interface MoveItem {
   san: string;
-  /** Short mark shown after the move, e.g. "??". */
-  mark?: string;
-  tone?: string;
+  /** Small picture after the move, e.g. its review badge. */
+  mark?: ReactNode;
+  /** Seconds it took. */
+  time?: number;
+  /** Played too fast, and it went wrong. */
+  rushed?: boolean;
 }
 
 /** Numbered move list. One horizontal line on a phone, a wrapped grid on a wide screen (see CSS).
@@ -51,16 +56,19 @@ export function MoveList({ moves, current, onPick, empty, label, followEnd = tru
   moves.forEach((_, i) => {
     if (i % 2 === 0) rows.push({ n: i / 2 + 1, w: i, b: i + 1 < moves.length ? i + 1 : undefined });
   });
+  const longest = Math.max(1, ...moves.map((m) => m.time ?? 0));
   const cell = (i: number | undefined) =>
     i === undefined ? <span /> : (
       <button
         type="button"
-        className={`mv${moves[i].tone ? ` ${moves[i].tone}` : ''}`}
+        className="mv"
+        title={moves[i].time === undefined ? undefined : t('rv.seconds', { s: moves[i].time!.toFixed(1) })}
         aria-current={current === i ? 'true' : undefined}
         disabled={!onPick}
         onClick={() => onPick?.(i)}
       >
-        {words ? sanWords(moves[i].san, t) : moves[i].san}{moves[i].mark && <b>{moves[i].mark}</b>}
+        {words ? sanWords(moves[i].san, t) : moves[i].san}{moves[i].mark}
+        {moves[i].time !== undefined && <i className={`mv-time${moves[i].rushed ? ' rushed' : ''}`} style={{ width: `${Math.max(4, (moves[i].time! / longest) * 100)}%` }} />}
       </button>
     );
   return (
@@ -100,6 +108,44 @@ export function Turn({ white, className = '', children }: { white: boolean; clas
 /** A control with only a picture: its name shows on hover and is read aloud. */
 export function Ctl({ icon, label, bad, on, disabled, onClick, className = '' }: { icon: IconName; label: string; bad?: boolean; on?: boolean; disabled?: boolean; onClick: () => void; className?: string }) {
   return <button type="button" className={`ctl${bad ? ' bad' : ''} ${className}`} aria-label={label} title={label} aria-pressed={on} disabled={disabled} onClick={onClick}><Icon name={icon} size={28} /></button>;
+}
+
+/** How the game stands, White's share in white. The number is for whoever is ahead; it turns with the board. */
+export function EvalBar({ score, flip = false }: { score?: Score | null; flip?: boolean }) {
+  const { t } = useTranslation();
+  const share = score ? barShare(score) : 50;
+  const cp = Math.abs(score?.cp ?? 0) / 100;
+  const short = !score ? '' : score.mate !== undefined ? `M${Math.abs(score.mate)}` : cp >= 100 ? '' : cp >= 10 ? String(Math.round(cp)) : cp.toFixed(1);
+  return (
+    <div className={`evalbar${flip ? ' flip' : ''}`} role="img" aria-label={`${t('review.engine', { engine: ENGINE_NAME })} ${score ? formatScore(score) : ''}`}>
+      <div className="evalbar-white" style={{ height: `${share}%` }} />
+      <span className={share >= 50 ? 'ev-low' : 'ev-high'}>{short}</span>
+    </div>
+  );
+}
+
+/** First, previous, play, next, last. Playing steps through the moves by itself until the end or until you take over. */
+export function PlayCtls({ n, at, onAt, auto = false }: { n: number; at: number; onAt: (at: number) => void; auto?: boolean }) {
+  const { t } = useTranslation();
+  const [on, setOn] = useState(auto);
+  const step = useRef(onAt);
+  useEffect(() => { step.current = onAt; });
+  const running = on && at < n;
+  useEffect(() => {
+    if (!running) return;
+    const id = setTimeout(() => { if (at + 1 >= n) setOn(false); step.current(at + 1); }, 1100);
+    return () => clearTimeout(id);
+  }, [running, at, n]);
+  const go = (x: number) => { setOn(false); onAt(x); };
+  return (
+    <div className="ctls" role="group" aria-label={t('gm.look')}>
+      <Ctl icon="first" label={t('rv.nav.first')} disabled={at === 0} onClick={() => go(0)} />
+      <Ctl icon="prev" label={t('gm.prev')} disabled={at === 0} onClick={() => go(at - 1)} />
+      <Ctl icon={running ? 'pause' : 'replay'} label={t(running ? 'rv.pause' : 'rv.play')} disabled={at >= n} onClick={() => setOn(!running)} />
+      <Ctl icon="fwd" label={t('gm.next')} disabled={at >= n} onClick={() => go(at + 1)} />
+      <Ctl icon="last" label={t('gm.last')} disabled={at >= n} onClick={() => go(n)} />
+    </div>
+  );
 }
 
 /** The position after `ply` moves, or null for the live one. */

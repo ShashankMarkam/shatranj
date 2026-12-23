@@ -1,7 +1,7 @@
 import { Chess, type PieceSymbol } from 'chess.js';
 import { playUci } from './moves';
 
-const VALUE: Record<PieceSymbol, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+export const VALUE: Record<PieceSymbol, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
 export interface Loose {
   /** Your piece that can be taken for free, or for a bad trade. */
@@ -20,6 +20,11 @@ export interface Loose {
 export function looseAfter(fen: string, uci: string): Loose | null {
   const c = new Chess(fen);
   if (!playUci(c, uci) || c.isGameOver() || c.inCheck()) return null;
+  return worstCapture(c);
+}
+
+/** The most the side to move can win with one capture, counting one recapture. */
+export function worstCapture(c: Chess): Loose | null {
   let worst: Loose | null = null;
   for (const m of c.moves({ verbose: true })) {
     if (!m.captured || m.captured === 'k') continue;

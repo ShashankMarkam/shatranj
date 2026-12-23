@@ -51,6 +51,8 @@ describe('score from White\'s point of view', () => {
     expect(formatScore({ cp: 34 })).toBe('+0.3');
     expect(formatScore({ cp: -120 })).toBe('-1.2');
     expect(formatScore({ cp: 0 })).toBe('0.0');
+    expect(formatScore({ cp: -4 })).toBe('0.0');
+    expect(formatScore({ cp: 4 })).toBe('0.0');
     expect(formatScore({ mate: 3 })).toBe('M3');
     expect(formatScore({ mate: -2 })).toBe('-M2');
     expect(formatScore({ cp: 10000 })).toBe('1-0');

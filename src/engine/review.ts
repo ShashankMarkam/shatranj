@@ -2,9 +2,6 @@ import { scoreToCp, winPercent, type Score } from './score';
 
 export type MoveClass = 'top' | 'good' | 'inaccuracy' | 'mistake' | 'blunder';
 
-/** Standard annotation symbols (not any site's badges): top is unmarked-positive, slips are ?!, ? and ??. */
-export const CLASS_SYMBOL: Record<MoveClass, string> = { top: '✓', good: '', inaccuracy: '?!', mistake: '?', blunder: '??' };
-
 /** Win-chance (percent) the mover gave away. Evals are White's point of view; `mover` played the move. */
 export function winLoss(before: Score, after: Score, mover: 'w' | 'b'): number {
   const wb = winPercent(scoreToCp(before));

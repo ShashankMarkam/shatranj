@@ -1,3 +1,4 @@
+import { GRADES } from '../../src/engine/grade';
 import { describe, expect, it } from 'vitest';
 import en from '../../src/i18n/en.json';
 import hi from '../../src/i18n/hi.json';
@@ -22,8 +23,11 @@ const dynamicKeys = [
   ...['meera', 'rohan', 'dev', 'anaya'].flatMap((b) => [`bot.${b}`, `bot.${b}.style`]),
   ...['pawn', 'knight', 'bishop', 'rook', 'queen', 'king'].map((r) => `rank.${r}`),
   ...STAMP_IDS.flatMap((id) => [`stamp.${id}.name`, `stamp.${id}.how`]),
-  ...['top', 'good', 'slips', 'mistake', 'blunder'].map((q) => `review.${q}`),
-  ...['top', 'good', 'inaccuracy', 'mistake', 'blunder'].map((q) => `review.class.${q}`),
+  ...GRADES.map((g) => `grade.${g}`),
+  ...['mate', 'hang', 'winPiece', 'fork', 'pin', 'check', 'gains', 'generic'].flatMap((r) => [`moment.${r}`, `reason.${r}`]),
+  ...['opening', 'middlegame', 'endgame'].map((x) => `rv.phase.${x}`),
+  ...['them', 'you', 'better', 'theirs'].map((x) => `rv.line.${x}`),
+  ...['brilliant', 'great'].flatMap((g) => [`rv.say.${g}.you`, `rv.say.${g}.them`]),
   ...['by.checkmate', 'by.resign', 'by.time', 'by.stalemate', 'by.repetition', 'by.fifty', 'by.material', 'by.agreement'].map((q) => `game.${q}`),
 ];
 

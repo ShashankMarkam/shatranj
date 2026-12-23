@@ -7,10 +7,8 @@ import { Board, type HighlightKind } from '../chess/Board';
 import { playUci } from '../chess/moves';
 import { TopBack } from '../ui/TopBack';
 import { Engine, type SearchLine } from '../engine/engine';
-import { ENGINE_NAME } from '../app/about';
-import { barShare, formatScore, toWhite, type Score } from '../engine/score';
-import { Ctl, MoveList, OpeningRow, MoveStrip } from './gameParts';
-import { Toggle } from '../ui/Toggle';
+import { formatScore, scoreToCp, toWhite, type Score } from '../engine/score';
+import { Ctl, EvalBar, MoveList, OpeningRow, PlayCtls } from './gameParts';
 import { START, parseInput } from '../chess/parseInput';
 import { LookFirstButton } from '../ui/LookFirstButton';
 import { usePrefs } from '../prefs/prefs';
@@ -137,8 +135,6 @@ export default function Analysis() {
   const ends: Score | null = board.isCheckmate() ? { cp: turn === 'w' ? -10000 : 10000 } : over ? { cp: 0 } : null;
   const top = lines?.[0];
   const score: Score | null = ends ?? (top ? toWhite(top.score, turn) : null);
-  const share = score ? barShare(score) : 50;
-  const evalLabel = score ? formatScore(score) : '';
 
   const rows = useMemo(
     () =>
@@ -150,7 +146,8 @@ export default function Analysis() {
           if (!m) break;
           san.push(m.san);
         }
-        return { score: formatScore(toWhite(l.score, turn)), san: san.join(' '), depth: l.depth };
+        const white = toWhite(l.score, turn);
+        return { uci: l.uci, score: formatScore(white), ahead: scoreToCp(white) >= 0, san };
       }),
     [lines, fen, turn],
   );
@@ -169,44 +166,37 @@ export default function Analysis() {
   const items = path.sans.map((san) => ({ san }));
 
   return (
-    <div className="game review" style={{ ['--chrome' as string]: showEval ? '470px' : '350px' }}>
-      <TopBack to="/analyze" title={t('analysis.title')} />
+    <div className="game an" style={{ ['--chrome' as string]: showEval ? '386px' : '290px' }}>
+      <TopBack to="/analyze" title={t('analysis.title')}>
+        <Ctl icon="eye" label={t(showEval ? 'eval.hide' : 'eval.show')} on={showEval} onClick={() => setEvalHere(!showEval)} />
+      </TopBack>
       <div className="game-grid">
         <div className="game-board">
           <div className="board-eval">
-            {showEval && (
-              <div className="evalbar" role="img" aria-label={`${t('review.engine', { engine: ENGINE_NAME })} ${evalLabel}`}>
-              <div className="evalbar-white" style={{ height: `${share}%` }} />
-              <span className={share >= 50 ? 'ev-low' : 'ev-high'}>{evalLabel}</span>
-            </div>
-            )}
+            {showEval && <EvalBar score={score} flip={flipped} />}
             <Board fen={fen} orientation={flipped ? 'black' : 'white'} onMove={play} highlights={highlights} arrows={arrows} />
           </div>
         </div>
-        <aside className="game-side">
-          <Toggle label={ENGINE_NAME} on={showEval} onChange={setEvalHere} />
-          {(showEval || failed || over) && <div className="panel-card" role="status">
-            {failed ? (
-              <p className="status bad">{t('analysis.fail')}</p>
+        <aside className="side game-side">
+          <div className="side-body">
+            {(showEval || failed || over) && (failed ? (
+              <p className="status bad" role="status">{t('analysis.fail')}</p>
             ) : over ? (
-              <p>{board.isCheckmate() ? t('analysis.mate') : t('analysis.draw')}</p>
-            ) : rows.length ? (
+              <p className="status" role="status">{board.isCheckmate() ? t('analysis.mate') : t('analysis.draw')}</p>
+            ) : (
+              // always three rows, so the page does not jump while the engine thinks
               <ol className="enginelines" aria-label={t('analysis.lines')}>
-                {rows.map((r, i) => (
-                  <li key={i}>
-                    <b>{r.score}</b>{' '}<span>{r.san}</span>
-                  </li>
+                {Array.from({ length: LINES }, (_, i) => rows[i]).map((r, i) => (
+                  <li key={i}>{r ? (
+                    <button type="button" onClick={() => play(r.uci)}><b className={`num${r.ahead ? '' : ' dark'}`}>{r.score}</b><span><strong>{r.san[0]}</strong> {r.san.slice(1).join(' ')}</span></button>
+                  ) : i === 0 && !rows.length ? <span className="muted small">{t('analysis.thinking')}</span> : null}</li>
                 ))}
               </ol>
-            ) : (
-              <p className="muted">{t('analysis.thinking')}</p>
-            )}
-          </div>}
-          {start === START && <OpeningRow moves={moves.slice(0, shown)} />}
-          <MoveStrip n={path.sans.length} at={shown} onAt={(x) => setPly(x ?? path.sans.length)}>
+            ))}
+            {start === START && <OpeningRow moves={moves.slice(0, shown)} />}
             <MoveList moves={items} current={shown > 0 ? shown - 1 : undefined} onPick={(i) => setPly(i + 1)} label={t('game.moves')} empty={t('analysis.empty')} />
-          </MoveStrip>
-          <div className="lesson-foot">
+          </div>
+          <div className="side-foot">
             {pasting && (
               <>
                 <textarea className="input" rows={3} autoFocus value={text} onChange={(e) => { setText(e.target.value); setBad(false); }} placeholder={t('analysis.paste')} aria-label={t('analysis.paste')} aria-invalid={bad} />
@@ -214,12 +204,7 @@ export default function Analysis() {
                 <button type="button" className="btn" disabled={!text.trim()} onClick={load}>{t('analysis.load')}</button>
               </>
             )}
-            <div className="ctls wide-only">
-              <Ctl icon="first" label={t('rv.nav.first')} disabled={shown === 0} onClick={() => setPly(0)} />
-              <Ctl icon="prev" label={t('review.prev')} disabled={shown === 0} onClick={() => setPly(shown - 1)} />
-              <Ctl icon="fwd" label={t('review.next')} disabled={shown === path.sans.length} onClick={() => setPly(shown + 1)} />
-              <Ctl icon="last" label={t('review.last')} disabled={shown === path.sans.length} onClick={() => setPly(path.sans.length)} />
-            </div>
+            <PlayCtls n={path.sans.length} at={shown} onAt={setPly} />
             <div className="ctls named">
               <LookFirstButton fen={fen} className="ctl" />
               <Ctl icon="flip" label={t('analysis.flip')} onClick={() => setFlipped(!flipped)} />

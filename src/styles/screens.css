@@ -364,9 +364,6 @@ a.tile:hover { background: var(--mist); }
 .movelist .mv:not(:disabled) { cursor: pointer; }
 .movelist .mv[aria-current='true'] { background: var(--brand); color: var(--on-brand); }
 .movelist .mv b { margin-left: 2px; font-size: 12px; }
-.movelist .mv.mistake b, .movelist .mv.blunder b { color: var(--hl-wrong); }
-.movelist .mv.inaccuracy b { color: var(--marigold, #C98A1B); }
-.movelist .mv.top b { color: var(--hl-right); }
 .movelist .mv[aria-current='true'] b { color: inherit; }
 .movelist-empty { margin: 0; min-height: 30px; }
 
@@ -393,11 +390,6 @@ a.tile:hover { background: var(--mist); }
 .evalbar span { position: absolute; left: 0; right: 0; font-size: 9px; line-height: 1; text-align: center; font-weight: 600; writing-mode: vertical-rl; margin-inline: auto; width: 14px; }
 .evalbar .ev-low { bottom: 3px; color: #23242C; }
 .evalbar .ev-high { top: 3px; color: #FBF8F1; }
-.evalgraph { display: block; width: 100%; height: 56px; cursor: pointer; border-radius: 3px; }
-.evalgraph .g-bg { fill: var(--surface); stroke: var(--border); }
-.evalgraph .g-mid { stroke: var(--border); stroke-width: 1; }
-.evalgraph .g-line { stroke: var(--brand); stroke-width: 2; }
-.evalgraph .g-cur { stroke: var(--pink); stroke-width: 2; }
 .review .summary .acc-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space); }
 .review .summary .acc-row p { margin: 0; }
 .review .quality { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 2px 12px; }

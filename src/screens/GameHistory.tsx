@@ -52,7 +52,7 @@ export default function GameHistory() {
                   </div>
                   <div className="game-actions">
                     <span className={`result-chip ${o}`}>{t(`hist.r.${o}`)}</span>
-                    <button type="button" className="btn compact" onClick={() => { setLastGame({ moves: g.moves, you: g.you, botId: g.botId, botRating: g.botRating, result: g.result }); navigate('/play/review'); }}>{t('hist.review')}</button>
+                    <button type="button" className="btn compact" onClick={() => { setLastGame({ moves: g.moves, you: g.you, botId: g.botId, botRating: g.botRating, result: g.result, times: g.times }); navigate('/play/review'); }}>{t('hist.review')}</button>
                     <button type="button" className="btn secondary compact" aria-label={t('hist.delete')} onClick={() => g.id != null && void db.games.delete(g.id)}><Icon name="close" size={20} /></button>
                   </div>
                 </li>

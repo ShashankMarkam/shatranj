@@ -63,6 +63,6 @@ export function formatScore(score: Score): string {
   const cp = score.cp ?? 0;
   if (cp >= 10000) return '1-0';
   if (cp <= -10000) return '0-1';
-  const v = cp / 100;
+  const v = Math.round(cp / 10) / 10 || 0; // `|| 0` turns -0 into 0, so a level game never shows "-0.0"
   return `${v > 0 ? '+' : ''}${v.toFixed(1)}`;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Chess } from 'chess.js';
 import { Chessboard, defaultPieces, type ChessboardOptions } from 'react-chessboard';
@@ -15,6 +15,8 @@ export interface Arrow {
   from: Square;
   to: Square;
   tone?: 'brand' | 'right' | 'muted' | 'wrong';
+  /** A threat rather than a suggestion. */
+  dashed?: boolean;
 }
 
 export interface BoardProps {
@@ -28,6 +30,8 @@ export interface BoardProps {
   onIllegal?: () => void;
   highlights?: Partial<Record<Square, HighlightKind[]>>;
   arrows?: Arrow[];
+  /** Something drawn on one square, such as a review's move badge. */
+  mark?: { square: Square; el: ReactNode };
   interactive?: boolean;
   /** Board editor: show any arrangement, even one that is not a legal position (no kings, and so on). */
   free?: boolean;
@@ -80,7 +84,7 @@ function ArrowSvg({ arrow, flip }: { arrow: Arrow; flip: 1 | -1 }) {
   const w = 0.19;
   return (
     <svg viewBox="0 0 1 1" aria-hidden="true" focusable="false" style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none', zIndex: 1 }}>
-      <line x1={0.5} y1={0.5} x2={neck[0]} y2={neck[1]} stroke={colour} strokeWidth={0.15} strokeLinecap="round" />
+      <line x1={0.5} y1={0.5} x2={neck[0]} y2={neck[1]} stroke={colour} strokeWidth={0.15} strokeLinecap={arrow.dashed ? 'butt' : 'round'} strokeDasharray={arrow.dashed ? '0.22 0.12' : undefined} />
       <polygon points={`${tip[0]},${tip[1]} ${neck[0] - uy * w},${neck[1] + ux * w} ${neck[0] + uy * w},${neck[1] - ux * w}`} fill={colour} />
     </svg>
   );
@@ -100,6 +104,7 @@ export function Board({
   onIllegal,
   highlights = {},
   arrows = [],
+  mark,
   interactive = true,
   free = false,
   coords,
@@ -257,6 +262,7 @@ export function Board({
         >
           {arrows.filter((a) => a.from === square).map((a) => <ArrowSvg key={a.from + a.to} arrow={a} flip={orientation === 'black' ? -1 : 1} />)}
           <div style={{ position: 'relative', zIndex: 2, width: '100%', height: '100%' }}>{children}</div>
+          {mark?.square === square && mark.el}
           {kinds.includes('right') && <span className="mark" aria-hidden="true">✓</span>}
           {kinds.includes('wrong') && <span className="mark" aria-hidden="true">✗</span>}
           {kinds.includes('star') && <span className="mark star" aria-hidden="true">★</span>}

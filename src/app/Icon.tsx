@@ -44,6 +44,7 @@ const PATHS = {
   scroll: { spot: '#F6D58B', d: ['M14 10h34v36c0 6-4 9-9 9H20c5 0 8-3 8-9H14z'], line: ['M14 46H6c0 6 4 9 9 9h8', 'M22 20h18M22 28h18'] },
   code: { spot: '#9DB596', d: ['M6 12h52v40H6z'], line: ['M22 24l-8 8 8 8', 'M42 24l8 8-8 8', 'M36 20l-8 24'] },
   replay: { spot: '#E4793A', d: ['M32 6a26 26 0 1 0 .1 0z'], line: ['M26 21l18 11-18 11z'] },
+  pause: { spot: '#E4793A', d: ['M32 6a26 26 0 1 0 .1 0z'], line: ['M25 22v20M39 22v20'] },
   undo: { spot: '#F2B04C', d: ['M7 25L26 8v10c19 0 31 9 31 36-6-13-15-17-31-17v10z'], line: [] },
   bulb: { spot: '#F6D58B', d: ['M32 6a19 19 0 0 0-11 34c3 2 4 5 4 8h14c0-3 1-6 4-8A19 19 0 0 0 32 6z'], line: ['M26 54h12', 'M29 59h6', 'M32 48V34M26 29l6 5 6-5'] },
   flip: { spot: '#C7D8EC', d: ['M19 7l13 15h-7v30H13V22H6z', 'M45 57L32 42h7V12h12v30h7z'], line: [] },
