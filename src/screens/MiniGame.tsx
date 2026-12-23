@@ -10,6 +10,7 @@ import { Segmented } from '../ui/Segmented';
 import { Empty } from '../ui/Empty';
 import { db } from '../progress/db';
 import { today } from '../progress/clock';
+import { finishStep } from '../coach/steps';
 import { addDailyActivity } from '../progress/recordLesson';
 import { KINDS, fenOf, hashOf, indexOf, makeLevel, nameOf, reach, type Kind } from '../minigames/collect';
 
@@ -52,7 +53,7 @@ function Round({ kind, round, onAgain }: { kind: Kind; round: number; onAgain: (
     setLeft(remaining);
     setMoves(moves + 1);
     setPicked(false);
-    if (remaining.length === 0) void award(kind);
+    if (remaining.length === 0) { void award(kind); void finishStep('drill'); }
   }
 
   const highlights: Record<string, HighlightKind[]> = {};

@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import { diagnose, areasOf, areaOfSkills } from '../../src/coach/diagnose';
+import { MASTERS, doneSteps, makePlan, minutesOf, type Facts } from '../../src/coach/steps';
+import { ALL_THEME_IDS } from '../../src/puzzles/themes';
+import { DRILLS } from '../../src/endgames/drills';
+import { GREATS } from '../../src/content/greats';
+import type { Scan } from '../../src/progress/db';
+
+const scan = (i: number, slips: Scan['slips'], more: Partial<Scan> = {}): Scan => ({ at: `2026-12-${String(i + 1).padStart(2, '0')}`, you: 'w', result: 'lost', slips, ...more });
+const hang = { ply: 20, key: 'hang', phase: 'middlegame' as const };
+const facts = (f: Partial<Facts> = {}): Facts => ({ date: '2026-12-24', level: 3, lesson: 'L3-U01-01', due: 0, focus: null, minutes: 34, guessed: new Set(), drills: new Set(), base: { lessons: 0, puzzles: 0, reviews: 0, games: 0 }, ...f });
+
+describe('the coach', () => {
+  it('says nothing about a player from one or two games', () => {
+    expect(diagnose([]).found).toEqual([]);
+    expect(diagnose([scan(1, [hang]), scan(2, [hang])]).found).toEqual([]);
+  });
+  it('names the habit that shows up in the most games, and counts them', () => {
+    const d = diagnose([scan(1, [hang]), scan(2, [hang, hang]), scan(3, [{ ply: 60, key: 'generic', phase: 'endgame' }]), scan(4, [hang])]);
+    expect(d.found[0]).toEqual({ area: 'loose', games: 3, of: 4 });
+    expect(d.found.some((f) => f.area === 'endgame')).toBe(false); // once is not a habit
+  });
+  it('sees missed chances, thrown wins and rushing apart from given pieces', () => {
+    expect([...areasOf({ slips: [{ ply: 1, key: 'fork', phase: 'opening', rushed: true }], lostWin: true })].sort()).toEqual(['convert', 'missed', 'rush']);
+    expect([...areasOf({ slips: [{ ply: 1, key: 'gains', phase: 'opening' }] })]).toEqual(['opening']);
+  });
+  it('falls back to the weakest puzzle skill', () => {
+    expect(areaOfSkills([{ id: 'endgames', to: '', n: 9, pct: 40 }, { id: 'forks', to: '', n: 9, pct: 60 }])).toEqual({ area: 'endgame', pct: 40 });
+    expect(areaOfSkills([{ id: 'forks', to: '', n: 9, pct: 90 }])).toBeNull();
+  });
+});
+
+describe('a session', () => {
+  it('gives a beginner two lessons and the mini-game of the piece, and nothing harder', () => {
+    expect(makePlan(facts({ level: 1, lesson: 'L1-U02-01' })).steps.map((s) => s.kind)).toEqual(['lesson', 'drill']);
+    expect(makePlan(facts({ level: 1, lesson: 'L1-U01-01' })).steps.map((s) => s.kind)).toEqual(['lesson']);
+  });
+  it('starts with what is due and ends with playing', () => {
+    const p = makePlan(facts({ due: 20 }));
+    expect(p.steps[0]).toMatchObject({ kind: 'review', need: 8 });
+    expect(['play', 'drill']).toContain(p.steps.at(-1)!.kind);
+  });
+  it('fits the time a player has, for every level, area and day', () => {
+    for (const minutes of [17, 34, 51, 69]) for (const level of [2, 4, 8]) for (const focus of Object.keys(MASTERS) as (keyof typeof MASTERS)[]) for (const date of ['2026-12-24', '2026-12-25']) {
+      const p = makePlan(facts({ minutes, level, focus, date, due: 9, lesson: level > 3 ? null : 'L2-U01-01' }));
+      expect(p.steps.length).toBeGreaterThanOrEqual(2);
+      expect(minutesOf(p.steps) <= minutes || p.steps.length <= 3).toBe(true);
+    }
+  });
+  it('ticks a step only for what was done after the plan was made', () => {
+    const p = makePlan(facts({ due: 5, base: { lessons: 1, puzzles: 10, reviews: 0, games: 2 } }));
+    expect(doneSteps(p, p.base).some(Boolean)).toBe(false);
+    const done = doneSteps({ ...p, ticked: ['master'] }, { lessons: 2, puzzles: 15, reviews: 5, games: 3 });
+    expect(done.every(Boolean)).toBe(true);
+  });
+  it('only sends players to things that exist', () => {
+    for (const list of Object.values(MASTERS)) for (const id of list) expect(GREATS.map((g) => g.id)).toContain(id);
+    for (let d = 1; d < 29; d++) for (const focus of Object.keys(MASTERS) as (keyof typeof MASTERS)[]) {
+      for (const s of makePlan(facts({ date: `2027-01-${String(d).padStart(2, '0')}`, focus })).steps) {
+        if (s.kind === 'solve') expect(ALL_THEME_IDS).toContain(s.what);
+        if (s.kind === 'drill') expect(DRILLS.map((x) => x.id)).toContain(s.what);
+      }
+    }
+  });
+});

@@ -12,6 +12,7 @@ import { scoreToCp } from '../engine/score';
 import { DRILLS, type Drill } from '../endgames/drills';
 import { HOLD_MOVES, judge, type Ended, type Verdict } from '../endgames/judge';
 import { markDone } from '../endgames/done';
+import { finishStep } from '../coach/steps';
 import { Ico } from '../ui/Ico';
 import { HintBtn, SheruSays } from '../ui/bits';
 import { useFitBoard } from '../ui/useFitBoard';
@@ -53,7 +54,7 @@ function Drill({ drill, onRetry }: { drill: Drill; onRetry: () => void }) {
   const finish = (v: NonNullable<Verdict>) => {
     setResult(v);
     setBusy(false);
-    if (v.done === 'won') markDone(drill.id);
+    if (v.done === 'won') { markDone(drill.id); void finishStep('drill'); }
   };
   const show = () => setFen(chess.current.fen());
 

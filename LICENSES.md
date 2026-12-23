@@ -9,6 +9,9 @@ Completed in Phase 5; this list grows as assets are added.
 
 - **Opening names, ECO codes and moves**: the Lichess `chess-openings` dataset (https://github.com/lichess-org/chess-openings), CC0 / public domain. Processed by `scripts/build-openings.mjs` into `public/openings/openings.json`; every line is replayed with chess.js at build time. The short "idea" notes for 36 openings are original text.
 
+- **Master games** (`public/library/v1/`, `src/content/greats/games.json`): moves, names, dates and results of past games, from PGN Mentor (https://www.pgnmentor.com, offered as completely free; no licence is stated, and only the facts of each game are kept, no notes) and the Lichess broadcast of the 2026 world championship. Processed by `scripts/build-library.mjs` and `scripts/build-greats.mjs`; every move is replayed with chess.js. The stories are original text; accounts by players are retold in our words with a link to the source. Capablanca's own notes come from *Chess Fundamentals* (1921, public domain, https://www.gutenberg.org/ebooks/33870).
+- **Lichess masters database**: looked up live at https://explorer.lichess.ovh/masters when a player opens "Other games from here"; nothing from it is shipped.
+
 Line icons on buttons (`src/ui/Ico.tsx`): Lucide, ISC licence, © Lucide Contributors, https://lucide.dev/license
 
 ## Chess engine

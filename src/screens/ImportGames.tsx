@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Ico } from '../ui/Ico';
 import { TopBack } from '../ui/TopBack';
@@ -7,6 +7,7 @@ import { Segmented } from '../ui/Segmented';
 import { Empty } from '../ui/Empty';
 import { fetchGames, parseGames, validUser, type ImportedGame, type Site } from '../games/importer';
 import { setLastGame } from '../engine/lastGame';
+import { readImported, type Reading } from '../coach/scan';
 
 /** Bring in games from Chess.com, Lichess or a PGN file and review them here. Nothing is stored: games live in this tab. */
 export default function ImportGames() {
@@ -18,6 +19,10 @@ export default function ImportGames() {
   const [games, setGames] = useState<ImportedGame[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [reading, setReading] = useState<Reading | 'done' | null>(null); // Sheru learning from these games
+  const stop = useRef<(() => void) | null>(null);
+  useEffect(() => () => stop.current?.(), []);
+  const study = () => { stop.current?.(); setReading({ done: 0, of: games!.length }); stop.current = readImported(games!, (r) => setReading(r ?? 'done')); };
 
   const ready = site === 'pgn' ? pgn.trim().length > 0 : validUser(name);
   const run = async () => {
@@ -62,6 +67,8 @@ export default function ImportGames() {
       {games && games.length === 0 && <Empty pose="thoughtful"><p>{t('gimport.none')}</p></Empty>}
       {games && games.length > 0 && (
         <>
+          {games.some((g) => g.you) && (reading === 'done' ? <Link className="btn btn-ico" to="/learn?tab=report"><Ico name="bulb" /><span>{t('coach.see')}</span></Link>
+            : <button type="button" className="btn btn-ico" disabled={!!reading} onClick={study}><Ico name="bulb" /><span>{reading ? t('coach.reading', { n: reading.done + 1, of: reading.of }) : t('coach.study')}</span></button>)}
           <p className="eyebrow" role="status">{t('gimport.found', { count: games.length })}</p>
           <div className="panel">
             {games.map((g) => {

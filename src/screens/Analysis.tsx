@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { db } from '../progress/db';
 import { useTranslation } from 'react-i18next';
@@ -7,15 +7,12 @@ import { Board, type HighlightKind } from '../chess/Board';
 import { playUci } from '../chess/moves';
 import { Icon } from '../app/Icon';
 import { TopBack } from '../ui/TopBack';
-import { Engine, type SearchLine } from '../engine/engine';
-import { formatScore, scoreToCp, toWhite, type Score } from '../engine/score';
+import { useLines } from '../engine/useLines';
 import { Ctl, EvalBar, MoveList, OpeningRow, PlayCtls } from './gameParts';
 import { START, parseInput } from '../chess/parseInput';
 import { LookFirstButton } from '../ui/LookFirstButton';
 import { usePrefs } from '../prefs/prefs';
 
-const FULL = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
-const MOVETIME = 700;
 const LINES = 3;
 
 /** Free analysis board: play both sides, load a PGN or FEN, and watch Stockfish's top lines and eval bar. */
@@ -35,10 +32,7 @@ export default function Analysis() {
   const [text, setText] = useState('');
   const [bad, setBad] = useState(false);
   const [pasting, setPasting] = useState(false);
-  const [lines, setLines] = useState<SearchLine[] | null>(null);
-  const [failed, setFailed] = useState(false);
   const [saved, setSaved] = useState(false);
-  const engine = useRef<Engine | null>(null);
 
   const path = useMemo(() => {
     const c = new Chess(start);
@@ -54,34 +48,7 @@ export default function Analysis() {
   }, [start, moves]);
   const shown = Math.min(ply, path.sans.length);
   const fen = path.fens[shown];
-  const turn = fen.split(' ')[1] as 'w' | 'b';
-  const board = useMemo(() => new Chess(fen), [fen]);
-  const over = board.isGameOver();
-
-  useEffect(() => {
-    let dead = false;
-    const e = new Engine();
-    engine.current = e;
-    e.ready.catch(() => !dead && setFailed(true));
-    return () => {
-      dead = true;
-      engine.current = null;
-      e.destroy();
-    };
-  }, []);
-
-  useEffect(() => {
-    const e = engine.current;
-    if (!e || over) return;
-    let stale = false;
-    e.stop();
-    e.search(fen, { movetime: MOVETIME, multiPv: LINES, options: FULL })
-      .then((r) => !stale && setLines(r))
-      .catch(() => !stale && setFailed(true));
-    return () => {
-      stale = true;
-    };
-  }, [fen, over]);
+  const { rows, score, over, mate, failed } = useLines(fen, true, LINES);
 
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
@@ -94,13 +61,11 @@ export default function Analysis() {
   }, [path.sans.length]);
 
   const play = (uci: string) => {
-    setLines(null);
     setSaved(false);
     setMoves([...moves.slice(0, shown), uci]);
     setPly(shown + 1);
   };
   const reset = (s: string, m: string[]) => {
-    setLines(null);
     setSaved(false);
     setStart(s);
     setMoves(m);
@@ -121,8 +86,7 @@ export default function Analysis() {
     if (!studyId) return;
     void db.studies.get(studyId).then((r) => {
       if (!r) return;
-      setLines(null);
-      setStart(r.start);
+        setStart(r.start);
       setMoves(r.moves);
       setPly(r.moves.length);
       setSaved(true);
@@ -133,26 +97,6 @@ export default function Analysis() {
     void db.studies.add({ at: new Date().toISOString(), title: path.sans.slice(0, 6).join(' ') || t('studies.position'), collection: '', start, moves }).then(() => setSaved(true));
   };
 
-  const ends: Score | null = board.isCheckmate() ? { cp: turn === 'w' ? -10000 : 10000 } : over ? { cp: 0 } : null;
-  const top = lines?.[0];
-  const score: Score | null = ends ?? (top ? toWhite(top.score, turn) : null);
-
-  const rows = useMemo(
-    () =>
-      (lines ?? []).map((l) => {
-        const c = new Chess(fen);
-        const san: string[] = [];
-        for (const u of l.pv.slice(0, 6)) {
-          const m = playUci(c, u);
-          if (!m) break;
-          san.push(m.san);
-        }
-        const white = toWhite(l.score, turn);
-        return { uci: l.uci, score: formatScore(white), ahead: scoreToCp(white) >= 0, san };
-      }),
-    [lines, fen, turn],
-  );
-
   const last = shown > 0 ? moves[shown - 1] : null;
   const highlights = useMemo(() => {
     const h: Record<string, HighlightKind[]> = {};
@@ -162,7 +106,7 @@ export default function Analysis() {
     }
     return h;
   }, [last]);
-  const arrows = showEval && top && !over ? [{ from: top.uci.slice(0, 2), to: top.uci.slice(2, 4), tone: 'brand' as const }] : [];
+  const arrows = showEval && rows[0] && !over ? [{ from: rows[0].uci.slice(0, 2), to: rows[0].uci.slice(2, 4), tone: 'brand' as const }] : [];
 
   const items = path.sans.map((san) => ({ san }));
 
@@ -184,7 +128,7 @@ export default function Analysis() {
             {(showEval || failed || over) && (failed ? (
               <p className="status bad" role="status">{t('analysis.fail')}</p>
             ) : over ? (
-              <p className="status" role="status">{board.isCheckmate() ? t('analysis.mate') : t('analysis.draw')}</p>
+              <p className="status" role="status">{mate ? t('analysis.mate') : t('analysis.draw')}</p>
             ) : (
               // always three rows, so the page does not jump while the engine thinks
               <ol className="enginelines" aria-label={t('analysis.lines')}>

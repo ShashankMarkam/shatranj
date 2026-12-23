@@ -175,8 +175,12 @@ export interface OnlineRow extends Omit<GameRow, 'id' | 'fav'> {
 
 /** One side's accuracy in a reviewed game, in percent. Null: too few moves to say. */
 export interface SideNote { all: number | null; opening: number | null; middlegame: number | null; endgame: number | null }
-/** What is remembered about a game: its review (key: the moves), or a star on an online game (key: the game's id). */
-export interface NoteRow { key: string; w?: SideNote; b?: SideNote; fav?: boolean }
+/** One move of yours that cost a lot: which half-move, how bad, why (`reason.*`), and in which part of the game. */
+export interface Slip { ply: number; key: string; phase: 'opening' | 'middlegame' | 'endgame'; rushed?: boolean }
+/** What Sheru learnt from a game you played. An imported game keeps only this, never its moves. */
+export interface Scan { at: string; you: 'w' | 'b'; result: 'won' | 'drew' | 'lost'; slips: Slip[]; /** You were winning clearly and did not win. */ lostWin?: boolean }
+/** What is remembered about a game: its review and what the coach found (key: the moves, or "x:" and an id for an imported game), or a star on an online game (key: the game's id). */
+export interface NoteRow { key: string; w?: SideNote; b?: SideNote; fav?: boolean; scan?: Scan }
 
 /** One point on a rating graph. Online ratings are logged when a rated game ends; puzzles and bots are derived. */
 export interface RatingLogRow {

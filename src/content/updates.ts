@@ -7,6 +7,7 @@
 export interface Update { version: string; date: string; items: number }
 
 export const UPDATES: Update[] = [
+  { version: '0.79.0', date: '2026-12-23', items: 5 },
   { version: '0.78.0', date: '2026-12-23', items: 3 },
   { version: '0.77.0', date: '2026-12-23', items: 1 },
   { version: '0.76.0', date: '2026-12-23', items: 1 },

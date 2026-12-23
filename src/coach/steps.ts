@@ -1,0 +1,141 @@
+import { db } from '../progress/db';
+import { today } from '../progress/clock';
+import { loadPath } from '../progress/facts';
+import { currentUnitId } from '../progress/unlocks';
+import { loadSkills } from '../progress/skills';
+import { ALL_UNITS, MAX_GUIDED_LEVEL } from '../content/levels';
+import { dueCount } from '../review/queue';
+import { areaOfSkills, diagnose, type Area } from './diagnose';
+import { loadScans } from './scan';
+
+export type StepKind = 'review' | 'lesson' | 'solve' | 'master' | 'play' | 'drill';
+export interface Step { kind: StepKind; to: string; /** How many it takes (cards or puzzles). */ need?: number; /** The theme, lesson or game it opens, for its name. */ what?: string }
+/** Today's session: made once a day and then kept, so it does not change under you while you train. */
+export interface Plan {
+  date: string;
+  level: number;
+  focus: Area | null;
+  steps: Step[];
+  /** What was already done when the plan was made. */
+  base: { lessons: number; puzzles: number; reviews: number; games: number };
+  /** Steps finished that leave no count behind. */
+  ticked: StepKind[];
+}
+export interface Counts { lessons: number; puzzles: number; reviews: number; games: number }
+
+const MINUTES: Record<StepKind, number> = { review: 4, lesson: 5, solve: 6, master: 8, drill: 6, play: 12 };
+export const minutesOf = (steps: Step[]): number => steps.reduce((n, s) => n + MINUTES[s.kind], 0);
+
+/** What trains each weak area: puzzle themes from easier to harder. */
+const THEMES: Record<Area, string[]> = {
+  loose: ['hangingPiece', 'trappedPiece', 'defensiveMove'],
+  missed: ['fork', 'pin', 'discoveredAttack', 'skewer', 'deflection'],
+  opening: ['opening', 'attackingF2F7'],
+  middlegame: ['middlegame', 'kingsideAttack', 'quietMove'],
+  endgame: ['pawnEndgame', 'rookEndgame', 'endgame'],
+  convert: ['advantage', 'endgame', 'crushing'],
+  rush: ['defensiveMove', 'long'],
+};
+/** Master games that show each area played well. */
+export const MASTERS: Record<Area, string[]> = {
+  loose: ['petrosian-spassky', 'kasparov-anand', 'short-timman', 'polgar-kasparov', 'marshall-capablanca'],
+  missed: ['century', 'levitsky-marshall', 'opera', 'aronian-anand', 'byrne-fischer', 'wei-bruzon', 'rotlewi-rubinstein'],
+  opening: ['opera', 'evergreen', 'steinitz-bardeleben', 'deepblue-kasparov', 'polgar-anand'],
+  middlegame: ['botvinnik-capablanca', 'fischer-spassky', 'karpov-unzicker', 'karpov-kasparov', 'samisch-nimzowitsch', 'rubinstein-capablanca'],
+  endgame: ['capablanca-tartakower', 'lasker-capablanca', 'topalov-shirov', 'carlsen-anand', 'carlsen-nepomniachtchi'],
+  convert: ['capablanca-janowski', 'capablanca-tartakower', 'fischer-spassky', 'carlsen-nepomniachtchi', 'karpov-topalov'],
+  rush: ['short-timman', 'karpov-unzicker', 'capablanca-marshall', 'petrosian-spassky'],
+};
+const ANY: Area[] = ['missed', 'middlegame', 'endgame', 'opening'];
+/** Units that teach one piece also have a mini-game with that piece. */
+export const MINI: Record<string, string> = { 'L1-U02': 'rook', 'L1-U03': 'bishop', 'L1-U04': 'queen', 'L1-U05': 'knight', 'L1-U06': 'king' };
+/** Endings to play out against the engine, from easier to harder. */
+const DRILLS = ['mateQ', 'mateR', 'sixth', 'opposition', 'corner', 'hold', 'lucena', 'philidor'];
+
+export interface Facts {
+  date: string; level: number; lesson: string | null; due: number; focus: Area | null; minutes: number;
+  /** Games already guessed, and drills already done. */ guessed: Set<string>; drills: Set<string>; base: Counts;
+}
+
+/** One coaching session: warm up on what you missed, learn one thing, solve for your weak spot, study a master, then play. Pure. */
+export function makePlan(f: Facts): Plan {
+  const n = Number(f.date.replace(/-/g, '')); // turns the choices over from day to day
+  const area = f.focus ?? ANY[n % ANY.length];
+  const steps: Step[] = [];
+  if (f.due > 0) steps.push({ kind: 'review', to: '/train/review', need: Math.min(f.due, 8) });
+  if (f.lesson) steps.push({ kind: 'lesson', to: `/lesson/${f.lesson}`, what: f.lesson, need: f.level === 1 ? 2 : 1 });
+  if (f.level > 1) {
+    const theme = THEMES[area][n % THEMES[area].length];
+    steps.push({ kind: 'solve', to: `/train/${theme}/${f.level}`, need: 5, what: theme });
+  }
+  const pool = MASTERS[area];
+  const game = pool.find((g) => !f.guessed.has(g)) ?? pool[n % pool.length];
+  const master: Step = { kind: 'master', to: `/analyze/classics?g=${game}&mode=guess`, what: game };
+  const drill = DRILLS.find((d) => !f.drills.has(d));
+  if (f.level >= 3) steps.push(master);
+  const mini = f.level === 1 && f.lesson && MINI[f.lesson.slice(0, 6)];
+  if (mini) steps.push({ kind: 'drill', to: `/play/mini/${mini}`, what: mini });
+  else if (drill && f.level > 1 && (area === 'endgame' || area === 'convert')) steps.push({ kind: 'drill', to: `/train/endgames/${drill}`, what: drill });
+  else if (f.level > 1 || !f.lesson || f.lesson >= 'L1-U07') steps.push({ kind: 'play', to: '/play/game' });
+  // short on time: the longer parts take turns, day by day; a session is never less than two things
+  let kept = steps;
+  for (const kind of n % 2 ? ['solve', 'master', 'review'] : ['master', 'solve', 'review']) {
+    if (minutesOf(kept) > f.minutes && kept.length > 2) kept = kept.filter((s) => s.kind !== kind);
+  }
+  return { date: f.date, level: f.level, focus: f.focus, steps: kept, base: f.base, ticked: [] };
+}
+
+/** Which steps are behind you, from what has been done since the plan was made. */
+export function doneSteps(p: Plan, now: Counts): boolean[] {
+  return p.steps.map((s) => {
+    if (s.kind === 'master' || s.kind === 'drill') return p.ticked.includes(s.kind);
+    if (s.kind === 'lesson') return now.lessons - p.base.lessons >= (s.need ?? 1);
+    if (s.kind === 'play') return now.games > p.base.games;
+    return now[s.kind === 'solve' ? 'puzzles' : 'reviews'] - p.base[s.kind === 'solve' ? 'puzzles' : 'reviews'] >= (s.need ?? 1);
+  });
+}
+
+const KEY = 'coach:plan';
+async function countsNow(day: string): Promise<Counts> {
+  const since = new Date(`${day}T00:00:00`).toISOString();
+  const [d, bots, online] = await Promise.all([db.daily.get(day), db.games.where('at').aboveOrEqual(since).count(), db.online.where('at').aboveOrEqual(since).count()]);
+  return { lessons: d?.lessons ?? 0, puzzles: d?.puzzles ?? 0, reviews: d?.reviews ?? 0, games: bots + online };
+}
+
+export interface Coach { plan: Plan; done: boolean[]; /** The first step still to do. */ next: Step | null; diagnosis: ReturnType<typeof diagnose>; skill: ReturnType<typeof areaOfSkills>; focus: Area | null; lesson: string | null }
+
+/** Everything the coach knows today, read the same way by every page. Makes today's plan the first time it is asked. */
+export async function loadCoach(): Promise<Coach> {
+  const date = today();
+  const [settings, path, skills, scans, due, now, kept, meta] = await Promise.all([
+    db.settings.get('main'), loadPath(), loadSkills(), loadScans(), dueCount(), countsNow(date), db.meta.get(KEY), db.meta.where('key').startsWith('guess:').toArray(),
+  ]);
+  const level = settings?.startLevel ?? 1;
+  const diagnosis = diagnose(scans);
+  const skill = areaOfSkills(skills);
+  const focus = diagnosis.found[0]?.area ?? skill?.area ?? null;
+  const unitId = level > MAX_GUIDED_LEVEL ? null : currentUnitId(ALL_UNITS, path.statuses, path.startLevel);
+  const lesson = ALL_UNITS.find((u) => u.id === unitId)?.lessonIds.find((id) => !path.completedLessons.has(id)) ?? null;
+  let plan: Plan | null = null;
+  try { const p = JSON.parse(kept?.value ?? 'null') as Plan | null; if (p?.date === date && p.level === level) plan = p; } catch { /* made again below */ }
+  if (!plan) {
+    const { doneDrills } = await import('../endgames/done');
+    plan = makePlan({ date, level, lesson, due, focus, minutes: Math.round(((settings?.weeklyHours ?? 4) * 60) / 7), guessed: new Set(meta.map((m) => m.key.slice(6))), drills: doneDrills(), base: now });
+  }
+  const done = doneSteps(plan, now);
+  return { plan, done, next: plan.steps.find((_, i) => !done[i]) ?? null, diagnosis, skill, focus, lesson };
+}
+/** Keeps the plan `loadCoach` made. Apart from reading, because a live query may not write. */
+export async function keepPlan(plan: Plan): Promise<void> {
+  const kept = await db.meta.get(KEY);
+  if (!kept || !kept.value.includes(`"date":"${plan.date}","level":${plan.level},`)) await db.meta.put({ key: KEY, value: JSON.stringify(plan) });
+}
+
+/** A screen says its part is done. Nothing happens when today's plan has no such step. Never throws. */
+export async function finishStep(kind: 'master' | 'drill'): Promise<void> {
+  try {
+    const kept = await db.meta.get(KEY);
+    const plan = JSON.parse(kept?.value ?? 'null') as Plan | null;
+    if (plan?.date === today() && !plan.ticked.includes(kind)) await db.meta.put({ key: KEY, value: JSON.stringify({ ...plan, ticked: [...plan.ticked, kind] }) });
+  } catch { /* the plan is a guide, never a block */ }
+}

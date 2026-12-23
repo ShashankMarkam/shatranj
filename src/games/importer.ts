@@ -38,7 +38,7 @@ export function parseGame(pgn: string, username = ''): ImportedGame | null {
     const white = h.White ?? '?';
     const black = h.Black ?? '?';
     return {
-      id: h.Site ?? `${white}-${black}-${h.Date ?? ''}-${moves.length}`,
+      id: h.Link ?? (h.Site?.startsWith('http') ? h.Site : `${white}-${black}-${h.UTCDate ?? h.Date ?? ''}-${h.UTCTime ?? ''}-${moves.length}`),
       white,
       black,
       whiteElo: elo(h.WhiteElo),

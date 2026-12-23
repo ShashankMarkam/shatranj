@@ -32,12 +32,13 @@ export default defineConfig({
         // The app, the engine, the openings and the fonts work offline from the first visit. The 22 MB of puzzles do not:
         // each theme is saved the first time you open it (below).
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,wasm,json}'],
-        globIgnores: ['puzzles/!(index).json'],
+        globIgnores: ['puzzles/!(index).json', 'library/**'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           { urlPattern: ({ url }) => url.pathname.startsWith('/puzzles/'), handler: 'CacheFirst', options: { cacheName: 'puzzles', cacheableResponse: { statuses: [200] } } },
+          { urlPattern: ({ url }) => url.pathname.startsWith('/library/'), handler: 'CacheFirst', options: { cacheName: 'library', cacheableResponse: { statuses: [200] } } },
           // the human-like bot networks (about 1.3 MB each) are saved the first time a bot uses one
           { urlPattern: ({ url }) => /^\/engine\/maia-\d+\.pb\.gz$/.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'maia', cacheableResponse: { statuses: [200] } } },
         ],

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { TopBack } from '../ui/TopBack';
 import { ENGINE_NAME, ENGINE_SOURCE_URL, SOURCE_URL } from '../app/about';
 
-const ITEMS = ['stockfish', 'maia', 'puzzles', 'openings', 'chessboard', 'chessjs', 'fonts', 'lucide', 'art'] as const;
+const ITEMS = ['stockfish', 'maia', 'puzzles', 'openings', 'games', 'capablanca', 'chessboard', 'chessjs', 'fonts', 'lucide', 'art'] as const;
 
 export default function Credits() {
   const { t } = useTranslation();
