@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { StepChip } from '../ui/StepChip';
 import { LevelDial } from './LevelDial';
-import { setSelfRating } from '../rating/self';
+import { ratingOfLevel, setSelfRating } from '../rating/self';
 
 /** The six ranks of the wheel. `rating` is the starting rating each one stands for before the placement check. */
 export const RANKS = [
@@ -28,6 +28,11 @@ export default function YourLevel() {
   const cur = RANKS[idx];
   const go = (i: number) => setIdx(Math.max(0, Math.min(RANKS.length - 1, i)));
 
+  /** Never played: Level 1 and the easiest puzzles, with no test, then the five short cards. */
+  const beginner = async () => {
+    await setSelfRating(ratingOfLevel(1), 'other');
+    navigate('/what-is-chess');
+  };
   const next = async () => {
     await setSelfRating(cur.rating, 'other');
     navigate('/start/check');
@@ -96,7 +101,8 @@ export default function YourLevel() {
         <p className="small" style={{ margin: 0, textAlign: 'center' }}>
           <Link to="/start/import/chesscom">{t('ob2.import')}</Link> · <Link to="/start/rules">{t('ob2.rules')}</Link>
         </p>
-        <div className="stack cv-foot" style={{ marginTop: 'auto', width: '100%' }}>
+        <div className="cv-foot lv-foot">
+          <button type="button" className="btn secondary" onClick={() => void beginner()}>{t('ob2.new')}</button>
           <button type="button" className="btn lv-next btn-ico" onClick={() => void next()}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
             <span>{t('ob2.nextBtn')}</span>

@@ -132,9 +132,9 @@ body { transition: background-color 0.3s ease, color 0.3s ease; }
 .new-stamps { border-style: dashed; border-color: var(--brand-2); }
 .new-stamp-row { display: flex; gap: calc(var(--space) * 2); justify-content: center; flex-wrap: wrap; }
 .new-stamp { display: grid; justify-items: center; gap: 4px; animation-delay: calc(var(--n, 0) * 200ms); }
-.stamp-toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 40; width: min(calc(0.92 * var(--vw)), 440px); display: flex; align-items: center; gap: calc(var(--space) * 1.5); padding: calc(var(--space) * 1.25) calc(var(--space) * 1.5); background: var(--surface); border: 1px solid var(--text); border-radius: var(--radius); box-shadow: 4px 4px 0 var(--brand-2); animation: toast-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; transform: translateX(-50%); }
+.stamp-toast, .update-toast { position: fixed; left: 50%; top: calc(3px + env(safe-area-inset-top)); z-index: 40; width: min(calc(0.94 * var(--vw)), 440px); min-height: 50px; display: flex; align-items: center; gap: 10px; padding: 3px 10px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); animation: toast-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; transform: translateX(-50%); }
 .stamp-toast-text { flex: 1; display: grid; min-width: 0; }
-@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 24px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, -24px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
 /* ---------- Opening animation ---------- */
 .splash { position: fixed; inset: 0; z-index: 100; background: #17120F; overflow: hidden; cursor: pointer; animation: splash-in 0.3s ease both; }
@@ -507,7 +507,6 @@ textarea.input { resize: none; font: inherit; }
 .crop-canvas:active { cursor: grabbing; }
 .crop-ring { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 200px rgba(0, 0, 0, 0.45); pointer-events: none; border: 2px solid #fff; }
 
-.update-toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20; width: min(calc(0.92 * var(--vw)), 440px); display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); }
 .update-toast span { flex: 1; min-width: 0; font-weight: 600; }
 .update-toast .btn { flex: none; width: auto; box-shadow: none; }
 
@@ -655,5 +654,7 @@ a.lesson-row:hover { border-color: var(--brand); }
 .album-h { margin: 6px 0 0; }
 .stamp-why { font-size: 17px; line-height: 1.5; text-align: center; margin: 4px 0; }
 
-@media (min-width: 1024px) { .stamp-toast, .update-toast { left: calc(50% + 110px); bottom: 24px; } }
+/* on a computer the note sits in the empty foot of the side menu, so it never covers the board or a button */
+@media (min-width: 1024px) { .stamp-toast, .update-toast { left: 12px; top: auto; bottom: 16px; width: 196px; flex-wrap: wrap; padding: 10px; transform: none; animation-name: toast-side; } :is(.stamp-toast, .update-toast) .btn { flex: 1 0 100%; } .update-toast span { flex-basis: 100%; } }
+@keyframes toast-side { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
  

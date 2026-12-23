@@ -64,6 +64,18 @@ export default function Today() {
   // past the guided lessons, the lesson card trains your weakest skill instead
   const focus = self.level > MAX_GUIDED_LEVEL && skills ? nextFocus(skills) : null;
 
+  // on Level 1 the lesson comes before the puzzle: learn the moves first
+  const puzzleCard = (
+    <Card
+      to={daily && !dailyDone ? '/train/puzzle' : `/train/level/${self.level}`} fen={daily?.fen ?? START_BOARD} art={<Icon name="goti" size={36} />}
+      title={t('train.daily.title')} done={dailyDone} cta={t('h.puzzles')}
+      stat={puzzles && <span className="h-num"><b className="num">{puzzles.rating}</b>{puzzles.streak > 0 && <><Icon name="diya" size={18} /><b className="num">{puzzles.streak}</b></>}</span>}
+    />
+  );
+  const lessonCard = focus
+      ? <Card to={focus.to} fen={pool[1]?.fen ?? START_BOARD} art={<Icon name="kitaab" size={36} />} title={t(`sk.${focus.id}`)} cta={t('h.train')} />
+      : <Card to={`/lesson/${lessonId}`} fen={first && 'fen' in first ? first.fen : START_BOARD} art={<Icon name="kitaab" size={36} />} title={t(`lesson.${lessonId}.title`)} done={(day?.lessons ?? 0) > 0} cta={t('h.lesson')} />;
+
   return (
     <section className="home" aria-labelledby="screen-title">
       <h1 id="screen-title" className="sr-only">{t('app.name')}</h1>
@@ -84,14 +96,7 @@ export default function Today() {
             <Link className="big-row" to="/play/friend"><Icon name="people" size={28} />{t('pl.friend')}</Link>
           </div>
         </div>
-        <Card
-          to={daily && !dailyDone ? '/train/puzzle' : `/train/level/${self.level}`} fen={daily?.fen ?? START_BOARD} art={<Icon name="goti" size={36} />}
-          title={t('train.daily.title')} done={dailyDone} cta={t('h.puzzles')}
-          stat={puzzles && <span className="h-num"><b className="num">{puzzles.rating}</b>{puzzles.streak > 0 && <><Icon name="diya" size={18} /><b className="num">{puzzles.streak}</b></>}</span>}
-        />
-        {focus
-          ? <Card to={focus.to} fen={pool[1]?.fen ?? START_BOARD} art={<Icon name="kitaab" size={36} />} title={t(`sk.${focus.id}`)} cta={t('h.train')} />
-          : <Card to={`/lesson/${lessonId}`} fen={first && 'fen' in first ? first.fen : START_BOARD} art={<Icon name="kitaab" size={36} />} title={t(`lesson.${lessonId}.title`)} done={(day?.lessons ?? 0) > 0} cta={t('h.lesson')} />}
+        {self.level === 1 ? <>{lessonCard}{puzzleCard}</> : <>{puzzleCard}{lessonCard}</>}
         <Card to="/play/game" fen="r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w" art={<img className="sheru-av" src={SHERU_IMG} alt="" width="40" height="40" />} title={t('bot.sheru')} done={gamesToday > 0} cta={t('pl.sheru')} />
       </div>
     </section>

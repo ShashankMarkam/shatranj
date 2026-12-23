@@ -5065,7 +5065,7 @@
   "ob2.next": "Next rank",
   "ob2.swipe": "Swipe left or right to change rank",
   "ob2.import": "Import your online rating",
-  "ob2.rules": "Below 600? Rules refresher",
+  "ob2.rules": "Rules refresher",
   "ob2.nextBtn": "Next",
   "ob2.knight": "Knows the moves · Start with core tactics",
   "ob2.bishop": "Casual player · Sharpen your tactics",
@@ -5697,5 +5697,6 @@
   "drill.close.sharp": "Fast and accurate. That is how good habits feel.",
   "drill.close.steady": "Good pace. Now aim for a few more right in a row.",
   "drill.close.slow": "Slow down a little. Accuracy first, then speed comes.",
-  "ac.delete.short": "Removes everything saved online"
+  "ac.delete.short": "Removes everything saved online",
+  "ob2.new": "I am new to chess"
 }

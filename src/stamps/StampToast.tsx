@@ -18,7 +18,7 @@ export function StampToast() {
   if (!id) return null;
   return (
     <div className="stamp-toast" role="status" key={id}>
-      <StampArt id={id} earned size={48} thump />
+      <StampArt id={id} earned size={40} thump />
       <span className="stamp-toast-text">
         <span className="eyebrow">{t('stamp.new')}</span>
         <strong>{t(`stamp.${id}.name`)}</strong>
