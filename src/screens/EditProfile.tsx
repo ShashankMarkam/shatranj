@@ -1,7 +1,7 @@
 import { Flair } from '../profile/Flair';
 import { FLAIRS } from '../profile/flairs';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { TopBack } from '../ui/TopBack';
 import { Ico } from '../ui/Ico';
@@ -14,6 +14,8 @@ import { useAccount } from '../sync/account';
 export default function EditProfile() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  // set by a page that needed a username first (a friend link), so saving returns there
+  const back = (useLocation().state as { back?: string } | null)?.back;
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
   const [avatar, setAvatar] = useState('');
@@ -49,7 +51,7 @@ export default function EditProfile() {
       }
     }
     await saveProfile({ name: n, username: u, avatar, flair });
-    navigate('/me');
+    navigate(back ?? '/me', { replace: Boolean(back) });
   };
 
   return (

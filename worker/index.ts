@@ -30,7 +30,7 @@ function seatFrom(request: Request): Seat | null {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const [, kind, id, action] = new URL(request.url).pathname.split('/');
-    if (kind === 'lobby' && id === 'seek') return env.LOBBY.get(env.LOBBY.idFromName('main')).fetch('https://lobby/seek', { method: 'POST', headers: request.headers, body: await request.text() });
+    if (kind === 'lobby' && id === 'seek') return env.LOBBY.get(env.LOBBY.idFromName(request.headers.get('x-room') ?? 'main')).fetch('https://lobby/seek', { method: 'POST', headers: request.headers, body: await request.text() });
     if (kind !== 'game' || !ID.test(id ?? '') || !action) return new Response('not found', { status: 404 });
     const stub = env.GAME.get(env.GAME.idFromName(id));
     return stub.fetch(`https://game/${action}`, { method: request.method, headers: request.headers, body: request.method === 'POST' ? await request.text() : undefined });

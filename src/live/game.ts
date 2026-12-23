@@ -52,7 +52,9 @@ export const speedOf = (tc: TimeControl): Speed => {
   const t = tc.base + 40 * tc.inc;
   return t < 180 ? 'bullet' : t < 480 ? 'blitz' : t < 1500 ? 'rapid' : 'classical';
 };
-export const isAllowedTc = (base: unknown, inc: unknown): boolean => TIME_CONTROLS.some((t) => t.base === base && t.inc === inc);
+/** The listed controls, or your own: half a minute to 90 minutes a side in half-minute steps, up to 60 seconds added a move. */
+export const isAllowedTc = (base: unknown, inc: unknown): boolean => TIME_CONTROLS.some((t) => t.base === base && t.inc === inc)
+  || (Number.isInteger(base) && Number.isInteger(inc) && (base as number) % 30 === 0 && (base as number) >= 30 && (base as number) <= 5400 && (inc as number) >= 0 && (inc as number) <= 60);
 export const FIRST_MOVE_MS = 60_000; // each player's first move; after that the clocks run
 export const WAIT_MS = 60 * 60_000; // an invite nobody opens is dropped after an hour (three days for a daily game)
 export const firstMoveMs = (tc: TimeControl): number => (isDaily(tc) ? tc.base * 1000 : FIRST_MOVE_MS);

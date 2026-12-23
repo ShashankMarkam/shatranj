@@ -30,22 +30,27 @@ import { ReportBlock } from './ReportBlock';
 import { usePrefs } from '../prefs/prefs';
 import { setLastGame } from '../engine/lastGame';
 import { Taken } from '../ui/Taken';
+import { fenAfter } from '../chess/moves';
+import { ConfirmMove } from '../ui/ConfirmMove';
+import { useGameSettings } from '../ui/GameSettings';
+import { useFocusMode, useHeldMove, useLowTime } from '../ui/gameHooks';
 
 const START = new Chess().fen();
 
 /** The same position with the other side to move, so the board offers your moves while it is the opponent's turn (premove). */
 const asIfMyTurn = (fen: string, me: Color): string => { const f = fen.split(' '); f[1] = me; f[3] = '-'; return f.join(' '); };
 
-function Bar({ seat, taken, clock, active, low }: { seat: GameView['white']; taken?: ReactNode; clock: number; active: boolean; low: boolean }) {
+function Bar({ seat, taken, clock, active, low, end, hideRating }: { seat: GameView['white']; hideRating?: boolean; end?: ReactNode; taken?: ReactNode; clock: number; active: boolean; low: boolean }) {
   const { t } = useTranslation();
   return (
     <div className="player-bar">
       <Avatar avatar={seat?.avatar ?? ''} size={36} />
       <span>
-        {seat ? <><strong>{seat.displayName || seat.username} <Flair id={seat.flair} /></strong> <span className="muted small"><span className="wide-only">@{seat.username} </span>{seat.rating !== undefined && <>{seat.rating}{seat.prov ? '?' : ''}</>}</span></> : <span className="muted">{t('live.empty')}</span>}
+        {seat ? <><strong>{seat.displayName || seat.username} <Flair id={seat.flair} /></strong> <span className="muted small"><span className="wide-only">@{seat.username} </span>{seat.rating !== undefined && !hideRating && <>{seat.rating}{seat.prov ? '?' : ''}</>}</span></> : <span className="muted">{t('live.empty')}</span>}
       </span>
       {taken}
       <span className={`clock${active ? ' run' : ''}${low ? ' low' : ''}`}>{fmtClock(clock)}</span>
+      {end}
     </div>
   );
 }
@@ -72,6 +77,8 @@ export default function LiveGame() {
   const [now, setNow] = useState(0);
   const [premove, setPremove] = useState<string | null>(null);
   const prefs = usePrefs();
+  const settings = useGameSettings();
+  const held = useHeldMove(g?.fen ?? START);
   const root = useRef<HTMLDivElement>(null);
   useFitBoard(root);
   const chatOn = prefs.chat;
@@ -89,7 +96,7 @@ export default function LiveGame() {
   const mine = g?.status === 'playing' && !!you && ((g.moves.length % 2 === 1 ? 'b' : 'w') === you);
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    if (!premove) return;
+    if (!premove || !prefs.premove) return;
     if (!mine || !fen) { if (g?.status === 'ended') setPremove(null); return; }
     try { new Chess(fen).move({ from: premove.slice(0, 2), to: premove.slice(2, 4), promotion: premove[4] }); send({ t: 'move', uci: premove }); } catch { /* no longer legal */ }
     setPremove(null);
@@ -111,6 +118,10 @@ export default function LiveGame() {
   // Keep your online rating for the graph on the Ratings screen (one point per game, so replays never double up)
   const after = g?.status === 'ended' && you ? g.ratingChange?.[you]?.to : undefined;
   useEffect(() => { if (g && after !== undefined) void logRating(speedOf(g.tc), `live:${g.id}`, after); }, [g, after]);
+
+  useFocusMode(g?.status === 'playing' && !isDaily(g.tc)); // a daily game has no back button of its own
+  const yourClock = g && you ? g.clock[you] - (g.running && (g.moves.length % 2 === 1 ? 'b' : 'w') === you ? Math.max(0, now - receivedAt) : 0) : Infinity;
+  useLowTime(yourClock, g?.status === 'playing' && !!g && !isDaily(g.tc));
 
   if (link !== 'connecting' && link !== 'open' && link !== 'lost') {
     return (
@@ -144,12 +155,17 @@ export default function LiveGame() {
     setLastGame({ moves: [...g.moves], you: you ?? 'w', botId: opp?.username ?? 'online', botRating: opp?.rating ?? 0, result: g.result ?? '*', opponent: opp?.displayName || opp?.username });
     navigate('/play/review');
   }
-  const premoveOn = playing === true && !myTurn && !!you;
+  const premoveOn = playing === true && !myTurn && !!you && prefs.premove;
   const boardFen = premoveOn && g && you ? asIfMyTurn(g.fen, you) : (g?.fen ?? START);
   const pre = premove && premoveOn ? { [premove.slice(0, 2) as Square]: ['pick' as const], [premove.slice(2, 4) as Square]: ['pick' as const] } : {};
 
   const outcome = !g?.result ? t('live.aborted') : g.result === '1/2-1/2' ? t('live.draw') : (g.result === '1-0') === (you === 'w') ? t('live.win') : t('live.loss');
   const status = link === 'lost' ? t('live.reconnecting') : waiting ? t('live.waiting') : ended ? `${outcome} ${g?.reason && g.result ? t(`live.reason.${g.reason}`) : ''}` : myTurn ? t('game.yourMove') : t('live.theirMove', { name: theirName });
+
+  function resign() {
+    if (prefs.confirmResign) setAsking(true);
+    else send({ t: 'resign' });
+  }
 
   async function copy() {
     try {
@@ -166,6 +182,8 @@ export default function LiveGame() {
   const change = ended && you ? g?.ratingChange?.[you] : undefined;
   const nMoves = Math.ceil((g?.moves.length ?? 0) / 2);
 
+  const hideRatings = prefs.hideRatings && playing === true;
+  const heldMove = myTurn ? held.held : null;
   const at = look && look.of === (g?.moves.length ?? 0) ? look.at : null;
   const setAt = (x: number | null) => setLook(x === null ? null : { at: x, of: g?.moves.length ?? 0 });
   const oldFen = g ? fenAt(g.moves, at) : null;
@@ -176,7 +194,7 @@ export default function LiveGame() {
     const title = !g.result ? t('go.aborted') : g.result === '1/2-1/2' ? t('go.draw') : won ? t('go.won') : t('go.lost');
     return (
       <GameOver
-        title={title} outcome={!g.result ? null : g.result === '1/2-1/2' ? 'drew' : won ? 'won' : 'lost'} sub={g.result && g.reason ? t('go.live', { how: t(`live.reason.${g.reason}`), name: theirName, n: nMoves }) : t('live.aborted')}
+        title={title} outcome={!g.result ? null : g.result === '1/2-1/2' ? 'drew' : won ? 'won' : 'lost'} sub={g.result && g.reason ? t('go.live', { how: t(`live.reason.${g.reason}`), name: theirName, count: nMoves }) : t('live.aborted')}
         rating={change && (
           <div className="card fin-card">
             <span className="muted small">{t('go.rating', { speed: t(`live.speed.${speedOf(g.tc)}`) })}</span>
@@ -228,9 +246,9 @@ export default function LiveGame() {
       )}
       <div className="game-grid">
         <div className={`game-board${flipped ? ' flipped' : ''}`} style={link === 'lost' ? { opacity: 0.6 } : undefined}>
-          <Bar seat={opp && prefs.hideNames && playing ? { ...opp, username: theirName, displayName: theirName, avatar: '', flair: '' } : opp} taken={<Taken fen={oldFen ?? boardFen} by={them} />} clock={left(them)} active={playing === true && turn === them} low={left(them) < 20_000 && playing === true} />
-          <Board fen={oldFen ?? boardFen} orientation={(you === 'b') !== flipped ? 'black' : 'white'} interactive={link !== 'lost' && at === null && (myTurn === true || premoveOn)} onMove={(uci) => (myTurn ? send({ t: 'move', uci }) : setPremove(uci))} highlights={at === null ? { ...highlights, ...pre } : lastMarks(g?.moves[at - 1])} />
-          <Bar seat={seatOf(you ?? 'w')} taken={<Taken fen={oldFen ?? boardFen} by={you ?? 'w'} />} clock={left(you ?? 'w')} active={playing === true && turn === (you ?? 'w')} low={left(you ?? 'w') < 20_000 && playing === true} />
+          <Bar seat={opp && prefs.hideNames && playing ? { ...opp, username: theirName, displayName: theirName, avatar: '', flair: '' } : opp} taken={<Taken fen={oldFen ?? boardFen} by={them} />} hideRating={hideRatings} end={<button type="button" className="ico-btn gear" aria-label={t('gp.title')} title={t('gp.title')} onClick={settings.open}><Ico name="gear" size={20} /></button>} clock={left(them)} active={playing === true && turn === them} low={left(them) < 20_000 && playing === true} />
+          <Board fen={oldFen ?? (heldMove ? fenAfter(boardFen, heldMove) ?? boardFen : boardFen)} orientation={(you === 'b') !== flipped ? 'black' : 'white'} interactive={link !== 'lost' && at === null && !heldMove && (myTurn === true || premoveOn)} onMove={(uci) => (!myTurn ? setPremove(uci) : prefs.confirmMove ? held.hold(uci) : send({ t: 'move', uci }))} highlights={at === null ? { ...highlights, ...pre } : lastMarks(g?.moves[at - 1])} />
+          <Bar hideRating={hideRatings} seat={seatOf(you ?? 'w')} taken={<Taken fen={oldFen ?? boardFen} by={you ?? 'w'} />} clock={left(you ?? 'w')} active={playing === true && turn === (you ?? 'w')} low={left(you ?? 'w') < 20_000 && playing === true} />
         </div>
         <aside className="side game-side">
           {done ? <div className="side-body">{resultCard()}</div> : (
@@ -244,6 +262,7 @@ export default function LiveGame() {
               </div>
               <div className="side-body">
                 {link === 'lost' ? <p className="status bad" role="status">{t('live.lostTitle')} {t('live.lostClock')}</p>
+                  : heldMove ? <ConfirmMove onNo={held.drop} onYes={() => { held.drop(); send({ t: 'move', uci: heldMove }); }} />
                   : <Turn white={turn === 'w'} className={error ? 'bad' : playing ? 'quiet' : ''}>{error ? t('live.errMove') : status}</Turn>}
                 {premove && premoveOn && <button type="button" className="chip" onClick={() => setPremove(null)}>{t('live.cancelPremove')}</button>}
                 {waiting ? (
@@ -282,13 +301,13 @@ export default function LiveGame() {
                   {playing && <div className="ctls wide-only" role="group" aria-label={t('gm.actions')}>
                     <Ctl icon="draw" label={iOffered ? t('go.asked') : t('game.draw')} on={iOffered} disabled={iOffered || (g?.moves.length ?? 0) < 2} onClick={() => send({ t: 'draw' })} />
                     {canBack && <Ctl icon="undo" label={iAskBack ? t('go.asked') : t('bs.undo')} on={iAskBack} disabled={iAskBack || (g?.moves.length ?? 0) < (myTurn ? 2 : 1)} onClick={() => send({ t: 'takeback' })} />}
-                    {((g?.moves.length ?? 0) < 2 ? <Ctl icon="close" bad label={t('live.abort')} onClick={() => send({ t: 'abort' })} /> : <Ctl icon="flag" bad label={t('game.resign')} onClick={() => setAsking(true)} />)}
+                    {((g?.moves.length ?? 0) < 2 ? <Ctl icon="close" bad label={t('live.abort')} onClick={() => send({ t: 'abort' })} /> : <Ctl icon="flag" bad label={t('game.resign')} onClick={resign} />)}
                   </div>}
                   {playing && <div className="acts phone-only">
                     <Act icon="scroll" label={t('gm.options')} onClick={() => setSheet('options')} />
                     {chatOn && <Act icon="chat" label={t('gm.chat')} dot={unread > 0} onClick={() => { setSheet('chat'); setHeard(said.length); }} />}
                     <Act icon="draw" label={iOffered ? t('go.asked') : t('game.draw')} disabled={iOffered || (g?.moves.length ?? 0) < 2} onClick={() => send({ t: 'draw' })} />
-                    {(g?.moves.length ?? 0) < 2 ? <Act icon="close" label={t('gm.abort')} onClick={() => send({ t: 'abort' })} /> : <Act icon="flag" label={t('game.resign')} onClick={() => setAsking(true)} />}
+                    {(g?.moves.length ?? 0) < 2 ? <Act icon="close" label={t('gm.abort')} onClick={() => send({ t: 'abort' })} /> : <Act icon="flag" label={t('game.resign')} onClick={resign} />}
                   </div>}
                   <BoardCtls n={g?.moves.length ?? 0} at={at} onAt={setAt} onFlip={() => setFlipped((f) => !f)} />
                   </>
@@ -304,11 +323,13 @@ export default function LiveGame() {
           {infoPane}
           <div className="list-rows">
             <OptRow icon="flip" label={t('gm.flip')} onClick={() => { setSheet(null); setFlipped((f) => !f); }} />
+            <OptRow icon="palette" label={t('gp.title')} onClick={() => { setSheet(null); settings.open(); }} />
             {canBack && <OptRow icon="undo" label={iAskBack ? t('go.asked') : t('bs.undo')} disabled={iAskBack || (g?.moves.length ?? 0) < (myTurn ? 2 : 1)} onClick={() => { setSheet(null); send({ t: 'takeback' }); }} />}
           </div>
         </Sheet>
       )}
       {asking && <Confirm title={t('go.resignQ')} body={t(g?.rated ? 'go.resignRated' : 'go.resignBot', { name: theirName })} yes={t('game.resign')} no={t('go.stay')} onNo={() => setAsking(false)} onYes={() => { setAsking(false); send({ t: 'resign' }); }} />}
+      {settings.sheet}
       {reporting && opp && <Sheet title={t('live.reportTitle', { name: theirName })} onClose={() => setReporting(false)}><ReportBlock username={opp.username} gameId={id} startOpen /></Sheet>}
     </div>
   );

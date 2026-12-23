@@ -1,5 +1,6 @@
 // POST /api/live/new        -> create a game, returns {id}; the invite link is /g/<id>
 // POST /api/live/seek       -> quick pairing: {base, inc, rated} each few seconds, answers {status:'waiting'} or {status:'matched', id}; {cancel:true} leaves
+//                              with {arena: N} the pairing is only among members of that club arena, at its time control, unrated
 // GET  /api/live/<id>/ws    -> WebSocket for one game
 // Checks who you are, then hands the request to the shatranj-live Worker (service binding LIVE). Browsers never reach that Worker
 // directly, and anything they put in an x-* header is dropped here, so the Worker can trust the identity headers it gets.
@@ -51,11 +52,12 @@ export async function onRequest({ request, env, params }: Ctx): Promise<Response
     let friend: string | null = null;
     if (typeof b.to === 'string' && b.to !== '') {
       const f = await env.DB.prepare(
-        "SELECT p.sub AS sub FROM players p JOIN friendships f ON f.low = MIN(p.sub, ?) AND f.high = MAX(p.sub, ?) AND f.status = 'accepted' WHERE p.username = ?",
+        "SELECT p.sub AS sub, p.accept_challenges AS open FROM players p JOIN friendships f ON f.low = MIN(p.sub, ?) AND f.high = MAX(p.sub, ?) AND f.status = 'accepted' WHERE p.username = ?",
       )
         .bind(sub, sub, b.to.toLowerCase())
-        .first<{ sub: string }>();
+        .first<{ sub: string; open: number }>();
       if (!f) return reply({ error: 'notFriend' }, 403);
+      if (f.open === 0) return reply({ error: 'closed' }, 403);
       friend = f.sub;
     }
     const id = randomId();
@@ -72,15 +74,28 @@ export async function onRequest({ request, env, params }: Ctx): Promise<Response
 
   if (request.method === 'POST' && path.length === 1 && path[0] === 'seek') {
     const text = await request.text();
-    let b: { rated?: unknown; cancel?: unknown };
+    let b: { rated?: unknown; cancel?: unknown; arena?: unknown };
     try {
       b = JSON.parse(text) as typeof b;
     } catch {
       return reply({ error: 'invalid' }, 400);
     }
     if (b.cancel !== true && b.rated === true && p.rated_ban_until > Date.now()) return reply({ error: 'ratedBan', until: p.rated_ban_until }, 403);
-    const res = await env.LIVE.fetch('https://live/lobby/seek', { method: 'POST', headers, body: text });
-    return res.ok ? new Response(res.body, { headers: { 'Content-Type': 'application/json' } }) : reply({ error: 'seek' }, res.status === 400 ? 400 : 502);
+    let send = text;
+    const arena = Number(b.arena) || 0;
+    if (arena) {
+      const a = await env.DB.prepare('SELECT a.base AS base, a.inc AS inc, a.starts_at AS starts_at, a.ends_at AS ends_at FROM club_arenas a JOIN club_members m ON m.club_id = a.club_id AND m.sub = ? WHERE a.id = ?').bind(sub, arena).first<{ base: number; inc: number; starts_at: number; ends_at: number }>();
+      const now = Date.now();
+      if (!a || (b.cancel !== true && (now < a.starts_at || now >= a.ends_at))) return reply({ error: 'arena' }, 403);
+      headers.set('x-room', `arena:${arena}`);
+      send = JSON.stringify({ base: a.base, inc: a.inc, rated: false, cancel: b.cancel === true });
+    }
+    const res = await env.LIVE.fetch('https://live/lobby/seek', { method: 'POST', headers, body: send });
+    if (!res.ok) return reply({ error: 'seek' }, res.status === 400 ? 400 : 502);
+    if (!arena) return new Response(res.body, { headers: { 'Content-Type': 'application/json' } });
+    const out = (await res.json()) as { status?: string; id?: string };
+    if (out.status === 'matched' && out.id) await env.DB.prepare('INSERT OR IGNORE INTO club_arena_games (arena_id, game_id) VALUES (?, ?)').bind(arena, out.id).run();
+    return reply(out);
   }
 
   if (request.method === 'GET' && path.length === 2 && path[1] === 'ws' && /^[a-z0-9]{8,24}$/.test(path[0])) {

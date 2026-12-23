@@ -4,6 +4,7 @@
 // Public by design (Shashank's decision, 2026-12-12): other players see the username, display name and avatar.
 import { readSession, reply, sameOrigin, type AuthEnv } from '../_lib/auth';
 import { ratingRows } from '../_lib/ratings';
+import { forgetClubPlayer } from '../_lib/clubs';
 
 interface Ctx {
   request: Request;
@@ -76,10 +77,7 @@ export async function onRequestDelete({ request, env }: Ctx): Promise<Response> 
   await env.DB.prepare('DELETE FROM challenges WHERE from_sub = ? OR to_sub = ?').bind(sub, sub).run();
   await env.DB.prepare('DELETE FROM ratings WHERE sub = ?').bind(sub).run();
   await env.DB.prepare('DELETE FROM blocks WHERE blocker = ? OR blocked = ?').bind(sub, sub).run();
-  // clubs you own go with you; you leave the ones you only joined
-  await env.DB.prepare('DELETE FROM club_members WHERE club_id IN (SELECT id FROM clubs WHERE owner = ?)').bind(sub).run();
-  await env.DB.prepare('DELETE FROM clubs WHERE owner = ?').bind(sub).run();
-  await env.DB.prepare('DELETE FROM club_members WHERE sub = ?').bind(sub).run();
+  await forgetClubPlayer(env.DB, sub);
   await env.DB.prepare('DELETE FROM live_games WHERE white = ? OR black = ?').bind(sub, sub).run();
   await env.DB.prepare('DELETE FROM races WHERE a = ? OR b = ?').bind(sub, sub).run();
   await env.DB.prepare('DELETE FROM reports WHERE reporter = ? OR reported = ?').bind(sub, sub).run();

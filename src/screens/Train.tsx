@@ -35,6 +35,8 @@ export default function Train() {
       { to: '/train/mode/storm', icon: 'cloud', label: t('tr.quick') },
       { to: '/train/woodpecker', icon: 'patang', label: t('train.woodpecker') },
       { to: '/train/missed', icon: 'blast', label: t('tr.mistakes') },
+      { to: '/train/custom', icon: 'magnet', label: t('custom.title') },
+      { to: '/train/daily', icon: 'chand', label: t('daily.past') },
     ] },
     { h: 'tr.themes', tiles: [...THEME_CATEGORIES.map((c) => ({ to: `/train/themes/${c.id}`, icon: CATEGORY_ICON[c.id], label: t(`pcat.${c.id}`) })), { to: '/concepts', icon: 'scroll', label: t('concepts.title') }] },
     { h: 'tr.skills', tiles: [
@@ -43,6 +45,7 @@ export default function Train() {
       { to: '/train/calculation', icon: 'hourglass', label: t('train.calculation') },
       { to: '/train/vision', icon: 'board', label: t('train.vision') },
       { to: '/play/mini', icon: 'pawn', label: t('mini.title') },
+      { to: '/train/solo', icon: 'rook', label: t('solo.title') },
       { to: '/train/clock', icon: 'clock', label: t('clock.title') },
     ] },
   ];

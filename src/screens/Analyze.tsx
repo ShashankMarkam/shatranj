@@ -29,6 +29,7 @@ export default function Analyze() {
     ['/play/import', 'cloud', 'analyze.import'],
     ['/train/editor', 'pawn', 'analyze.editor'],
     ['/train/openings/explore', 'kitaab', 'analyze.explorer'],
+    ['/analyze/classics', 'kamal', 'classic.title'],
   ];
   return (
     <section aria-labelledby="screen-title">

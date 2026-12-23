@@ -6,6 +6,7 @@
 //   dismiss: clear a challenge from your list
 //   block / unblock: a blocked player cannot ask you to be friends or be paired with you; blocking also ends a friendship
 //   setAccept: { value } whether strangers may send you friend requests (friends and challenges are unaffected)
+//   setChallenges: { value } whether friends may send you game challenges
 // Only usernames, display names and avatars leave the server (the public profile); user ids never do.
 import { readSession, reply, sameOrigin, touchPlayer, type AuthEnv } from '../_lib/auth';
 
@@ -53,12 +54,27 @@ export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
   const blocked = (
     await env.DB.prepare(`SELECT p.username AS username, p.display_name AS display_name, ${AVATAR}, p.last_seen AS last_seen FROM blocks b JOIN players p ON p.sub = b.blocked WHERE b.blocker = ? ORDER BY b.created_at DESC`).bind(sub).all<Person>()
   ).results;
-  const me = await env.DB.prepare('SELECT accept_requests AS a FROM players WHERE sub = ?').bind(sub).first<{ a: number }>();
+  const me = await env.DB.prepare('SELECT accept_requests AS a, accept_challenges AS c, username FROM players WHERE sub = ?').bind(sub).first<{ a: number; c: number; username: string }>();
   const turns0 = (await env.DB.prepare("SELECT COUNT(*) AS n FROM live_games WHERE (white = ? AND turn = 'w') OR (black = ? AND turn = 'b')").bind(sub, sub).first<{ n: number }>())?.n ?? 0;
   const races = (await env.DB.prepare('SELECT COUNT(*) AS n FROM races WHERE (a = ? AND a_score IS NULL) OR (b = ? AND b_score IS NULL)').bind(sub, sub).first<{ n: number }>())?.n ?? 0;
   const turns = turns0 + races;
+  // what is new in your clubs: invitations, people asking to join the ones you run, and unread announcements, topics and events
+  const clubs = (
+    await env.DB.prepare(
+      `SELECT c.id AS id, c.name AS name, c.icon AS icon, 'invite' AS type, 1 AS n, '' AS newest, 0 AS top FROM club_requests r JOIN clubs c ON c.id = r.club_id WHERE r.sub = ? AND r.invited = 1
+       UNION ALL SELECT c.id, c.name, c.icon, 'request', COUNT(*), '', 0 FROM club_requests r JOIN clubs c ON c.id = r.club_id JOIN club_members m ON m.club_id = c.id AND m.sub = ? WHERE r.invited = 0 AND (c.owner = m.sub OR m.role = 'admin') GROUP BY c.id
+       UNION ALL SELECT c.id, c.name, c.icon, 'news', COUNT(*), x.kind, MAX(x.id) FROM club_members m JOIN club_posts x ON x.club_id = m.club_id AND x.id > m.seen JOIN clubs c ON c.id = m.club_id
+         WHERE m.sub = ? AND x.sub <> ? AND x.kind IN ('news', 'note', 'topic', 'event') AND ((x.kind IN ('news', 'note') AND (m.mute & 1) = 0) OR (x.kind = 'topic' AND (m.mute & 2) = 0) OR (x.kind = 'event' AND (m.mute & 4) = 0)) GROUP BY c.id
+       LIMIT 20`,
+    )
+      .bind(sub, sub, sub, sub)
+      .all<{ id: number; name: string; icon: string; type: string; n: number; newest: string }>()
+  ).results;
   return reply({
+    clubs,
     acceptRequests: me?.a !== 0,
+    acceptChallenges: me?.c !== 0,
+    username: me?.username,
     turns,
     races,
     blocked: blocked.map(out),
@@ -82,6 +98,10 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
   if (b.action === 'dismiss') {
     if (typeof b.gameId !== 'string') return reply({ error: 'invalid' }, 400);
     await env.DB.prepare('DELETE FROM challenges WHERE game_id = ? AND to_sub = ?').bind(b.gameId, sub).run();
+    return reply({ ok: true });
+  }
+  if (b.action === 'setChallenges') {
+    await env.DB.prepare('UPDATE players SET accept_challenges = ? WHERE sub = ?').bind(b.value === false ? 0 : 1, sub).run();
     return reply({ ok: true });
   }
   if (b.action === 'setAccept') {

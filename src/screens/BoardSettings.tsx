@@ -6,11 +6,20 @@ import { Toggle } from '../ui/Toggle';
 import { TopBack } from '../ui/TopBack';
 import { Explained } from '../ui/Explained';
 import { Segmented } from '../ui/Segmented';
-import { BOARD_THEMES, usePrefs, type Prefs } from '../prefs/prefs';
+import { usePrefs, type Prefs } from '../prefs/prefs';
+import { AnimationPicker, PieceSwatches, ThemeSwatches } from '../ui/GameOptions';
 import { updateSettings } from '../progress/settings';
 import { playSound, type SoundTheme } from '../sound/sound';
 
 const START = 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4';
+
+/** One tap for a matching board, pieces and sound. */
+const PRESETS = [
+  { id: 'hawa', boardTheme: 'hawa', pieceStyle: 'standard', soundTheme: 'soft' },
+  { id: 'club', boardTheme: 'walnut', pieceStyle: 'standard', soundTheme: 'wood' },
+  { id: 'sea', boardTheme: 'ocean', pieceStyle: 'indigo', soundTheme: 'chime' },
+  { id: 'bloom', boardTheme: 'rose', pieceStyle: 'rose', soundTheme: 'chime' },
+] as const;
 
 /** Board colours, how you move, and sounds, with a live board to try them on. */
 export default function BoardSettings() {
@@ -34,17 +43,17 @@ export default function BoardSettings() {
       </div>
 
       <div className="stack bs-options">
-        <h2>{t('bset.theme')}</h2>
-        <ul className="swatches">
-          {BOARD_THEMES.map((b) => (
-            <li key={b.id}>
-              <button type="button" className="swatch" aria-pressed={p.boardTheme === b.id} aria-label={t(`bt.${b.id}`)} onClick={() => set({ boardTheme: b.id })}>
-                <span className="swatch-board" style={b.id === 'hawa' ? undefined : { ['--l' as string]: b.light, ['--d' as string]: b.dark }} />
-                <span className="small">{t(`bt.${b.id}`)}</span>
-              </button>
-            </li>
+        <div className="presets" role="group" aria-label={t('bset.presets')}>
+          {PRESETS.map((x) => (
+            <button key={x.id} type="button" className="chip" aria-pressed={p.boardTheme === x.boardTheme && p.pieceStyle === x.pieceStyle && p.soundTheme === x.soundTheme}
+              onClick={() => set({ boardTheme: x.boardTheme, pieceStyle: x.pieceStyle, soundTheme: x.soundTheme })}>{t(`preset.${x.id}`)}</button>
           ))}
-        </ul>
+        </div>
+        <h2>{t('bset.theme')}</h2>
+        <ThemeSwatches />
+        <h2>{t('bset.pieces')}</h2>
+        <PieceSwatches />
+        <AnimationPicker />
 
         <div className="panel">
           <div className="panel-row pick">

@@ -19,6 +19,6 @@ describe('puzzle modes', () => {
     localStorage.clear();
     expect(saveBest('storm', 12)).toBe(true);
     expect(saveBest('storm', 9)).toBe(false);
-    expect(loadBest()).toEqual({ storm: 12, streak: 0 });
+    expect(loadBest()).toEqual({ storm: 12, streak: 0, rush: 0, survival: 0 });
   });
 });

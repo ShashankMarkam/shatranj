@@ -9,7 +9,7 @@ import { usePrefs } from '../prefs/prefs';
 import { updateSettings, useSettings } from '../progress/settings';
 import { useAccount } from '../sync/account';
 
-interface Mine { blocked: { username: string; displayName: string; avatar: string }[]; acceptRequests: boolean }
+interface Mine { blocked: { username: string; displayName: string; avatar: string }[]; acceptRequests: boolean; acceptChallenges: boolean }
 
 /** Who can reach you and what they see. The choices about other players live on the server, so they need an account. */
 export default function PrivacySettings() {
@@ -37,7 +37,7 @@ export default function PrivacySettings() {
       <TopBack to="/me?tab=settings" title={t('me.privacy')} />
       <h2>{t('pv.who')}</h2>
       <div className="panel">
-        {who('challenge')}
+        {mine ? <Toggle label={t('friends.acceptGames')} on={mine.acceptChallenges} onChange={(value) => { setMine({ ...mine, acceptChallenges: value }); act({ action: 'setChallenges', value }); }} /> : who('challenge')}
         {who('message')}
         {mine && <Toggle label={t('friends.acceptReq')} sub={t('friends.acceptHint')} on={mine.acceptRequests} onChange={(value) => { setMine({ ...mine, acceptRequests: value }); act({ action: 'setAccept', value }); }} />}
       </div>

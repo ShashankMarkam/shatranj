@@ -4,7 +4,9 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { TopBack } from '../ui/TopBack';
 import { StatCard } from '../ui/bits';
-import { insightsOf, type Tally } from '../games/insights';
+import { byOpening, insightsOf, type Tally } from '../games/insights';
+import { useOpenings } from '../openings/useOpenings';
+import { nameAt } from '../openings/data';
 
 const pct = (t: Tally) => (t.n ? Math.round(((t.won + t.drew / 2) / t.n) * 100) : 0);
 
@@ -13,6 +15,9 @@ export default function Insights() {
   const { t } = useTranslation();
   const games = useLiveQuery(() => db.games.toArray(), []);
   const r = insightsOf(games ?? []);
+  const { data } = useOpenings();
+  // the family name is enough: "Sicilian Defense", not every variation of it
+  const openings = data ? byOpening(games ?? [], (moves) => nameAt(data, moves)?.split(':')[0] ?? null) : [];
   const row = (label: string, x: Tally, c: 'w' | 'b') => (
     <div className="panel-row"><span aria-hidden="true" style={{ width: 24, height: 24, flex: 'none', borderRadius: '50%', border: '2px solid var(--edge)', background: c === 'w' ? '#fff' : '#23242C' }} /><span className="grow"><strong>{label}</strong><span className="bar" style={{ display: 'block', marginTop: 6 }}><i style={{ width: `${pct(x)}%`, background: 'var(--hl-right)' }} /></span></span><span className="num small" aria-label={t('insights.record', { won: x.won, drew: x.drew, lost: x.lost })}>{x.won} · {x.drew} · {x.lost}</span></div>
   );
@@ -43,6 +48,16 @@ export default function Insights() {
             </div>
           )}
           </div>
+          {openings.length > 0 && (
+            <div className="stack">
+              <h2>{t('insights.byOpening')}</h2>
+              <div className="panel">
+                {openings.map((o) => (
+                  <div key={o.name} className="panel-row"><span className="grow"><b>{o.name}</b> <span className="muted small">{t('insights.times', { count: o.n })}</span></span><b>{Math.round((o.points / o.n) * 100)}%</b></div>
+                ))}
+              </div>
+            </div>
+          )}
           {r.bestWin && <p className="card">{t('insights.bestWin', { bot: t(`bot.${r.bestWin.botId}`, { defaultValue: r.bestWin.botId }), rating: r.bestWin.rating })}</p>}
           <p className="muted small center">{t('insights.note')}</p>
         </>

@@ -1,9 +1,10 @@
-import { defaultPieces } from 'react-chessboard';
+import { pieceSet, usePieceStyle } from '../chess/pieces';
 
 const FILES = 8;
 
 /** A small, non-interactive board for thumbnails: from the board part of a FEN. */
 export function MiniBoard({ board, flip = false, label }: { board: string; flip?: boolean; label?: string }) {
+  const pieces = pieceSet(usePieceStyle());
   const cells: { key: string; piece: string }[] = [];
   const rows = board.split('/');
   rows.forEach((row, r) => {
@@ -21,7 +22,7 @@ export function MiniBoard({ board, flip = false, label }: { board: string; flip?
     <div className="miniboard" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       {cells.map(({ key, piece }) => {
         const [file, rank] = key.split('-').map(Number);
-        const Piece = defaultPieces[piece];
+        const Piece = pieces[piece];
         return (
           <span key={key} className="mini-piece" style={{ left: `${file * 12.5}%`, top: `${rank * 12.5}%` }}>
             {Piece ? Piece() : null}

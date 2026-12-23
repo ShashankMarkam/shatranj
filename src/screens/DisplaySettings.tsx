@@ -31,6 +31,16 @@ export default function DisplaySettings() {
         <Toggle label={t('ds.font')} sub={t('ds.font.sub')} on={p.readFont} onChange={(v) => set({ readFont: v })} />
         <Toggle label={t('acc.calm')} sub={t('acc.calm.sub')} on={p.calm} onChange={(v) => set({ calm: v })} />
       </div>
+      <h2>{t('ds.home')}</h2>
+      <div className="panel">
+        <Toggle label={t('pl.online')} on={p.homePlay} onChange={(v) => set({ homePlay: v })} />
+        <Toggle label={t('h.recent')} on={p.homeRecent} onChange={(v) => set({ homeRecent: v })} />
+      </div>
+      <h2>{t('nt.title')}</h2>
+      <div className="panel">
+        <Toggle label={t('ds.notifyFriends')} on={p.notifyFriends} onChange={(v) => set({ notifyFriends: v })} />
+        <Toggle label={t('ds.notifyReviews')} on={p.notifyReviews} onChange={(v) => set({ notifyReviews: v })} />
+      </div>
     </section>
   );
 }

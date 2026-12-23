@@ -23,6 +23,8 @@ import { Tooltips } from './ui/Tooltips';
 import { repairStartLevel } from './rating/self';
 import { checkStamps } from './stamps/award';
 import { track } from './analytics/track';
+import { liftBootScreen } from './app/boot';
+import { db } from './progress/db';
 
 applyTheme();
 void repairStartLevel().catch(() => undefined);
@@ -33,14 +35,18 @@ startAutoSync();
 registerSW({ immediate: true });
 watchForUpdates();
 
-void i18nReady.then(() => createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <SketchDefs />
-    <RouterProvider router={router} />
-    <PrefsEffects />
-    <Tooltips />
-    <UpdateToast />
-    <StampToast />
-    <Splash />
-  </StrictMode>,
-));
+void i18nReady.then(() => {
+  const root = document.getElementById('root')!;
+  createRoot(root).render(
+    <StrictMode>
+      <SketchDefs />
+      <RouterProvider router={router} />
+      <PrefsEffects />
+      <Tooltips />
+      <UpdateToast />
+      <StampToast />
+      <Splash />
+    </StrictMode>,
+  );
+  liftBootScreen(root, Promise.all([db.settings.get('main'), document.fonts.ready]));
+});

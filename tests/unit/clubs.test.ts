@@ -25,7 +25,7 @@ function world() {
     return { url: `${origin}${path}`, method, headers: { get: (k: string) => h.get(k.toLowerCase()) ?? null }, json: async () => body } as unknown as Request;
   };
   const post = async (sub: string, body: unknown) => { const r = await clubsPost({ request: await req(sub, 'POST', '/api/clubs', body), env }); return { status: r.status, body: (await r.json()) as Record<string, number | string> }; };
-  const get = async (sub: string, q: string) => (await (await clubsGet({ request: await req(sub, 'GET', `/api/clubs${q}`), env })).json()) as { clubs?: { id: number; name: string; members: number; joined: boolean }[]; members?: { username: string; owner: boolean }[]; joined?: boolean; mine?: boolean };
+  const get = async (sub: string, q: string) => (await (await clubsGet({ request: await req(sub, 'GET', `/api/clubs${q}`), env })).json()) as { clubs?: { id: number; name: string; members: number; joined: boolean }[]; members?: { username: string; role: string }[]; joined?: boolean; mine?: boolean };
   return { raw, env, req, post, get };
 }
 
@@ -36,12 +36,12 @@ describe('clubs', () => {
     expect(made.status).toBe(200);
     const id = made.body.id as number;
     expect((await w.post('b', { action: 'create', name: 'delhi chess club' })).status).toBe(409); // names are unique ignoring case
-    expect((await w.get('b', '?q=chess')).clubs).toEqual([{ id, name: 'Delhi Chess Club', description: 'Weekly games', members: 1, joined: false }]);
+    expect((await w.get('b', '?q=chess')).clubs).toMatchObject([{ id, name: 'Delhi Chess Club', description: 'Weekly games', members: 1, joined: false }]);
     expect((await w.post('b', { action: 'join', id })).status).toBe(200);
     expect((await w.post('b', { action: 'join', id })).status).toBe(200); // joining twice changes nothing
     const detail = await w.get('c', `?id=${id}`);
     expect(detail.members?.map((m) => m.username)).toEqual(['anaya', 'dev']);
-    expect(detail.members?.[0].owner).toBe(true);
+    expect(detail.members?.[0].role).toBe('owner');
     expect((await w.get('b', '?mine=1')).clubs?.length).toBe(1);
     expect((await w.get('c', '?mine=1')).clubs?.length).toBe(0);
     expect((await w.post('a', { action: 'leave', id })).status).toBe(409);
@@ -53,7 +53,7 @@ describe('clubs', () => {
 
   it('refuses bad or official-sounding names and enforces the limits', async () => {
     const w = world();
-    for (const name of ['ab', 'x'.repeat(31), 'Shatranj Official', 'a<b>c', 'Admin Club']) expect((await w.post('a', { action: 'create', name })).status).toBe(400);
+    for (const name of ['ab', 'x'.repeat(41), 'Shatranj Official', 'a<b>c', 'Admin Club']) expect((await w.post('a', { action: 'create', name })).status).toBe(400);
     for (let i = 1; i <= 3; i++) expect((await w.post('a', { action: 'create', name: `Club number ${i}` })).status).toBe(200);
     expect((await w.post('a', { action: 'create', name: 'Club number 4' })).status).toBe(429); // three owned at most
     const out = await clubsGet({ request: { url: `${origin}/api/clubs`, method: 'GET', headers: { get: () => null } } as unknown as Request, env: w.env });

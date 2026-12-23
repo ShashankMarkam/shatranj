@@ -20,13 +20,24 @@ export function finalBoard(moves: string[]): string {
   return c.fen().split(' ')[0];
 }
 
+/** The games as one PGN file's text, ready for any chess program. */
+export function toPgn(games: GameRow[], you: string, botName: (id: string) => string): string {
+  return games.map((g) => {
+    const c = new Chess();
+    c.header('Site', 'Shatranj', 'Date', g.at.slice(0, 10).replaceAll('-', '.'), 'White', g.you === 'w' ? you : botName(g.botId), 'Black', g.you === 'b' ? you : botName(g.botId), 'Result', g.result);
+    for (const u of g.moves) if (!playUci(c, u)) break;
+    return c.pgn();
+  }).join('\n\n');
+}
+
 /** Save a finished bot game on this device only (CLAUDE.md rule 7). Games with fewer than 2 moves are not worth keeping. */
 export async function saveGame(g: Omit<GameRow, 'id' | 'at'>): Promise<void> {
   if (g.moves.length < 2) return;
   try {
     await db.games.add({ ...g, at: new Date().toISOString() });
+    // starred games are never dropped
     const extra = (await db.games.count()) - KEEP_GAMES;
-    if (extra > 0) await db.games.bulkDelete(await db.games.orderBy('at').limit(extra).primaryKeys());
+    if (extra > 0) await db.games.bulkDelete(await db.games.orderBy('at').filter((x) => !x.fav).limit(extra).primaryKeys());
     void checkStamps();
   } catch {
     /* history is a nicety; never block the game */

@@ -22,6 +22,19 @@ export interface SettingsRow {
   coords?: boolean;
   lastMove?: boolean;
   autoQueen?: boolean;
+  pieceStyle?: string;
+  anim?: 'off' | 'fast' | 'normal' | 'slow';
+  confirmMove?: boolean;
+  confirmResign?: boolean;
+  premove?: boolean;
+  lowTime?: boolean;
+  hideRatings?: boolean;
+  focus?: boolean;
+  botChat?: boolean;
+  homePlay?: boolean;
+  homeRecent?: boolean;
+  notifyFriends?: boolean;
+  notifyReviews?: boolean;
   /** Access and data choices (device only). */
   textSize?: 'normal' | 'large' | 'xlarge';
   calm?: boolean;
@@ -141,6 +154,8 @@ export interface GameRow {
   tc: string;
   /** Seconds each ply took, White's first. Only bot games record it (for the clock trainer). */
   times?: number[];
+  /** Starred by the player: kept however old it gets. */
+  fav?: boolean;
 }
 
 /** One point on a rating graph. Online ratings are logged when a rated game ends; puzzles and bots are derived. */

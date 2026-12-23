@@ -21,6 +21,21 @@ const empty = (): Tally => ({ n: 0, won: 0, drew: 0, lost: 0 });
 const add = (t: Tally, o: Outcome) => { t.n++; t[o]++; };
 
 /** What your bot games say about you. Pure: pass the games in, get the numbers out. */
+/** Results by opening, most played first. `name` turns a game's moves into an opening name. */
+export function byOpening(games: GameRow[], name: (moves: string[]) => string | null): { name: string; n: number; points: number }[] {
+  const rows = new Map<string, { n: number; points: number }>();
+  for (const g of games) {
+    const key = name(g.moves);
+    if (!key) continue;
+    const o = outcomeOf(g);
+    const row = rows.get(key) ?? { n: 0, points: 0 };
+    row.n++;
+    row.points += o === 'won' ? 1 : o === 'drew' ? 0.5 : 0;
+    rows.set(key, row);
+  }
+  return [...rows].map(([k, v]) => ({ name: k, ...v })).sort((a, b) => b.n - a.n).slice(0, 6);
+}
+
 export function insightsOf(games: GameRow[]): Insights {
   const all = empty(), white = empty(), black = empty();
   const first = new Map<string, { n: number; points: number }>();

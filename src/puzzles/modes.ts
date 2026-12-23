@@ -1,8 +1,16 @@
 import type { PuzzleItem } from './store';
 
-export type Mode = 'storm' | 'streak';
+export const MODES = ['storm', 'rush', 'survival', 'streak'] as const;
+export type Mode = (typeof MODES)[number];
 export const STORM_SECONDS = 180;
 export const STORM_PENALTY = 10;
+/** Seconds on the clock (0: no clock) and how many misses end the run (0: none does). */
+export const RULES: Record<Mode, { seconds: number; strikes: number }> = {
+  storm: { seconds: STORM_SECONDS, strikes: 0 },
+  rush: { seconds: 300, strikes: 3 },
+  survival: { seconds: 0, strikes: 3 },
+  streak: { seconds: 0, strikes: 1 },
+};
 
 // Combo counts that earn extra time, as on Lichess Storm; after 30, every 10 more adds 10 seconds.
 const COMBO_STEPS: [number, number][] = [[5, 3], [12, 5], [20, 7], [30, 10]];
@@ -38,9 +46,9 @@ const KEY = 'shatranj-mode-best';
 export function loadBest(): Record<Mode, number> {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Record<Mode, number>>;
-    return { storm: Number(v.storm) || 0, streak: Number(v.streak) || 0 };
+    return { storm: Number(v.storm) || 0, streak: Number(v.streak) || 0, rush: Number(v.rush) || 0, survival: Number(v.survival) || 0 };
   } catch {
-    return { storm: 0, streak: 0 };
+    return { storm: 0, streak: 0, rush: 0, survival: 0 };
   }
 }
 /** Saves the score if it beats the old best; returns true when it did. */

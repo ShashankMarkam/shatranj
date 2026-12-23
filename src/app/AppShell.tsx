@@ -8,6 +8,8 @@ import { db } from '../progress/db';
 import { CLOCK_EVENT, today } from '../progress/clock';
 import { displayStreak } from '../progress/streak';
 import { Icon, type IconName } from './Icon';
+import { Ico } from '../ui/Ico';
+import { usePrefs } from '../prefs/prefs';
 import { useAccount } from '../sync/account';
 import { Avatar, useProfile } from '../profile/profile';
 import { INTRO_KEY } from '../screens/Welcome';
@@ -20,9 +22,14 @@ const Notifications = lazy(() => import('../screens/Notifications'));
 
 /** Set on the menu's own links: only a switch between main tabs plays the entry motion. */
 const FROM_MENU = { menu: true };
+/** Pages whose own tabs switch in place: moving between them should not replay anything. */
+const TABBED = ['/play', '/play/friends', '/play/clubs', '/me'];
 function useEnter(): string {
-  const { state } = useLocation();
-  return useNavigationType() === 'PUSH' && (state as typeof FROM_MENU | null)?.menu ? ' enter' : '';
+  const { pathname, state } = useLocation();
+  const type = useNavigationType();
+  if (type !== 'POP' && (state as typeof FROM_MENU | null)?.menu) return type === 'PUSH' ? ' enter' : '';
+  // switching parts of one club is a tab switch too
+  return type !== 'POP' && (TABBED.includes(pathname) || (type === 'REPLACE' && pathname.startsWith('/play/clubs/'))) ? ' still' : '';
 }
 
 function GoalRing({ done, goal }: { done: number; goal: number }) {
@@ -89,18 +96,27 @@ function TopBar({ quiet = false }: { quiet?: boolean }) {
     <header className="topbar">
       <div className="column">
         <Link className="brand" to="/" title={t('topbar.brand')}><img src="/icons/logo.svg" alt="" width="28" height="28" /><span>{t('app.name')}</span></Link>
-        <div className="stats">{!quiet && <Stats />}<Bell /></div>
+        <div className="stats">{!quiet && <Stats />}<SearchButton /><Bell /></div>
       </div>
     </header>
   );
+}
+
+function SearchButton() {
+  const { t } = useTranslation();
+  return <Link className="stat" to="/search" aria-label={t('search.title')} title={t('search.title')}><Ico name="search" size={22} /></Link>;
 }
 
 /** What is waiting for you: requests, challenges, games and reviews. Opens the list. */
 function Bell() {
   const { t } = useTranslation();
   const { signedIn } = useAccount();
-  const inbox = useInbox(signedIn);
-  const due = useLiveQuery(dueCount, []) ?? 0;
+  const all = useInbox(signedIn);
+  const { notifyFriends, notifyReviews } = usePrefs();
+  // switched off: friend requests and challenges, or review reminders, stop counting and stop being listed
+  const inbox = all && !notifyFriends ? { ...all, incoming: [], challenges: [] } : all;
+  const waiting = useLiveQuery(dueCount, []) ?? 0;
+  const due = notifyReviews ? waiting : 0;
   const [open, setOpen] = useState(false);
   const n = inboxCount(inbox) + (due > 0 ? 1 : 0);
   const label = n ? t('topbar.bell', { count: n }) : t('topbar.bellNone');
@@ -124,10 +140,10 @@ type Section = 'today' | 'learn' | 'train' | 'play' | 'analyze' | 'friends' | 'm
 
 /** Which menu entry a page belongs to, so inner pages keep their section lit. */
 function sectionOf(path: string): Section {
-  if (path === '/') return 'today';
+  if (path === '/' || path === '/search') return 'today';
   if (/^\/(learn|lesson|unit|what-is-chess|concepts|imbalances|heritage)/.test(path)) return 'learn';
   if (/^\/(analyze|train\/(analysis|studies|editor)|play\/(review|history|import))/.test(path)) return 'analyze';
-  if (/^\/play\/(friends|clubs|races|leaderboard)/.test(path)) return 'friends';
+  if (/^\/(play\/(friends|clubs|races|leaderboard)|u\/)/.test(path)) return 'friends';
   if (path.startsWith('/train')) return 'train';
   if (/^\/(play|g\/)/.test(path)) return 'play';
   return 'me';
@@ -175,7 +191,7 @@ function SideNav() {
   const items: [Section, string][] = [['today', '/'], ['learn', '/learn'], ['train', '/train'], ['play', '/play'], ['analyze', '/analyze'], ['friends', '/play/friends'], ['me', '/me']];
   return (
     <nav className="sidenav" aria-label={t('app.name')}>
-      <div className="sidenav-top"><Link className="sidenav-brand" to="/"><img src="/icons/logo.svg" alt="" width="32" height="32" /><span>{t('app.name')}</span></Link><Bell /></div>
+      <div className="sidenav-top"><Link className="sidenav-brand" to="/"><img src="/icons/logo.svg" alt="" width="32" height="32" /><span>{t('app.name')}</span></Link><SearchButton /><Bell /></div>
       {items.map(([id, to]) => <Link key={id} className="sidenav-item" to={to} state={FROM_MENU} aria-current={id === here ? 'page' : undefined}><NavIcon id={id} size={26} />{t(id === 'friends' ? 'nav.friends' : `tab.${id}`)}</Link>)}
       <div className="stats"><Stats /></div>
     </nav>

@@ -2,12 +2,14 @@ import { Flair } from '../profile/Flair';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Avatar, useProfile } from '../profile/profile';
+import { Avatar } from '../profile/profile';
 import { refreshInbox, useInbox, type InboxPerson } from '../live/inbox';
 import { Waiting } from '../ui/Waiting';
 import { Ico } from '../ui/Ico';
 import { PlayStage } from './PlayNav';
 import { RequireAccount } from './RequireAccount';
+import { FriendLink } from './FriendLink';
+import { ago } from '../live/ago';
 import { Confirm } from '../ui/Confirm';
 
 type Person = InboxPerson & { lastSeen?: number };
@@ -19,10 +21,10 @@ function Row({ p, sub, children }: { p: Person; sub?: ReactNode; children?: Reac
   return (
     <div className="panel-row friend-row">
       <Avatar avatar={p.avatar} size={40} />
-      <span className="grow">
+      <Link className="grow person-link" to={`/u/${p.username}`}>
         <strong>{p.displayName || p.username} <Flair id={p.flair} /></strong>
         <span className="muted small block">@{p.username}{sub && <> · {sub}</>}</span>
-      </span>
+      </Link>
       {children && <div className="friend-actions">{children}</div>}
     </div>
   );
@@ -32,7 +34,6 @@ function Row({ p, sub, children }: { p: Person; sub?: ReactNode; children?: Reac
 function FriendsBody() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const { username } = useProfile();
   const data = useInbox(true); // the bell's copy, so it is usually here already
   const [q, setQ] = useState('');
   const [found, setFound] = useState<Found[]>([]);
@@ -69,18 +70,12 @@ function FriendsBody() {
     await refreshInbox();
   }
 
-  const ago = (ms = 0): string => {
-    const m = Math.max(0, Math.round(((data?.at ?? 0) - ms) / 60_000));
-    if (ms === 0) return t('friends.longAgo');
-    if (m < 10) return t('friends.online');
-    const rtf = new Intl.RelativeTimeFormat(i18n.language, { numeric: 'auto' });
-    return m < 60 ? rtf.format(-m, 'minute') : m < 1440 ? rtf.format(-Math.round(m / 60), 'hour') : rtf.format(-Math.round(m / 1440), 'day');
-  };
   const shown = term.length < 2 ? [] : found;
 
   return (
     <>
-      <a className="btn btn-ico" href={`https://wa.me/?text=${encodeURIComponent(t('fr.waText', { url: location.origin, name: username }))}`} target="_blank" rel="noreferrer"><Ico name="send" /><span>{t('fr.wa')}</span></a>
+      {data?.username && <FriendLink username={data.username} />}
+      {data?.acceptRequests === false && <p className="muted small">{t('player.off')} <Link to="/me/privacy">{t('me.privacy')}</Link></p>}
       <label className="field">
         <span className="field-label">{t('friends.find')}</span>
         <input className="input" value={q} placeholder={t('friends.findHint')} autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(e) => setQ(e.target.value)} />
@@ -133,7 +128,7 @@ function FriendsBody() {
       {!data ? (failed ? <p className="muted small" role="status">{t('friends.errGeneric')}</p> : <Waiting />) : <div className="panel">
         {!data.friends?.length && <p className="muted small panel-row">{t('friends.none')}</p>}
         {data.friends?.map((p) => (
-          <Row key={p.username} p={p} sub={ago(p.lastSeen)}>
+          <Row key={p.username} p={p} sub={ago(p.lastSeen ?? 0, data.at ?? 0, t, i18n.language)}>
             <Link className="ico-btn" to={`/play/friend?to=${encodeURIComponent(p.username)}`} aria-label={t('friends.challenge')} title={t('friends.challenge')}><Ico name="swords" size={22} /></Link>
             <button type="button" className="ico-btn" aria-label={t('friends.remove')} title={t('friends.remove')} onClick={() => setArmed(p.username)}><Ico name="x" size={20} /></button>
           </Row>

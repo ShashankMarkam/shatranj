@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Chess } from 'chess.js';
-import { Chessboard, defaultArrowOptions, defaultPieces, type ChessboardOptions } from 'react-chessboard';
+import { Chessboard, defaultArrowOptions, type ChessboardOptions } from 'react-chessboard';
+import { pieceSet } from './pieces';
 import type { Square, Uci } from './exercise/types';
 import { legalTargets, moveKind, needsPromotion, sideToMove } from './moves';
-import { usePrefs } from '../prefs/prefs';
+import { ANIM_MS, usePrefs } from '../prefs/prefs';
 import { parseTyped, piecesBySide } from './typed';
 import { playSound } from '../sound/sound';
 import { useSquareColours } from './squareColours';
@@ -39,6 +40,8 @@ export interface BoardProps {
   shake?: number;
   /** Overrides the player's choice of showing square names (the board-vision drill hides them). */
   coords?: boolean;
+  /** Squares to black out, pieces and all (the fog-of-war variant). */
+  fog?: Square[];
 }
 
 const PROMOTION_PIECES = ['q', 'r', 'b', 'n'] as const;
@@ -109,7 +112,9 @@ export function Board({
   interactive = true,
   free = false,
   coords,
+  fog,
 }: BoardProps) {
+  const fogId = useId();
   const { t } = useTranslation();
   const prefs = usePrefs();
   const squareTints = useSquareColours();
@@ -218,7 +223,8 @@ export function Board({
     // right-click and drag draws your own arrow, on boards you play or study on
     allowDrawingArrows: !!onMove && !onTapSquare,
     arrowOptions: { ...defaultArrowOptions, colors: { ...defaultArrowOptions.colors, default: '#F2A93B', shift: '#3F8A63', ctrl: '#C4503F' }, opacity: 0.8 },
-    animationDurationInMs: prefs.calm || prefs.dataSaver ? 0 : 220,
+    animationDurationInMs: prefs.calm || prefs.dataSaver ? 0 : ANIM_MS[prefs.anim],
+    pieces: pieceSet(prefs.pieceStyle),
     showNotation: coords ?? prefs.coords,
     lightSquareStyle: { backgroundColor: 'var(--sq-light)' },
     darkSquareStyle: { backgroundColor: 'var(--sq-dark)' },
@@ -290,7 +296,8 @@ export function Board({
   };
 
   return (
-    <div className="board-wrap">
+    <div className="board-wrap" data-fog={fog ? fogId : undefined}>
+      {!!fog?.length && <style>{fog.map((s) => `[data-fog="${fogId}"] [data-square="${s}"]`).join(',')}{'{background:var(--fog,#59627a)!important}'}{fog.map((s) => `[data-fog="${fogId}"] [data-square="${s}"] svg`).join(',')}{'{visibility:hidden}'}</style>}
       <div className="board" role="grid" aria-label={t('board.label')}>
         <Chessboard options={options} />
         {pendingPromo && (() => {
@@ -304,7 +311,7 @@ export function Board({
                 {PROMOTION_PIECES.map((p, i) => (
                   <button key={p} type="button" autoFocus={i === 0} aria-label={t(`piece.${p}`)} title={t(`piece.${p}`)}
                     onClick={(e) => { e.stopPropagation(); close(); onMove?.(pendingPromo.from + pendingPromo.to + p); }}>
-                    {defaultPieces[`${turn}${p.toUpperCase()}`]()}
+                    {pieceSet(prefs.pieceStyle)[`${turn}${p.toUpperCase()}`]()}
                   </button>
                 ))}
                 <button type="button" className="x" aria-label={t('board.cancel')} title={t('board.cancel')} onClick={close}>×</button>

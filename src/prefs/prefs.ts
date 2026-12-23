@@ -1,7 +1,12 @@
+import { setPieceStyle } from '../chess/pieces';
 import { useSettings } from '../progress/settings';
 import { useEffect } from 'react';
 import { setSoundPrefs, type SoundTheme } from '../sound/sound';
 import { SAVER_KEY, isLowEnd } from './device';
+
+export const ANIM_SPEEDS = ['off', 'fast', 'normal', 'slow'] as const;
+export type AnimSpeed = (typeof ANIM_SPEEDS)[number];
+export const ANIM_MS: Record<AnimSpeed, number> = { off: 0, fast: 110, normal: 220, slow: 420 };
 
 export interface Prefs {
   boardTheme: string;
@@ -12,6 +17,22 @@ export interface Prefs {
   coords: boolean;
   lastMove: boolean;
   autoQueen: boolean;
+  pieceStyle: string;
+  anim: AnimSpeed;
+  /** Ask before a move of yours is sent in a game. */
+  confirmMove: boolean;
+  confirmResign: boolean;
+  premove: boolean;
+  /** A sound when your clock runs low. */
+  lowTime: boolean;
+  hideRatings: boolean;
+  /** Put the menus away while a game is on. */
+  focus: boolean;
+  botChat: boolean;
+  homePlay: boolean;
+  homeRecent: boolean;
+  notifyFriends: boolean;
+  notifyReviews: boolean;
   textSize: 'normal' | 'large' | 'xlarge';
   calm: boolean;
   contrast: boolean;
@@ -40,6 +61,7 @@ export interface Prefs {
 export const DEFAULT_PREFS: Prefs = {
   boardTheme: 'hawa', soundOn: true, soundTheme: 'soft', moveMethod: 'both',
   showLegal: true, coords: true, lastMove: true, autoQueen: false,
+  pieceStyle: 'standard', anim: 'normal', confirmMove: false, confirmResign: true, premove: true, lowTime: true, hideRatings: false, focus: false, botChat: true, homePlay: true, homeRecent: true, notifyFriends: true, notifyReviews: true,
   textSize: 'normal', calm: false, contrast: false, dataSaver: false, showEval: false, typeMoves: false, nudge: true, humanBots: true, squareColours: true, chat: true, hideNames: false, moveNames: 'letters', speakMoves: false, safeColours: false, readFont: false,
 };
 
@@ -74,6 +96,19 @@ export function usePrefs(): Prefs {
     coords: row?.coords ?? DEFAULT_PREFS.coords,
     lastMove: row?.lastMove ?? DEFAULT_PREFS.lastMove,
     autoQueen: row?.autoQueen ?? DEFAULT_PREFS.autoQueen,
+    pieceStyle: row?.pieceStyle ?? DEFAULT_PREFS.pieceStyle,
+    anim: row?.anim ?? DEFAULT_PREFS.anim,
+    confirmMove: row?.confirmMove ?? DEFAULT_PREFS.confirmMove,
+    confirmResign: row?.confirmResign ?? DEFAULT_PREFS.confirmResign,
+    premove: row?.premove ?? DEFAULT_PREFS.premove,
+    lowTime: row?.lowTime ?? DEFAULT_PREFS.lowTime,
+    hideRatings: row?.hideRatings ?? DEFAULT_PREFS.hideRatings,
+    focus: row?.focus ?? DEFAULT_PREFS.focus,
+    botChat: row?.botChat ?? DEFAULT_PREFS.botChat,
+    homePlay: row?.homePlay ?? DEFAULT_PREFS.homePlay,
+    homeRecent: row?.homeRecent ?? DEFAULT_PREFS.homeRecent,
+    notifyFriends: row?.notifyFriends ?? DEFAULT_PREFS.notifyFriends,
+    notifyReviews: row?.notifyReviews ?? DEFAULT_PREFS.notifyReviews,
     textSize: row?.textSize ?? DEFAULT_PREFS.textSize,
     calm: row?.calm ?? DEFAULT_PREFS.calm,
     contrast: row?.contrast ?? DEFAULT_PREFS.contrast,
@@ -95,6 +130,7 @@ export function PrefsEffects() {
     try { localStorage.setItem(BOARD_KEY, p.boardTheme); } catch { /* storage blocked */ }
   }, [p.boardTheme]);
   useEffect(() => { setSoundPrefs({ on: p.soundOn, theme: p.soundTheme }); }, [p.soundOn, p.soundTheme]);
+  useEffect(() => { setPieceStyle(p.pieceStyle); }, [p.pieceStyle]);
   useEffect(() => {
     const el = document.documentElement;
     el.setAttribute('data-text', p.textSize);

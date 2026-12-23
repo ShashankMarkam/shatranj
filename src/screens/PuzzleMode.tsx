@@ -15,7 +15,7 @@ import { LeaveGuard } from '../ui/LeaveGuard';
 import { Ico } from '../ui/Ico';
 import { loadPlacement, type PuzzleItem } from '../puzzles/store';
 import { usePuzzleStats } from '../puzzles/rating';
-import { STORM_PENALTY, STORM_SECONDS, comboBonus, loadBest, runOrder, saveBest, seeded, type Mode } from '../puzzles/modes';
+import { MODES, RULES, STORM_PENALTY, STORM_SECONDS, comboBonus, loadBest, runOrder, saveBest, seeded, type Mode } from '../puzzles/modes';
 import { playSound } from '../sound/sound';
 import { Loading } from '../ui/Loading';
 
@@ -28,7 +28,9 @@ interface RaceView { seed: number; opponent: string; mine: number | null; theirs
 export default function PuzzleMode() {
   const raceId = Number(useSearchParams()[0].get('race')) || 0;
   const modeParam = useParams().mode;
-  const mode: Mode = !raceId && modeParam === 'streak' ? 'streak' : 'storm';
+  const mode: Mode = (!raceId && MODES.find((m) => m === modeParam)) || 'storm';
+  const { seconds, strikes } = RULES[mode];
+  const [misses, setMisses] = useState(0);
   const back = raceId ? '/play/races' : '/train';
   const [race, setRace] = useState<RaceView | null>(null);
   const { t } = useTranslation();
@@ -87,7 +89,7 @@ export default function PuzzleMode() {
   }
   const running = phase === 'run';
   useEffect(() => {
-    if (!running || mode !== 'storm') return;
+    if (!running || !seconds) return;
     const id = window.setInterval(() => {
       const s = Math.max(0, Math.ceil((endAt.current - Date.now()) / 1000));
       setLeft(s);
@@ -96,14 +98,15 @@ export default function PuzzleMode() {
     return () => window.clearInterval(id);
     // finish only reads refs and setters
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running, mode]);
+  }, [running, mode, seconds]);
 
   function start() {
     timers.current.forEach((id) => window.clearTimeout(id));
     if (!raceId) setOrder((o) => (o ? runOrder({ 0: o }, stats?.rating ?? 1000) : o));
     solvedRef.current = 0; setIndex(0); setSolved(0); setSeen(0); setCombo(0); setStatus('active'); setNote(''); setSkipped(false); setNewBest(false);
-    setLeft(STORM_SECONDS);
-    endAt.current = Date.now() + STORM_SECONDS * 1000;
+    setMisses(0);
+    setLeft(seconds);
+    endAt.current = Date.now() + seconds * 1000;
     setPhase('run');
   }
   function advance() {
@@ -131,12 +134,13 @@ export default function PuzzleMode() {
     setStatus('revealed');
     setSeen((x) => x + 1);
     setCombo(0);
-    if (mode === 'streak') {
-      later(() => finish(solved), 1400);
-      return;
+    if (strikes) {
+      setMisses(misses + 1);
+      if (misses + 1 >= strikes) { later(() => finish(solved), 1400); return; }
+    } else {
+      endAt.current -= STORM_PENALTY * 1000;
+      setNote(t('modes.penalty', { n: STORM_PENALTY }));
     }
-    endAt.current -= STORM_PENALTY * 1000;
-    setNote(t('modes.penalty', { n: STORM_PENALTY }));
     later(advance, 1000);
   }
 
@@ -162,7 +166,7 @@ export default function PuzzleMode() {
     return (
       <div className="pg">
         <TopBack to={back} title={raceId ? title : t('tr.quick')} />
-        {!raceId && <Segmented<Mode> label={t('tr.quick')} value={mode} onChange={(m) => { setPhase('intro'); navigate(`/train/mode/${m}`, { replace: true }); }} options={[{ value: 'storm', label: t('modes.storm.title') }, { value: 'streak', label: t('modes.streak.title') }]} />}
+        {!raceId && <Segmented<Mode> label={t('tr.quick')} value={mode} onChange={(m) => { setPhase('intro'); navigate(`/train/mode/${m}`, { replace: true }); }} options={MODES.map((m) => ({ value: m, label: t(`modes.tab.${m}`) }))} />}
         {over || played ? (
           <>
             <h2 className="display">{t('modes.overTitle')}</h2>
@@ -197,7 +201,8 @@ export default function PuzzleMode() {
       <header className="lesson-top">
         <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate(back)}><Icon name="close" size={20} /></button>
         <strong className="grow">{title}</strong>
-        {mode === 'storm' && <span className={`clock run${left <= 20 ? ' low' : ''}`} role="timer" aria-label={t('modes.timeLeft', { time: mm })}>{mm}</span>}
+        {strikes === 3 && <span className="strikes" role="img" aria-label={t('modes.strikes', { n: misses })}>{[0, 1, 2].map((i) => <i key={i} className={i < misses ? 'on' : ''}>✕</i>)}</span>}
+        {seconds > 0 && <span className={`clock run${left <= 20 ? ' low' : ''}`} role="timer" aria-label={t('modes.timeLeft', { time: mm })}>{mm}</span>}
       </header>
       {board4}
       <div className="row-between">

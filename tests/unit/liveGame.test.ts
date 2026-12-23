@@ -173,6 +173,10 @@ describe('what clients and storage see', () => {
   it('allows only the offered time controls', () => {
     expect(isAllowedTc(300, 3)).toBe(true);
     expect(isAllowedTc(1, 0)).toBe(false);
+    expect(isAllowedTc(420, 4)).toBe(true);
+    expect(isAllowedTc(61, 0)).toBe(false);
+    expect(isAllowedTc(300, 61)).toBe(false);
+    expect(isAllowedTc('300', 0)).toBe(false);
   });
 });
 

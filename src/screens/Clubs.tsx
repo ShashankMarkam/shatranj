@@ -1,88 +1,97 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Icon } from '../app/Icon';
+import { Icon, type IconName } from '../app/Icon';
 import { Segmented } from '../ui/Segmented';
 import { Ico } from '../ui/Ico';
 import { PlayStage } from './PlayNav';
 import { RequireAccount } from './RequireAccount';
 import { Empty } from '../ui/Empty';
 import { Waiting } from '../ui/Waiting';
-import { useProfile } from '../profile/profile';
+import { CATEGORIES, COUNTRIES, countryName, send, useApi, type ClubRow } from '../clubs/api';
+import { ClubForm } from '../clubs/ClubForm';
 
-interface Club { id: number; name: string; description: string; members: number; joined: boolean }
-const post = (body: unknown) => fetch('/api/clubs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+interface Found { clubs: ClubRow[]; invites: { id: number; name: string; icon: string; message: string }[] }
 
-const seen = new Map<string, Club[]>(); // lists already read, shown at once and then refreshed
-
-/** Find a club, or start your own. */
+/** Find a club, answer an invitation, or start your own. */
 function ClubsBody() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const link = params.get('invite') ?? '';
   const [scope, setScope] = useState<'all' | 'mine'>('all');
   const [q, setQ] = useState('');
-  const me = useProfile().username;
-  const [got, setGot] = useState<Club[] | null | undefined>();
+  const [category, setCategory] = useState('');
+  const [country, setCountry] = useState('');
   const [making, setMaking] = useState(false);
-  const [name, setName] = useState('');
-  const [about, setAbout] = useState('');
   const [error, setError] = useState('');
-  const key = `${me}/${scope}/${q.trim().toLowerCase()}`;
-  const load = useCallback(() => {
-    void fetch(`/api/clubs?q=${encodeURIComponent(q.trim())}${scope === 'mine' ? '&mine=1' : ''}`)
-      .then((r) => (r.ok ? (r.json() as Promise<{ clubs: Club[] }>) : null))
-      .catch(() => null)
-      .then((d) => { if (d) seen.set(key, d.clubs); setGot(d?.clubs ?? null); });
-  }, [q, scope, key]);
-  useEffect(() => { const w = setTimeout(load, q ? 250 : 0); return () => clearTimeout(w); }, [load, q]);
+  const [d, again] = useApi<Found>(`/api/clubs?q=${encodeURIComponent(q.trim())}${scope === 'mine' ? '&mine=1' : ''}&category=${category}&country=${country}`);
+  const places = COUNTRIES.map((c) => [c, countryName(c, i18n.language)]).sort((a, b) => a[1].localeCompare(b[1]));
 
-  async function create() {
-    setError('');
-    try {
-      const r = await post({ action: 'create', name, description: about });
-      if (r.ok) return navigate(`/play/clubs/${((await r.json()) as { id: number }).id}`);
-      setError(t(r.status === 409 ? 'club.errTaken' : r.status === 429 ? 'club.errLimit' : r.status === 400 ? 'club.errName' : 'friends.errGeneric'));
-    } catch {
-      setError(t('friends.errGeneric'));
-    }
+  async function join(body: Record<string, unknown>) {
+    const r = await send(t, '/api/clubs', { action: 'join', ...body });
+    setError(r.error);
+    if (!r.error) navigate(`/play/clubs/${String(r.data.id)}`);
   }
-  const clubs = seen.get(key) ?? got; // until a new search answers, the last list stays
 
+  if (making) {
+    return <ClubForm yes={t('club.create')} error={error} onCancel={() => { setMaking(false); setError(''); }}
+      onSave={(p) => void send(t, '/api/clubs', { action: 'create', ...p }).then((r) => (r.error ? setError(r.error) : navigate(`/play/clubs/${String(r.data.id)}`)))} />;
+  }
   return (
     <>
-      <Segmented<'all' | 'mine'> label={t('club.title')} value={scope} onChange={setScope} options={[{ value: 'all', label: t('lb.all') }, { value: 'mine', label: t('club.mine') }]} />
-      <input className="input" type="search" value={q} maxLength={30} placeholder={t('club.search')} aria-label={t('club.search')} onChange={(e) => setQ(e.target.value)} />
-      {clubs === undefined && <Waiting />}
-      {clubs === null && <p className="status bad" role="status">{t('friends.errGeneric')}</p>}
-      {clubs && clubs.length === 0 && <Empty><p>{t(scope === 'mine' ? 'club.noneMine' : 'club.none')}</p></Empty>}
-      {clubs && clubs.length > 0 && (
+      {link && (
+        <div className="panel-card">
+          <p><strong>{t('club.linkInvite')}</strong></p>
+          <div className="grid2">
+            <button type="button" className="btn" onClick={() => void join({ invite: link })}>{t('club.join')}</button>
+            <button type="button" className="btn secondary" onClick={() => setParams({}, { replace: true })}>{t('live.decline')}</button>
+          </div>
+        </div>
+      )}
+      {error && <p className="status bad" role="alert">{error}</p>}
+      {d?.invites && d.invites.length > 0 && (
         <div className="panel">
-          {clubs.map((c) => (
+          {d.invites.map((c) => (
+            <div key={c.id} className="panel-row friend-row">
+              <Icon name={c.icon as IconName} size={28} />
+              <Link className="grow person-link" to={`/play/clubs/${c.id}`}><strong>{c.name}</strong><span className="muted small block">{c.message || t('club.invitedYou')}</span></Link>
+              <button type="button" className="ico-btn" aria-label={t('club.join')} title={t('club.join')} onClick={() => void join({ id: c.id })}><Ico name="check" size={22} /></button>
+              <button type="button" className="ico-btn" aria-label={t('live.decline')} title={t('live.decline')} onClick={() => void send(t, '/api/clubs', { action: 'dismiss', id: c.id }).then(again)}><Ico name="x" size={22} /></button>
+            </div>
+          ))}
+        </div>
+      )}
+      <Segmented<'all' | 'mine'> label={t('club.title')} value={scope} onChange={setScope} options={[{ value: 'all', label: t('lb.all') }, { value: 'mine', label: t('club.mine') }]} />
+      <input className="input" type="search" value={q} maxLength={40} placeholder={t('club.search')} aria-label={t('club.search')} onChange={(e) => setQ(e.target.value)} />
+      <div className="grid2">
+        <select className="input" aria-label={t('club.category')} value={category} onChange={(e) => setCategory(e.target.value)}>
+          <option value="">{t('club.category')}</option>
+          {CATEGORIES.map((c) => <option key={c} value={c}>{t(`club.cat.${c}`)}</option>)}
+        </select>
+        <select className="input" aria-label={t('club.country')} value={country} onChange={(e) => setCountry(e.target.value)}>
+          <option value="">{t('club.country')}</option>
+          {places.map(([c, name]) => <option key={c} value={c}>{name}</option>)}
+        </select>
+      </div>
+      {d === undefined && <Waiting />}
+      {d === null && <p className="status bad" role="status">{t('friends.errGeneric')}</p>}
+      {d && d.clubs.length === 0 && <Empty><p>{t(scope === 'mine' ? 'club.noneMine' : 'club.none')}</p></Empty>}
+      {d && d.clubs.length > 0 && (
+        <div className="panel">
+          {d.clubs.map((c) => (
             <Link key={c.id} className="panel-row" to={`/play/clubs/${c.id}`}>
-              <Icon name="person" size={36} />
+              <Icon name={c.icon as IconName} size={28} />
               <span className="grow">
                 <strong>{c.name}</strong>
-                <span className="muted small block">{t('club.members', { count: c.members })}{c.joined ? ` · ${t('club.joined')}` : ''}</span>
+                <span className="muted small block">{[t('club.members', { count: c.members }), c.friends ? t('club.friendsIn', { count: c.friends }) : '', c.private ? t('club.private') : '', c.joined ? t('club.joined') : ''].filter(Boolean).join(' · ')}</span>
               </span>
               <span className="go" aria-hidden="true">›</span>
             </Link>
           ))}
         </div>
       )}
-      {making ? (
-        <div className="panel-card">
-          <label className="field">{t('club.name')}<input className="input" value={name} maxLength={30} onChange={(e) => setName(e.target.value)} /></label>
-          <label className="field">{t('club.about')}<input className="input" value={about} maxLength={120} onChange={(e) => setAbout(e.target.value)} /></label>
-          <p className="muted small">{t('club.public')}</p>
-          {error && <p className="status bad" role="status">{error}</p>}
-          <div className="grid2">
-            <button type="button" className="btn" disabled={name.trim().length < 3} onClick={() => void create()}>{t('club.create')}</button>
-            <button type="button" className="btn secondary" onClick={() => setMaking(false)}>{t('club.cancel')}</button>
-          </div>
-        </div>
-      ) : (
-        <button type="button" className="btn secondary btn-ico" onClick={() => setMaking(true)}><Ico name="plus" /><span>{t('club.new')}</span></button>
-      )}
+      <button type="button" className="btn secondary btn-ico" onClick={() => setMaking(true)}><Ico name="plus" /><span>{t('club.new')}</span></button>
     </>
   );
 }

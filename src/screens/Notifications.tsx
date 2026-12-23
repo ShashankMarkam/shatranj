@@ -6,6 +6,9 @@ import { Avatar } from '../profile/profile';
 import { Ico } from '../ui/Ico';
 import { Sheet } from '../ui/Sheet';
 
+// where the newest thing in a club can be read
+const VIEW: Record<string, string> = { news: '?v=news', note: '?v=note', topic: '?v=forum', event: '?v=events' };
+
 /** The bell's list: everything waiting for you, each with its answer beside it. */
 export default function Notifications({ inbox, due, signedIn, onClose }: { inbox: Inbox | null; due: number; signedIn: boolean; onClose: () => void }) {
   const { t } = useTranslation();
@@ -35,6 +38,11 @@ export default function Notifications({ inbox, due, signedIn, onClose }: { inbox
             <button type="button" className="ico-btn" aria-label={t('friends.accept')} title={t('friends.accept')} onClick={() => void act({ action: 'accept', username: p.username })}><Ico name="check" size={22} /></button>
             <button type="button" className="ico-btn" aria-label={t('live.decline')} title={t('live.decline')} onClick={() => void act({ action: 'remove', username: p.username })}><Ico name="x" size={22} /></button>
           </div>
+        ))}
+        {inbox?.clubs?.map((c) => (
+          <Link key={`${c.type}${c.id}`} className="panel-row" to={`/play/clubs/${c.id}${c.type === 'request' ? '?v=members' : VIEW[c.newest ?? ''] ?? ''}`} onClick={onClose}>
+            <Icon name={c.icon as IconName} size={28} /><span className="grow"><strong>{c.name}</strong><span className="muted small block">{t(`nt.club.${c.type}`, { count: c.n })}</span></span><Ico name="fwd" />
+          </Link>
         ))}
         {waiting.filter(([n]) => n > 0).map(([n, to, icon, key]) => (
           <Link key={to} className="panel-row" to={to} onClick={onClose}><Icon name={icon} size={28} /><strong className="grow">{t(key, { count: n })}</strong><Ico name="fwd" /></Link>

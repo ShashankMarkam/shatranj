@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { TopBack } from '../ui/TopBack';
 
-const SECTIONS = ['stored', 'account', 'rating', 'notStored', 'counts', 'service', 'control'] as const;
+const SECTIONS = ['stored', 'account', 'clubs', 'rating', 'notStored', 'counts', 'service', 'control'] as const;
 
 export default function Privacy() {
   const { t } = useTranslation();

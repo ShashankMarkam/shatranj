@@ -5,6 +5,10 @@ export interface Friend extends InboxPerson { lastSeen: number }
 /** Everything /api/friends sends, with when it was read. The bell and the Friends page share it. */
 export interface Inbox {
   friends?: Friend[];
+  /** False when you have turned friend requests off. */
+  acceptRequests?: boolean;
+  /** Your own, for the friend link. */
+  username?: string;
   outgoing?: InboxPerson[];
   at?: number;
   incoming: InboxPerson[];
@@ -12,9 +16,11 @@ export interface Inbox {
   /** Daily games and puzzle races waiting for you, together (`races` says how many of them are races). */
   turns?: number;
   races?: number;
+  /** Something new in one of your clubs. */
+  clubs?: { id: number; name: string; icon: string; type: 'invite' | 'request' | 'news'; n: number; newest?: string }[];
 }
 
-export const inboxCount = (x: Inbox | null): number => (x ? x.incoming.length + x.challenges.length + (x.turns ?? 0) : 0);
+export const inboxCount = (x: Inbox | null): number => (x ? x.incoming.length + x.challenges.length + (x.turns ?? 0) + (x.clubs?.length ?? 0) : 0);
 
 let data: Inbox | null = null;
 let timer: ReturnType<typeof setInterval> | undefined;

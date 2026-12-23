@@ -1,6 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { setLastGame } from '../engine/lastGame';
+import { usePrefs } from '../prefs/prefs';
+import { finalBoard, outcomeOf } from '../games/store';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { LEVELS, MAX_GUIDED_LEVEL } from '../content/levels';
@@ -38,6 +42,8 @@ function Card({ to, fen, art, title, stat, cta, done }: { to: string; fen: strin
 /** Home: play now, or carry on with puzzles, a lesson or a game with Sheru. */
 export default function Today() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const prefs = usePrefs();
   const [tc, setTc] = useState(3);
   const profile = useProfile();
   const self = useSelfRating();
@@ -48,6 +54,7 @@ export default function Today() {
   const day = useLiveQuery(() => db.daily.get(todayDate()), []);
   const due = useLiveQuery(dueCount, []) ?? 0;
   const gamesToday = useLiveQuery(() => db.games.where('at').aboveOrEqual(new Date(`${todayDate()}T00:00:00`).toISOString()).count(), []) ?? 0;
+  const recent = useLiveQuery(() => db.games.orderBy('at').reverse().limit(3).toArray(), []) ?? [];
   const [pool, setPool] = useState<PuzzleItem[]>([]);
   useEffect(() => {
     let live = true;
@@ -85,7 +92,7 @@ export default function Today() {
       </div>
       {due > 0 && <Link className="h-due" to="/train/review"><Icon name="eye" size={26} /><strong>{t('h.due', { count: due })}</strong><Ico name="fwd" /></Link>}
       <div className="h-grid">
-        <div className="h-play">
+        {prefs.homePlay && <div className="h-play">
           <h2>{t('pl.online')}</h2>
           <div className="qm" role="group" aria-label={t('live.time')}>
             {QUICK.map((i) => <button key={i} type="button" className="seg" aria-pressed={tc === i} onClick={() => setTc(i)}>{tcLabel(i)}</button>)}
@@ -95,10 +102,24 @@ export default function Today() {
             <Link className="big-row" to="/play/game?bot=rohan"><Icon name="ghoda" size={28} />{t('pl.bots')}</Link>
             <Link className="big-row" to="/play/friend"><Icon name="people" size={28} />{t('pl.friend')}</Link>
           </div>
-        </div>
+        </div>}
         {self.level === 1 ? <>{lessonCard}{puzzleCard}</> : <>{puzzleCard}{lessonCard}</>}
         <Card to="/play/game" fen="r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w" art={<img className="sheru-av" src={SHERU_IMG} alt="" width="40" height="40" />} title={t('bot.sheru')} done={gamesToday > 0} cta={t('pl.sheru')} />
       </div>
+      {prefs.homeRecent && recent.length > 0 && (
+        <section className="stack">
+          <h2>{t('h.recent')}</h2>
+          <div className="list-rows card-rows h-recent">
+            {recent.map((g) => (
+              <button key={g.id} type="button" onClick={() => { setLastGame({ moves: g.moves, you: g.you, botId: g.botId, botRating: g.botRating, result: g.result, times: g.times }); navigate('/play/review'); }}>
+                <MiniBoard board={finalBoard(g.moves)} flip={g.you === 'b'} />
+                <strong className="grow">{t(`bot.${g.botId}`, { defaultValue: g.botId })} <span className="muted small">{g.botRating}</span></strong>
+                <span className={`result-chip ${outcomeOf(g)}`}>{t(`hist.r.${outcomeOf(g)}`)}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
     </section>
   );
 }

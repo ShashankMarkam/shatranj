@@ -22,7 +22,8 @@ export function botConfig(rating: number): BotConfig {
     options: { UCI_LimitStrength: false, 'Skill Level': skill },
     movetime: 40 + skill * 8,
     multiPv: 4,
-    slipChance: Math.max(0.1, Math.min(0.45, (1320 - rating) / 1300)),
+    // the two beginner bots slip more often than the rest, or 350 and 550 would play the same
+    slipChance: Math.max(0.1, Math.min(rating < 600 ? 1.2 - rating / 1000 : 0.45, (1320 - rating) / 1300)),
   };
 }
 

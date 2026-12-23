@@ -62,8 +62,8 @@ export default function Me() {
           <Link key={k} to={to}><span className="me-stat-ico"><Icon name={icon} size={30} /></span><span>{t(k)}</span><b className="num">{v}</b></Link>
         ))}
       </div>
-      <div className="big-tiles low" style={{ ['--n' as string]: 6 }}>
-        {([['/me/skills', 'eye', 'sk.title'], ['/me/ratings', 'patang', 'me.c.rating'], ['/me/week', 'surya', 'me.c.week'], ['/me/path', 'up', 'me.c.path'], ['/me/insights', 'board', 'insights.link'], ['/me/plan', 'chand', 'plan.title']] as const).map(([to, icon, k]) => (
+      <div className="big-tiles low" style={{ ['--n' as string]: 7 }}>
+        {([['/me/skills', 'eye', 'sk.title'], ['/me/ratings', 'patang', 'me.c.rating'], ['/me/week', 'surya', 'me.c.week'], ['/me/path', 'up', 'me.c.path'], ['/me/insights', 'board', 'insights.link'], ['/me/recap', 'sparkle', 'recap.title'], ['/me/plan', 'chand', 'plan.title']] as const).map(([to, icon, k]) => (
           <Link key={to} to={to}><Icon name={icon} size={40} /><strong>{t(k)}</strong></Link>
         ))}
       </div>

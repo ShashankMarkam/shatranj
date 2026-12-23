@@ -137,6 +137,16 @@ describe('challenging a friend', () => {
     const LIVE = { fetch: async () => new Response('{}') };
     return live({ request: await req(sub, 'POST', '/api/live/new', body), env: { ...w.env, LIVE }, params: { path: ['new'] } });
   };
+  it('a player can switch challenges from friends off', async () => {
+    const w = world();
+    await w.post('a', { action: 'request', username: 'dev' });
+    await w.post('b', { action: 'accept', username: 'anaya' });
+    await w.post('b', { action: 'setChallenges', value: false });
+    const r = await create(w, 'a', { base: 300, inc: 3, side: 'w', to: 'dev' });
+    expect([r.status, await r.json()]).toEqual([403, { error: 'closed' }]);
+    await w.post('b', { action: 'setChallenges', value: true });
+    expect((await create(w, 'a', { base: 420, inc: 2, side: 'w', to: 'dev' })).status).toBe(200); // a made-up time
+  });
   it('only friends can be challenged; the challenge shows in their list until they dismiss it', async () => {
     const w = world();
     expect((await create(w, 'a', { base: 300, inc: 3, side: 'w', to: 'dev' })).status).toBe(403);
@@ -270,5 +280,48 @@ describe('ratings and rated play', () => {
     expect((await put({ username: 'dev', displayName: 'Dev 2', avatar: 'diya' })).status).toBe(200);
     expect((await w.search('a', 'de'))[0].flair).toBe('peacock');
     expect((await put({ username: 'dev', displayName: 'Dev', avatar: 'diya', flair: '<b>' })).status).toBe(400);
+  });
+});
+
+describe('player profile page', () => {
+  const see = async (w: ReturnType<typeof world>, sub: string, u: string) => {
+    const r = await playersGet({ request: await req(sub, 'GET', `/api/players?u=${u}`), env: w.env });
+    return { status: r.status, body: (await r.json()) as Record<string, unknown> };
+  };
+  it('shows ratings and recent games from the player\'s own side, and never a user id', async () => {
+    const w = world();
+    await saveRating(w.db, 'b', 'blitz', { rating: 1234.6, rd: 80, vol: 0.06 }, 1);
+    w.raw.prepare("INSERT INTO games (id, white_sub, black_sub, white_username, black_username, tc_base, tc_inc, result, reason, pgn, plies, started_at, ended_at) VALUES ('g1', 'a', 'b', 'anaya', 'dev', 180, 2, '1-0', 'mate', '', 4, 1, 2)").run();
+    const { body } = await see(w, 'a', 'Dev');
+    expect(body).toMatchObject({ username: 'dev', you: false, relation: null, blocked: false, canAdd: true, ratings: [{ speed: 'blitz', rating: 1235, games: 1 }], games: [{ result: 'lost', speed: 'blitz', opponent: 'anaya', at: 2 }] });
+    expect(body).not.toHaveProperty('sub');
+    expect(body).not.toHaveProperty('lastSeen'); // not friends
+    expect((await see(w, 'b', 'dev')).body).toMatchObject({ you: true, canAdd: false });
+  });
+  it('follows the friendship, showing last seen only to friends', async () => {
+    const w = world();
+    await w.post('a', { action: 'request', username: 'dev' });
+    expect((await see(w, 'a', 'dev')).body).toMatchObject({ relation: 'sent', canAdd: false });
+    expect((await see(w, 'b', 'anaya')).body).toMatchObject({ relation: 'received' });
+    await w.post('b', { action: 'accept', username: 'anaya' });
+    expect((await see(w, 'a', 'dev')).body).toMatchObject({ relation: 'friend', lastSeen: 300 });
+  });
+  it('hides a player who blocked you, offers only unblock for one you blocked, and respects requests off', async () => {
+    const w = world();
+    await w.post('a', { action: 'block', username: 'dev' });
+    expect((await see(w, 'b', 'anaya')).status).toBe(404);
+    expect((await see(w, 'a', 'dev')).body).toMatchObject({ blocked: true, canAdd: false, ratings: [], games: [] });
+    await w.post('c', { action: 'setAccept', value: false });
+    await saveRating(w.db, 'c', 'blitz', { rating: 1000, rd: 80, vol: 0.06 }, 1);
+    expect((await see(w, 'a', 'dev_two')).body).toMatchObject({ canAdd: false, hidden: true, ratings: [], games: [] });
+    w.raw.prepare("INSERT INTO friendships (low, high, requester, status, created_at) VALUES ('a', 'c', 'a', 'accepted', 1)").run();
+    expect((await see(w, 'a', 'dev_two')).body).toMatchObject({ hidden: false, ratings: [{ speed: 'blitz', rating: 1000, games: 1 }] });
+    expect((await see(w, 'a', 'nobody')).status).toBe(404);
+    expect((await see(w, 'a', '')).status).toBe(404);
+    expect((await see(w, 'zz', 'dev')).body).toMatchObject({ canAdd: false }); // no username of their own yet
+  });
+  it('needs a session', async () => {
+    const w = world();
+    expect((await playersGet({ request: { url: `${origin}/api/players?u=dev`, method: 'GET', headers: { get: () => null } } as unknown as Request, env: w.env })).status).toBe(401);
   });
 });

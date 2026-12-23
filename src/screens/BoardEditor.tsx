@@ -3,7 +3,7 @@ import { Icon } from '../app/Icon';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { defaultPieces } from 'react-chessboard';
+import { pieceSet, usePieceStyle } from '../chess/pieces';
 import { Board } from '../chess/Board';
 import { START } from '../chess/parseInput';
 import { EMPTY_KINGS, cellsOf, fenOf, problemWith, type Rights } from '../chess/editor';
@@ -35,12 +35,14 @@ export default function BoardEditor() {
   const copy = () => {
     void navigator.clipboard?.writeText(fen).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500); }, () => undefined);
   };
+  const style = usePieceStyle();
+  const art = pieceSet(style === 'discs' ? 'standard' : style); // a palette of identical discs could not be used
   const piece = (p: string) => {
     const white = p === p.toUpperCase();
     const name = `${t(white ? 'editor.white' : 'editor.black')} ${t(`editor.piece.${p.toUpperCase()}`)}`;
     return (
       <button key={p} type="button" className="tool" aria-pressed={tool === p} aria-label={name} title={name} onClick={() => setTool(p)}>
-        {defaultPieces[`${white ? 'w' : 'b'}${p.toUpperCase()}`]()}
+        {art[`${white ? 'w' : 'b'}${p.toUpperCase()}`]()}
       </button>
     );
   };

@@ -22,6 +22,14 @@ export const STYLES: Record<string, Style> = {
   rohan: { attack: 1, safety: 0.2, endgame: false, pace: 0.75 }, // loves attacking the king
   dev: { attack: 0.3, safety: 0.6, endgame: true, pace: 1 }, // strong in endgames
   anaya: { attack: 0.8, safety: 0.5, endgame: false, pace: 0.85 }, // tactical and sharp
+  tara: { attack: 0.6, safety: 0.1, endgame: false, pace: 0.8 },
+  kabir: { attack: 0.2, safety: 0.4, endgame: false, pace: 1.1 },
+  noor: { attack: 0.2, safety: 0.8, endgame: false, pace: 1.15 },
+  leo: { attack: 0.9, safety: 0.4, endgame: false, pace: 0.8 },
+  omar: { attack: 0.3, safety: 0.9, endgame: true, pace: 1.1 },
+  ines: { attack: 0.5, safety: 0.6, endgame: false, pace: 0.9 },
+  viktor: { attack: 0.2, safety: 0.7, endgame: true, pace: 1.2 },
+  zoya: { attack: 0.7, safety: 0.6, endgame: true, pace: 0.9 },
 };
 export const NEUTRAL: Style = { attack: 0.3, safety: 0.5, endgame: false, pace: 1 };
 export const styleOf = (botId: string): Style => STYLES[botId] ?? NEUTRAL;
@@ -43,7 +51,8 @@ export function slipFor(base: number, style: Style, fen: string, lowClock: boole
   let p = base;
   if (style.endgame) p *= piecesLeft(fen) <= 12 ? 0.4 : 1.3;
   if (lowClock) p *= 1.5;
-  return Math.min(0.6, p);
+  // the beginner bots start above 0.6; the ceiling must not flatten them into one
+  return Math.min(Math.max(0.6, base), p);
 }
 
 /**

@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import { makeSession, type D1Like } from '../../functions/_lib/auth';
-import { onRequestGet as leaderboard } from '../../functions/api/leaderboard';
+import { leagueOf, onRequestGet as leaderboard } from '../../functions/api/leaderboard';
 
 const SECRET = 'test-secret';
 // The real migrations run on a real SQLite, so the leaderboard SQL is tested, not imitated.
@@ -81,5 +81,24 @@ describe('leaderboard', () => {
     expect(body.players.map((p) => [p.username, p.rating])).toEqual([['u_a', 3], ['u_b', 1]]);
     expect(body.me).toMatchObject({ rating: 3, games: 2 });
     expect((await w.get('a', 'speed=bullet&scope=week')).body.players[0]).toMatchObject({ username: 'u_a', rating: 2 });
+  });
+});
+
+describe('leagues', () => {
+  it('names a league from last week’s points', () => {
+    expect([0, 1, 10, 25, 90].map(leagueOf)).toEqual(['wood', 'bronze', 'silver', 'gold', 'diamond']);
+  });
+});
+
+describe('club standings', () => {
+  it('ranks only the members, and only for a member', async () => {
+    const w = world();
+    w.player('a', 1500, 2);
+    w.player('b', 1700);
+    w.player('c', 1900);
+    w.raw.exec("INSERT INTO clubs (id, slug, name, description, owner, created_at) VALUES (1, 'k', 'K', '', 'a', 1)");
+    w.raw.exec("INSERT INTO club_members (club_id, sub, joined_at) VALUES (1, 'a', 1), (1, 'b', 1)");
+    expect((await w.get('a', 'speed=blitz&club=1')).body.players.map((p) => p.username)).toEqual(['u_b', 'u_a']);
+    expect((await w.get('c', 'speed=blitz&club=1')).status).toBe(403);
   });
 });

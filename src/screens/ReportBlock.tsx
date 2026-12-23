@@ -6,7 +6,7 @@ import { Confirm } from '../ui/Confirm';
 const REASONS = ['cheating', 'abuse', 'leaving', 'offensive', 'other'] as const;
 
 /** After a game: report the opponent, or block them (two taps). */
-export function ReportBlock({ username, gameId, startOpen = false }: { username: string; gameId: string; startOpen?: boolean }) {
+export function ReportBlock({ username, gameId, startOpen = false }: { username: string; gameId?: string; startOpen?: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(startOpen);
   const [why, setWhy] = useState<(typeof REASONS)[number]>('cheating');
@@ -32,7 +32,7 @@ export function ReportBlock({ username, gameId, startOpen = false }: { username:
           <label key={r} className="panel-row slim"><input type="radio" name="report-reason" checked={why === r} onChange={() => setWhy(r)} /><span className="grow">{t(`report.reason.${r}`)}</span></label>
         ))}
       </div>
-      <p className="muted small">{t('report.what')}</p>
+      <p className="muted small">{t(gameId ? 'report.what' : 'report.whatPlayer')}</p>
       <button type="button" className="btn btn-ico" onClick={() => void call('/api/report', { username, gameId, reason: why }, 'reported')}><Ico name="send" /><span>{t('report.send')}</span></button>
       <button type="button" className="btn danger-outline btn-ico" onClick={() => setArmed(true)}><Ico name="userx" /><span>{t('report.block')}</span></button>
     </div>
