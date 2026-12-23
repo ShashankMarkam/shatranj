@@ -14,13 +14,12 @@ describe('unit intros', () => {
     }
   });
 
-  it('has every line in English and Hindi, and valid squares', () => {
+  it('has a short text in English and Hindi, and valid squares', () => {
     for (const [unit, intro] of Object.entries(INTROS)) {
-      for (let i = 1; i <= intro.lines; i++) {
-        const key = `intro.${unit}.${i}`;
-        expect(en, key).toHaveProperty([key]);
-        expect(hi, key).toHaveProperty([key]);
-      }
+      const key = `intro.${unit}`;
+      expect(en, key).toHaveProperty([key]);
+      expect(hi, key).toHaveProperty([key]);
+      expect((en as unknown as Record<string, string>)[key].length, `${key} stays short`).toBeLessThanOrEqual(85);
       for (const a of intro.arrows ?? []) expect([a.from, a.to].every((q) => SQUARE.test(q)), unit).toBe(true);
     }
   });

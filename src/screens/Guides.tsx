@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { TopBack } from '../ui/TopBack';
 import { Icon } from '../app/Icon';
-import { Sheru } from '../ui/Sheru';
+import { SheruSays } from '../ui/bits';
 import { ALL_UNITS } from '../content/levels';
 import { IMBALANCES, STUDY_DAYS } from '../content/guides';
 
@@ -54,10 +54,7 @@ export function Imbalances() {
   return (
     <div className="stack doc">
       <TopBack to="/learn" title={t('imb.title')} />
-      <div className="intro-say">
-        <Sheru pose="thoughtful" size={72} />
-        <div className="bubble"><p>{t('imb.intro')}</p></div>
-      </div>
+      <SheruSays><p>{t('imb.intro')}</p></SheruSays>
       <div className="grid-wide">
         {IMBALANCES.map((k, i) => (
           <section key={k} className="card imb">

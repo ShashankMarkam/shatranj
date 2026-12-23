@@ -568,9 +568,6 @@ textarea.input { resize: none; font: inherit; }
 .sheru-cell { margin: 0; display: grid; justify-items: center; gap: 4px; padding: var(--space); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
 .intro-say { display: flex; align-items: flex-start; gap: var(--space); }
 .intro-say > svg { flex: none; }
-.bubble { position: relative; flex: 1; min-width: 0; display: grid; gap: 8px; padding: calc(var(--space) * 1.5) calc(var(--space) * 2); background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--brand); border-radius: var(--radius); box-shadow: 3px 3px 0 var(--brand-2); }
-.bubble p { margin: 0; font-size: 1.0625rem; line-height: 1.5; }
-.intro-title { font-size: 1.5rem; line-height: 1.2; margin: 0; }
 
 /* Consistency pass: one empty-state look, one place for the puzzle helper, wrapping tab rows, a linked brand */
 .empty { display: grid; justify-items: center; gap: var(--space); text-align: center; padding: calc(var(--space) * 3) calc(var(--space) * 2); }

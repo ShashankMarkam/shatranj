@@ -6,7 +6,7 @@ import { Ico } from '../ui/Ico';
 import { Icon } from '../app/Icon';
 import { StampArt } from '../stamps/StampArt';
 import { findUnit } from '../content/levels';
-import { Sheru } from '../ui/Sheru';
+import { Bubble } from '../ui/Stage';
 
 export default function LessonComplete() {
   const { t, i18n } = useTranslation();
@@ -25,7 +25,7 @@ export default function LessonComplete() {
           <p className="xp-big center">{t('screen.lessonComplete.xp', { xp: result.xp })}</p>
           <div className="card" style={{ display: 'grid', gap: 6, textAlign: 'left' }}>
             <p className="small"><strong style={{ fontWeight: 600 }}>{result.perfect ? t('screen.lessonComplete.perfect') : t('lc.earned')}</strong></p>
-            <p className="small muted">{t('screen.lessonComplete.mistakes', { count: result.mistakes })}{result.mistakes > 0 ? ` · ${t('lc.review')}` : ''}</p>
+            {!result.perfect && <p className="small muted">{t('screen.lessonComplete.mistakes', { count: result.mistakes })}{result.mistakes > 0 ? ` · ${t('lc.review')}` : ''}</p>}
           </div>
         </>
       )}
@@ -39,14 +39,9 @@ export default function LessonComplete() {
         </ul>
       )}
       {result && (
-        <div className="intro-say">
-          <Sheru pose={result.perfect || result.unitDone ? 'cheer' : 'happy'} size={64} />
-          <div className="bubble">
-            {result.unitDone && i18n.exists(`recap.${result.unitDone}`)
-              ? <><p>{t('recap.lead')}</p><p>{t(`recap.${result.unitDone}`)}</p></>
-              : <p>{t(result.perfect ? 'complete.sheru.perfect' : 'complete.sheru.mistakes')}</p>}
-          </div>
-        </div>
+        <Bubble>
+          <p>{t(result.unitDone && i18n.exists(`recap.${result.unitDone}`) ? `recap.${result.unitDone}` : result.perfect ? 'complete.sheru.perfect' : 'complete.sheru.mistakes')}</p>
+        </Bubble>
       )}
       {result?.newStamps && result.newStamps.length > 0 && (
         <div className="card stack center new-stamps" role="status">

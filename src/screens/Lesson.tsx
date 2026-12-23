@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { getLesson } from '../content/loadLesson';
-import { introUnitFor } from '../content/intros';
-import { LessonIntro } from './LessonIntro';
+import { INTROS, introUnitFor } from '../content/intros';
+import { LessonCard, type CardBoard } from './LessonCard';
 import { LookFirst } from './LookFirst';
 import type { Why } from '../chess/why';
 import { hintStages } from '../chess/hints';
@@ -24,7 +24,6 @@ import { Bubble } from '../ui/Stage';
 import { Ctl } from './gameParts';
 import { Ico } from '../ui/Ico';
 import { LeaveGuard } from '../ui/LeaveGuard';
-import { LessonWatch } from './LessonWatch';
 
 const MIN_EXPLAIN_MS = 1200;
 
@@ -52,9 +51,8 @@ export default function Lesson() {
   const { lessonId = '' } = useParams();
   const lesson = getLesson(lessonId);
   const { t } = useTranslation();
-  const [introSeen, setIntroSeen] = useState('');
-  const [watchSeen, setWatchSeen] = useState('');
-  // Watch is for the first time through a lesson; 0 until the database answers, so a blocked database still shows it
+  const [seen, setSeen] = useState('');
+  // The exercise card is for the first time through a lesson; 0 until the database answers, so a blocked database still shows it
   const finishedBefore = useLiveQuery(() => db.progress.where('lessonId').equals(lessonId).count(), [lessonId], 0);
 
   if (!lesson) {
@@ -65,9 +63,18 @@ export default function Lesson() {
       </section>
     );
   }
+  const start = (
+    <button type="button" className="btn btn-ico" autoFocus onClick={() => setSeen(lesson.id)}><Ico name="next" /><span>{t('intro.start')}</span></button>
+  );
+  const first = lesson.exercises[0];
+  const total = lesson.exercises.length;
   const unit = introUnitFor(lesson.id);
-  if (unit && introSeen !== lesson.id) return <LessonIntro unit={unit} onStart={() => setIntroSeen(lesson.id)} />;
-  if (finishedBefore === 0 && watchSeen !== lesson.id && lesson.exercises[0]) return <LessonWatch ex={lesson.exercises[0]} titleKey={lesson.titleKey} total={lesson.exercises.length} onStart={() => setWatchSeen(lesson.id)} />;
+  // one card at most: the unit's idea before its first lesson, otherwise the idea of the first exercise
+  if (seen !== lesson.id && unit) return <LessonCard title={t(`unit.${unit}.title`)} text={t(`intro.${unit}`)} board={INTROS[unit]} done={0} total={total}>{start}</LessonCard>;
+  if (seen !== lesson.id && finishedBefore === 0 && first) {
+    const board: CardBoard = { fen: first.fen, highlights: first.type === 'tapSquare' && first.fromSquare ? { [first.fromSquare]: ['selected'] } : {} };
+    return <LessonCard title={t(lesson.titleKey)} text={t(first.hintKey ?? first.promptKey)} board={board} done={0} total={total}>{start}</LessonCard>;
+  }
   return <LessonPlayer key={lesson.id} lessonId={lesson.id} exercises={lesson.exercises} titleKey={lesson.titleKey} />;
 }
 
@@ -168,7 +175,7 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
 
   const looks = ex.type === 'makeMove' || ex.type === 'whichIsBetter';
   return (
-    <div className="lesson split" ref={root} style={{ ['--chrome' as string]: ex.type === 'tapSquare' ? '376px' : undefined }}>
+    <div className="lesson split board-first" ref={root}>
       <header className="lesson-top">
         <button type="button" className="icon-btn" aria-label={t('screen.lesson.close')} onClick={() => navigate('/learn')}>
           <Icon name="close" size={20} />
