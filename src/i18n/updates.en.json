@@ -321,5 +321,10 @@
   "update.0-72-0.2": "Club and friend buttons are now icons, and anything that removes something asks first.",
   "update.0-72-0.3": "The app now looks for a new version each time you come back to it.",
   "update.0-73-0.title": "A new hint button",
-  "update.0-73-0.1": "The hint button has a new hand-drawn bulb with a pawn inside, matching the rest of the app."
+  "update.0-73-0.1": "The hint button has a new hand-drawn bulb with a pawn inside, matching the rest of the app.",
+  "update.0-84-0.title": "Famous games: see who is who",
+  "update.0-84-0.1": "Each player now has a photo, full name, flag and score at their own side of the board.",
+  "update.0-84-0.2": "The flag is the one they played under that year.",
+  "update.0-84-0.3": "The list of players shows faces and flags too.",
+  "update.0-84-0.4": "More room for Sheru's comments on small phones."
 }

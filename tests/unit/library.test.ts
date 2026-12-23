@@ -30,6 +30,7 @@ describe('the game library', () => {
   it('finds a player without the accents', () => {
     expect(playersOf(index.shelves, 'jose capablanca')[0].name).toBe('José Raúl Capablanca');
     expect(playersOf(index.shelves, 'polgar')[0].name).toBe('Judit Polgár');
+    expect(playersOf(index.shelves, 'ding').map((p) => p.name)).toEqual(['Ding Liren']);
     expect(has('Zurich 1953', '1953 zur')).toBe(true);
   });
 });

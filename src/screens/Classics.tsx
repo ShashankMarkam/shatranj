@@ -14,6 +14,8 @@ import { openingOf } from '../games/past';
 import { GREATS } from '../content/greats';
 import { loadGreatText, type GreatText } from '../content/greatsText';
 import { gamesOf, has, loadShelf, loadShelves, playersOf, type MasterGame as Game, type Shelf } from '../library/library';
+import { nameOf } from '../library/players';
+import { Face, Flag } from '../library/Person';
 import MasterGame from './MasterGame';
 
 type Tab = 'greats' | 'titles' | 'events' | 'players';
@@ -74,7 +76,7 @@ function Home() {
             return (
               <li key={g.id}><Link className="g-open" to={at({ g: g.id })} onPointerEnter={() => setLook(g.id)} onFocus={() => setLook(g.id)}>
                 <MiniBoard board={g.end} flip={g.result === 'b'} />
-                <span className="grow"><strong>{text![g.id].title}</strong><span className="small">{t('lib.vs', { a: g.white, b: g.black })}</span><span className="muted small">{g.place}, {g.year}</span></span>
+                <span className="grow"><strong>{text![g.id].title}</strong><span className="small">{t('lib.vs', { a: nameOf(g.white), b: nameOf(g.black) })}</span><span className="muted small">{g.place}, {g.year}</span></span>
                 {best ? <span className="count-chip num" title={t('lib.guess')}>{best}%</span> : null}
               </Link></li>
             );
@@ -82,7 +84,7 @@ function Home() {
         </ul>
       )}
       {needs && (shelves === 'none' ? <p className="muted center" role="status">{t('lib.offline')}</p> : <Waiting rows={6} />)}
-      {people.length > 0 && <div className="list-rows card-rows">{people.slice(0, find ? 8 : limit).map((p) => <Link key={p.name} to={at({ p: p.name })}><strong>{p.name}</strong><span className="count-chip num">{p.n}</span></Link>)}</div>}
+      {people.length > 0 && <div className="list-rows card-rows">{people.slice(0, find ? 8 : limit).map((p) => <Link key={p.name} to={at({ p: p.name })}><span className="face-flag"><Face name={p.name} size={36} /><Flag name={p.name} /></span><strong>{nameOf(p.name)}</strong><span className="count-chip num">{p.n}</span></Link>)}</div>}
       {sets.length > 0 && <div className="list-rows card-rows">{sets.slice(0, limit).map((s) => <ShelfRow key={s.id} s={s} />)}</div>}
       {long > limit && (!find || sets.length > limit) && <button type="button" className="btn secondary" onClick={() => setLimit(limit + STEP)}>{t('common.more')}</button>}
       {find && !needs && !greats.length && !sets.length && !people.length && <p className="muted center" role="status">{t('hist.noMatch')}</p>}
@@ -109,7 +111,7 @@ function GameList({ shelf, player }: { shelf: string | null; player: string | nu
   useEffect(() => {
     if (!shelves || shelves === 'none') return;
     let gone = false;
-    (shelf && shelves.some((s) => s.id === shelf) ? loadShelf(shelf) : gamesOf(shelves, player ?? '')).then((g) => !gone && setGames(g), () => !gone && setGames('none'));
+    (shelf && shelves.some((s) => s.id === shelf) ? loadShelf(shelf) : gamesOf(shelves, nameOf(player ?? ''))).then((g) => !gone && setGames(g), () => !gone && setGames('none'));
     return () => { gone = true; };
   }, [shelves, shelf, player]);
   const info = Array.isArray(shelves) ? shelves.find((s) => s.id === shelf) : undefined;
@@ -130,7 +132,7 @@ function GameList({ shelf, player }: { shelf: string | null; player: string | nu
             {shown.slice(0, limit).map((g) => (
               <li key={g.id}><Link className="g-open" to={at({ g: g.id })} onPointerEnter={() => setLook(g.id)} onFocus={() => setLook(g.id)}>
                 <MiniBoard board={finalBoard(g.moves)} flip={g.result === 'b'} />
-                <span className="grow"><strong>{t('lib.vs', { a: g.white, b: g.black })}</strong><span className="small">{names.get(g.id) ?? ' '}</span>
+                <span className="grow"><strong>{t('lib.vs', { a: nameOf(g.white), b: nameOf(g.black) })}</strong><span className="small">{names.get(g.id) ?? ' '}</span>
                   <span className="muted small">{[player && g.year, g.round && t('lib.round', { n: g.round }), t('studies.moves', { count: Math.ceil(g.moves.length / 2) })].filter(Boolean).join(' · ')}</span></span>
                 <b className="num lib-res">{t(`lib.r.${g.result}`)}</b>
               </Link></li>

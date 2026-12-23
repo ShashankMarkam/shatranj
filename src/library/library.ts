@@ -3,6 +3,7 @@ import { toUci } from '../chess/moves';
 import { greatById } from '../content/greats';
 import { unpack } from './codec';
 import { masterPgn } from './masters';
+import { nameOf } from './players';
 
 export type ShelfKind = 'title' | 'cand' | 'event';
 export interface Shelf { id: string; kind: ShelfKind; title: string; year: number; place: string; n: number; players: Record<string, number> }
@@ -66,14 +67,14 @@ export const fold = (s: string): string => s.normalize('NFD').replace(/[\u0300-\
 /** Does `text` hold every word typed? */
 export const has = (text: string, query: string): boolean => { const f = fold(text); return fold(query).split(/\s+/).every((w) => f.includes(w)); };
 
-/** Everyone in the library whose name fits, the most games first. */
+/** Everyone in the library whose name fits, the most games first. Files spell some players two ways; they are one person here. */
 export function playersOf(shelves: Shelf[], query = ''): { name: string; n: number }[] {
   const all = new Map<string, number>();
-  for (const s of shelves) for (const [n, k] of Object.entries(s.players)) all.set(n, (all.get(n) ?? 0) + k);
+  for (const s of shelves) for (const [n, k] of Object.entries(s.players)) all.set(nameOf(n), (all.get(nameOf(n)) ?? 0) + k);
   return [...all].filter(([n]) => has(n, query)).map(([name, n]) => ({ name, n })).sort((a, b) => b.n - a.n);
 }
 /** One player's games, newest first. */
 export async function gamesOf(shelves: Shelf[], name: string): Promise<MasterGame[]> {
-  const mine = await Promise.all(shelves.filter((s) => s.players[name]).map((s) => loadShelf(s.id)));
-  return mine.flat().filter((g) => g.white === name || g.black === name).sort((a, b) => b.year.localeCompare(a.year));
+  const mine = await Promise.all(shelves.filter((s) => Object.keys(s.players).some((n) => nameOf(n) === name)).map((s) => loadShelf(s.id)));
+  return mine.flat().filter((g) => nameOf(g.white) === name || nameOf(g.black) === name).sort((a, b) => b.year.localeCompare(a.year));
 }

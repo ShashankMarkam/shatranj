@@ -8,13 +8,16 @@ import { Bubble } from '../ui/Stage';
 import { TopBack } from '../ui/TopBack';
 import { Waiting } from '../ui/Waiting';
 import { Ico } from '../ui/Ico';
+import { Piece } from '../ui/Piece';
 import { EvalGraph, MoveBadge, SquareMark } from './reviewParts';
 import { Ctl, EvalBar, MoveList, PlayCtls, lastMarks } from './gameParts';
 import { MastersSheet } from './MastersSheet';
 import { useLines } from '../engine/useLines';
 import { formatScore, scoreToCp, toWhite, winPercent, type Score } from '../engine/score';
 import { OK_LOSS, type Grade } from '../engine/grade';
-import { findGame, type MasterGame as Game } from '../library/library';
+import { findGame, loadShelves, type MasterGame as Game } from '../library/library';
+import { nameOf, shortName } from '../library/players';
+import { Face, Flag } from '../library/Person';
 import { guessPlies, guessPoints, ideaChoices, slips } from '../library/guess';
 import { greatById, notesOf, plyOf, type Idea } from '../content/greats';
 import { loadChoices, loadGreatText, type GreatText } from '../content/greatsText';
@@ -31,9 +34,6 @@ const cpScore = (cp: number): Score => (Math.abs(cp) > 9000 ? { mate: Math.sign(
 interface Choice { line: string[]; cp: number }
 const NOTHING: Choice[] = [];
 const moveNo = (ply: number) => `${Math.ceil(ply / 2)}${ply % 2 ? '.' : '…'}`;
-/** The part of a name a crowd would shout. */
-const short = (name: string) => name.split(' ').at(-1)!;
-
 /** One master game: the story of a famous one, the engine's view of any other, or a turn at guessing the moves yourself. */
 export default function MasterGame({ id }: { id: string }) {
   const { t } = useTranslation();
@@ -142,7 +142,12 @@ function Viewer({ game }: { game: Game }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const title = text?.title ?? `${short(game.white)} vs ${short(game.black)}`;
+  // the players' names stand beside the board, so the title says which game it was
+  const [event, setEvent] = useState('');
+  useEffect(() => {
+    if (!great) void loadShelves().then((all) => { const s = all.find((x) => x.id === game.id.split('.')[0]); setEvent(s ? (s.kind === 'event' ? s.title : t(`lib.kind.${s.kind}`)) : ''); }, () => undefined);
+  }, [great, game, t]);
+  const title = [great ? text?.title : event, game.year].filter(Boolean).join(', ');
   const label = (ply: number) => `${moveNo(ply)} ${sans[ply - 1]}`;
   if (guessing) {
     return <Guess game={game} fens={fens} took={took} side={side} title={title} text={text} cp={great?.cp} best={great && best} get={get} choicesAt={(ply) => (great ? stored?.[ply] : ply === asked ? lines.rows : undefined) ?? NOTHING} onAsk={setAsked}
@@ -157,7 +162,7 @@ function Viewer({ game }: { game: Game }) {
   const top = great ? best?.[from] : lines.rows[0]?.uci ?? best?.[from]; // the longer look at this one move wins
   const mark = marks.find((m) => m.ply === at && (great || top !== played));
   const white = at % 2 === 1;
-  const player = short(white ? game.white : game.black);
+  const player = shortName(white ? game.white : game.black);
   /** Whether White's score `now` is clearly worse than `was` for the player to move. */
   const worse = (was: number, now: number) => (winPercent(was) - winPercent(now)) * (white ? 1 : -1) >= OK_LOSS;
   const about = (uci: string, reply: string | undefined, then: string | undefined, slip: boolean) => thinking.idea(fens[from], uci, { took: took[from - 1], next: reply, later: then, slip });
@@ -165,7 +170,7 @@ function Viewer({ game }: { game: Game }) {
   let says: ReactNode, spoken: string;
   if (at === 0) {
     spoken = great ? `${text?.why ?? ''}${text?.white ?? ''}${text?.black ?? ''}` : t('lib.hello');
-    says = great ? text && <><p>{text.why}</p><p><b>{short(game.white)}:</b> {text.white}</p><p><b>{short(game.black)}:</b> {text.black}</p></> : <p>{spoken}</p>;
+    says = great ? text && <><strong className="mg-at mg-name">{title}</strong><p>{text.why}</p><p><b>{shortName(game.white)}:</b> {text.white}</p><p><b>{shortName(game.black)}:</b> {text.black}</p></> : <><strong className="mg-at mg-name">{title}</strong><p>{spoken}</p></>;
   } else if (line && alt) {
     spoken = about(line[0], line[1], line[2], worse(choices[0].cp, choices[alt.i].cp))[0];
     const c = new Chess(fens[from]);
@@ -191,7 +196,7 @@ function Viewer({ game }: { game: Game }) {
       <>
         <strong className="mg-at">{grade && <MoveBadge grade={grade} size={18} />}{label(at)}{cp?.[at] !== undefined && <span className="muted num">{formatScore(cpScore(cp[at]))}</span>}</strong>
         <p>{told ?? <><b>{t('lib.idea', { name: player })}</b> {rest}</>}</p>
-        {own && text?.words?.[own.at] && <p className="mg-own"><b>{t('lib.own', { name: short(own.by) })}</b> {text.words[own.at]} <a href={own.url} target="_blank" rel="noreferrer">{own.from}</a></p>}
+        {own && text?.words?.[own.at] && <p className="mg-own"><b>{t('lib.own', { name: shortName(own.by) })}</b> {text.words[own.at]} <a href={own.url} target="_blank" rel="noreferrer">{own.from}</a></p>}
       </>
     );
   }
@@ -200,7 +205,7 @@ function Viewer({ game }: { game: Game }) {
   const fen = shownLine ? shownLine.reduce((f, u) => fenAfter(f, u) ?? f, fens[from]) : fens[at];
   const score = line ? cpScore(choices[alt!.i].cp) : cp?.[at] !== undefined ? cpScore(cp[at]) : null;
   return (
-    <Frame title={title} game={game} side={side} score={cp || on ? score : undefined}
+    <Frame title={title} game={game} side={side} moved={at ? (white ? 'w' : 'b') : undefined} score={cp || on ? score : undefined}
       board={{ fen, arrows: slipped ? [{ from: slipped.slice(0, 2) as Square, to: slipped.slice(2, 4) as Square, tone: 'right' }] : [], highlights: lastMarks(shownLine?.at(-1) ?? played), interactive: false, mark: !line && mark ? badge(played, mark.grade, side) : undefined }}
       foot={<>
         {line && alt
@@ -256,20 +261,31 @@ function badge(uci: string, grade: Grade, side: 'w' | 'b') {
 }
 
 /** The board with everything said about it beside it, the same in both ways of using a game. */
-function Frame({ title, game, side, score, board, onBack, children, foot }: { title: string; game: Game; side: 'w' | 'b'; /** Left out: no bar. */ score?: Score | null; board: BoardProps; onBack?: () => void; children: ReactNode; foot: ReactNode }) {
+function Frame({ title, game, side, moved, score, board, onBack, children, foot }: { title: string; game: Game; side: 'w' | 'b'; /** Who made the move being shown. */ moved?: 'w' | 'b'; /** Left out: no bar. */ score?: Score | null; board: BoardProps; onBack?: () => void; children: ReactNode; foot: ReactNode }) {
   const { t } = useTranslation();
-  const elo = (e: number) => (e ? <span className="mg-elo"> ({e})</span> : null);
+  /** A player at their own side of the board: face, colour, name, country, and what they scored. */
+  const who = (c: 'w' | 'b') => {
+    const name = c === 'w' ? game.white : game.black, elo = c === 'w' ? game.whiteElo : game.blackElo;
+    return (
+      <div className={`mg-who${moved === c ? ' on' : ''}`}>
+        <span className="mg-face"><Face name={name} size={34} /><Piece code={c === 'w' ? 'wK' : 'bK'} size={18} /></span>
+        <span className="visually-hidden">{t(c === 'w' ? 'game.white' : 'game.black')}</span>
+        <strong>{nameOf(name)}</strong><Flag name={name} year={Number(game.year) || undefined} />
+        {elo > 0 && <span className="muted num">{elo}</span>}
+        <b className="num">{game.result === 'd' ? '½' : game.result === c ? '1' : '0'}</b>
+      </div>
+    );
+  };
   return (
     <div className="game an mg" style={{ ['--chrome' as string]: '396px' }}>
       <TopBack to={HOME} title={title} onBack={onBack} />
       <div className="game-grid">
-        <div className="game-board"><div className="board-eval">
+        <div className="game-board">{who(side === 'w' ? 'b' : 'w')}<div className="board-eval">
           {score !== undefined && <EvalBar score={score} flip={side === 'b'} />}
           <Board orientation={side === 'w' ? 'white' : 'black'} {...board} />
-        </div></div>
+        </div>{who(side)}</div>
         <aside className="side game-side">
           <div className="side-body">
-            <p className="mg-who small" title={`${game.white}, ${game.black}`}><strong>{game.white}</strong>{elo(game.whiteElo)} <b className="num">{t(`lib.r.${game.result}`)}</b> <strong>{game.black}</strong>{elo(game.blackElo)}<span className="muted">, {game.year}</span></p>
             {children}
           </div>
           <div className="side-foot">{foot}</div>
@@ -296,7 +312,7 @@ function Guess({ game, fens, took, side, title, text, cp, best, get, choicesAt, 
   const done = k >= plies.length;
   const ply = plies[k] ?? game.moves.length - 1;
   const real = game.moves[ply];
-  const name = short(side === 'w' ? game.white : game.black);
+  const name = shortName(side === 'w' ? game.white : game.black);
   const moment = notes?.moments.find((m) => plyOf(m.at) === ply + 1);
   const thinking = useThinking();
   const answered = tried !== null && tried.points !== null;

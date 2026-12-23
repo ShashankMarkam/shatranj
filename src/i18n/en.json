@@ -5628,5 +5628,12 @@
   "think.connect": "Connects the rooks: nothing stands between them now.",
   "lib.idea": "{{name}}'s idea:",
   "lib.mastersBtn": "Masters",
-  "slip.allows": "But it allows {{reply}}. {{san}} was stronger."
+  "slip.allows": "But it allows {{reply}}. {{san}} was stronger.",
+  "flag.eng": "England",
+  "flag.su": "Soviet Union",
+  "flag.yu": "Yugoslavia",
+  "flag.dd": "East Germany",
+  "flag.cs": "Czechoslovakia",
+  "credits.photos": "Player photos and flags",
+  "credits.photos.p": "From Wikimedia Commons. Photos are cropped to the face. The flags are in the public domain."
 }

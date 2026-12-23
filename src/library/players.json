@@ -1,0 +1,1304 @@
+{
+"alias":{
+"Albert Beauregard Hodges":"Albert Hodges",
+"Aleksander Dawidow Flamberg":"Alexander Flamberg",
+"Alex Fedorov":"Alexei Fedorov",
+"Alexa Donchenko":"Alexander Donchenko",
+"Alexander Ilyin Zhenevsky":"Alexander Ilyin-Genevsky",
+"Arthur Bernard Bisguier":"Arthur Bisguier",
+"Boris Kostic":"Bora Kostić",
+"Carl August Walbrodt":"Carl Walbrodt",
+"Carl Friedrich Von Jaenisch":"Carl Jaenisch",
+"Comp Deep Blue":"Deep Blue",
+"Conel Hughes Alexander":"C. H. O'D. Alexander",
+"Curt Von Bardeleben":"Curt von Bardeleben",
+"Daniel Abraham Yanofsky":"Daniel Yanofsky",
+"Duke of Brunswick and Count Isouard":"Duke Karl and Count Isouard",
+"Eleazar Jimenez Zerquera":"Eleazar Jiménez",
+"Emanuel Stepanovich Schiffers":"Emanuel Schiffers",
+"Erwin L'Ami":"Erwin l'Ami",
+"Eugene  Znosko Borovsky":"Eugene Znosko-Borovsky",
+"Fedor Ivanovich Dus Chotimirsky":"Fyodor Dus-Chotimirsky",
+"Fedor Parfenovich Bohatirchuk":"Fedor Bohatirchuk",
+"Francisco Vallejo Pons":"Francisco Vallejo",
+"George Alan Thomas":"George Thomas",
+"George Henry Mackenzie":"George Mackenzie",
+"Gideon Stahlberg":"Gideon Ståhlberg",
+"Grigori Loewenfisch":"Grigory Levenfish",
+"Hans Mueller":"Hans Müller",
+"Hao Wang":"Wang Hao",
+"Ilia Abramovich Kan":"Ilya Kan",
+"Ilya Leontievich Rabinovich":"Ilya Rabinovich",
+"JF. Barry":"John Barry",
+"Jackson Whipps Showalter":"Jackson Showalter",
+"Jorden Van Foreest":"Jorden van Foreest",
+"Jose Joaquin Araiza Munoz":"José Araiza",
+"Joseph Henry Blackburne":"Joseph Blackburne",
+"Lazaro Bruzon Batista":"Lázaro Bruzón",
+"Leinier Dominguez Perez":"Leinier Domínguez",
+"Liren Ding":"Ding Liren",
+"Loek Van Wely":"Loek van Wely",
+"Miguel Illescas Cordoba":"Miguel Illescas",
+"Moishe Leopoldowicz Lowcki":"Moishe Lowtzky",
+"Nikolay Nikolaevich Riumin":"Nikolai Riumin",
+"Peter Arsenievich Romanovsky":"Peter Romanovsky",
+"Radoslaw Wojtaszek":"Radosław Wojtaszek",
+"Rau Mamedov":"Rauf Mamedov",
+"Rudolf Rezso Charousek":"Rudolf Charousek",
+"S. Freymann":"Sergey von Freymann",
+"Samuel Standige Boden":"Samuel Boden",
+"Santosh Gujrathi Vidit":"Vidit Gujrathi",
+"Sergey Fedorovich Lebedev":"Sergey Lebedev",
+"Sergey Von Freyman":"Sergey von Freymann",
+"Solomon Borisovich Gothilf":"Solomon Gotthilf",
+"Svetozar Gligoric":"Svetozar Gligorić",
+"Tingjie Lei":"Lei Tingjie",
+"Victor Arsentievich Goglidze":"Viktor Goglidze",
+"Vl Kovalev":"Vladislav Kovalev",
+"Vladimir Ivanovich Nenarokov":"Vladimir Nenarokov",
+"Wenjun Ju":"Ju Wenjun",
+"William Henry Kraus Pollock":"William Pollock",
+"Yifan Hou":"Hou Yifan"
+},
+"people":{
+"Abraham Speijer":{
+"f":"nl",
+"p":"Q330624"
+},
+"Adolf Albin":{
+"f":"ro",
+"p":"Q360771"
+},
+"Adolf Anderssen":{
+"f":"de",
+"p":"Q57155"
+},
+"Adolf Zytogorski":{
+"f":"eng"
+},
+"Akiba Rubinstein":{
+"f":"pl",
+"p":"Q318597"
+},
+"Alberic O'Kelly de Galway":{
+"f":"be",
+"s":"O'Kelly",
+"p":"Q1269539"
+},
+"Albert Becker":{
+"f":"at<1940,ar"
+},
+"Albert Hodges":{
+"f":"us",
+"p":"Q1640305"
+},
+"Albert Whiting Fox":{
+"f":"us"
+},
+"Aleksandar Matanovic":{
+"f":"yu<1992,rs",
+"p":"Q741364"
+},
+"Alex Yermolinsky":{
+"f":"su<1992,us",
+"p":"Q955831"
+},
+"Alexander Alekhine":{
+"f":"ru<1922,fr",
+"p":"Q131374"
+},
+"Alexander Beliavsky":{
+"f":"su<1992,ua<1995,si",
+"p":"Q352413"
+},
+"Alexander Chernin":{
+"f":"su<1992,hu",
+"p":"Q957014"
+},
+"Alexander Donchenko":{
+"f":"de",
+"p":"Q19615148"
+},
+"Alexander Evenson":{
+"f":"ru"
+},
+"Alexander Flamberg":{
+"f":"pl",
+"p":"Q681066"
+},
+"Alexander Grischuk":{
+"f":"ru",
+"p":"Q314531"
+},
+"Alexander Ilyin-Genevsky":{
+"f":"ru<1922,su",
+"p":"Q1970497"
+},
+"Alexander Kotov":{
+"f":"su",
+"p":"Q364896"
+},
+"Alexander Morozevich":{
+"f":"su<1992,ru",
+"p":"Q312918"
+},
+"Alexander Sellman":{
+"f":"us"
+},
+"Alexei Fedorov":{
+"f":"by",
+"p":"Q1376746"
+},
+"Alexei Shirov":{
+"f":"su<1992,lv<1995,es",
+"p":"Q214713"
+},
+"Alexey Dreev":{
+"f":"su<1992,ru",
+"p":"Q543241"
+},
+"Alireza Firouzja":{
+"f":"ir<2020,fr",
+"p":"Q22338182"
+},
+"Amos Burn":{
+"f":"eng",
+"p":"Q474243"
+},
+"Anatoly Karpov":{
+"f":"su<1992,ru",
+"p":"Q131674"
+},
+"Andor Lilienthal":{
+"f":"hu<1936,su",
+"p":"Q113167"
+},
+"Andras Adorjan":{
+"f":"hu",
+"p":"Q553397"
+},
+"Andrei Sokolov":{
+"f":"su<1992,ru<2000,fr",
+"p":"Q502570"
+},
+"Anish Giri":{
+"f":"nl",
+"p":"Q548946"
+},
+"Anna Muzychuk":{
+"f":"ua",
+"p":"Q241258"
+},
+"Anthony Miles":{
+"f":"eng",
+"p":"Q203644"
+},
+"Arnold Denker":{
+"f":"us",
+"p":"Q502318"
+},
+"Aron Nimzowitsch":{
+"f":"ru<1918,dk",
+"p":"Q295114"
+},
+"Arthur Bisguier":{
+"f":"us",
+"p":"Q708680"
+},
+"Arthur Skipworth":{
+"f":"eng",
+"p":"Q32362468"
+},
+"Artur Yusupov":{
+"f":"su<1992,de",
+"p":"Q60598"
+},
+"Aryan Tari":{
+"f":"no",
+"p":"Q20808228"
+},
+"Augustus Mongredien":{
+"f":"eng",
+"p":"Q2110471"
+},
+"Beniamino Vergani":{
+"f":"it",
+"p":"Q2328344"
+},
+"Bent Larsen":{
+"f":"dk",
+"p":"Q108807"
+},
+"Bernhard Gregory":{
+"f":"de"
+},
+"Bernhard Horwitz":{
+"f":"de",
+"p":"Q62031"
+},
+"Berthold Englisch":{
+"f":"at",
+"p":"Q495444"
+},
+"Bobby Fischer":{
+"f":"us",
+"p":"Q41314"
+},
+"Bora Kostić":{
+"f":"yu"
+},
+"Boris Gelfand":{
+"f":"su<1992,by<1998,il",
+"p":"Q486778"
+},
+"Boris Spassky":{
+"f":"su<1984,fr",
+"p":"Q177310"
+},
+"Boris Verlinsky":{
+"f":"ru<1922,su",
+"p":"Q498426"
+},
+"Borislav Ivkov":{
+"f":"yu<1992,rs",
+"p":"Q551331"
+},
+"Bruno Parma":{
+"f":"yu<1992,si",
+"p":"Q964655"
+},
+"C. H. O'D. Alexander":{
+"f":"eng",
+"p":"Q539878"
+},
+"Carl Jaenisch":{
+"f":"ru",
+"p":"Q32743"
+},
+"Carl Mayet":{
+"f":"de",
+"p":"Q62465"
+},
+"Carl Oscar Ahues":{
+"f":"de"
+},
+"Carl Schlechter":{
+"f":"at",
+"p":"Q320017"
+},
+"Carl Walbrodt":{
+"f":"de",
+"p":"Q67758"
+},
+"Carlos Guimard":{
+"f":"ar",
+"p":"Q1042965"
+},
+"Carlos Torre Repetto":{
+"f":"mx",
+"s":"Torre"
+},
+"Cenek Kottnauer":{
+"f":"cz<1953,eng",
+"p":"Q1053386"
+},
+"Curt von Bardeleben":{
+"f":"de",
+"s":"Von Bardeleben",
+"p":"Q60779"
+},
+"Daniel Harrwitz":{
+"f":"de"
+},
+"Daniel Yanofsky":{
+"f":"ca",
+"p":"Q665695"
+},
+"Daniil Dubov":{
+"f":"ru",
+"p":"Q3078552"
+},
+"David Bronstein":{
+"f":"su",
+"p":"Q312908"
+},
+"David Navara":{
+"f":"cz",
+"p":"Q465524"
+},
+"Dawid Janowski":{
+"f":"fr",
+"p":"Q378839"
+},
+"Deep Blue":{
+"f":"us",
+"s":"Deep Blue"
+},
+"Dimitri Reinderman":{
+"f":"nl",
+"p":"Q1225926"
+},
+"Ding Liren":{
+"f":"cn",
+"s":"Ding",
+"p":"Q1191198"
+},
+"Dmitry Andreikin":{
+"f":"ru",
+"p":"Q1232768"
+},
+"Dmitry Jakovenko":{
+"f":"ru",
+"p":"Q363938"
+},
+"Donald Byrne":{
+"f":"us"
+},
+"Dragoljub Minic":{
+"f":"yu"
+},
+"Duncan Suttles":{
+"f":"ca"
+},
+"Edgar Colle":{
+"f":"be",
+"p":"Q499915"
+},
+"Edward Lasker":{
+"f":"de<1915,us"
+},
+"Edward Loewe":{
+"f":"eng"
+},
+"Efim Bogoljubow":{
+"f":"ru<1922,su<1927,de",
+"p":"Q57310"
+},
+"Efim Geller":{
+"f":"su<1992,ru",
+"p":"Q352495"
+},
+"Eleazar Jiménez":{
+"f":"cu",
+"p":"Q4497658"
+},
+"Elijah Williams":{
+"f":"eng"
+},
+"Emanuel Lasker":{
+"f":"de",
+"p":"Q57095"
+},
+"Emanuel Schiffers":{
+"f":"ru"
+},
+"Emil Schallopp":{
+"f":"de",
+"p":"Q62455"
+},
+"Enver Bukic":{
+"f":"yu<1992,si"
+},
+"Erich Cohn":{
+"f":"de",
+"p":"Q72161"
+},
+"Erik Lundin":{
+"f":"se"
+},
+"Ernst Grünfeld":{
+"f":"at",
+"p":"Q93742"
+},
+"Erwin l'Ami":{
+"f":"nl",
+"p":"Q1363654"
+},
+"Esteban Canal":{
+"f":"pe"
+},
+"Eugene Delmar":{
+"f":"us",
+"p":"Q1373091"
+},
+"Eugene Znosko-Borovsky":{
+"f":"ru<1922,fr",
+"p":"Q525848"
+},
+"Eugenio Torre":{
+"f":"ph",
+"p":"Q1373353"
+},
+"Evgeny Bareev":{
+"f":"su<1992,ru<2015,ca",
+"p":"Q253524"
+},
+"Fabiano Caruana":{
+"f":"us",
+"p":"Q367277"
+},
+"Fedor Bohatirchuk":{
+"f":"ru<1922,su<1944,ca",
+"p":"Q699517"
+},
+"Francisco Vallejo":{
+"f":"es",
+"p":"Q543256"
+},
+"Frank Marshall":{
+"f":"us",
+"p":"Q312814"
+},
+"Frederic Deacon":{
+"f":"eng"
+},
+"Frederick Yates":{
+"f":"eng",
+"p":"Q783005"
+},
+"Fridrik Olafsson":{
+"f":"is",
+"p":"Q445884"
+},
+"Fritz Gygli":{
+"f":"ch"
+},
+"Fritz Sämisch":{
+"f":"de",
+"p":"Q60860"
+},
+"Fyodor Dus-Chotimirsky":{
+"f":"ru<1922,su"
+},
+"Garry Kasparov":{
+"f":"su<1992,ru",
+"p":"Q28614"
+},
+"Gata Kamsky":{
+"f":"su<1990,us",
+"p":"Q315155"
+},
+"Georg Marco":{
+"f":"at",
+"p":"Q112092"
+},
+"Georg Rotlewi":{
+"f":"pl",
+"p":"Q2470049"
+},
+"Georg Salwe":{
+"f":"pl",
+"p":"Q1398192"
+},
+"George Mackenzie":{
+"f":"us",
+"p":"Q978056"
+},
+"George Thomas":{
+"f":"eng",
+"p":"Q1387704"
+},
+"Georgy Lisitsin":{
+"f":"su",
+"p":"Q3760783"
+},
+"Gideon Ståhlberg":{
+"f":"se",
+"p":"Q357424"
+},
+"Grigory Levenfish":{
+"f":"ru<1922,su",
+"p":"Q585366"
+},
+"Gukesh Dommaraju":{
+"f":"in",
+"s":"Gukesh",
+"p":"Q56026072"
+},
+"Gyula Sax":{
+"f":"hu",
+"p":"Q707111"
+},
+"Géza Maróczy":{
+"f":"hu",
+"p":"Q305054"
+},
+"Gösta Stoltz":{
+"f":"se"
+},
+"Hans Johner":{
+"f":"ch",
+"p":"Q674168"
+},
+"Hans Kmoch":{
+"f":"at<1932,nl<1947,us",
+"p":"Q517908"
+},
+"Hans Müller":{
+"f":"at"
+},
+"Harry Pillsbury":{
+"f":"us",
+"p":"Q326580"
+},
+"Henrique Mecking":{
+"f":"br",
+"p":"Q1379826"
+},
+"Henry Edward Bird":{
+"f":"eng",
+"p":"Q376098"
+},
+"Henry Grob":{
+"f":"ch"
+},
+"Henry Thomas Buckle":{
+"f":"eng",
+"p":"Q435699"
+},
+"Herman Pilnik":{
+"f":"ar",
+"p":"Q63299"
+},
+"Herman Steiner":{
+"f":"us",
+"p":"Q568012"
+},
+"Hermanis Matisons":{
+"f":"lv"
+},
+"Hermann Joss":{
+"f":"ch"
+},
+"Hikaru Nakamura":{
+"f":"us",
+"p":"Q337223"
+},
+"Hou Yifan":{
+"f":"cn",
+"s":"Hou",
+"p":"Q234011"
+},
+"Howard Staunton":{
+"f":"eng",
+"p":"Q311631"
+},
+"Hugh Alexander Kennedy":{
+"f":"eng",
+"p":"Q1634193"
+},
+"Humpy Koneru":{
+"f":"in",
+"s":"Humpy",
+"p":"Q255044"
+},
+"Ian Nepomniachtchi":{
+"f":"ru",
+"p":"Q521817"
+},
+"Ilya Kan":{
+"f":"su"
+},
+"Ilya Rabinovich":{
+"f":"ru<1922,su",
+"p":"Q162520"
+},
+"Isaac Boleslavsky":{
+"f":"su"
+},
+"Isaac Kashdan":{
+"f":"us"
+},
+"Isidor Gunsberg":{
+"f":"eng",
+"p":"Q357796"
+},
+"Ivan Sokolov":{
+"f":"yu<1992,ba<2000,nl",
+"p":"Q709548"
+},
+"Jaan Ehlvest":{
+"f":"su<1992,ee<2006,us",
+"p":"Q499615"
+},
+"Jackson Showalter":{
+"f":"us"
+},
+"Jacques Mieses":{
+"f":"de<1939,eng",
+"p":"Q77379"
+},
+"James Mason":{
+"f":"us<1879,eng",
+"p":"Q960336"
+},
+"James Mortimer":{
+"f":"us"
+},
+"Jan Hein Donner":{
+"f":"nl",
+"s":"Donner",
+"p":"Q599621"
+},
+"Jan Timman":{
+"f":"nl",
+"p":"Q139438"
+},
+"Jan-Krzysztof Duda":{
+"f":"pl",
+"p":"Q10860652"
+},
+"Javokhir Sindarov":{
+"f":"uz",
+"p":"Q27532037"
+},
+"Jean Dufresne":{
+"f":"de"
+},
+"Jean Taubenhaus":{
+"f":"fr",
+"p":"Q2916049"
+},
+"Jeffery Xiong":{
+"f":"us",
+"p":"Q20973724"
+},
+"Jeroen Piket":{
+"f":"nl",
+"p":"Q943533"
+},
+"Jesus Nogueiras":{
+"f":"cu",
+"p":"Q1361566"
+},
+"Joel Lautier":{
+"f":"fr",
+"p":"Q506473"
+},
+"Johann Bauer":{
+"f":"at"
+},
+"Johann Hjartarson":{
+"f":"is",
+"p":"Q923807"
+},
+"Johann Löwenthal":{
+"f":"hu",
+"p":"Q93683"
+},
+"Johannes Zukertort":{
+"f":"de<1873,eng",
+"p":"Q60182"
+},
+"John Barry":{
+"f":"us"
+},
+"John William Schulten":{
+"f":"us"
+},
+"Jonathan Speelman":{
+"f":"eng",
+"p":"Q1356841"
+},
+"Jorden van Foreest":{
+"f":"nl",
+"s":"Van Foreest",
+"p":"Q15877133"
+},
+"Jorge Rubinetti":{
+"f":"ar",
+"p":"Q1961009"
+},
+"Josef Noa":{
+"f":"hu",
+"p":"Q872302"
+},
+"Joseph Blackburne":{
+"f":"eng",
+"p":"Q352459"
+},
+"José Araiza":{
+"f":"mx"
+},
+"José Raúl Capablanca":{
+"f":"cu",
+"p":"Q160702"
+},
+"Jozsef Szen":{
+"f":"hu",
+"p":"Q695893"
+},
+"Ju Wenjun":{
+"f":"cn",
+"s":"Ju",
+"p":"Q468045"
+},
+"Judit Polgár":{
+"f":"hu",
+"p":"Q183250"
+},
+"Julius Perlis":{
+"f":"at",
+"p":"Q670452"
+},
+"Karel Treybal":{
+"f":"cz",
+"p":"Q647673"
+},
+"Karl Gilg":{
+"f":"cz<1938,de"
+},
+"Kevin Spraggett":{
+"f":"ca",
+"p":"Q948688"
+},
+"Kirill Alekseenko":{
+"f":"ru<2023,at",
+"p":"Q18923582"
+},
+"Klaus Darga":{
+"f":"de",
+"p":"Q63752"
+},
+"Lajos Asztalos":{
+"f":"hu<1919,yu",
+"p":"Q493148"
+},
+"Lajos Portisch":{
+"f":"hu",
+"p":"Q390430"
+},
+"Laszlo Szabo":{
+"f":"hu",
+"p":"Q456761"
+},
+"Lei Tingjie":{
+"f":"cn",
+"s":"Lei",
+"p":"Q16845654"
+},
+"Leinier Domínguez":{
+"f":"cu<2019,us",
+"p":"Q506421"
+},
+"Leo Forgacs":{
+"f":"hu",
+"p":"Q934474"
+},
+"Leonid Yudasin":{
+"f":"su<1992,ru<1995,il"
+},
+"Lev Polugaevsky":{
+"f":"su<1992,ru",
+"p":"Q434000"
+},
+"Levon Aronian":{
+"f":"am<2022,us",
+"p":"Q154586"
+},
+"Lionel Kieseritzky":{
+"f":"fr",
+"p":"Q313177"
+},
+"Ljubomir Ljubojevic":{
+"f":"yu<1992,rs",
+"p":"Q364327"
+},
+"Loek van Wely":{
+"f":"nl",
+"s":"Van Wely",
+"p":"Q956390"
+},
+"Lubomir Kavalek":{
+"f":"cz<1969,us",
+"p":"Q674633"
+},
+"Ludek Pachman":{
+"f":"cz<1973,de",
+"p":"Q61673"
+},
+"Lázaro Bruzón":{
+"f":"cu<2019,us",
+"p":"Q932307"
+},
+"Magnus Carlsen":{
+"f":"no",
+"p":"Q106807"
+},
+"Mario Bertok":{
+"f":"yu<1992,hr"
+},
+"Mario Monticelli":{
+"f":"it"
+},
+"Mark Taimanov":{
+"f":"su<1992,ru",
+"p":"Q348037"
+},
+"Marmaduke Wyvill":{
+"f":"eng"
+},
+"Martin Christoffel":{
+"f":"ch"
+},
+"Massimiliano Romi":{
+"f":"it"
+},
+"Max Euwe":{
+"f":"nl",
+"p":"Q173714"
+},
+"Max Warmerdam":{
+"f":"nl",
+"p":"Q27534104"
+},
+"Maxime Vachier-Lagrave":{
+"f":"fr",
+"p":"Q256923"
+},
+"Michael Adams":{
+"f":"eng",
+"p":"Q299636"
+},
+"Miguel Illescas":{
+"f":"es",
+"p":"Q212554"
+},
+"Miguel Najdorf":{
+"f":"pl<1940,ar",
+"p":"Q310532"
+},
+"Mijo Udovcic":{
+"f":"yu",
+"p":"Q1378467"
+},
+"Mikhail Botvinnik":{
+"f":"su",
+"p":"Q178865"
+},
+"Mikhail Chigorin":{
+"f":"ru",
+"p":"Q298286"
+},
+"Mikhail Tal":{
+"f":"su<1992,lv",
+"p":"Q102664"
+},
+"Milan Germek":{
+"f":"yu"
+},
+"Milan Matulovic":{
+"f":"yu<1992,rs",
+"p":"Q377105"
+},
+"Milan Vidmar":{
+"f":"at<1919,yu",
+"p":"Q357798"
+},
+"Milan Vukic":{
+"f":"yu<1992,ba"
+},
+"Miroslav Filip":{
+"f":"cz",
+"p":"Q496191"
+},
+"Moishe Lowtzky":{
+"f":"pl"
+},
+"Moritz Porges":{
+"f":"at"
+},
+"Nigel Short":{
+"f":"eng",
+"p":"Q313778"
+},
+"Nijat Abasov":{
+"f":"az",
+"p":"Q388220"
+},
+"Nikita Vitiugov":{
+"f":"ru<2023,eng",
+"p":"Q555598"
+},
+"Nikolai Riumin":{
+"f":"su"
+},
+"Nikolay Zubarev":{
+"f":"ru<1922,su"
+},
+"Nodirbek Abdusattorov":{
+"f":"uz",
+"p":"Q20908925"
+},
+"Oldrich Duras":{
+"f":"cz",
+"p":"Q506427"
+},
+"Oscar Panno":{
+"f":"ar",
+"p":"Q293409"
+},
+"Oskar Naegeli":{
+"f":"ch"
+},
+"Ossip Bernstein":{
+"f":"ru<1922,fr",
+"p":"Q470169"
+},
+"Pal Benko":{
+"f":"hu<1958,us",
+"p":"Q465247"
+},
+"Parham Maghsoodloo":{
+"f":"ir",
+"p":"Q27527529"
+},
+"Paul Johner":{
+"f":"ch"
+},
+"Paul Keres":{
+"f":"ee<1941,su",
+"p":"Q207727"
+},
+"Paul Morphy":{
+"f":"us",
+"p":"Q105589"
+},
+"Paul Saladin Leonhardt":{
+"f":"de",
+"p":"Q66451"
+},
+"Pavel Eljanov":{
+"f":"ua",
+"p":"Q361454"
+},
+"Pentala Harikrishna":{
+"f":"in",
+"p":"Q555232"
+},
+"Petar Trifunovic":{
+"f":"yu",
+"p":"Q741298"
+},
+"Peter Leko":{
+"f":"hu",
+"p":"Q210922"
+},
+"Peter Romanovsky":{
+"f":"ru<1922,su"
+},
+"Peter Svidler":{
+"f":"su<1992,ru",
+"p":"Q278777"
+},
+"Pia Cramling":{
+"f":"se",
+"p":"Q202015"
+},
+"Predrag Nikolic":{
+"f":"yu<1992,ba",
+"p":"Q634635"
+},
+"Radosław Wojtaszek":{
+"f":"pl",
+"p":"Q185236"
+},
+"Rafael Vaganian":{
+"f":"su<1992,am",
+"p":"Q738665"
+},
+"Rameshbabu Praggnanandhaa":{
+"f":"in",
+"p":"Q26703041"
+},
+"Rameshbabu Vaishali":{
+"f":"in",
+"p":"Q22002931"
+},
+"Rashid Nezhmetdinov":{
+"f":"su"
+},
+"Rauf Mamedov":{
+"f":"az",
+"p":"Q574962"
+},
+"Renato Naranja":{
+"f":"ph"
+},
+"Reuben Fine":{
+"f":"us",
+"p":"Q352418"
+},
+"Richard Rapport":{
+"f":"hu<2022,ro<2025,hu",
+"p":"Q945565"
+},
+"Richard Réti":{
+"f":"at<1919,cz",
+"p":"Q312985"
+},
+"Richard Teichmann":{
+"f":"de",
+"p":"Q77364"
+},
+"Robert Barnett Brien":{
+"f":"eng"
+},
+"Robert Byrne":{
+"f":"us",
+"p":"Q961003"
+},
+"Robert Hübner":{
+"f":"de",
+"p":"Q77389"
+},
+"Roberto Grau":{
+"f":"ar",
+"p":"Q920553"
+},
+"Rudolf Charousek":{
+"f":"hu"
+},
+"Rudolf Spielmann":{
+"f":"at",
+"p":"Q93575"
+},
+"Ruslan Ponomariov":{
+"f":"ua",
+"p":"Q207723"
+},
+"Rustam Kasimdzhanov":{
+"f":"uz",
+"p":"Q489015"
+},
+"Salo Flohr":{
+"f":"cz<1942,su",
+"p":"Q317890"
+},
+"Samuel Boden":{
+"f":"eng",
+"p":"Q1279057"
+},
+"Samuel Reshevsky":{
+"f":"us",
+"p":"Q311737"
+},
+"Samuel Rosenthal":{
+"f":"fr",
+"p":"Q948928"
+},
+"Samuel Tinsley":{
+"f":"eng",
+"p":"Q7412786"
+},
+"Savielly Tartakower":{
+"f":"at<1919,pl<1946,fr",
+"p":"Q161135"
+},
+"Sergei Tiviakov":{
+"f":"nl",
+"p":"Q710938"
+},
+"Sergey Dolmatov":{
+"f":"su<1992,ru",
+"p":"Q692756"
+},
+"Sergey Karjakin":{
+"f":"ua<2010,ru"
+},
+"Sergey Lebedev":{
+"f":"ru<1922,su"
+},
+"Sergey von Freymann":{
+"f":"ru<1922,su",
+"p":"Q2495390"
+},
+"Shakhriyar Mamedyarov":{
+"f":"az",
+"p":"Q312267"
+},
+"Siegbert Tarrasch":{
+"f":"de",
+"p":"Q76558"
+},
+"Simon Alapin":{
+"f":"ru",
+"p":"Q371391"
+},
+"Solomon Gotthilf":{
+"f":"su",
+"p":"Q4147032"
+},
+"Stefano Rosselli del Turco":{
+"f":"it",
+"s":"Rosselli"
+},
+"Stepan Levitsky":{
+"f":"ru"
+},
+"Svetozar Gligorić":{
+"f":"yu<1992,rs",
+"p":"Q158050"
+},
+"Szymon Winawer":{
+"f":"pl",
+"p":"Q376206"
+},
+"Teimour Radjabov":{
+"f":"az",
+"p":"Q211634"
+},
+"Theodore Tylor":{
+"f":"eng"
+},
+"Thomas Francis Lawrence":{
+"f":"eng"
+},
+"Tigran Petrosian":{
+"f":"su",
+"p":"Q180636"
+},
+"Tudev Ujtumen":{
+"f":"mn",
+"s":"Ujtumen"
+},
+"Valery Salov":{
+"f":"su<1992,ru",
+"p":"Q955884"
+},
+"Vasily Smyslov":{
+"f":"su<1992,ru",
+"p":"Q104148"
+},
+"Vasja Pirc":{
+"f":"yu",
+"p":"Q277836"
+},
+"Vasyl Ivanchuk":{
+"f":"su<1992,ua",
+"p":"Q208229"
+},
+"Vera Menchik":{
+"f":"cz<1938,eng",
+"p":"Q157867"
+},
+"Veselin Topalov":{
+"f":"bg",
+"p":"Q172798"
+},
+"Viacheslav Ragozin":{
+"f":"su",
+"p":"Q175377"
+},
+"Vidit Gujrathi":{
+"f":"in",
+"s":"Vidit",
+"p":"Q15614436"
+},
+"Viktor Goglidze":{
+"f":"su"
+},
+"Viktor Korchnoi":{
+"f":"su<1977,ch",
+"p":"Q212889"
+},
+"Viswanathan Anand":{
+"f":"in",
+"p":"Q45747"
+},
+"Vitaly Chekhover":{
+"f":"su"
+},
+"Vladimir Alatortsev":{
+"f":"su"
+},
+"Vladimir Kramnik":{
+"f":"su<1992,ru",
+"p":"Q161092"
+},
+"Vladimir Nenarokov":{
+"f":"ru<1922,su"
+},
+"Vladislav Artemiev":{
+"f":"ru",
+"p":"Q16336094"
+},
+"Vladislav Kovalev":{
+"f":"by",
+"p":"Q15068870"
+},
+"Vlastimil Hort":{
+"f":"cz<1986,de",
+"p":"Q61880"
+},
+"Walter Henneberger":{
+"f":"ch"
+},
+"Wang Hao":{
+"f":"cn",
+"s":"Wang Hao",
+"p":"Q964913"
+},
+"Wang Yue":{
+"f":"cn",
+"s":"Wang Yue",
+"p":"Q445661"
+},
+"Wei Yi":{
+"f":"cn",
+"s":"Wei Yi",
+"p":"Q13646741"
+},
+"Wesley So":{
+"f":"ph<2015,us",
+"p":"Q147495"
+},
+"Wilhelm Steinitz":{
+"f":"at<1883,us",
+"p":"Q102648"
+},
+"William Addison":{
+"f":"us"
+},
+"William Ewart Napier":{
+"f":"us",
+"p":"Q324677"
+},
+"William Pollock":{
+"f":"eng",
+"p":"Q8010308"
+},
+"William Winter":{
+"f":"eng"
+},
+"Wolfgang Uhlmann":{
+"f":"dd<1991,de",
+"p":"Q63303"
+},
+"Wolfgang Unzicker":{
+"f":"de",
+"p":"Q61823"
+},
+"Yasser Seirawan":{
+"f":"us",
+"p":"Q319208"
+},
+"Yu Yangyi":{
+"f":"cn",
+"s":"Yu",
+"p":"Q377866"
+},
+"Yuri Averbakh":{
+"f":"su<1992,ru",
+"p":"Q434808"
+},
+"Yuri Balashov":{
+"f":"su<1992,ru",
+"p":"Q1713930"
+},
+"Zoltan Ribli":{
+"f":"hu",
+"p":"Q219019"
+}
+}
+}
