@@ -6,12 +6,14 @@ import { Ico } from '../ui/Ico';
 import { Finish } from '../ui/Finish';
 import { StampArt } from '../stamps/StampArt';
 import { findUnit } from '../content/levels';
+import { putToUse } from '../coach/steps';
 
 export default function LessonComplete() {
   const { t } = useTranslation();
   const { lessonId = '' } = useParams();
   const r = useLocation().state as LessonResult | null;
   const next = nextLessonId(lessonId);
+  const use = r?.unitDone ? putToUse(r.unitDone) : null; // the unit is finished: now its idea in a real game
   const name = (unit: string) => t(findUnit(unit)?.titleKey ?? '');
   // only the biggest piece of news; the rest is on the path and in the stamp album
   const note = !r ? null
@@ -31,7 +33,8 @@ export default function LessonComplete() {
       note={note}
       back={{ to: '/learn', label: t('screen.lessonComplete.backToPath') }}
     >
-      {next && <Link className="btn btn-ico" to={`/lesson/${next}`}><Ico name="next" /><span>{t('screen.lessonComplete.next')}</span></Link>}
+      {use ? <Link className="btn btn-ico" to={use.to}><Ico name="next" /><span>{t(use.label)}</span></Link>
+        : next && <Link className="btn btn-ico" to={`/lesson/${next}`}><Ico name="next" /><span>{t('screen.lessonComplete.next')}</span></Link>}
     </Finish>
   );
 }

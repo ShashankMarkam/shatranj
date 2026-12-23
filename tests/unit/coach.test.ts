@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { diagnose, areasOf, areaOfSkills } from '../../src/coach/diagnose';
-import { MASTERS, doneSteps, makePlan, minutesOf, type Facts } from '../../src/coach/steps';
+import { MASTERS, USE, doneSteps, putToUse, makePlan, minutesOf, type Facts } from '../../src/coach/steps';
 import { ALL_THEME_IDS } from '../../src/puzzles/themes';
 import { DRILLS } from '../../src/endgames/drills';
-import { GREATS } from '../../src/content/greats';
+import { ALL_UNITS } from '../../src/content/levels';
+import { GREATS, notesOf, plyOf } from '../../src/content/greats';
 import type { Scan } from '../../src/progress/db';
 
 const scan = (i: number, slips: Scan['slips'], more: Partial<Scan> = {}): Scan => ({ at: `2026-12-${String(i + 1).padStart(2, '0')}`, you: 'w', result: 'lost', slips, ...more });
@@ -27,6 +28,17 @@ describe('the coach', () => {
   it('falls back to the weakest puzzle skill', () => {
     expect(areaOfSkills([{ id: 'endgames', to: '', n: 9, pct: 40 }, { id: 'forks', to: '', n: 9, pct: 60 }])).toEqual({ area: 'endgame', pct: 40 });
     expect(areaOfSkills([{ id: 'forks', to: '', n: 9, pct: 90 }])).toBeNull();
+  });
+});
+
+describe('a unit put to use', () => {
+  it('opens a move whose story is told, played well by the hero, or a real drill', () => {
+    for (const [unit, [id, at]] of Object.entries(USE)) {
+      expect(ALL_UNITS.map((u) => u.id), unit).toContain(unit);
+      if (!at) { expect(DRILLS.map((d) => d.id), unit).toContain(id); continue; }
+      expect(notesOf(id).moments.find((m) => m.at === at)?.grade, `${unit} ${id} ${at}`).toMatch(/great|brilliant|best/);
+      expect(putToUse(unit)!.to).toBe(`/analyze/classics?g=${id}&at=${plyOf(at)}`);
+    }
   });
 });
 

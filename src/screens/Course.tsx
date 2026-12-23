@@ -17,7 +17,7 @@ import { currentUnitId } from '../progress/unlocks';
 import { canStartLesson } from '../progress/hearts';
 import type { Unit } from '../chess/exercise/types';
 import { loadSkills, nextFocus } from '../progress/skills';
-import { MINI } from '../coach/steps';
+import { MINI, putToUse } from '../coach/steps';
 
 type NodeState = 'done' | 'current' | 'open' | 'locked';
 
@@ -154,6 +154,7 @@ function UnitBody({ unit, path }: { unit: Unit; path: PathState | undefined }): 
   // The next lesson to do: the first unfinished one, or the first of all when everything is finished (to replay).
   const next = unit.lessonIds.find((id) => !doneIds.has(id)) ?? unit.lessonIds[0];
   const ready = canStartLesson();
+  const use = putToUse(unit.id);
   const started = doneLessons > 0 && doneLessons < unit.lessonIds.length;
   return (
     <>
@@ -183,6 +184,7 @@ function UnitBody({ unit, path }: { unit: Unit; path: PathState | undefined }): 
         )
       ) : null}
       {st !== 'locked' && MINI[unit.id] && <Link className="btn secondary" to={`/play/mini/${MINI[unit.id]}`}>{t('mini.unitCta')}</Link>}
+      {st !== 'locked' && use && <Link className="btn secondary" to={use.to}>{t(use.label)}</Link>}
       <Link className="btn secondary" to={`/unit/${unit.id}/test`}>{st === 'locked' ? t('learn.testOut') : t('learn.unitTest')}</Link>
     </>
   );

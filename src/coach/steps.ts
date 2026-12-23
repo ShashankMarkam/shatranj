@@ -47,6 +47,23 @@ export const MASTERS: Record<Area, string[]> = {
   rush: ['short-timman', 'karpov-unzicker', 'capablanca-marshall', 'petrosian-spassky'],
 };
 const ANY: Area[] = ['missed', 'middlegame', 'endgame', 'opening'];
+/** Where a unit's idea was played in a famous game (the game and the move, as in its story), or the ending to play out.
+ *  Only where the story really shows the idea; the other units have none. */
+export const USE: Record<string, [great: string, at: string] | [drill: string]> = {
+  'L3-U01': ['lasker-bauer', '22w'], 'L3-U02': ['opera', '13w'], 'L3-U04': ['polugaevsky-nezhmetdinov', '33b'], 'L3-U05': ['evergreen', '22w'], 'L3-U06': ['opera', '16w'],
+  'L4-U02': ['rotlewi-rubinstein', '22b'], 'L4-U03': ['immortal', '22w'], 'L4-U04': ['botvinnik-capablanca', '30w'], 'L4-U05': ['samisch-nimzowitsch', '24b'], 'L4-U06': ['opposition'],
+  'L5-U03': ['kasparov-topalov', '25w'], 'L5-U04': ['rubinstein-capablanca', '16w'], 'L5-U05': ['lucena'], 'L5-U06': ['topalov-shirov', '47b'],
+  'L6-U01': ['levitsky-marshall', '23b'], 'L6-U02': ['lasker-bauer', '15w'], 'L6-U05': ['bogoljubow-alekhine', '30b'],
+  'L7-U01': ['kasparov-topalov', '36w'], 'L7-U02': ['polugaevsky-nezhmetdinov', '24b'], 'L7-U03': ['samisch-nimzowitsch', '25b'], 'L7-U04': ['kasparov-topalov', '24w'], 'L7-U06': ['petrosian-spassky', '30w'],
+};
+/** The page for a unit's `USE`, and the text of its button. */
+export function putToUse(unitId: string): { to: string; label: string } | null {
+  const u = USE[unitId];
+  if (!u) return null;
+  const [id, at] = u;
+  return at ? { to: `/analyze/classics?g=${id}&at=${parseInt(at) * 2 - (at.endsWith('w') ? 1 : 0)}`, label: 'use.master' } : { to: `/train/endgames/${id}`, label: 'use.drill' };
+}
+
 /** Units that teach one piece also have a mini-game with that piece. */
 export const MINI: Record<string, string> = { 'L1-U02': 'rook', 'L1-U03': 'bishop', 'L1-U04': 'queen', 'L1-U05': 'knight', 'L1-U06': 'king' };
 /** Endings to play out against the engine, from easier to harder. */
