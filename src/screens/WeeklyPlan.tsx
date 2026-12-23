@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { showDate } from '../progress/dates';
 import { TopBack } from '../ui/TopBack';
@@ -34,6 +34,8 @@ export default function WeeklyPlan() {
   return (
     <div className="pg">
       <TopBack to="/me" title={t('plan.title')} />
+      <div className="two-up">
+      <div className="stack">
       <div className="field">
         <span className="field-label">{t('plan.hours')}</span>
         <Segmented label={t('plan.hours')} value={hours} onChange={setHours} options={HOURS.map((h) => ({ value: h, label: h === 8 ? '8+' : String(h) }))} />
@@ -48,6 +50,8 @@ export default function WeeklyPlan() {
           <button type="button" className="btn secondary compact btn-ico" style={{ width: 'auto', flex: 'none' }} onClick={() => setEditing(true)}><Ico name="edit" /><span>{goal ? t('plan.change') : t('week.setGoal')}</span></button>
         </div>
       </div>
+      </div>
+      <div className="stack">
       <div style={{ display: 'grid', gap: 8 }}>
         <span className="field-label">{t('plan.spent')}</span>
         <div className="wp-bar" aria-hidden="true">{SPLIT.map(([k, n], i) => <i key={k} style={{ width: `${n}%`, background: TINT[i] }} />)}</div>
@@ -57,6 +61,9 @@ export default function WeeklyPlan() {
         <span className="muted small">{t('plan.with', { count: hours })}</span>
         <strong style={{ fontSize: 18 }}>{t('plan.perDay', { n: Math.round((hours * 60) / 7) })}</strong>
         <span className="muted tiny">{t('plan.spent.note')}</span>
+      </div>
+      <Link className="small" to="/study-plan">{t('plan.days')} ›</Link>
+      </div>
       </div>
       <div className="pg-foot">
         <button type="button" className="btn btn-ico" onClick={() => void updateSettings({ weeklyHours: hours }).then(() => navigate('/'))}><Ico name="save" /><span>{t('plan.save')}</span></button>

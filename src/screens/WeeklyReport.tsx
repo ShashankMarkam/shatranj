@@ -34,12 +34,11 @@ export default function WeeklyReport() {
     <div className="pg">
       <TopBack to="/me" title={t('week.title')} />
       <h2 className="display">{!shown.length ? t('week.quietHead') : profile.name ? t('week.goodName', { name: profile.name }) : t('week.good')}</h2>
+      <div className="two-up">
       {shown.length ? (
-        <>
-          <p className="eyebrow">{t('week.wins')}</p>
           <div className="panel">{shown.map((x) => <div key={x} className="panel-row"><span className="plan-no done" aria-hidden="true">✓</span><span className="grow">{x}</span></div>)}</div>
-        </>
       ) : <p className="muted">{t('week.quiet')}</p>}
+      <div className="stack">
       <div className="hint small"><span className="hint-tag">{t('week.habit')}</span>{t(`week.habit.${habit}`)}</div>
       <div className="card" style={{ display: 'grid', gap: 6 }}>
         {goal && gp ? (
@@ -49,6 +48,8 @@ export default function WeeklyReport() {
             <span className="small">{t('week.progress', { pct: gp.pct })} {gp.onTrack ? t('week.onTrack') : t('week.behind')}</span>
           </>
         ) : <span className="row-between"><span className="muted small">{t('plan.goal.none')}</span><Link className="btn secondary compact" style={{ width: 'auto' }} to="/me/plan">{t('week.setGoal')}</Link></span>}
+      </div>
+      </div>
       </div>
       <div className="pg-foot">
         <a className="btn btn-ico" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer"><Ico name="share" /><span>{t('week.share')}</span></a>

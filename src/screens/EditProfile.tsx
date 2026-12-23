@@ -55,12 +55,26 @@ export default function EditProfile() {
   return (
     <section className="pg edit-profile">
       <TopBack to="/me" title={t('profile.title')} />
+      <div className="two-up">
+      <div className="stack">
       <div className="ep-me">
         <Avatar avatar={avatar} size={88} />
         <strong className="ep-name">{name.trim() || t('me.guest')} <Flair id={flair} size={24} /></strong>
         {username && <span className="muted small">@{username.trim().toLowerCase().replace(/^@/, '')}</span>}
       </div>
-
+      <label className="field">
+        <span className="field-label">{t('profile.name')}</span>
+        <input className="input" value={name} maxLength={NAME_MAX} autoComplete="nickname" onChange={(e) => setName(e.target.value)} />
+        <span className="muted small">{t('profile.nameHint')}</span>
+      </label>
+      <label className="field">
+        <span className="field-label">{t('profile.username')}</span>
+        <input className="input" value={username} maxLength={21} autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(e) => setUsername(e.target.value)} />
+        <span className="muted small">{t('profile.usernameHint')}</span>
+        <span className="muted small">{t('profile.publicNote')}</span>
+      </label>
+      </div>
+      <div className="stack">
       <div className="field">
         <span className="field-label">{t('profile.chooseIcon')}</span>
         <ul className="icon-grid">
@@ -78,18 +92,6 @@ export default function EditProfile() {
           <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { setCropping(e.target.files?.[0] ?? null); e.target.value = ''; }} />
         </div>
       </div>
-
-      <label className="field">
-        <span className="field-label">{t('profile.name')}</span>
-        <input className="input" value={name} maxLength={NAME_MAX} autoComplete="nickname" onChange={(e) => setName(e.target.value)} />
-        <span className="muted small">{t('profile.nameHint')}</span>
-      </label>
-      <label className="field">
-        <span className="field-label">{t('profile.username')}</span>
-        <input className="input" value={username} maxLength={21} autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(e) => setUsername(e.target.value)} />
-        <span className="muted small">{t('profile.usernameHint')}</span>
-        <span className="muted small">{t('profile.publicNote')}</span>
-      </label>
       <div className="field">
         <span className="field-label" id="flair-label">{t('profile.flair')}</span>
         <span className="muted small">{t('profile.flairHint')}</span>
@@ -97,6 +99,8 @@ export default function EditProfile() {
           <button type="button" className="flair-pick" aria-pressed={flair === ''} onClick={() => setFlair('')}>{t('profile.flairNone')}</button>
           {FLAIRS.map((f) => <button key={f} type="button" className="flair-pick" aria-label={t(`flair.${f}`)} aria-pressed={flair === f} onClick={() => setFlair(f)}><Flair id={f} size={28} /></button>)}
         </div>
+      </div>
+      </div>
       </div>
       {cropping && <PhotoCrop file={cropping} onCancel={() => setCropping(null)} onDone={(url) => { setAvatar(url); setCropping(null); setError(''); }} />}
       {error && <p role="alert" className="error">{error}</p>}

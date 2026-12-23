@@ -17,6 +17,7 @@ import { updateSettings, useSettings } from '../progress/settings';
 import { SOURCE_URL } from '../app/about';
 import { CURRENT_VERSION } from '../content/updates';
 import { Icon } from '../app/Icon';
+import { SettingsList } from '../app/Frames';
 import { Ico } from '../ui/Ico';
 import { Avatar, useProfile } from '../profile/profile';
 import { useSelfRating } from '../rating/self';
@@ -75,11 +76,7 @@ export default function Me() {
       <>
       <div className="two-up">
         <div className="stack">
-          <div className="list-rows card-rows">
-            {([['/me/account', 'person', 'account.h'], ['/me/privacy', 'lock', 'me.privacy'], ['/me/board', 'board', 'bset.title'], ['/me/display', 'palette', 'me.row.display'], ['/me/language', 'globe', 'me.row.language'], ['/me/data', 'cloud', 'me.row.data'], ['/me/access', 'keys', 'acc.title']] as const).map(([to, icon, k]) => (
-              <Link key={to} to={to}><Icon name={icon} size={30} /><strong>{t(k)}</strong></Link>
-            ))}
-          </div>
+          <SettingsList />
         </div>
         <div className="stack">
           <div className="card stack goal-card">

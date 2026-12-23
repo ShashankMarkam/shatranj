@@ -15,8 +15,7 @@ export function ConceptIndex() {
   return (
     <div className="stack doc">
       <TopBack to="/learn" title={t('concepts.title')} />
-      <p className="muted">{t('concepts.intro')}</p>
-      <div className="panel">
+      <div className="panel p2">
         {units.map(({ u, title }) => (
           <Link key={u.id} className="panel-row" to={`/lesson/${u.lessonIds[0]}`}>
             <span className="grow"><strong>{title}</strong><span className="muted small block">{t(`recap.${u.id}`)}</span></span>
@@ -34,9 +33,9 @@ export function StudyPlan() {
   const total = STUDY_DAYS.reduce((n, d) => n + d.minutes, 0);
   return (
     <div className="stack doc">
-      <TopBack to="/learn" title={t('plan.title')} />
+      <TopBack to="/me/plan" title={t('plan.days')} />
       <p className="muted">{t('plan.intro', { total })}</p>
-      <div className="panel">
+      <div className="panel p2">
         {STUDY_DAYS.map((d) => (
           <Link key={d.day} className="panel-row" to={d.to}>
             <Icon name={d.icon} size={36} />
@@ -59,13 +58,15 @@ export function Imbalances() {
         <Sheru pose="thoughtful" size={72} />
         <div className="bubble"><p>{t('imb.intro')}</p></div>
       </div>
-      {IMBALANCES.map((k, i) => (
-        <section key={k} className="card stack">
-          <p className="eyebrow">{i + 1}</p>
-          <h2>{t(`imb.${k}.name`)}</h2>
-          <p>{t(`imb.${k}.text`)}</p>
-        </section>
-      ))}
+      <div className="grid-wide">
+        {IMBALANCES.map((k, i) => (
+          <section key={k} className="card imb">
+            <span className="plan-no now" aria-hidden="true">{i + 1}</span>
+            <h2>{t(`imb.${k}.name`)}</h2>
+            <p>{t(`imb.${k}.text`)}</p>
+          </section>
+        ))}
+      </div>
     </div>
   );
 }

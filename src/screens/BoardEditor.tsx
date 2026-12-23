@@ -48,7 +48,7 @@ export default function BoardEditor() {
   );
 
   return (
-    <div className="fit-screen split" style={{ ['--chrome' as string]: '440px' }}>
+    <div className="fit-screen split" style={{ ['--chrome' as string]: '462px' }}>
       <TopBack to="/analyze" title={t('editor.title')} />
       <Board fen={fen} free orientation={flipped ? 'black' : 'white'} onTapSquare={place} />
       <div className="lesson-foot stack">

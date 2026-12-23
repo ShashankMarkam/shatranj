@@ -135,7 +135,7 @@ export default function Learn() {
             ))}
           </div>
           <div className="list-rows">
-            {([['/what-is-chess', 'board', 'what.card'], ['/start', 'bulb', 'me.findLevel'], ['/me/path/exam', 'goti', 'ln.skip'], ['/concepts', 'kitaab', 'concepts.title'], ['/study-plan', 'chand', 'plan.title'], ['/imbalances', 'eye', 'imb.title']] as const).map(([to, icon, k]) => (
+            {([['/what-is-chess', 'board', 'what.card'], ['/start', 'bulb', 'me.findLevel'], ['/me/path/exam', 'goti', 'ln.skip'], ['/concepts', 'kitaab', 'concepts.title'], ['/me/plan', 'chand', 'plan.title'], ['/imbalances', 'eye', 'imb.title']] as const).map(([to, icon, k]) => (
               <Link key={to} to={to}><Icon name={icon} size={28} /><strong>{t(k)}</strong></Link>
             ))}
           </div>

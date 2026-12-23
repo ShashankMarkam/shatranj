@@ -17,7 +17,6 @@ export default function DataSettings() {
   return (
     <section className="stack">
       <TopBack to="/me?tab=settings" title={t('dt.title')} />
-      <h2>{t('acc.dataH')}</h2>
       <div className="panel">
         <Toggle label={t('acc.saver')} sub={t('acc.saver.sub')} on={p.dataSaver} onChange={(v) => set({ dataSaver: v })} />
         <div className="panel-row stacked">

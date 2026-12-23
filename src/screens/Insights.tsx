@@ -27,18 +27,22 @@ export default function Insights() {
       ) : (
         <>
           <div className="grid3">{([['insights.games', r.total], ['insights.score', `${pct(r.all)}%`], ['insights.avgMoves', r.avgMoves]] as const).map(([k, v]) => <StatCard key={k} label={t(k)} value={v} />)}</div>
+          <div className="two-up">
+          <div className="stack">
           <h2>{t('insights.byColour')}</h2>
           <div className="panel">{row(t('hist.white'), r.white, 'w')}{row(t('hist.black'), r.black, 'b')}</div>
+          </div>
           {r.openings.length > 0 && (
-            <>
+            <div className="stack">
               <h2>{t('insights.firstMove')}</h2>
               <div className="panel">
                 {r.openings.map((o) => (
                   <div key={o.san} className="panel-row"><span className="grow"><b>{o.san}</b> <span className="muted small">{t('insights.times', { count: o.n })}</span></span><b>{Math.round((o.points / o.n) * 100)}%</b></div>
                 ))}
               </div>
-            </>
+            </div>
           )}
+          </div>
           {r.bestWin && <p className="card">{t('insights.bestWin', { bot: t(`bot.${r.bestWin.botId}`, { defaultValue: r.bestWin.botId }), rating: r.bestWin.rating })}</p>}
           <p className="muted small center">{t('insights.note')}</p>
         </>

@@ -44,6 +44,9 @@
 .lv-hint button:disabled{opacity:.3;cursor:default}
 .lv-hint{display:flex;justify-content:center;align-items:center;gap:6px;font-size:14px;color:var(--text-2);margin:0}
 .lv-next{position:relative}
+/* wide but not tall: the piece beside its name, so the dial is never under the button */
+@media (min-width:640px) and (max-height:860px){.lv-hero{grid-template-columns:auto auto;justify-content:center;justify-items:start;align-items:center;gap:2px 20px;text-align:left}.lv-stage{grid-row:1/4;zoom:.56}.lv-wheel{height:184px}.lv-hint button{height:32px}.cv:has(>.lv-hero){gap:4px!important}}
+@media (max-height:760px){.st-wrap{zoom:.78}}
 .lv-next svg{position:absolute;right:22px;top:50%;margin-top:-12px;opacity:.55}
 /* arrows are 44px tap targets */
 .lv-hint button{width:44px;height:44px;padding:0;display:inline-grid;place-items:center;color: var(--link)}
@@ -228,7 +231,8 @@ button.td-row + .td-row, .td-row + button.td-row { border-top: 1px solid var(--b
 .plan-no { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--border); font-family: var(--font-label); font-weight: 600; font-size: 14px; flex: none; }
 .plan-no.now { background: var(--brand); border-color: var(--brand); color: #fff; }
 .plan-no.done { background: var(--good); border-color: var(--good); }
-.panel { gap: 0; background: var(--surface); }
+.panel { grid-template-columns: minmax(0, 1fr); gap: 0; background: var(--surface); }
+.panel-row > .chip-tag, .panel-row > .badge, .panel-row > .btn { flex: none; } .panel-row .grow { overflow-wrap: anywhere; }
 .panel > * + * { border-top: 1px solid var(--border) !important; }
 .panel-row { padding: 12px 16px; gap: 14px; }
 .panel-row.slim { min-height: 52px; padding-block: 8px; }
@@ -365,7 +369,7 @@ main input[type='checkbox'], main input[type='radio'] { width: 20px; height: 20p
   .td > * { grid-column: 1; }
   .td > .td-head, .td > .td-offline { grid-column: 1 / -1; }
   .td { grid-template-rows: auto auto auto 1fr; }
-  .td:has(> .td-offline) { grid-template-rows: auto auto auto auto 1fr; }
+  .td:has(> .td-offline) { grid-template-rows: auto auto auto auto 1fr auto; }
   .td > .td-aside { grid-column: 2; grid-row: 2 / span 3; }
   .td > .td-offline ~ .td-aside { grid-row: 3 / span 3; }
 
@@ -445,11 +449,11 @@ html { scrollbar-gutter: stable; }
 .stage-wrap { container-type: inline-size; }
 @media (min-width: 900px) {
   /* --b is the board: as tall as the page allows, leaving at least 330px for the panel; the panel is always exactly as tall */
-  .stage { --tags: 0px; --b: min(100dvh - var(--bars, 0px) - var(--pad) - 2px - var(--below, 0px) - var(--tags), 100cqw - 354px); display: grid; grid-template-columns: var(--b) minmax(0, 1fr); gap: 24px; height: calc(var(--b) + var(--tags)); }
+  .stage { --tags: 0px; --b: min(100dvh - var(--bars, 0px) - var(--pad) - 2px - var(--below, 0px) - var(--tags), 100cqw - 354px); display: grid; grid-template-columns: var(--b) minmax(0, 1fr); gap: 24px; min-height: calc(var(--b) + var(--tags)); }
   .stage.tags { --tags: 96px; }
   .stage-board { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .stage-board > a { display: block; }
-  .stage .side { min-height: 0; }
+  .stage .side { min-height: 0; max-height: calc(100dvh - var(--bars, 0px) - var(--pad) - 2px - var(--below, 0px)); }
   .stage .side-body { flex: 1; overflow-y: auto; scrollbar-width: thin; }
 }
 .ptag { display: flex; align-items: center; gap: 10px; height: 40px; }
@@ -580,7 +584,7 @@ html { scrollbar-gutter: stable; }
   .game-side .movelist { border: 0; padding: 0; background: none; } .game-side.side .movelist { overflow: visible; flex: none; }
   .go-see { display: none; }
 }
-@media (min-width: 1024px) { .game, .split { --menu: 220px; } }
+@media (min-width: 1024px) { .game, .split, .desk { --menu: 220px; } }
 .game.done .side-body { padding: 0; } .game.done .go { width: 100%; }
 @media (min-width: 900px) { .game.done .side-body { padding: 24px 16px 16px; } .game.done .go { min-height: 100%; } .game.done .pg-foot { position: static; margin-top: auto !important; padding: 0; background: none; } }
 .side-body > * { flex-shrink: 0; } a.ico-btn, a.ico-btn:visited { color: var(--text); }
@@ -591,15 +595,17 @@ html { scrollbar-gutter: stable; }
 .px-tools .ctl { flex: 0 0 52px; height: 48px; border: 1px solid var(--border); background: var(--surface); }
 @media (max-width: 899px) { .pz .bub { align-items: center; } .pz .bub .sheru-av { width: 40px; height: 40px; } .pz .bub-text { padding: 8px 14px; } .px-tools { justify-content: center; } }
 @media (min-width: 900px) {
-  main.column.narrow:has(> .split), main.column.narrow:has(> .game) { max-width: 1120px; padding-inline: calc(var(--space) * 4); }
-  .split, .lesson.split { --board-cap: calc(100dvh - var(--bars, 0px) - var(--pad) - 2px); position: relative; column-gap: 24px; row-gap: 12px; align-content: start; justify-content: stretch; grid-template-columns: minmax(0, min(var(--board-cap), 100vw - var(--menu, 0px) - 410px)) minmax(330px, 1fr); grid-template-rows: auto auto auto auto 1fr; }
+  .split, .lesson.split { --board-cap: calc(100dvh - var(--bars, 0px) - var(--pad) - 2px); position: relative; column-gap: 24px; row-gap: 12px; align-content: start; justify-content: stretch; grid-template-columns: minmax(0, min(var(--board-cap), 100vw - var(--menu, 0px) - 410px)) minmax(330px, 1fr); grid-template-rows: auto auto auto auto 1fr auto; }
   /* the frame is drawn behind the panel's rows without taking a place in the grid */
-  .split::before { content: ''; position: absolute; inset: 0; grid-column: 2; grid-row: 1 / 6; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  .split::before { content: ''; position: absolute; inset: 0; grid-column: 2; grid-row: 1 / 7; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
   .split > * { position: relative; }
-  .split > :not(.px-board):not(.stack:has(.board-wrap)):not(.board-wrap) { grid-column: 2; margin-inline: 16px; }
+  /* an exercise brings its own board, choices and Check button: the board goes left, the rest into the panel */
+  .split > .stack:has(> .board-wrap) { display: contents; }
+  .split > :not(.px-board, .stack:has(> .board-wrap), .board-wrap, .visually-hidden), .split > .stack:has(> .board-wrap) > :not(.board-wrap) { position: relative; grid-column: 2; margin-inline: 16px; }
+  .split > .stack > :is(p, .options) { grid-row: 4; } .split > .stack:has(> .board-wrap) > .btn { grid-row: 6; width: auto; margin-bottom: 16px; }
   .split > .lesson-top, .split > .topback { grid-row: 1; padding-top: 12px; }
-  .split > .px-board, .split > .stack:has(.board-wrap), .split > .board-wrap { grid-row: 1 / 6; }
-  .split > .lesson-foot { align-self: end; padding-bottom: 16px; }
+  .split > .px-board, .split > .stack > .board-wrap, .split > .board-wrap { grid-column: 1; grid-row: 1 / 7; }
+  .split > .lesson-foot { grid-row: 5; bottom: auto; align-self: end; padding-bottom: 4px; } .split > .lesson-foot.stack { align-self: start; margin-top: 0; } .split > .visually-hidden { position: absolute; }
   .split .explain-panel { box-shadow: none; background: var(--mist); }
 }
 @media (min-width: 900px) {
@@ -645,9 +651,9 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
 
 /* board pages on phones: every spare pixel goes to the board */
 @media (max-width: 899px) {
-  .has-tabs > main:has(> .split, > .game, > .fit-screen, > .lesson) { padding-block: 8px; }
-  .has-tabs > main:has(> * > .topback) { padding-top: 8px; } .has-tabs .pg:has(> .topback) { min-height: calc(100dvh - var(--bars, 0px) - 25px); }
-  .has-tabs > main > :is(.split, .fit-screen, .lesson, .game) { min-height: calc(100dvh - var(--bars, 0px) - 16px); }
+  .has-tabs > main:has(.split, .game, .fit-screen, .lesson) { padding-block: 8px; }
+  .has-tabs > main:has(.topback) { padding-top: 8px; } .has-tabs .pg:has(> .topback) { min-height: calc(100dvh - var(--bars, 0px) - 25px); }
+  .has-tabs > main :is(.split, .fit-screen, .lesson, .game) { min-height: calc(100dvh - var(--bars, 0px) - 16px); }
   .has-tabs .fit-screen, .has-tabs .game { --board-cap: calc(100dvh - var(--bars, 0px) - var(--chrome, 350px) + 32px); }
   .game, .game .game-grid, .game .game-board { gap: 4px; }
   .game .player-bar { min-height: 34px; } .game .player-bar :is(img, .avatar) { width: 30px; height: 30px; }
@@ -828,3 +834,37 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
   .rv-summary .side-body > .bub { display: flex; } .rv-summary .side-body { gap: 12px; padding: 0 0 12px; flex: 1; } .rv-summary .bub-text { height: auto; min-height: 56px; align-content: center; } .rv-summary .side-foot { padding-block: 8px; }
   .rv .side-body > .movelist { flex: none; }
 }
+
+/* ---------- Inner pages on wide screens: the same edges as the main tabs, in one of three frames ---------- */
+.desk, .set { display: contents; } .desk-board, .set > nav { display: none; }
+@media (min-width: 900px) {
+  /* 1. a board, and the page in the panel beside it */
+  .desk:not(:has(> .split)) { --board-cap: calc(100dvh - var(--bars, 0px) - var(--pad) - 2px); display: grid; grid-template-columns: minmax(0, min(var(--board-cap), 100vw - var(--menu, 0px) - 410px)) minmax(330px, 1fr); column-gap: 24px; }
+  .desk:not(:has(> .split)) > .desk-board { display: block; }
+  /* as tall as the board, or taller when the page has more to show and the window has room */
+  .desk > :not(.split, .desk-board) { min-height: 0 !important; max-height: var(--board-cap); align-content: start; overflow-y: auto; scrollbar-width: thin; padding: 12px 16px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  .desk > * > .topback { margin-top: 0; } .desk > .pg { gap: 10px; }
+  .desk :is(.pg-foot, .lesson-foot) { margin-top: auto !important; bottom: -16px; background: linear-gradient(to bottom, transparent, var(--surface) 14px); }
+  .desk .segmented > .seg { padding-inline: 4px; white-space: nowrap; }
+  .desk .two-up, .desk .grid-wide { grid-template-columns: minmax(0, 1fr); }
+  /* 2. settings: the list stays, the page changes */
+  .set > * { row-gap: 8px; min-height: 0 !important; }
+  .set { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .set > nav { display: grid; position: sticky; top: calc(var(--top-h, 0px) + 16px); }
+  .set > nav [aria-current] { background: var(--mist); }
+  /* 3. everything else: cards side by side, and buttons as wide as a button */
+  .train .big-tiles a { min-height: clamp(104px, calc((100dvh - var(--bars, 0px) - var(--pad) - 230px) / 3), 168px) !important; }
+  .two-up { gap: 16px 24px; }
+  main > .pg > .pg-foot { grid-template-columns: repeat(auto-fit, minmax(240px, 360px)); }
+  .panel.p2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .panel.p2 > :nth-child(2) { border-top: 0 !important; } .panel.p2 > :nth-child(even) { border-left: 1px solid var(--border); }
+  .grid-wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .flair-grid { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+  .big-tiles.many { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .big-tiles.many a { min-height: clamp(104px, calc((100dvh - var(--bars, 0px) - var(--pad) - 100px) / 4), 150px) !important; }
+}
+.grid-wide { display: grid; gap: 14px; }
+.imb { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; align-items: center; align-content: start; padding: 12px; } .imb > p { grid-column: 2; margin: 0; font-size: 15px; } .imb > h2 { font-size: 17px; }
+/* phones: the long-form pages lose their spare air before they need a scroll */
+@media (max-width: 899px) { .pg { gap: 10px; } .doc { gap: 8px; } .doc > p { margin: 0; } .doc .panel-row { padding-block: 9px; } }
+/* a setting with a few choices: its name, and the choices beside it (under it on a phone) */
+.panel-row.pick { flex-wrap: wrap; gap: 8px 16px; } .pick > strong { flex: 1 0 130px; font-weight: 600; } .pick > .segmented { flex: 1 1 250px; margin: 0; }

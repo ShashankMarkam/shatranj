@@ -4751,7 +4751,6 @@
   "habit.rushing": "You answered very fast. Slow down and tap Look first.",
   "concepts.title": "Concept index",
   "concepts.sub": "Every idea we teach, from A to Z.",
-  "concepts.intro": "Every idea we teach, from A to Z. Tap one to open its first lesson.",
   "plan.title": "Your weekly plan",
   "plan.sub": "A simple week to follow.",
   "plan.intro": "A simple week, about {{total}} minutes in all. Skip a day and pick up the next.",
@@ -4834,7 +4833,6 @@
   "acc.type.sub": "A box for moves like Nf3, and every piece read aloud",
   "acc.eval": "Show the evaluation bar",
   "acc.eval.sub": "Who the engine thinks is better",
-  "acc.dataH": "Data",
   "acc.saver": "Data saver",
   "acc.saver.sub": "No animations, and a lighter engine",
   "acc.mine": "Your data",
@@ -5240,7 +5238,6 @@
   "week.title": "This week",
   "week.good": "Good week!",
   "week.quiet": "One short session today starts the next one.",
-  "week.wins": "Wins",
   "week.habit": "One habit to fix",
   "week.habit.check": "Check what the other side threatens before you move.",
   "week.habit.slow": "Slow down on puzzles: look for checks, captures and threats first.",
@@ -5472,7 +5469,6 @@
   "rv.misses_one": "{{count}} miss comes back tomorrow.",
   "rv.misses_other": "{{count}} misses come back tomorrow.",
   "ds.title": "Display",
-  "ds.look": "Look and feel",
   "ds.foot": "Board colours, moving pieces and sound are in Board settings.",
   "ls.title": "Language and words",
   "dt.title": "Data and offline",
@@ -6016,5 +6012,6 @@
   "need.bots": "Or play a bot, no account needed",
   "hist.play": "Play a bot",
   "hist.white": "White",
-  "hist.black": "Black"
+  "hist.black": "Black",
+  "plan.days": "Day by day"
 }

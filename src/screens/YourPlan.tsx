@@ -36,7 +36,7 @@ export default function YourPlan() {
         <Link to={`/start/result?l=${level}`} className="icon-btn" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>
         <h1 className="sr-only">{t('plan1.step')}</h1><StepChip n={3} label={t('plan1.step')} />
       </header>
-      <div className="cv" style={{ paddingTop: 8, gap: 16 }}>
+      <div className="cv" style={{ paddingTop: 8, gap: 10 }}>
         <div className="yp-say">
           <img className="sheru-av" src="/art/sheru-avatar.png" alt="" width="84" height="84" />
           <p className="yp-bub" style={{ margin: 0 }}>{t('plan1.at')} <strong>{t('plan1.level', { n: level, name: t(`level.${level}.name`) })}</strong>{t('plan1.good')}</p>

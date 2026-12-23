@@ -36,7 +36,7 @@ export default function Train() {
       { to: '/train/woodpecker', icon: 'patang', label: t('train.woodpecker') },
       { to: '/train/missed', icon: 'blast', label: t('tr.mistakes') },
     ] },
-    { h: 'tr.themes', tiles: THEME_CATEGORIES.map((c) => ({ to: `/train/themes/${c.id}`, icon: CATEGORY_ICON[c.id], label: t(`pcat.${c.id}`) })) },
+    { h: 'tr.themes', tiles: [...THEME_CATEGORIES.map((c) => ({ to: `/train/themes/${c.id}`, icon: CATEGORY_ICON[c.id], label: t(`pcat.${c.id}`) })), { to: '/concepts', icon: 'scroll', label: t('concepts.title') }] },
     { h: 'tr.skills', tiles: [
       { to: '/train/openings', icon: 'kitaab', label: t('train.openings') },
       { to: '/train/endgames', icon: 'ghoda', label: t('lp.endgames') },

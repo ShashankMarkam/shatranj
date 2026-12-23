@@ -14,9 +14,8 @@ export default function LanguageSettings() {
   return (
     <section className="stack">
       <TopBack to="/me?tab=settings" title={t('ls.title')} />
-      <h2>{t('screen.profile.language')}</h2>
       <div className="panel">
-        <div className="panel-row stacked"><LanguagePicker /></div>
+        <div className="panel-row pick"><strong>{t('screen.profile.language')}</strong><LanguagePicker /></div>
       </div>
       <h2>{t('ls.written')}</h2>
       <div className="panel" role="radiogroup" aria-label={t('ls.written')}>

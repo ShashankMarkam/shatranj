@@ -21,7 +21,7 @@ export default function PathLadder() {
       <TopBack to="/me" title={t('path.title')} />
       <h2 className="display" style={{ fontSize: 24 }}>{t('path.head')}</h2>
       <p className="muted small">{t('path.intro')}</p>
-      <div className="panel">
+      <div className="panel p2">
         {STAGES.map((s) => {
           const done = s.id < here.id || s.id <= passed;
           const range = s.id === 1 ? t('stage.range.first', { hi: s.hi }) : s.id === 6 ? t('stage.range.last', { lo: s.lo }) : t('stage.range', { lo: s.lo, hi: s.hi });

@@ -46,9 +46,9 @@ export default function BoardSettings() {
           ))}
         </ul>
 
-        <h2>{t('bset.move')}</h2>
         <div className="panel">
-          <div className="panel-row">
+          <div className="panel-row pick">
+            <strong>{t('bset.move')}</strong>
             <Segmented label={t('bset.move')} value={p.moveMethod} onChange={(v) => set({ moveMethod: v })} options={[
               { value: 'both', label: t('bset.move.both') }, { value: 'click', label: t('bset.move.click') }, { value: 'drag', label: t('bset.move.drag') },
             ]} />
@@ -61,10 +61,10 @@ export default function BoardSettings() {
           {p.squareColours && <p className="panel-row"><Explained text={t('bset.squareDemo')} /></p>}
         </div>
 
-        <h2>{t('me.sound')}</h2>
         <div className="panel">
           <Toggle label={t('me.sound')} on={p.soundOn} onChange={(v) => set({ soundOn: v })} />
-          <div className="panel-row">
+          <div className="panel-row pick">
+            <strong>{t('bset.sound')}</strong>
             <Segmented label={t('bset.sound')} value={p.soundTheme} onChange={(v) => { set({ soundTheme: v }); if (p.soundOn) playSound('capture', v); }}
               options={sounds.map((s) => ({ value: s, label: t(`sound.${s}`) }))} />
             <button type="button" className="btn secondary compact" onClick={() => playSound('check', p.soundTheme)}>{t('bset.hear')}</button>

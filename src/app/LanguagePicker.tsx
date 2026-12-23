@@ -6,12 +6,12 @@ export function LanguagePicker() {
   const { t } = useTranslation();
   const active = currentLanguage();
   return (
-    <div className="stack" role="group" aria-label={t('screen.profile.language')}>
+    <div className="segmented" role="group" aria-label={t('screen.profile.language')}>
       {SUPPORTED_LANGUAGES.map((lang) => (
         <button
           key={lang}
           type="button"
-          className={`btn secondary${active === lang ? ' selected' : ''}`}
+          className="seg"
           aria-pressed={active === lang}
           lang={lang}
           onClick={() => void setLanguage(lang)}
