@@ -25,6 +25,8 @@ describe('what a move is for', () => {
     expect(keys(trade, 'b5c6', { next: 'b7c6' })[0]).toBe('trade');
     expect(keys(after('e4', 'd5', 'Bd3'), 'd5e4', { next: 'd3e4' })).not.toContain('offer');
     expect(keys(after('e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'h6'), 'c4f7', { next: 'e8f7' })[0]).toBe('offer');
+    // a real gift, but not when nobody has scored it or when it lost something
+    expect(keys(after('e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'h6'), 'c4f7', { next: 'e8f7', slip: true })).not.toContain('offer');
     // a king that only steps back and forth is not on its way anywhere
     expect(keys('6k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 1', 'g1f1', { later: 'f1g1' })).not.toContain('route');
   });

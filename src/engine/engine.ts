@@ -93,7 +93,8 @@ export class Engine {
       this.send(`go movetime ${Math.round(opts.movetime)}${opts.nodes ? ` nodes ${opts.nodes}` : ''}`);
       const best = await this.waitFor((l) => l.startsWith('bestmove'));
       this.listeners.delete(onInfo);
-      const lines = [...byPv.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => v);
+      // stopped in the middle of a round, the engine can give one move twice
+      const lines = [...byPv.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => v).filter((l, i, all) => all.findIndex((x) => x.uci === l.uci) === i);
       const bestUci = best.split(' ')[1];
       if (!lines.length && bestUci && bestUci !== '(none)') return [{ uci: bestUci, score: { cp: 0 }, depth: 0, pv: [bestUci] }];
       return lines;

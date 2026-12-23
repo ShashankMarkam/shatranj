@@ -91,7 +91,7 @@ function Viewer({ game }: { game: Game }) {
   const guessing = params.get('mode') === 'guess';
   const [asked, setAsked] = useState<number | null>(null); // a move just guessed, whose alternatives are wanted
   const lines = useLines(fens[guessing ? asked ?? 0 : Math.max(0, at - 1)], guessing ? !great && asked !== null : on && at > 0, 3, 500);
-  const { get } = lines;
+  const { get, stops } = lines;
 
   // it also reads the whole game once, for the graph and the slips
   const scoring = on && !guessing;
@@ -105,8 +105,9 @@ function Viewer({ game }: { game: Game }) {
         const c = new Chess(fen);
         if (c.isGameOver()) { cp.push(c.isCheckmate() ? (c.turn() === 'w' ? -10000 : 10000) : 0); best.push(''); }
         else {
-          const [l] = await get().search(fen, { movetime: 250, nodes: 60000 });
-          if (gone) return;
+          let l, cuts;
+          // a search cut short by a step is not worth keeping
+          do { cuts = stops.current; [l] = await get().search(fen, { movetime: 250, nodes: 60000 }); if (gone) return; } while (cuts !== stops.current);
           cp.push(scoreToCp(toWhite(l.score, c.turn()))); best.push(l.uci);
         }
         if (cp.length % 6 === 0 || cp.length === fens.length) setScan({ cp: [...cp], best: [...best] });
@@ -144,26 +145,29 @@ function Viewer({ game }: { game: Game }) {
   const title = text?.title ?? `${short(game.white)} vs ${short(game.black)}`;
   const label = (ply: number) => `${moveNo(ply)} ${sans[ply - 1]}`;
   if (guessing) {
-    return <Guess game={game} fens={fens} side={side} title={title} text={text} cp={great?.cp} best={great && best} get={get} choicesAt={(ply) => (great ? stored?.[ply] : ply === asked ? lines.rows : undefined) ?? NOTHING} onAsk={setAsked}
+    return <Guess game={game} fens={fens} took={took} side={side} title={title} text={text} cp={great?.cp} best={great && best} get={get} choicesAt={(ply) => (great ? stored?.[ply] : ply === asked ? lines.rows : undefined) ?? NOTHING} onAsk={setAsked}
       onBack={(ply) => { goTo(ply); setParams({ g: game.id }, { replace: true }); }} />;
   }
 
-  const mark = marks.find((m) => m.ply === at);
   const moment = notes?.moments.find((m) => plyOf(m.at) === at);
   const own = notes?.words?.find((w) => plyOf(w.at) === at);
   const next = marks.find((m) => m.ply > at);
   const from = at - 1; // the position the move was chosen in
   const played = game.moves[from];
+  const top = great ? best?.[from] : lines.rows[0]?.uci ?? best?.[from]; // the longer look at this one move wins
+  const mark = marks.find((m) => m.ply === at && (great || top !== played));
   const white = at % 2 === 1;
   const player = short(white ? game.white : game.black);
-  const about = (uci: string, reply?: string, then?: string, slip = false) => thinking.idea(fens[from], uci, { took: took[from - 1], next: reply, later: then, slip });
+  /** Whether White's score `now` is clearly worse than `was` for the player to move. */
+  const worse = (was: number, now: number) => (winPercent(was) - winPercent(now)) * (white ? 1 : -1) >= OK_LOSS;
+  const about = (uci: string, reply: string | undefined, then: string | undefined, slip: boolean) => thinking.idea(fens[from], uci, { took: took[from - 1], next: reply, later: then, slip });
 
   let says: ReactNode, spoken: string;
   if (at === 0) {
     spoken = great ? `${text?.why ?? ''}${text?.white ?? ''}${text?.black ?? ''}` : t('lib.hello');
     says = great ? text && <><p>{text.why}</p><p><b>{short(game.white)}:</b> {text.white}</p><p><b>{short(game.black)}:</b> {text.black}</p></> : <p>{spoken}</p>;
   } else if (line && alt) {
-    spoken = about(line[0], line[1], line[2])[0];
+    spoken = about(line[0], line[1], line[2], worse(choices[0].cp, choices[alt.i].cp))[0];
     const c = new Chess(fens[from]);
     const rest = line.map((u) => playUci(c, u)?.san).slice(1).join(' ');
     says = (
@@ -176,14 +180,13 @@ function Viewer({ game }: { game: Game }) {
   } else {
     // what the move cost the player who made it, in winning chances
     const lost = cp?.[at] === undefined ? 0 : (winPercent(cp[from]) - winPercent(cp[at])) * (white ? 1 : -1);
-    const top = best?.[from];
     const slip = lost >= OK_LOSS && !!top && top !== played;
     const opening = book?.nameByPrefix.get(game.moves.slice(0, at).join(' '));
     const grade: Grade | null = mark?.grade ?? (opening ? 'book' : top === played ? 'best' : slip ? 'inaccuracy' : cp?.[at] !== undefined ? 'good' : null);
     const told = moment && text?.m[moment.at];
-    const idea = [...(opening ? [t('lib.opening', { name: opening })] : []), ...about(played, game.moves[at], game.moves[at + 1], slip)].slice(0, 2);
+    const idea = [...(opening ? [t('lib.opening', { name: opening })] : []), ...about(played, game.moves[at], game.moves[at + 1], slip || cp?.[at] === undefined)].slice(0, 2);
     const rest = [...idea, ...(slip && top ? [thinking.slip(fens[from], played, top, lost >= 10 && best?.[at] ? sanOf(fens[at], best[at]) : undefined)] : [])].join(' ');
-    spoken = told ?? rest;
+    spoken = (told ?? rest) + (own ? text?.words?.[own.at] ?? '' : '');
     says = (
       <>
         <strong className="mg-at">{grade && <MoveBadge grade={grade} size={18} />}{label(at)}{cp?.[at] !== undefined && <span className="muted num">{formatScore(cpScore(cp[at]))}</span>}</strong>
@@ -192,7 +195,7 @@ function Viewer({ game }: { game: Game }) {
       </>
     );
   }
-  const slipped = !line && mark && (mark.grade === 'blunder' || mark.grade === 'mistake') ? best?.[from] : undefined;
+  const slipped = !line && mark && (mark.grade === 'blunder' || mark.grade === 'mistake') ? top : undefined;
   const shownLine = line?.slice(0, alt!.step);
   const fen = shownLine ? shownLine.reduce((f, u) => fenAfter(f, u) ?? f, fens[from]) : fens[at];
   const score = line ? cpScore(choices[alt!.i].cp) : cp?.[at] !== undefined ? cpScore(cp[at]) : null;
@@ -216,7 +219,7 @@ function Viewer({ game }: { game: Game }) {
       <div className="mg-talk">
         <Bubble live>{says}</Bubble>
         {at > 0 && (lines.failed ? <p className="status bad" role="status">{t('analysis.fail')}</p>
-          : (great || on) && <Choices fen={fens[from]} played={played} best={best?.[from]} choices={choices} open={alt?.i} why={(c) => (c.line[0] === played ? about(played, game.moves[at], game.moves[at + 1]) : about(c.line[0], c.line[1], c.line[2]))[0]} onPick={(i) => setAlt(alt?.i === i ? null : { i, step: 1 })} />)}
+          : (great || on) && <Choices fen={fens[from]} played={played} best={top} choices={choices} open={alt?.i} why={(c) => about(c.line[0], c.line[1], c.line[2], worse(choices[0].cp, c.cp))[0]} onPick={(i) => setAlt(alt?.i === i ? null : { i, step: 1 })} />)}
       </div>
       {(great || on) && <EvalGraph scores={Array.from({ length: n + 1 }, (_, i) => cpScore(cp?.[i] ?? 0))} total={n + 1} at={at} marks={marks} name={(p) => (p ? label(p) : t('lib.start'))} onAt={goTo} onHover={() => undefined} />}
       <MoveList moves={sans.map((san) => ({ san }))} label={t('game.moves')} current={at ? from : undefined} onPick={(i) => goTo(i + 1)} followEnd={false} />
@@ -233,11 +236,11 @@ function Choices({ fen, played, best, choices, open, why, onPick }: { fen: strin
       {[0, 1, 2].map((i) => {
         const c = choices[i];
         if (!c) return <li key={i} className="none" />;
-        const was = c.line[0] === played, first = c.line[0] === best || (!best && i === 0);
+        const was = c.line[0] === played, first = c.line[0] === best;
         return (
           <li key={i}>
             <button type="button" className={was ? 'was' : ''} aria-pressed={open === i} title={[first && t('lib.bestMove'), was && t('lib.playedMove')].filter(Boolean).join(', ') || undefined} onClick={() => onPick(i)}>
-              {first && <MoveBadge grade="best" size={16} />}<strong>{sanOf(fen, c.line[0])}</strong><b className="num">{formatScore(cpScore(c.cp))}</b><span>{why(c)}</span>
+              {first && <MoveBadge grade="best" size={16} />}<strong>{sanOf(fen, c.line[0])}</strong><b className="num">{formatScore(cpScore(c.cp))}</b><span>{was ? t('lib.playedMove') : why(c)}</span>
             </button>
           </li>
         );
@@ -277,8 +280,8 @@ function Frame({ title, game, side, score, board, onBack, children, foot }: { ti
 }
 
 /** Guess the move, the way coaches use master games: find it, compare, and say what it was for. */
-function Guess({ game, fens, side, title, text, cp, best, get, choicesAt, onAsk, onBack }: {
-  game: Game; fens: string[]; side: 'w' | 'b'; title: string; text: GreatText | null; cp?: number[]; best?: string[];
+function Guess({ game, fens, took, side, title, text, cp, best, get, choicesAt, onAsk, onBack }: {
+  game: Game; fens: string[]; took: (string | undefined)[]; side: 'w' | 'b'; title: string; text: GreatText | null; cp?: number[]; best?: string[];
   get: ReturnType<typeof useLines>['get']; choicesAt: (ply: number) => Choice[]; onAsk: (ply: number) => void; onBack: (ply: number) => void;
 }) {
   const { t } = useTranslation();
@@ -333,15 +336,16 @@ function Guess({ game, fens, side, title, text, cp, best, get, choicesAt, onAsk,
       <>
         <strong className="mg-at"><MoveBadge grade={tried.points === 3 ? 'great' : tried.points === 2 ? 'best' : tried.points === 1 ? 'good' : 'miss'} size={18} />{lost || (tried.points === 0 && tried.uci === real) ? t('lib.g.off', { real: san(real) }) : t(`lib.g.${tried.points}`, { san: san(tried.uci), real: san(real), name })}</strong>
         {asking ? <p>{t('lib.why')}</p> : moment && <p>{idea && <b>{t(idea === moment.idea ? 'lib.yes' : 'lib.no', { idea: t(`idea.${moment.idea!}`) })} </b>}{text?.m[moment.at]}</p>}
-        {!asking && !moment && <p><b>{t('lib.idea', { name })}</b> {thinking.idea(fens[ply], real, { next: game.moves[ply + 1], later: game.moves[ply + 2] }).join(' ')}</p>}
+        {!asking && !moment && <p><b>{t('lib.idea', { name })}</b> {thinking.idea(fens[ply], real, { took: took[ply - 1], next: game.moves[ply + 1], later: game.moves[ply + 2], slip: !cp }).join(' ')}</p>}
       </>
     );
   }
   const shown = answered ? ply + 1 : ply;
   const choices = answered && !asking && !done ? choicesAt(ply) : NOTHING;
-  const idea1 = (line: string[]) => thinking.idea(fens[ply], line[0], { next: line[1], later: line[2] });
+  const worse = (was: number, now: number) => (winPercent(was) - winPercent(now)) * (side === 'w' ? 1 : -1) >= OK_LOSS;
+  const idea1 = (line: string[], slip: boolean) => thinking.idea(fens[ply], line[0], { took: took[ply - 1], next: line[1], later: line[2], slip });
   const other = alt !== null ? choices[alt]?.line : undefined;
-  if (other) says = <><strong className="mg-at">{san(other[0])}<span className="muted">{t('lib.instead', { san: san(real) })}</span></strong><p>{idea1(other).join(' ')}</p></>;
+  if (other) says = <><strong className="mg-at">{san(other[0])}<span className="muted">{t('lib.instead', { san: san(real) })}</span></strong><p>{idea1(other, worse(choices[0].cp, choices[alt!].cp))[0]}</p></>;
   return (
     <Frame title={title} game={game} side={side} onBack={() => onBack(shown)}
       board={{
@@ -363,7 +367,7 @@ function Guess({ game, fens, side, title, text, cp, best, get, choicesAt, onAsk,
     >
       <div className="mg-talk">
         <Bubble live>{says}</Bubble>
-        {choices.length > 0 && <Choices fen={fens[ply]} played={real} best={best?.[ply]} choices={choices} open={alt ?? undefined} why={(c) => idea1(c.line[0] === real ? game.moves.slice(ply, ply + 3) : c.line)[0]} onPick={(i) => setAlt(alt === i ? null : i)} />}
+        {choices.length > 0 && <Choices fen={fens[ply]} played={real} best={best?.[ply] ?? choices[0].line[0]} choices={choices} open={alt ?? undefined} why={(c) => idea1(c.line, worse(choices[0].cp, c.cp))[0]} onPick={(i) => setAlt(alt === i ? null : i)} />}
       </div>
       {done && <CoachNext />}
       {!done && plies.length > 0 && <div className="mg-dots" role="img" aria-label={t('lib.count', { n: k + 1, of: plies.length })}>{plies.map((p, i) => <i key={p} className={i < k ? 'on' : i === k ? 'now' : ''} />)}</div>}
