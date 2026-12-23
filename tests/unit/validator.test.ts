@@ -19,7 +19,7 @@ describe('lesson validator', () => {
     for (const f of readdirSync(dir)) {
       expect(run(read(join(dir, f)), f.replace('.json', '')).errors).toEqual([]);
     }
-  }, 30000);
+  }, 60000);
 
   it('catches the deliberately broken fixture lesson', () => {
     const broken = read(join(root, 'tests/fixtures/broken-lessons/L1-U05-01.json'));

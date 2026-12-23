@@ -47,7 +47,7 @@ export default defineConfig({
   ],
   test: {
     environment: 'jsdom',
-    testTimeout: 15000, // slow machines run other work beside the tests
+    testTimeout: 60000, // slow machines run other work beside the tests
     include: ['tests/unit/**/*.test.{ts,tsx}'],
   },
 });

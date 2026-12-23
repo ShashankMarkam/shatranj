@@ -78,7 +78,7 @@ export default function Today() {
   const behind = coach?.done.filter(Boolean).length ?? 0;
   const lessonCard = (
     <Card
-      to={to ?? '/learn'} fen={stepBoard} art={<Icon name="kitaab" size={36} />} title={next ? stepName(next) : t('h.training')} done={!!coach && !next} cta={t(!next ? 'h.training' : behind ? 'learn.continue' : 'coach.start')}
+      to={to ?? '/learn'} fen={stepBoard} art={<Icon name="kitaab" size={36} />} title={next?.kind === 'lesson' ? t(`unit.${next.what!.slice(0, 6)}.title`) : next ? stepName(next) : t('h.training')} done={!!coach && !next} cta={t(!next ? 'h.training' : behind ? 'learn.continue' : 'coach.start')}
       stat={coach && next && <span className="h-num"><b className="num">{behind + 1}/{coach.done.length}</b></span>}
     />
   );

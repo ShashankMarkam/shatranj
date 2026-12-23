@@ -75,7 +75,7 @@ export default function Lesson() {
   if (seen !== lesson.id && unit) return <LessonCard title={t(`unit.${unit}.title`)} text={t(`intro.${unit}`)} board={INTROS[unit]} done={0} total={total}>{start}</LessonCard>;
   if (seen !== lesson.id && finishedBefore === 0 && first) {
     const board: CardBoard = { fen: first.fen, orientation: orientationFor(first.fen), highlights: first.type === 'tapSquare' && first.fromSquare ? { [first.fromSquare]: ['selected'] } : {} };
-    return <LessonCard title={t(lesson.titleKey)} text={t(first.hintKey ?? first.promptKey)} board={board} done={0} total={total}>{start}</LessonCard>;
+    return <LessonCard title={t(lesson.titleKey)} text={t(first.type === 'puzzle' ? `recap.${unitOfLesson(lesson.id)}` : first.hintKey ?? first.promptKey)} board={board} done={0} total={total}>{start}</LessonCard>;
   }
   return <LessonPlayer key={lesson.id} lessonId={lesson.id} exercises={lesson.exercises} titleKey={lesson.titleKey} />;
 }
