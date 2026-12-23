@@ -1013,7 +1013,7 @@ button.panel-row.danger { color: var(--hl-wrong); }
 .face-flag { position: relative; flex: none; display: grid; } .face-flag > .flag { position: absolute; right: -5px; bottom: -1px; width: 18px; height: 12px; box-shadow: 0 0 0 1.5px var(--surface); }
 /* the players, the board and everything under it share the page's left and right edges */
 .mg-who { display: flex; box-sizing: border-box; width: 100%; align-items: center; gap: 10px; height: 40px; padding: 0 10px 0 0; border-radius: 20px 8px 8px 20px; font-size: 16px; white-space: nowrap; }
-.mg-who strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; } .mg-who b { margin-left: auto; } .mg-who.on { background: color-mix(in srgb, var(--brand-2) 22%, var(--surface)); }
+.mg-who strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; } .mg-who b, .mg-move { margin-left: auto; } .mg-move { display: flex; flex: none; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; } .mg-move .muted { font-weight: 400; } .mg-move + b { margin-left: 0; } .mg-move:has(+ b) .num { display: none; } .mg-who.on { background: color-mix(in srgb, var(--brand-2) 22%, var(--surface)); }
 .mg-who .face { box-sizing: border-box; border: 2.5px solid #23242C; } .mg-who.w .face { border-color: #fff; box-shadow: 0 0 0 1px #9AA3AE; } :root[data-theme='dark'] .mg-who.b .face { box-shadow: 0 0 0 1px #6B7A94; }
 .mg .game-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; justify-items: center; }
 .mg-at { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; } .mg-at > .muted { font-weight: 400; } .mg .bub-text p { margin: 0; } .mg .bub-text p + p { margin-top: 6px; }
@@ -1062,9 +1062,10 @@ button.panel-row.danger { color: var(--hl-wrong); }
   @media (max-width: 639px) { .mg .bub-text { padding: 5px 12px; font-size: 14px; line-height: 1.3; } .mg .bub-text p + p { margin-top: 3px; } .mg .mg-at { margin-bottom: 1px; } .mg .mg-own { font-size: 13px; line-height: 1.25; } }
   /* a short phone: the story needs the room more than the graph does; one board size for the whole game, so it never jumps */
   @media (min-width: 640px) { .has-tabs .mg.mg { --board-cap: calc(var(--vh) - var(--bars, 0px) - 420px); } }
-  @media (max-width: 639px) { .has-tabs .mg.mg { --board-cap: 420px; } .mg > .topback { min-height: 38px; } .mg-who { height: 36px; } .mg-who .face { zoom: .94; } .mg .rv-graph { height: 32px; } .mg-alts button { min-height: 36px; } }
-  @media (max-width: 639px) and (max-height: 860px) { .mg-who { height: 32px; } .mg-who .face { zoom: .84; } .mg .rv-graph { height: 26px; } .mg-alts button { min-height: 34px; } .mg .bub-text { padding-block: 4px; } }
-  @media (max-width: 639px) and (max-height: 819px) { .has-tabs .mg.mg { --board-cap: calc(var(--vh) - var(--bars, 0px) - 400px); } }
-  @media (max-height: 760px) { .mg .rv-graph { display: none; } .has-tabs .mg.mg { --board-cap: 236px; } .mg > .topback { min-height: 36px; } .mg-who { font-size: 15px; } .mg .game-board { gap: 3px; } }
+  /* phones: the board fills the width; only on a short screen it gives way, and then everything keeps to its edges */
+  @media (max-width: 639px) { .has-tabs .mg.mg { --board-cap: calc(var(--vh) - var(--bars, 0px) - 296px); } .mg > .topback { min-height: 36px; } .mg > .game-grid { width: 100%; max-width: max(300px, var(--board-cap)); margin-inline: auto; }
+    .mg-who { height: 34px; } .mg-who .face { zoom: .94; } .mg .bub { gap: 10px; } .mg .bub .sheru-av { width: 34px; height: 34px; } .mg .rv-graph { height: 28px; } .mg-alts button { min-height: 34px; } .mg .bub-text { padding-block: 4px; } }
+  @media (max-width: 639px) and (max-height: 819px) { .mg .rv-graph { height: 22px; } }
+  @media (max-height: 760px) { .mg .rv-graph { display: none; } .mg-who { font-size: 15px; } .mg .game-board { gap: 3px; } }
   .mg .side-foot { padding-bottom: 2px; } .mg .side-foot > .btn, .mg .side-foot > .foot-row { margin-top: 6px; }
 }

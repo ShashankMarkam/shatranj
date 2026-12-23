@@ -169,6 +169,7 @@ function Viewer({ game }: { game: Game }) {
   const about = (uci: string, reply: string | undefined, then: string | undefined, slip: boolean) => thinking.idea(fens[from], uci, { took: took[from - 1], next: reply, later: then, slip });
 
   let says: ReactNode, spoken: string;
+  let move: ReactNode; // the move itself, shown beside the name of the player who made it
   if (at === 0) {
     spoken = great ? `${text?.why ?? ''}${text?.white ?? ''}${text?.black ?? ''}` : t('lib.hello');
     says = great ? text && <><p>{text.why}</p><p><b>{shortName(game.white)}:</b> {text.white}</p><p><b>{shortName(game.black)}:</b> {text.black}</p></> : <p>{spoken}</p>;
@@ -193,9 +194,10 @@ function Viewer({ game }: { game: Game }) {
     const idea = [...(opening ? [t('lib.opening', { name: opening })] : []), ...about(played, game.moves[at], game.moves[at + 1], slip || cp?.[at] === undefined)].slice(0, 2);
     const rest = [...idea, ...(slip && top ? [thinking.slip(fens[from], played, top, lost >= 10 && best?.[at] ? sanOf(fens[at], best[at]) : undefined)] : [])].join(' ');
     spoken = (told ?? rest) + (own ? text?.words?.[own.at] ?? '' : '');
+    move = <>{grade && <MoveBadge grade={grade} size={18} />}{label(at)}{cp?.[at] !== undefined && <span className="muted num">{formatScore(cpScore(cp[at]))}</span>}</>;
     says = (
       <>
-        <strong className="mg-at">{grade && <MoveBadge grade={grade} size={18} />}{label(at)}{cp?.[at] !== undefined && <span className="muted num">{formatScore(cpScore(cp[at]))}</span>}</strong>
+        <span className="visually-hidden">{label(at)}</span>
         <p>{told ?? <><b>{t('lib.idea', { name: player })}</b> {rest}</>}</p>
         {own && text?.words?.[own.at] && <p className="mg-own"><b>{t('lib.own', { name: shortName(own.by) })}</b> {text.words[own.at]} <a href={own.url} target="_blank" rel="noreferrer">{own.from}</a></p>}
       </>
@@ -205,7 +207,7 @@ function Viewer({ game }: { game: Game }) {
   const shownLine = line?.slice(0, alt!.step);
   const fen = shownLine ? shownLine.reduce((f, u) => fenAfter(f, u) ?? f, fens[from]) : fens[at];
   return (
-    <Frame title={title} game={game} side={side} moved={at ? (white ? 'w' : 'b') : undefined} over={at === n}
+    <Frame title={title} game={game} side={side} moved={at ? (white ? 'w' : 'b') : undefined} over={at === n} move={move}
       board={{ fen, arrows: slipped ? [{ from: slipped.slice(0, 2) as Square, to: slipped.slice(2, 4) as Square, tone: 'right' }] : [], highlights: lastMarks(shownLine?.at(-1) ?? played), interactive: false, mark: !line && mark ? badge(played, mark.grade, side) : undefined }}
       foot={line && alt
         ? <PlayCtls key="alt" n={line.length} at={alt.step} onAt={(x) => (x ? setAlt({ ...alt, step: x }) : setAlt(null))} end={<Ctl icon="back" label={t('lib.backToGame')} onClick={() => setAlt(null)} />} onMenu={() => setMenu(true)} />
@@ -263,7 +265,7 @@ function badge(uci: string, grade: Grade, side: 'w' | 'b') {
 }
 
 /** The board with everything said about it beside it, the same in both ways of using a game. */
-function Frame({ title, game, side, moved, over, board, onBack, children, foot }: { title: string; game: Game; side: 'w' | 'b'; /** Who made the move being shown. */ moved?: 'w' | 'b'; over: boolean; board: BoardProps; onBack?: () => void; children: ReactNode; foot: ReactNode }) {
+function Frame({ title, game, side, moved, move, over, board, onBack, children, foot }: { title: string; game: Game; side: 'w' | 'b'; /** Who made the move being shown. */ moved?: 'w' | 'b'; /** That move, written at the end of their row. */ move?: ReactNode; over: boolean; board: BoardProps; onBack?: () => void; children: ReactNode; foot: ReactNode }) {
   const { t } = useTranslation();
   /** A player at their own side of the board. The ring round the photo is the colour they play; the score waits for the end. */
   const who = (c: 'w' | 'b') => {
@@ -273,6 +275,7 @@ function Frame({ title, game, side, moved, over, board, onBack, children, foot }
         <Face name={name} size={36} />
         <span className="visually-hidden">{t(c === 'w' ? 'game.white' : 'game.black')}</span>
         <strong>{nameOf(name)}</strong><Flag name={name} year={Number(game.year) || undefined} />
+        {moved === c && move && <span className="mg-move" aria-hidden="true">{move}</span>}
         {over && <b className="num">{game.result === 'd' ? '½' : game.result === c ? '1' : '0'}</b>}
       </div>
     );

@@ -333,5 +333,8 @@
   "update.0-85-0.2": "The bar beside the board is gone where a graph already shows who is ahead.",
   "update.0-85-0.3": "Headings, rows and cards now line up on Analyse, Mini-games, Solo chess, Woodpecker and more.",
   "update.0-85-1.title": "No more broken page after an update",
-  "update.0-85-1.1": "If a new version arrives while the app is open, the page now loads it by itself."
+  "update.0-85-1.1": "If a new version arrives while the app is open, the page now loads it by itself.",
+  "update.0-86-0.title": "Famous games fit your phone",
+  "update.0-86-0.1": "The board fills the width, and the photos, Sheru and the comments line up with it.",
+  "update.0-86-0.2": "The move now stands beside the player who made it."
 }
