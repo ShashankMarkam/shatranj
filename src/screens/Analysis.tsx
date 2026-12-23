@@ -5,13 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { Chess } from 'chess.js';
 import { Board, type HighlightKind } from '../chess/Board';
 import { playUci } from '../chess/moves';
-import { Icon } from '../app/Icon';
 import { TopBack } from '../ui/TopBack';
 import { useLines } from '../engine/useLines';
 import { MastersSheet } from './MastersSheet';
-import { Ctl, EvalBar, MoveList, OpeningRow, PlayCtls } from './gameParts';
+import { Ctl, EvalBar, MoveList, OpeningRow, OptRow, PlayCtls } from './gameParts';
 import { START, parseInput } from '../chess/parseInput';
-import { LookFirstButton } from '../ui/LookFirstButton';
+import { LookFirst } from './LookFirst';
+import { Sheet } from '../ui/Sheet';
 import { usePrefs } from '../prefs/prefs';
 
 const LINES = 3;
@@ -33,6 +33,8 @@ export default function Analysis() {
   const [text, setText] = useState('');
   const [bad, setBad] = useState(false);
   const [pasting, setPasting] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [look, setLook] = useState(false);
   const [more, setMore] = useState(false); // the same position in master games
   const [saved, setSaved] = useState(false);
 
@@ -113,7 +115,7 @@ export default function Analysis() {
   const items = path.sans.map((san) => ({ san }));
 
   return (
-    <div className="game an" style={{ ['--chrome' as string]: showEval ? '386px' : '342px' }}>
+    <div className="game an" style={{ ['--chrome' as string]: showEval ? '326px' : '282px' }}>
       <TopBack to="/analyze" title={t('analysis.title')}>
         <Ctl icon="evalbar" label={t(showEval ? 'eval.hide' : 'eval.show')} on={showEval} onClick={() => setEvalHere(!showEval)} />
       </TopBack>
@@ -126,7 +128,6 @@ export default function Analysis() {
         </div>
         <aside className="side game-side">
           <div className="side-body">
-            {!showEval && !over && !failed && <button type="button" className="btn secondary" onClick={() => setEvalHere(true)}><Icon name="evalbar" size={22} /> {t('eval.show')}</button>}
             {(showEval || failed || over) && (failed ? (
               <p className="status bad" role="status">{t('analysis.fail')}</p>
             ) : over ? (
@@ -141,9 +142,22 @@ export default function Analysis() {
                 ))}
               </ol>
             ))}
-            {start === START && <OpeningRow moves={moves.slice(0, shown)} />}
+            {start === START && moves.length > 0 && <OpeningRow moves={moves.slice(0, shown)} />}
             <MoveList moves={items} current={shown > 0 ? shown - 1 : undefined} onPick={(i) => setPly(i + 1)} label={t('game.moves')} empty={t('analysis.empty')} />
           </div>
+          {menu && (
+            <Sheet title={t('gm.options')} onClose={() => setMenu(false)}>
+              <div className="list-rows">
+                <OptRow icon="eye" label={t('look.button')} onClick={() => { setMenu(false); setLook(true); }} />
+                <OptRow icon="kitaab" label={t('lib.masters')} onClick={() => { setMenu(false); setMore(true); }} />
+                <OptRow icon="flip" label={t('gm.flip')} onClick={() => { setMenu(false); setFlipped(!flipped); }} />
+                <OptRow icon="paste" label={t('analysis.paste')} onClick={() => { setMenu(false); setPasting(!pasting); }} />
+                <OptRow icon={saved ? 'tick' : 'save'} label={saved ? t('studies.saved') : t('studies.save')} disabled={!canSave} onClick={save} />
+                <OptRow icon="redo" label={t('analysis.reset')} onClick={() => { setMenu(false); reset(START, []); }} />
+              </div>
+            </Sheet>
+          )}
+          {look && <LookFirst fen={fen} onClose={() => setLook(false)} />}
           {more && <MastersSheet fen={fen} onClose={() => setMore(false)} />}
           <div className="side-foot">
             {pasting && (
@@ -153,15 +167,7 @@ export default function Analysis() {
                 <button type="button" className="btn" disabled={!text.trim()} onClick={load}>{t('analysis.load')}</button>
               </>
             )}
-            <PlayCtls n={path.sans.length} at={shown} onAt={setPly} />
-            <div className="ctls named">
-              <LookFirstButton fen={fen} className="ctl" />
-              <Ctl icon="flip" label={t('analysis.flip')} onClick={() => setFlipped(!flipped)} />
-              <Ctl icon="kitaab" label={t('lib.mastersBtn')} onClick={() => setMore(true)} />
-              <Ctl icon="redo" label={t('analysis.reset')} onClick={() => reset(START, [])} />
-              <Ctl icon="paste" label={t('gm.paste')} on={pasting} onClick={() => setPasting(!pasting)} />
-              <Ctl icon={saved ? 'tick' : 'save'} label={saved ? t('studies.saved') : t('studies.save')} disabled={!canSave} onClick={save} />
-            </div>
+            <PlayCtls n={path.sans.length} at={shown} onAt={setPly} onMenu={() => setMenu(true)} />
           </div>
         </aside>
       </div>

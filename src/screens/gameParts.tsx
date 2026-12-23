@@ -128,7 +128,7 @@ export function EvalBar({ score, flip = false }: { score?: Score | null; flip?: 
 }
 
 /** First, previous, play, next, last. Playing steps through the moves by itself until the end or until you take over. */
-export function PlayCtls({ n, at, onAt, auto = false, wait = 1100, end }: { n: number; at: number; onAt: (at: number) => void; auto?: boolean; /** Time on each move while it plays by itself, in ms. */ wait?: number; /** Stands in for the jump to the last move. */ end?: ReactNode }) {
+export function PlayCtls({ n, at, onAt, auto = false, wait = 1100, end, onMenu }: { n: number; at: number; onAt: (at: number) => void; auto?: boolean; /** Time on each move while it plays by itself, in ms. */ wait?: number; /** Stands in for the jump to the last move. */ end?: ReactNode; /** Opens the page's Options, the last button of the row. */ onMenu?: () => void }) {
   const { t } = useTranslation();
   const [on, setOn] = useState(auto);
   const step = useRef(onAt);
@@ -147,6 +147,7 @@ export function PlayCtls({ n, at, onAt, auto = false, wait = 1100, end }: { n: n
       <Ctl icon={running ? 'pause' : 'replay'} label={t(running ? 'rv.pause' : 'rv.play')} disabled={at >= n} onClick={() => setOn(!running)} />
       <Ctl icon="fwd" label={t('gm.next')} disabled={at >= n} onClick={() => go(at + 1)} />
       {end ?? <Ctl icon="last" label={t('gm.last')} disabled={at >= n} onClick={() => go(n)} />}
+      {onMenu && <Ctl icon="scroll" label={t('gm.options')} onClick={() => { setOn(false); onMenu(); }} />}
     </div>
   );
 }

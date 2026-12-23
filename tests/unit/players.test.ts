@@ -4,7 +4,7 @@ import greats from '../../src/content/greats/games.json';
 import data from '../../src/library/players.json';
 import { flagOf, photoOf, shortName } from '../../src/library/players';
 
-const LIB = 'public/library';
+const LIB = 'public/library/people-v1';
 const people = Object.entries(data.people as Record<string, { f: string; p?: string }>);
 const credits = JSON.parse(readFileSync(`${LIB}/faces/credits.json`, 'utf8')) as string[][];
 
@@ -25,6 +25,7 @@ describe('player photos and flags', () => {
   it('shows the flag of the year', () => {
     expect([1980, 1995, undefined].map((y) => flagOf('Anatoly Karpov', y))).toEqual(['su', 'ru', 'ru']);
     expect([1950, 1958].map((y) => flagOf('Mikhail Tal', y))).toEqual(['su', 'su']);
+    expect([2014, 2018].map((y) => flagOf('Fabiano Caruana', y))).toEqual(['it', 'us']);
     expect(flagOf('Nobody Known')).toBeUndefined();
   });
   it('knows everyone in the 49 famous games but the opera pair and one little-known opponent', () => {

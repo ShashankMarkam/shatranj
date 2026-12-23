@@ -8,7 +8,7 @@ const ITEMS = ['stockfish', 'maia', 'puzzles', 'openings', 'games', 'capablanca'
 export default function Credits() {
   const { t } = useTranslation();
   const [photos, setPhotos] = useState<string[][]>([]);
-  useEffect(() => { void fetch(`${import.meta.env.BASE_URL}library/faces/credits.json`).then((r) => r.json()).then(setPhotos, () => undefined); }, []);
+  useEffect(() => { void fetch(`${import.meta.env.BASE_URL}library/people-v1/faces/credits.json`).then((r) => r.json()).then(setPhotos, () => undefined); }, []);
   return (
     <div className="stack doc">
       <TopBack to="/me?tab=settings" title={t('credits.title')} />

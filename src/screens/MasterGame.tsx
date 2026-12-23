@@ -6,11 +6,12 @@ import { Board, type BoardProps } from '../chess/Board';
 import { fenAfter, playUci, sanOf } from '../chess/moves';
 import { Bubble } from '../ui/Stage';
 import { TopBack } from '../ui/TopBack';
+import { Sheet } from '../ui/Sheet';
 import { Waiting } from '../ui/Waiting';
 import { Ico } from '../ui/Ico';
 import { Piece } from '../ui/Piece';
 import { EvalGraph, MoveBadge, SquareMark } from './reviewParts';
-import { Ctl, EvalBar, MoveList, PlayCtls, lastMarks } from './gameParts';
+import { Ctl, EvalBar, MoveList, OptRow, PlayCtls, lastMarks } from './gameParts';
 import { MastersSheet } from './MastersSheet';
 import { useLines } from '../engine/useLines';
 import { formatScore, scoreToCp, toWhite, winPercent, type Score } from '../engine/score';
@@ -86,6 +87,7 @@ function Viewer({ game }: { game: Game }) {
   const on = !great && (wanted ?? !saver); // the engine: the famous games come with its answers
   const [alt, setAlt] = useState<{ i: number; step: number } | null>(null); // looking at a move that was not played
   const goTo = (ply: number) => { setAlt(null); setAt(ply); };
+  const [menu, setMenu] = useState(false);
   const [more, setMore] = useState(false); // the same position in other games
   const [scan, setScan] = useState<{ cp: number[]; best: string[] } | null>(null); // a game nobody has scored yet
   const guessing = params.get('mode') === 'guess';
@@ -207,19 +209,9 @@ function Viewer({ game }: { game: Game }) {
   return (
     <Frame title={title} game={game} side={side} moved={at ? (white ? 'w' : 'b') : undefined} score={cp || on ? score : undefined}
       board={{ fen, arrows: slipped ? [{ from: slipped.slice(0, 2) as Square, to: slipped.slice(2, 4) as Square, tone: 'right' }] : [], highlights: lastMarks(shownLine?.at(-1) ?? played), interactive: false, mark: !line && mark ? badge(played, mark.grade, side) : undefined }}
-      foot={<>
-        {line && alt
-          ? <PlayCtls key="alt" n={line.length} at={alt.step} onAt={(x) => (x ? setAlt({ ...alt, step: x }) : setAlt(null))} end={<Ctl icon="back" label={t('lib.backToGame')} onClick={() => setAlt(null)} />} />
-          : <PlayCtls key="game" n={n} at={at} onAt={goTo} wait={Math.min(9000, 1400 + 40 * spoken.length)} end={<Ctl icon="sparkle" label={t('lib.next')} disabled={!next} onClick={() => next && goTo(next.ply)} />} />}
-        <div className="ctls">
-          <Ctl icon="chai" label={t('lib.guess')} onClick={() => setParams({ g: game.id, mode: 'guess' }, { replace: true })} />
-          {!great && <Ctl icon="evalbar" label={t('lib.engine')} on={on} onClick={() => { setAlt(null); setOn(!on); }} />}
-          <Ctl icon="board" label={t('lib.board')} onClick={() => navigate(`/train/analysis?fen=${encodeURIComponent(fen)}`)} />
-          <Ctl icon="kitaab" label={t('lib.masters')} onClick={() => setMore(true)} />
-          <Ctl icon="talwar" label={t('lib.play')} disabled={at === n} onClick={() => navigate(`/play/game?fen=${encodeURIComponent(fen)}`)} />
-          <Ctl icon="flip" label={t('lib.flip')} onClick={() => setSide(side === 'w' ? 'b' : 'w')} />
-        </div>
-      </>}
+      foot={line && alt
+        ? <PlayCtls key="alt" n={line.length} at={alt.step} onAt={(x) => (x ? setAlt({ ...alt, step: x }) : setAlt(null))} end={<Ctl icon="back" label={t('lib.backToGame')} onClick={() => setAlt(null)} />} onMenu={() => setMenu(true)} />
+        : <PlayCtls key="game" n={n} at={at} onAt={goTo} wait={Math.min(9000, 1400 + 40 * spoken.length)} end={<Ctl icon="sparkle" label={t('lib.next')} disabled={!next} onClick={() => next && goTo(next.ply)} />} onMenu={() => setMenu(true)} />}
     >
       <div className="mg-talk">
         <Bubble live>{says}</Bubble>
@@ -228,6 +220,18 @@ function Viewer({ game }: { game: Game }) {
       </div>
       {(great || on) && <EvalGraph scores={Array.from({ length: n + 1 }, (_, i) => cpScore(cp?.[i] ?? 0))} total={n + 1} at={at} marks={marks} name={(p) => (p ? label(p) : t('lib.start'))} onAt={goTo} onHover={() => undefined} />}
       <MoveList moves={sans.map((san) => ({ san }))} label={t('game.moves')} current={at ? from : undefined} onPick={(i) => goTo(i + 1)} followEnd={false} />
+      {menu && (
+        <Sheet title={t('gm.options')} onClose={() => setMenu(false)}>
+          <div className="list-rows">
+            <OptRow icon="chai" label={t('lib.guess')} onClick={() => setParams({ g: game.id, mode: 'guess' }, { replace: true })} />
+            {!great && <OptRow icon="evalbar" label={t(on ? 'eval.hide' : 'eval.show')} onClick={() => { setMenu(false); setAlt(null); setOn(!on); }} />}
+            <OptRow icon="board" label={t('lib.board')} onClick={() => navigate(`/train/analysis?fen=${encodeURIComponent(fen)}`)} />
+            <OptRow icon="kitaab" label={t('lib.masters')} onClick={() => { setMenu(false); setMore(true); }} />
+            <OptRow icon="talwar" label={t('lib.play')} disabled={at === n} onClick={() => navigate(`/play/game?fen=${encodeURIComponent(fen)}`)} />
+            <OptRow icon="flip" label={t('gm.flip')} onClick={() => { setMenu(false); setSide(side === 'w' ? 'b' : 'w'); }} />
+          </div>
+        </Sheet>
+      )}
       {more && <MastersSheet fen={fen} onClose={() => setMore(false)} />}
     </Frame>
   );
@@ -277,7 +281,7 @@ function Frame({ title, game, side, moved, score, board, onBack, children, foot 
     );
   };
   return (
-    <div className="game an mg" style={{ ['--chrome' as string]: '396px' }}>
+    <div className="game an mg" style={{ ['--chrome' as string]: '352px' }}>
       <TopBack to={HOME} title={title} onBack={onBack} />
       <div className="game-grid">
         <div className="game-board">{who(side === 'w' ? 'b' : 'w')}<div className="board-eval">

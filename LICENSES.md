@@ -12,8 +12,8 @@ Completed in Phase 5; this list grows as assets are added.
 - **Master games** (`public/library/v1/`, `src/content/greats/games.json`): moves, names, dates and results of past games, from PGN Mentor (https://www.pgnmentor.com, offered as completely free; no licence is stated, and only the facts of each game are kept, no notes) and the Lichess broadcast of the 2026 world championship. Processed by `scripts/build-library.mjs` and `scripts/build-greats.mjs`; every move is replayed with chess.js. The stories are original text; accounts by players are retold in our words with a link to the source. Capablanca's own notes come from *Chess Fundamentals* (1921, public domain, https://www.gutenberg.org/ebooks/33870).
 - **Lichess masters database**: looked up live at https://explorer.lichess.ovh/masters when a player opens "Other games from here"; nothing from it is shipped.
 
-- **Player photos** (`public/library/faces/`): from Wikimedia Commons, matched to each player through Wikidata, cropped to the face and made small. Public domain, CC0, CC BY or CC BY-SA; `faces/credits.json` names the photographer, licence and page of every one, and the app lists them under Credits and licences. The crops of CC BY-SA photos are shared under the same licence.
-- **Flags** (`public/library/flags/`): from Wikimedia Commons, public domain.
+- **Player photos** (`public/library/people-v1/faces/`): from Wikimedia Commons, matched to each player through Wikidata, cropped to the face and made small. Public domain, CC0, CC BY or CC BY-SA; `faces/credits.json` names the photographer, licence and page of every one, and the app lists them under Credits and licences. The crops of CC BY-SA photos are shared under the same licence.
+- **Flags** (`public/library/people-v1/flags/`): from Wikimedia Commons, public domain.
 
 Line icons on buttons (`src/ui/Ico.tsx`): Lucide, ISC licence, © Lucide Contributors, https://lucide.dev/license
 

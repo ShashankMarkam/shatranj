@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { flagOf, nameOf, photoOf } from './players';
 
-const BASE = `${import.meta.env.BASE_URL}library/`;
+/** Cached for good, like the games: changed pictures go in a new folder. */
+const BASE = `${import.meta.env.BASE_URL}library/people-v1/`;
 
 /** A player's portrait. The first letter sits underneath, for the players nobody photographed and for a photo that will not load. */
 export function Face({ name, size }: { name: string; size: number }) {
