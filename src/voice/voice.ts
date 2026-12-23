@@ -64,8 +64,8 @@ async function play(paragraphs: string[][]): Promise<void> {
     const gap = keys.findIndex((k) => !have.has(k));
     return gap < 0 ? keys : keys.slice(0, gap);
   }).map((k) => clip(c, k));
-  // before the first tap on a page the browser allows no sound: stay quiet instead of speaking late
-  if (queue.length && c.state !== 'running') await Promise.race([c.resume(), new Promise((r) => setTimeout(r, 250))]);
+  // before the first tap on a page the browser allows no sound, so do not wait for it; after a tap, waking the sound can take a second
+  if (queue.length && c.state !== 'running' && navigator.userActivation?.hasBeenActive !== false) await Promise.race([c.resume(), new Promise((r) => setTimeout(r, 2000))]);
   for (const p of queue) {
     const buffer = await p;
     if (id !== run || c.state !== 'running') break;

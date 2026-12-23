@@ -41,12 +41,15 @@ describe('the lines Sheru says', () => {
 
 describe('speaking', () => {
   const fetched: string[] = [];
+  let state = 'running';
   beforeEach(() => {
     vi.useFakeTimers();
     fetched.length = 0;
+    state = 'running';
     class Ctx {
-      state = 'running'; currentTime = 0; destination = {};
-      resume = () => Promise.resolve();
+      get state() { return state; }
+      currentTime = 0; destination = {};
+      resume = () => new Promise<void>((r) => setTimeout(() => { state = 'running'; r(); }, 900));
       decodeAudioData = () => Promise.resolve({});
       createBufferSource = () => { const s = { buffer: null, onended: null as null | (() => void), connect: () => undefined, stop: () => undefined, start: () => setTimeout(() => s.onended?.(), 1000) }; return s; };
     }
@@ -80,6 +83,15 @@ describe('speaking', () => {
     const texts = Object.entries(en as Record<string, string>).filter(([k]) => /^lesson\..+\.(prompt|hint|explain)$/.test(k)).map(([, v]) => v);
     const { container } = render(<Spoken>{texts.map((x, i) => <p key={i}><Explained text={x} /></p>)}</Spoken>);
     expect(readLines(container.firstElementChild!).flat().filter((s) => !wanted.has(s))).toEqual([]);
+  });
+
+  it('waits for the browser to wake its sound after the first tap', async () => {
+    state = 'suspended';
+    render(<Spoken><p>Take the queen.</p></Spoken>);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(isTalking()).toBe(false);
+    await vi.advanceTimersByTimeAsync(600);
+    expect(isTalking()).toBe(true);
   });
 
   it('is silent when the voice is off', async () => {
