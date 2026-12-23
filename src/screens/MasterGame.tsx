@@ -16,8 +16,10 @@ import { scoreToCp, toWhite, type Score } from '../engine/score';
 import type { Grade } from '../engine/grade';
 import { findGame, type MasterGame as Game } from '../library/library';
 import { guessPlies, guessPoints, ideaChoices, slips } from '../library/guess';
-import { greatById, loadGreatText, notesOf, plyOf, type GreatText, type Idea } from '../content/greats';
+import { greatById, notesOf, plyOf, type Idea } from '../content/greats';
+import { loadGreatText, type GreatText } from '../content/greatsText';
 import { finishStep } from '../coach/steps';
+import { CoachNext } from '../coach/CoachNext';
 import { db } from '../progress/db';
 
 const HOME = '/analyze/classics';
@@ -280,6 +282,7 @@ function Guess({ game, fens, side, title, text, cp, best, get, onBack }: {
       )}
     >
       <Bubble live>{says}</Bubble>
+      {done && <CoachNext />}
       {!done && plies.length > 0 && <div className="mg-dots" role="img" aria-label={t('lib.count', { n: k + 1, of: plies.length })}>{plies.map((p, i) => <i key={p} className={i < k ? 'on' : i === k ? 'now' : ''} />)}</div>}
     </Frame>
   );

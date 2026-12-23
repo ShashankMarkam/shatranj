@@ -2,7 +2,8 @@ import { db } from './db';
 import { today as getToday } from './clock';
 import { nextStreak } from './streak';
 import { lessonXp } from './xp';
-import { getLesson } from '../content/loadLesson';
+import { findUnit } from '../content/levels';
+import { unitOfLesson } from '../review/queue';
 import { awardStamps } from '../stamps/award';
 import { diffPath, loadPath, type PathChange } from './facts';
 import { updateSettings } from './settings';
@@ -44,7 +45,7 @@ export async function addDailyActivity(add: { xp?: number; lessons?: number; puz
 export async function recordLesson(lessonId: string, mistakes: number): Promise<Recorded> {
   const perfect = mistakes === 0;
   try {
-    const lesson = getLesson(lessonId);
+    const unit = findUnit(unitOfLesson(lessonId));
     const existing = await db.progress.get(lessonId);
     const replay = !!existing;
     const xp = lessonXp(perfect, replay);
@@ -52,8 +53,8 @@ export async function recordLesson(lessonId: string, mistakes: number): Promise<
 
     await db.progress.put({
       lessonId,
-      unitId: lesson?.unitId ?? '',
-      level: lesson?.level ?? 0,
+      unitId: unit?.id ?? '',
+      level: unit?.level ?? 0,
       completedAt: existing?.completedAt ?? new Date().toISOString(),
       perfect: (existing?.perfect ?? false) || perfect,
       mistakes: existing ? Math.min(existing.mistakes, mistakes) : mistakes,

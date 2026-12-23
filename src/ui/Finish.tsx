@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Ico } from './Ico';
+import { CoachNext } from '../coach/CoachNext';
 
 /** The end of a lesson, test or puzzle set: one picture, a title, one number and at most one line of news. Then the way on, with the way back as an icon beside it. */
 export function Finish({ art, title, big, note, back, children }: { art?: ReactNode; title: string; big?: ReactNode; note?: ReactNode; back: { to: string; label: string }; children?: ReactNode }) {
@@ -12,6 +13,7 @@ export function Finish({ art, title, big, note, back, children }: { art?: ReactN
         {big && <p className="fn-big">{big}</p>}
         {note && <p className="muted fn-note">{note}</p>}
       </div>
+      <CoachNext />
       <div className="lc-row">
         {children
           ? <Link className="btn secondary" to={back.to} aria-label={back.label} title={back.label}><Ico name="back" /></Link>

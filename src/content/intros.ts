@@ -1,3 +1,5 @@
+import pictures from './upperIntros.json';
+import { orientationFor } from '../chess/moves';
 import type { Arrow, HighlightKind } from '../chess/Board';
 
 /** What Sheru teaches before the first lesson of a unit: one or two short sentences under one picture. Texts are `intro.<unit>`. */
@@ -5,6 +7,7 @@ export interface Intro {
   fen: string;
   arrows?: Arrow[];
   highlights?: Record<string, HighlightKind[]>;
+  orientation?: 'white' | 'black';
 }
 
 const fan = (from: string, tos: string[], tone: Arrow['tone'] = 'brand'): Arrow[] => tos.map((to) => ({ from, to, tone }));
@@ -36,6 +39,8 @@ export const INTROS: Record<string, Intro> = {
   'L3-U05': { fen: '4k3/8/3N4/8/8/8/8/4R1K1 b - - 0 1', arrows: [{ from: 'd6', to: 'e8', tone: 'muted' }, { from: 'e1', to: 'e8', tone: 'muted' }] },
   'L3-U06': { fen: '6k1/5ppp/8/8/8/8/R7/R5K1 w - - 0 1', arrows: [{ from: 'a2', to: 'a7', tone: 'right' }] },
   'L3-U07': { fen: 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4', arrows: [{ from: 'h5', to: 'f7', tone: 'right' }, { from: 'c4', to: 'f7', tone: 'right' }] },
+  // Levels 4 to 7: an easy example of the idea with its first move (scripts/gen-upper.mjs)
+  ...Object.fromEntries(Object.entries(pictures).map(([id, { fen, move }]) => [id, { fen, orientation: orientationFor(fen), arrows: [{ from: move.slice(0, 2), to: move.slice(2, 4), tone: 'right' as const }] }])),
 };
 
 /** The unit whose intro belongs before this lesson, if it is the unit's first lesson. */

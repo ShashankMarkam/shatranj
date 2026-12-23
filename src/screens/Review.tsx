@@ -127,7 +127,7 @@ function Cards({ set, onMore }: { set: ReviewCard[]; onMore: () => void }) {
         <span className="eyebrow">{isSource(card.unitId) ? t(`review.from.${card.unitId}`) : t('review.from', { unit: t(`unit.${card.unitId}.title`) })}</span>
         <span className="muted small">{card.lapses > 0 ? t('review.again', { count: card.lapses }) : t('review.first')}</span>
       </div>
-      <PuzzleSays white={whiteToMove} feedback={feedback} why={why} />
+      <PuzzleSays white={whiteToMove} feedback={feedback} why={why} fen={card.fen} line={card.line} />
       <Puzzle key={card.id} exercise={ex} status={status} shake={shake} onRight={onRight} onWrong={onWrong} onIllegal={() => setFeedback('illegal')}
         onHint={() => setTries((n) => Math.max(1, n))}
         tools={<Ctl icon="last" label={t('puzzle.showAnswer')} onClick={reveal} />}

@@ -13,6 +13,7 @@ import { DRILLS, type Drill } from '../endgames/drills';
 import { HOLD_MOVES, judge, type Ended, type Verdict } from '../endgames/judge';
 import { markDone } from '../endgames/done';
 import { finishStep } from '../coach/steps';
+import { CoachNext } from '../coach/CoachNext';
 import { Ico } from '../ui/Ico';
 import { HintBtn, SheruSays } from '../ui/bits';
 import { useFitBoard } from '../ui/useFitBoard';
@@ -169,6 +170,7 @@ function Drill({ drill, onRetry }: { drill: Drill; onRetry: () => void }) {
               <p className={`feedback fb-${result.done === 'won' ? 'right' : 'answer'}`} role="status">{result.done === 'won' ? t('endgame.won') : lostText}</p>
               <p><strong>{t('endgame.ideaLabel')}</strong> {t(`endgame.${drill.id}.idea`)}</p>
             </div>
+            {result.done === 'won' && <CoachNext />}
             {result.done === 'won' && next && <Link className="btn btn-ico" to={`/train/endgames/${next.id}`}><Ico name="next" /><span>{t('endgame.next')}</span></Link>}
             {result.done === 'lost' && <button type="button" className="btn btn-ico" onClick={onRetry}><Ico name="retry" /><span>{t('endgame.retry')}</span></button>}
             <Link className="btn secondary btn-ico" to="/train/endgames"><Ico name="back" /><span>{t('endgame.back')}</span></Link>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
-import { GREATS, IDEAS, notesOf, plyOf, type GreatText } from '../../src/content/greats';
+import { GREATS, IDEAS, notesOf, plyOf } from '../../src/content/greats';
+import { type GreatText } from '../../src/content/greatsText';
 import en from '../../src/content/greats/en.json';
 import hi from '../../src/content/greats/hi.json';
 import { MASTERS } from '../../src/coach/steps';

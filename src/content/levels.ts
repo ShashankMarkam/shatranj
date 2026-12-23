@@ -1,4 +1,4 @@
-// Levels 1–10 and the 26 units of levels 1–3 (brief section 9).
+// Levels 1 to 10 and the units of levels 1 to 7.
 // Kept free of non-erasable TypeScript so Node scripts can import it directly.
 import type { Level, LevelId, Unit } from '../chess/exercise/types';
 
@@ -40,10 +40,22 @@ export const LEVELS: Level[] = [
     unit(3, 1, ['fork']), unit(3, 2, ['pin']), unit(3, 3, ['skewer']), unit(3, 4, ['discoveredAttack']),
     unit(3, 5, ['doubleCheck']), unit(3, 6, ['mateIn2']), unit(3, 7),
   ]),
-  level(4, [800, 999], [1165, 1351], [1200, 1449], ['backRankMate', 'deflection', 'attraction', 'capturingDefender', 'pawnEndgame']),
-  level(5, [1000, 1199], [1352, 1517], [1450, 1699], ['rookEndgame', 'advantage', 'middlegame']),
-  level(6, [1200, 1399], [1518, 1658], [1700, 1899], ['sacrifice', 'kingsideAttack', 'long']),
-  level(7, [1400, 1599], [1659, 1792], [1900, 2099], ['quietMove', 'defensiveMove', 'queenEndgame']),
+  level(4, [800, 999], [1165, 1351], [1200, 1449], ['backRankMate', 'deflection', 'attraction', 'capturingDefender', 'pawnEndgame'], [
+    unit(4, 1, ['backRankMate']), unit(4, 2, ['capturingDefender']), unit(4, 3, ['deflection']),
+    unit(4, 4, ['attraction']), unit(4, 5, ['trappedPiece']), unit(4, 6, ['pawnEndgame']),
+  ]),
+  level(5, [1000, 1199], [1352, 1517], [1450, 1699], ['rookEndgame', 'advantage', 'middlegame'], [
+    unit(5, 1, ['intermezzo']), unit(5, 2, ['clearance']), unit(5, 3, ['exposedKing']),
+    unit(5, 4, ['defensiveMove']), unit(5, 5, ['rookEndgame']), unit(5, 6, ['bishopEndgame', 'knightEndgame']),
+  ]),
+  level(6, [1200, 1399], [1518, 1658], [1700, 1899], ['sacrifice', 'kingsideAttack', 'long'], [
+    unit(6, 1, ['sacrifice']), unit(6, 2, ['kingsideAttack']), unit(6, 3, ['interference']),
+    unit(6, 4, ['xRayAttack']), unit(6, 5, ['advancedPawn', 'promotion']), unit(6, 6, ['queenEndgame']),
+  ]),
+  level(7, [1400, 1599], [1659, 1792], [1900, 2099], ['quietMove', 'defensiveMove', 'queenEndgame'], [
+    unit(7, 1, ['quietMove']), unit(7, 2, ['veryLong']), unit(7, 3, ['zugzwang']),
+    unit(7, 4, ['queensideAttack']), unit(7, 5, ['queenRookEndgame']), unit(7, 6, ['crushing']),
+  ]),
   level(8, [1600, 1799], [1793, 1937], [2100, 2299], ['sacrifice', 'veryLong', 'endgame']),
   level(9, [1800, 1999], [1938, 2099], [2300, 2499], ['veryLong', 'crushing']),
   level(10, [2000, null], [2100, null], [2500, 3500], ['veryLong']),

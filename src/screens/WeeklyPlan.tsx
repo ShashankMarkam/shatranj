@@ -12,10 +12,6 @@ import { addMonths, goalProgress } from '../progress/goal';
 import { useSelfRating } from '../rating/self';
 
 const HOURS = [2, 4, 6, 8] as const;
-const SPLIT = [['lessons', 20], ['tactics', 30], ['endings', 15], ['openings', 10], ['slow', 15], ['review', 10]] as const;
-
-const TINT = ['var(--brand)', 'var(--brand-2)', 'var(--sage)', 'var(--pink)', 'var(--sq-dark)', 'var(--text-2)'];
-
 /** Weekly plan: how many hours you have, and one rating goal with a date. The plan follows what you really do. */
 export default function WeeklyPlan() {
   const { t, i18n } = useTranslation();
@@ -52,17 +48,12 @@ export default function WeeklyPlan() {
       </div>
       </div>
       <div className="stack">
-      <div style={{ display: 'grid', gap: 8 }}>
-        <span className="field-label">{t('plan.spent')}</span>
-        <div className="wp-bar" aria-hidden="true">{SPLIT.map(([k, n], i) => <i key={k} style={{ width: `${n}%`, background: TINT[i] }} />)}</div>
-        <div className="wp-key">{SPLIT.map(([k, n], i) => <span key={k}><i style={{ background: TINT[i] }} aria-hidden="true" />{t(`plan.split.${k}`)} <b className="num">{n}%</b></span>)}</div>
-      </div>
       <div className="card" style={{ display: 'grid', gap: 4 }}>
         <span className="muted small">{t('plan.with', { count: hours })}</span>
         <strong style={{ fontSize: 17 }}>{t('plan.perDay', { n: Math.round((hours * 60) / 7) })}</strong>
-        <span className="muted tiny">{t('plan.spent.note')}</span>
+        <span className="muted tiny">{t('plan.fits')}</span>
       </div>
-      <Link className="small" to="/study-plan">{t('plan.days')} ›</Link>
+      <Link className="small" to="/learn">{t('h.training')} ›</Link>
       </div>
       </div>
       <div className="pg-foot">

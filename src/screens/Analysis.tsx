@@ -8,6 +8,7 @@ import { playUci } from '../chess/moves';
 import { Icon } from '../app/Icon';
 import { TopBack } from '../ui/TopBack';
 import { useLines } from '../engine/useLines';
+import { MastersSheet } from './MastersSheet';
 import { Ctl, EvalBar, MoveList, OpeningRow, PlayCtls } from './gameParts';
 import { START, parseInput } from '../chess/parseInput';
 import { LookFirstButton } from '../ui/LookFirstButton';
@@ -32,6 +33,7 @@ export default function Analysis() {
   const [text, setText] = useState('');
   const [bad, setBad] = useState(false);
   const [pasting, setPasting] = useState(false);
+  const [more, setMore] = useState(false); // the same position in master games
   const [saved, setSaved] = useState(false);
 
   const path = useMemo(() => {
@@ -142,6 +144,7 @@ export default function Analysis() {
             {start === START && <OpeningRow moves={moves.slice(0, shown)} />}
             <MoveList moves={items} current={shown > 0 ? shown - 1 : undefined} onPick={(i) => setPly(i + 1)} label={t('game.moves')} empty={t('analysis.empty')} />
           </div>
+          {more && <MastersSheet fen={fen} onClose={() => setMore(false)} />}
           <div className="side-foot">
             {pasting && (
               <>
@@ -154,6 +157,7 @@ export default function Analysis() {
             <div className="ctls named">
               <LookFirstButton fen={fen} className="ctl" />
               <Ctl icon="flip" label={t('analysis.flip')} onClick={() => setFlipped(!flipped)} />
+              <Ctl icon="kitaab" label={t('lib.mastersBtn')} onClick={() => setMore(true)} />
               <Ctl icon="redo" label={t('analysis.reset')} onClick={() => reset(START, [])} />
               <Ctl icon="paste" label={t('gm.paste')} on={pasting} onClick={() => setPasting(!pasting)} />
               <Ctl icon={saved ? 'tick' : 'save'} label={saved ? t('studies.saved') : t('studies.save')} disabled={!canSave} onClick={save} />

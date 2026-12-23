@@ -8,6 +8,7 @@ import { LessonCard, type CardBoard } from './LessonCard';
 import { LookFirst } from './LookFirst';
 import type { Why } from '../chess/why';
 import { hintStages } from '../chess/hints';
+import { orientationFor } from '../chess/moves';
 import { shouldAutoLook } from '../chess/look';
 import { ExerciseView } from '../chess/exercise/ExerciseView';
 import type { ExerciseStatus } from '../chess/exercise/shared';
@@ -19,6 +20,7 @@ import { addMissed, unitOfLesson } from '../review/queue';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { Explained } from '../ui/Explained';
+import { useStory } from '../ui/PuzzleSays';
 import { HintBtn } from '../ui/bits';
 import { Bubble } from '../ui/Stage';
 import { Ctl } from './gameParts';
@@ -72,7 +74,7 @@ export default function Lesson() {
   // one card at most: the unit's idea before its first lesson, otherwise the idea of the first exercise
   if (seen !== lesson.id && unit) return <LessonCard title={t(`unit.${unit}.title`)} text={t(`intro.${unit}`)} board={INTROS[unit]} done={0} total={total}>{start}</LessonCard>;
   if (seen !== lesson.id && finishedBefore === 0 && first) {
-    const board: CardBoard = { fen: first.fen, highlights: first.type === 'tapSquare' && first.fromSquare ? { [first.fromSquare]: ['selected'] } : {} };
+    const board: CardBoard = { fen: first.fen, orientation: orientationFor(first.fen), highlights: first.type === 'tapSquare' && first.fromSquare ? { [first.fromSquare]: ['selected'] } : {} };
     return <LessonCard title={t(lesson.titleKey)} text={t(first.hintKey ?? first.promptKey)} board={board} done={0} total={total}>{start}</LessonCard>;
   }
   return <LessonPlayer key={lesson.id} lessonId={lesson.id} exercises={lesson.exercises} titleKey={lesson.titleKey} />;
@@ -131,7 +133,7 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
     resolve('revealed', 'answer');
     if (!item.copy) {
       setMissed((m) => new Set(m).add(ex.id));
-      void addMissed(ex, unitOfLesson(lessonId));
+      void addMissed({ ...ex, id: `${lessonId}-${ex.id}` }, unitOfLesson(lessonId)); // e1, e2… repeat in every lesson
       setQueue((q) => [...q, { ex, copy: true }]);
     }
   }
@@ -162,6 +164,7 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
     setShake(0);
   }
 
+  const story = useStory();
   const stages = hintStages(ex);
   const whyText = why ? t(`why.${why.kind}`, { piece: why.piece ? t(`piece.${why.piece}`) : '', attacker: why.attacker ? t(`piece.${why.attacker}`) : '', square: why.square ?? '' }) : '';
   const done = index + (status === 'active' ? 0 : 1);
@@ -198,7 +201,7 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
         <p className="eyebrow">{t(titleKey)} · {item.copy ? t('lesson.again') : index === 0 ? t('lesson.together') : t('lesson.you')}</p>
       </div>
       <div className="prompt ask" aria-live="polite">
-        <Bubble><p className={feedback === 'none' ? undefined : 'said'}>{feedbackText && <strong className={`fb-${feedback}`}>{feedbackText} </strong>}{status === 'active' && <Explained text={t(ex.promptKey)} />}</p></Bubble>
+        <Bubble><p className={feedback === 'none' ? undefined : 'said'}>{feedbackText && <strong className={`fb-${feedback}`}>{feedbackText} </strong>}{status === 'active' ? <Explained text={t(ex.promptKey)} /> : <Explained text={`${ex.type === 'puzzle' ? story(ex.fen, ex.line) : ''} ${t(ex.explainKey)}`.trim()} />}</p></Bubble>
       </div>
 
       <ExerciseView
@@ -222,12 +225,7 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
           </div>
         )}
 
-        {status !== 'active' && (
-          <div className={`explain-panel ${status}`}>
-            <p><Explained text={t(ex.explainKey)} /></p>
-            {status === 'revealed' && <p className="muted">{t(rushed && looks ? 'habit.rushing' : `habit.${ex.type}`)}</p>}
-          </div>
-        )}
+        {status === 'revealed' && <div className="explain-panel revealed"><p className="muted">{t(rushed && looks ? 'habit.rushing' : `habit.${ex.type}`)}</p></div>}
         {status !== 'active' && (
           <button type="button" className="btn btn-ico" disabled={!canContinue} onClick={next}><Ico name="next" /><span>{t('screen.lesson.continue')}</span></button>
         )}

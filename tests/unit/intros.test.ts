@@ -7,8 +7,8 @@ import { ALL_UNITS } from '../../src/content/levels';
 const SQUARE = /^[a-h][1-8]$/;
 
 describe('unit intros', () => {
-  it('covers every unit of Levels 1 to 3, each with a recap', () => {
-    for (const unit of ALL_UNITS.filter((u) => u.level <= 3)) {
+  it('covers every unit, each with a recap', () => {
+    for (const unit of ALL_UNITS) {
       expect(INTROS, unit.id).toHaveProperty([unit.id]);
       expect(en, unit.id).toHaveProperty([`recap.${unit.id}`]);
     }
@@ -28,6 +28,7 @@ describe('unit intros', () => {
     expect(introUnitFor('L1-U05-01')).toBe('L1-U05');
     expect(introUnitFor('L1-U05-02')).toBeNull();
     expect(introUnitFor('L2-U01-01')).toBe('L2-U01');
-    expect(introUnitFor('L4-U01-01')).toBeNull();
+    expect(introUnitFor('L4-U01-01')).toBe('L4-U01');
+    expect(introUnitFor('L9-U01-01')).toBeNull();
   });
 });

@@ -39,7 +39,7 @@ function through(c: Chess, square: Square): { key: 'pin' | 'skewer'; front: Piec
 
 /**
  * What a solution does on this very board, move by move, from the solver's side: the key idea first, then how it ends.
- * Only what the position proves is said; a line it cannot describe gives the plain result.
+ * Only what the position proves is said; a line it cannot describe gives nothing.
  */
 export function storyOf(fen: string, line: string[]): Beat[] {
   const c = new Chess(fen);
@@ -82,6 +82,5 @@ export function storyOf(fen: string, line: string[]): Beat[] {
   }
   const won = material(c) - start;
   if (taken && beats[0]?.key !== 'free' && won > 0) beats.push({ key: 'wins', params: { san: taken.san, taken: taken.type } });
-  else if (!beats.length) beats.push({ key: won > 0 ? 'ahead' : 'quiet', params: {} });
   return beats;
 }

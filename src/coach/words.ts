@@ -1,5 +1,13 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Coach } from './steps';
+import { loadGreatText } from '../content/greatsText';
+import { DRILLS } from '../endgames/drills';
+import { dueCards } from '../review/queue';
+import { START_BOARD } from '../ui/Stage';
+import type { IconName } from '../app/Icon';
+import type { Coach, Step } from './steps';
+
+export const STEP_ICON: Record<Step['kind'], IconName> = { review: 'eye', lesson: 'kitaab', solve: 'goti', master: 'kamal', drill: 'crown', play: 'ghoda' };
 
 /** The one thing Sheru would tell you today, with the reason: from your games, else your puzzles, else the course. */
 export function useCoachSays(): (c: Coach) => string {
@@ -10,4 +18,31 @@ export function useCoachSays(): (c: Coach) => string {
     if (skill) return t(`coach.skill.${skill.area}`, { pct: skill.pct });
     return t(plan.level <= 3 ? 'coach.new' : 'coach.newStrong');
   };
+}
+
+/** The position a step starts from, for the board beside it. */
+export async function stepFen(s: Step | null): Promise<string> {
+  if (s?.kind === 'lesson') return (await import('../content/loadLesson')).getLesson(s.what!)?.exercises[0]?.fen ?? START_BOARD;
+  if (s?.kind === 'review') return (await dueCards(1))[0]?.fen ?? START_BOARD;
+  if (s?.kind === 'drill') return DRILLS.find((d) => d.id === s.what)?.fen ?? START_BOARD;
+  if (s?.kind === 'master') {
+    const [{ Chess }, { greatById, notesOf, plyOf }] = await Promise.all([import('chess.js'), import('../content/greats')]);
+    const c = new Chess();
+    const at = notesOf(s.what!)?.moments[0]?.at;
+    greatById(s.what!)?.moves.split(' ').slice(0, at ? plyOf(at) - 1 : 20).forEach((m) => c.move(m));
+    return c.fen();
+  }
+  return START_BOARD;
+}
+
+/** What today's step is called. */
+export function useStepName(): (s: Step) => string {
+  const { t, i18n } = useTranslation();
+  const [titles, setTitles] = useState<Record<string, string>>({});
+  useEffect(() => { void loadGreatText(i18n.language).then((x) => setTitles(Object.fromEntries(Object.entries(x).map(([k, v]) => [k, v.title])))); }, [i18n.language]);
+  return (s) => (s.kind === 'lesson' ? t(`lesson.${s.what}.title`)
+    : s.kind === 'review' ? t('coach.step.review', { count: s.need })
+      : s.kind === 'solve' ? t('coach.step.solve', { n: s.need, theme: t(`ptheme.${s.what}`) })
+        : s.kind === 'master' ? t('coach.step.master', { title: titles[s.what!] ?? '' })
+          : s.kind === 'drill' ? (s.to.startsWith('/play/mini') ? t('mini.unitCta') : t(`endgame.${s.what}.title`)) : t('coach.step.play'));
 }

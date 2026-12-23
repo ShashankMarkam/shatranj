@@ -155,7 +155,7 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
         <span className="num small muted" aria-hidden="true">{index + 1}/{total}</span>
       </header>
       <div className="row-between meta-row"><strong>{t('check1.title')}</strong><StepChip n={3} /></div>
-      <PuzzleSays white={whiteToMove} feedback={status === 'solved' ? 'right' : status === 'revealed' ? 'answer' : illegal ? 'illegal' : 'none'} idea={ideaOf(p.themes)} />
+      <PuzzleSays white={whiteToMove} feedback={status === 'solved' ? 'right' : status === 'revealed' ? 'answer' : illegal ? 'illegal' : 'none'} idea={ideaOf(p.themes)} fen={p.fen} line={p.solution} />
       <Puzzle
         key={p.id}
         look={false}

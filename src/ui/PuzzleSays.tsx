@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { Why } from '../chess/why';
+import { storyOf } from '../chess/story';
 import { Bubble } from './Stage';
 import { START } from '../chess/parseInput';
 import { Piece } from './Piece';
@@ -8,13 +9,23 @@ import { fenAfter } from '../chess/moves';
 
 export type PuzzleFeedback = 'none' | 'tryAgain' | 'right' | 'answer' | 'illegal';
 
-/** Sheru over a puzzle: whose move it is, then why a try failed, then what made the answer work. */
-export function PuzzleSays({ white, feedback, why, idea }: { white: boolean; feedback: PuzzleFeedback; why?: Why | null; idea?: string | null }) {
+/** What a line does on this very board, in words; nothing when the board cannot prove it. */
+export function useStory(): (fen: string, line: string[]) => string {
   const { t } = useTranslation();
   const name = (p?: string) => (p ? t(`piece.${p}`) : '');
+  return (fen, line) => storyOf(fen, line).map(({ key, params: p }) => t(`story.${key}`, { ...p, piece: name(p.piece), by: name(p.by), a: name(p.a), b: name(p.b), front: name(p.front), back: name(p.back), taken: name(p.taken) })).join(' ');
+}
+
+/** Sheru over a puzzle: whose move it is, then why a try failed, then what made the answer work. */
+export function PuzzleSays({ white, feedback, why, idea, fen, line }: { white: boolean; feedback: PuzzleFeedback; why?: Why | null; /** The general idea, for a line the board itself cannot explain. */ idea?: string | null; fen: string; line: string[] }) {
+  const { t } = useTranslation();
+  const name = (p?: string) => (p ? t(`piece.${p}`) : '');
+  const story = useStory();
   const said = { none: '', tryAgain: t('puzzle.tryAgain'), right: t('puzzle.right'), answer: t('puzzle.shown'), illegal: t('puzzle.illegal') }[feedback];
+  const done = feedback === 'right' || feedback === 'answer';
+  const tell = done ? story(fen, line) : '';
   const more = feedback === 'tryAgain' ? (why ? t(`why.${why.kind}`, { piece: name(why.piece), attacker: name(why.attacker), square: why.square ?? '' }) : t('puzzle.look'))
-    : (feedback === 'right' || feedback === 'answer') && idea ? t(idea) : '';
+    : done ? tell || (idea ? t(idea) : '') : '';
   return (
     <div className="prompt" aria-live="polite">
       <Bubble>{said

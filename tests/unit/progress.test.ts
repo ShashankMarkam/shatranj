@@ -4,7 +4,7 @@ import { localDate } from '../../src/progress/dates';
 import { earnedLevels, currentUnitId, testOutSet, unitStatuses, type UnitFacts } from '../../src/progress/unlocks';
 import { buildUnitTest, passMark, scoreTest, TEST_SIZE } from '../../src/progress/unitTest';
 import { canStartLesson } from '../../src/progress/hearts';
-import { ALL_UNITS, LEVELS } from '../../src/content/levels';
+import { ALL_UNITS, LEVELS, MAX_GUIDED_LEVEL } from '../../src/content/levels';
 import type { Exercise } from '../../src/chess/exercise/types';
 
 const st = (o: Partial<StreakState>): StreakState => ({ current: 0, best: 0, lastActiveDate: null, freezes: 0, freezeUsedDates: [], ...o });
@@ -135,6 +135,17 @@ describe('unit unlocks', () => {
     expect(earnedLevels(ALL_UNITS, all)).toEqual([1]);
     expect(LEVELS.filter((l) => l.units.length === 0).every((l) => !earnedLevels(ALL_UNITS, all).includes(l.id))).toBe(true);
   });
+  it('progress saved before Levels 4 to 7 had lessons carries on', () => {
+    const upTo3 = new Set(ALL_UNITS.filter((u) => u.level <= 3).flatMap((u) => u.lessonIds));
+    const saved = (level: number, done: Set<string>) => unitStatuses(ALL_UNITS, { completedLessons: done, testPassed: new Set(), testedOut: new Set() }, Math.min(level, MAX_GUIDED_LEVEL));
+    expect(currentUnitId(ALL_UNITS, saved(3, upTo3), 3)).toBe('L4-U01'); // finished the old course
+    expect(earnedLevels(ALL_UNITS, saved(3, upTo3))).toEqual([1, 2, 3]);
+    const strong = saved(6, new Set(['L3-U01-01'])); // was held at Level 3, now starts at the right level with the rest open
+    expect(currentUnitId(ALL_UNITS, strong, 6)).toBe('L6-U01');
+    expect(strong.get('L3-U02')).toBe('open');
+    expect(currentUnitId(ALL_UNITS, saved(9, new Set()), MAX_GUIDED_LEVEL)).toBe('L7-U01');
+  });
+
   it('testOutSet is the unit and every earlier unit in its level only', () => {
     expect(testOutSet(ALL_UNITS.find((u) => u.id === 'L2-U03')!, ALL_UNITS)).toEqual(['L2-U01', 'L2-U02', 'L2-U03']);
   });

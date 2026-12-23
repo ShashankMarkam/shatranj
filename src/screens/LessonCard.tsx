@@ -7,7 +7,7 @@ import { Bubble } from '../ui/Stage';
 import { Explained } from '../ui/Explained';
 import { useFitBoard } from '../ui/useFitBoard';
 
-export interface CardBoard { fen: string; arrows?: Arrow[]; highlights?: Record<string, HighlightKind[]> }
+export interface CardBoard { fen: string; arrows?: Arrow[]; highlights?: Record<string, HighlightKind[]>; orientation?: 'white' | 'black' }
 
 /** One idea before you try it: the board on top, then a title, one or two short sentences from Sheru, and the button. */
 export function LessonCard({ title, text, board, done, total, children }: { title: string; text: string; board: CardBoard; done: number; total: number; children: ReactNode }) {

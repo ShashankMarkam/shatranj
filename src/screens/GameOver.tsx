@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../app/Icon';
+import { CoachNext } from '../coach/CoachNext';
 import { Ico } from '../ui/Ico';
 import type { Outcome } from '../games/store';
 import { ResultArt } from '../ui/ResultArt';
@@ -36,6 +37,7 @@ export function GameOver({ title, sub, outcome, rating, onReview, onRematch, rem
       {rating}
       <button type="button" className="link-btn small go-see" onClick={onBoard}>{t('go.board')}</button>
       {children}
+      <CoachNext />
       <div className="pg-foot">
         {onReview && <button type="button" className="btn btn-ico" onClick={onReview}><Ico name="search" /><span>{t('go.review')}</span></button>}
         <div className="foot-row">

@@ -4,7 +4,9 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { LEVELS, MAX_GUIDED_LEVEL } from '../content/levels';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { availableLessons, getLesson } from '../content/loadLesson';
+import { THEME_ICON } from '../puzzles/themes';
+import { stepFen } from '../coach/words';
+import type { Step } from '../coach/steps';
 import { Icon, type IconName } from '../app/Icon';
 import { Ico } from '../ui/Ico';
 import { Piece } from '../ui/Piece';
@@ -51,11 +53,11 @@ export function Course({ tabs }: { tabs: ReactNode }) {
   const [menu, setMenu] = useState(false);
   const levelId = picked ?? settings?.startLevel ?? 1;
   const level = LEVELS.find((l) => l.id === levelId) ?? LEVELS[2];
-  const real = new Set(availableLessons().map((l) => l.id));
   const current = level.units.find((u) => stateOf(u, path) === 'current') ?? level.units.find((u) => stateOf(u, path) !== 'done') ?? level.units[0];
   const shown = open ?? current;
   const nextLesson = current?.lessonIds.find((id) => !path?.completedLessons.has(id)) ?? current?.lessonIds[0];
-  const first = shown && getLesson(shown.lessonIds.find((id) => !path?.completedLessons.has(id)) ?? shown.lessonIds[0])?.exercises[0];
+  const firstId = shown && (shown.lessonIds.find((id) => !path?.completedLessons.has(id)) ?? shown.lessonIds[0]);
+  const fen = useLiveQuery(() => (firstId ? stepFen({ kind: 'lesson', what: firstId } as Step) : undefined), [firstId]);
   // Levels without lessons yet get a training list instead, so every level has a clear first step.
   const atLevel: { to: string; icon: IconName; title: string }[] = [
     { to: `/train/level/${level.id}`, icon: 'goti', title: t('lp.puzzles') },
@@ -74,7 +76,7 @@ export function Course({ tabs }: { tabs: ReactNode }) {
   return (
     <>
       <Stage
-        fen={first && 'fen' in first ? first.fen : undefined}
+        fen={fen}
         to={nextLesson && canStartLesson() ? `/lesson/${nextLesson}` : `/train/level/${level.id}`}
         label={t('learn.start')}
         head={<>{tabs}
@@ -110,7 +112,7 @@ export function Course({ tabs }: { tabs: ReactNode }) {
                   <li key={u.id} style={{ top: ROW * i, height: ROW, paddingLeft: xAt(i) - 32 }}>
                     <button type="button" className={`lp-node ${st}${u === shown ? ' on' : ''}`} aria-label={`${t(u.titleKey)}, ${t(`learn.state.${st}`)}`} onClick={() => setOpen(u)}>
                       <span className="lp-disc">
-                        {NODE_PIECE[u.id] ? <Piece code={NODE_PIECE[u.id]} size={44} /> : <Icon name={NODE_ICON[u.id] ?? 'board'} size={36} />}
+                        {NODE_PIECE[u.id] ? <Piece code={NODE_PIECE[u.id]} size={44} /> : <Icon name={NODE_ICON[u.id] ?? THEME_ICON[u.practiceThemes[0]] ?? 'board'} size={36} />}
                         {st === 'done' && <span className="lp-mark ok"><Ico name="check" size={14} /></span>}
                         {st === 'locked' && <span className="lp-mark"><Icon name="lock" size={14} width={4} /></span>}
                       </span>
@@ -123,7 +125,7 @@ export function Course({ tabs }: { tabs: ReactNode }) {
           </div>
         )}
       </Stage>
-      {open && <Sheet title={t(open.titleKey)} onClose={() => setOpen(null)}><UnitBody unit={open} real={real} path={path} /></Sheet>}
+      {open && <Sheet title={t(open.titleKey)} onClose={() => setOpen(null)}><UnitBody unit={open} path={path} /></Sheet>}
       {menu && (
         <Sheet title={t('learn.switch')} onClose={() => setMenu(false)}>
           <div className="lv-list" role="group" aria-label={t('learn.switch')}>
@@ -144,14 +146,14 @@ export function Course({ tabs }: { tabs: ReactNode }) {
   );
 }
 
-function UnitBody({ unit, real, path }: { unit: Unit; real: Set<string>; path: PathState | undefined }): ReactNode {
+function UnitBody({ unit, path }: { unit: Unit; path: PathState | undefined }): ReactNode {
   const { t } = useTranslation();
   const st = stateOf(unit, path);
   const doneIds = path?.completedLessons ?? new Set<string>();
   const doneLessons = unit.lessonIds.filter((id) => doneIds.has(id)).length;
   // The next lesson to do: the first unfinished one, or the first of all when everything is finished (to replay).
   const next = unit.lessonIds.find((id) => !doneIds.has(id)) ?? unit.lessonIds[0];
-  const ready = real.has(next) && canStartLesson();
+  const ready = canStartLesson();
   const started = doneLessons > 0 && doneLessons < unit.lessonIds.length;
   return (
     <>
@@ -159,7 +161,7 @@ function UnitBody({ unit, real, path }: { unit: Unit; real: Set<string>; path: P
       <ol className="lesson-list">
         {unit.lessonIds.map((id, i) => (
           <li key={id} className={doneIds.has(id) ? 'done' : ''}>
-            {st !== 'locked' && real.has(id) ? (
+            {st !== 'locked' ? (
               <Link className="lesson-row" to={`/lesson/${id}`}>
                 <span className="plan-no">{doneIds.has(id) ? '✓' : i + 1}</span>
                 <span className="grow">{t(`lesson.${id}.title`)}</span>

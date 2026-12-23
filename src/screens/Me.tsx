@@ -63,7 +63,7 @@ export default function Me() {
         ))}
       </div>
       <div className="big-tiles low" style={{ ['--n' as string]: 7 }}>
-        {([['/me/skills', 'eye', 'sk.title'], ['/me/ratings', 'patang', 'me.c.rating'], ['/me/week', 'surya', 'me.c.week'], ['/me/path', 'up', 'me.c.path'], ['/play/history', 'board', 'play.history'], ['/me/recap', 'sparkle', 'recap.title'], ['/me/plan', 'chand', 'plan.title']] as const).map(([to, icon, k]) => (
+        {([['/learn?tab=report', 'eye', 'sk.title'], ['/me/ratings', 'patang', 'me.c.rating'], ['/me/week', 'surya', 'me.c.week'], ['/me/path', 'up', 'me.c.path'], ['/play/history', 'board', 'play.history'], ['/me/recap', 'sparkle', 'recap.title'], ['/me/plan', 'chand', 'plan.title']] as const).map(([to, icon, k]) => (
           <Link key={to} to={to}><Icon name={icon} size={40} /><strong>{t(k)}</strong></Link>
         ))}
       </div>

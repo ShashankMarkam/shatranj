@@ -9,6 +9,8 @@ import { db } from '../progress/db';
 import { habitOf, loadWeek } from '../progress/weekly';
 import { goalProgress } from '../progress/goal';
 import { useSelfRating } from '../rating/self';
+import { useCoach } from '../coach/useCoach';
+import { useCoachSays } from '../coach/words';
 import { Wait } from '../ui/Loading';
 
 /** This week in three wins, one habit and your goal, as a card you can send on WhatsApp. */
@@ -17,6 +19,8 @@ export default function WeeklyReport() {
   const self = useSelfRating();
   const profile = useProfile();
   const w = useLiveQuery(loadWeek, []);
+  const coach = useCoach();
+  const says = useCoachSays();
   const goal = useLiveQuery(async () => (await db.settings.get('main'))?.goal ?? null, []);
   if (!w) return <div className="stack"><TopBack to="/me" title={t('week.title')} /><Wait /></div>;
 
@@ -40,7 +44,7 @@ export default function WeeklyReport() {
           <div className="panel">{shown.map((x) => <div key={x} className="panel-row"><span className="plan-no done" aria-hidden="true">✓</span><span className="grow">{x}</span></div>)}</div>
       ) : <p className="muted">{t('week.quiet')}</p>}
       <div className="stack">
-      <div className="hint small"><span className="hint-tag">{t('week.habit')}</span>{t(`week.habit.${habit}`)}</div>
+      <div className="hint small"><span className="hint-tag">{t('week.habit')}</span>{coach?.diagnosis.found.length ? says(coach) : t(`week.habit.${habit}`)}</div>
       <div className="card" style={{ display: 'grid', gap: 6 }}>
         {goal && gp ? (
           <>

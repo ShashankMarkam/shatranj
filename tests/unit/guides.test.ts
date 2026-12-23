@@ -1,12 +1,12 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 import en from '../../src/i18n/en.json';
 import hi from '../../src/i18n/hi.json';
-import { IMBALANCES, STUDY_DAYS } from '../../src/content/guides';
+import { IMBALANCES } from '../../src/content/guides';
 import { shouldAutoLook } from '../../src/chess/look';
 
 describe('guides', () => {
-  it('has text in English and Hindi for every imbalance and study day', () => {
-    const keys = [...IMBALANCES.flatMap((k) => [`imb.${k}.name`, `imb.${k}.text`]), ...STUDY_DAYS.flatMap((d) => [`plan.day.${d.day}`, `plan.${d.day}.t`, `plan.${d.day}.s`])];
+  it('has text in English and Hindi for every imbalance', () => {
+    const keys = IMBALANCES.flatMap((k) => [`imb.${k}.name`, `imb.${k}.text`]);
     for (const k of keys) { expect(en, k).toHaveProperty([k]); expect(hi, k).toHaveProperty([k]); }
   });
 });

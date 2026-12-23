@@ -187,7 +187,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
           <span className="streak-n"><Icon name="diya" size={18} width={4} /> {stats?.streak ?? 0}</span>
         </span>
       </div>
-      <PuzzleSays white={whiteToMove} feedback={feedback} why={why} idea={ideaOf(p.themes)} />
+      <PuzzleSays white={whiteToMove} feedback={feedback} why={why} idea={ideaOf(p.themes)} fen={p.fen} line={p.solution} />
       <Puzzle key={p.id} exercise={ex} status={status} shake={shake} onRight={onRight} onWrong={onWrong} onIllegal={() => setFeedback('illegal')}
         onHint={() => setHelped(true)}
         tools={<Ctl icon="last" label={t('puzzle.showAnswer')} onClick={giveUp} />}

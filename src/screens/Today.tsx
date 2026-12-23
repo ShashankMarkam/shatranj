@@ -6,11 +6,8 @@ import { usePrefs } from '../prefs/prefs';
 import { finalBoard, outcomeOf } from '../games/store';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
-import { LEVELS, MAX_GUIDED_LEVEL } from '../content/levels';
-import { getLesson } from '../content/loadLesson';
-import { loadPath } from '../progress/facts';
-import { currentUnitId } from '../progress/unlocks';
-import { loadSkills, nextFocus } from '../progress/skills';
+import { useCoach } from '../coach/useCoach';
+import { stepFen, useStepName } from '../coach/words';
 import { today as todayDate } from '../progress/clock';
 import { useStats } from '../progress/useStats';
 import { usePuzzleStats } from '../puzzles/rating';
@@ -48,8 +45,9 @@ export default function Today() {
   const self = useSelfRating();
   const stats = useStats();
   const puzzles = usePuzzleStats();
-  const path = useLiveQuery(loadPath, []);
-  const skills = useLiveQuery(loadSkills, []);
+  const coach = useCoach();
+  const stepName = useStepName();
+  const [stepBoard, setStepBoard] = useState(START_BOARD);
   const day = useLiveQuery(() => db.daily.get(todayDate()), []);
   const due = useLiveQuery(dueCount, []) ?? 0;
   const gamesToday = useLiveQuery(() => db.games.where('at').aboveOrEqual(new Date(`${todayDate()}T00:00:00`).toISOString()).count(), []) ?? 0;
@@ -63,12 +61,11 @@ export default function Today() {
   const daily = pool.length ? pickDaily(pool, todayDate()) : null;
   const dailyDone = useLiveQuery(async () => (daily ? (await db.puzzleLog.where('puzzleId').equals(daily.id).count()) > 0 : false), [daily?.id]) ?? false;
 
-  const units = LEVELS.flatMap((l) => l.units);
-  const unit = units.find((u) => u.id === (path && currentUnitId(units, path.statuses, path.startLevel))) ?? units[0];
-  const lessonId = unit.lessonIds.find((id) => !path?.completedLessons.has(id)) ?? unit.lessonIds[0];
-  const first = getLesson(lessonId)?.exercises[0];
-  // past the guided lessons, the lesson card trains your weakest skill instead
-  const focus = self.level > MAX_GUIDED_LEVEL && skills ? nextFocus(skills) : null;
+  const next = coach?.next ?? null;
+  const to = next?.to;
+  useEffect(() => { let gone = false; void stepFen(next).then((f) => !gone && setStepBoard(f)); return () => { gone = true; }; // the step is the same as long as its address is
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [to]);
 
   // on Level 1 the lesson comes before the puzzle: learn the moves first
   const puzzleCard = (
@@ -78,9 +75,13 @@ export default function Today() {
       stat={puzzles && <span className="h-num"><b className="num">{puzzles.rating}</b>{puzzles.streak > 0 && <><Icon name="diya" size={18} /><b className="num">{puzzles.streak}</b></>}</span>}
     />
   );
-  const lessonCard = focus
-      ? <Card to={focus.to} fen={pool[1]?.fen ?? START_BOARD} art={<Icon name="kitaab" size={36} />} title={t(`sk.${focus.id}`)} cta={t('h.train')} />
-      : <Card to={`/lesson/${lessonId}`} fen={first && 'fen' in first ? first.fen : START_BOARD} art={<Icon name="kitaab" size={36} />} title={t(`lesson.${lessonId}.title`)} done={(day?.lessons ?? 0) > 0} cta={t('h.lesson')} />;
+  const behind = coach?.done.filter(Boolean).length ?? 0;
+  const lessonCard = (
+    <Card
+      to={to ?? '/learn'} fen={stepBoard} art={<Icon name="kitaab" size={36} />} title={next ? stepName(next) : t('h.training')} done={!!coach && !next} cta={t(!next ? 'h.training' : behind ? 'learn.continue' : 'coach.start')}
+      stat={coach && next && <span className="h-num"><b className="num">{behind + 1}/{coach.done.length}</b></span>}
+    />
+  );
 
   return (
     <section className="home" aria-labelledby="screen-title">

@@ -11,7 +11,8 @@ import { MiniBoard } from '../openings/MiniBoard';
 import { useOpenings } from '../openings/useOpenings';
 import { finalBoard } from '../games/store';
 import { openingOf } from '../games/past';
-import { GREATS, loadGreatText, type GreatText } from '../content/greats';
+import { GREATS } from '../content/greats';
+import { loadGreatText, type GreatText } from '../content/greatsText';
 import { gamesOf, has, loadShelf, loadShelves, playersOf, type MasterGame as Game, type Shelf } from '../library/library';
 import MasterGame from './MasterGame';
 
