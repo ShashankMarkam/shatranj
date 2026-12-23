@@ -4,7 +4,7 @@ import { db, type GameRow } from '../progress/db';
 import { playUci } from '../chess/moves';
 
 /** Games kept on this device. Older ones are dropped as new ones arrive. */
-export const KEEP_GAMES = 100;
+export const KEEP_GAMES = 1000;
 
 export type Outcome = 'won' | 'lost' | 'drew';
 
@@ -21,10 +21,10 @@ export function finalBoard(moves: string[]): string {
 }
 
 /** The games as one PGN file's text, ready for any chess program. */
-export function toPgn(games: GameRow[], you: string, botName: (id: string) => string): string {
+export function toPgn<T extends Omit<GameRow, 'id'>>(games: T[], you: string, nameOf: (g: T) => string): string {
   return games.map((g) => {
     const c = new Chess();
-    c.header('Site', 'Shatranj', 'Date', g.at.slice(0, 10).replaceAll('-', '.'), 'White', g.you === 'w' ? you : botName(g.botId), 'Black', g.you === 'b' ? you : botName(g.botId), 'Result', g.result);
+    c.header('Site', 'Shatranj', 'Date', g.at.slice(0, 10).replaceAll('-', '.'), 'White', g.you === 'w' ? you : nameOf(g), 'Black', g.you === 'b' ? you : nameOf(g), 'Result', g.result);
     for (const u of g.moves) if (!playUci(c, u)) break;
     return c.pgn();
   }).join('\n\n');

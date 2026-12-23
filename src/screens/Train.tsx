@@ -53,7 +53,7 @@ export default function Train() {
     <section className="page train" aria-labelledby="screen-title">
       <header className="page-title">
         <h1 id="screen-title" className="display">{t('train.title')}<Scribble /></h1>
-        {puzzles && <Link className="pz-rate" to="/me/ratings" title={t('puzzle.yourRating', { n: puzzles.rating })}><Icon name="goti" size={28} /><b className="num">{puzzles.rating}</b></Link>}
+        {puzzles && <Link className="pz-rate" to="/me/ratings?m=puzzle" title={t('puzzle.yourRating', { n: puzzles.rating })}><Icon name="goti" size={28} /><b className="num">{puzzles.rating}</b></Link>}
       </header>
       {sections.map((s) => (
         <section key={s.h} className="tile-sec">

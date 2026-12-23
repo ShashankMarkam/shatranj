@@ -1,18 +1,20 @@
 import { db } from './db';
+import { syncOnline } from '../games/online';
 
 /** Everything saved on this device, plus the online profile and games when signed in, as one object. */
 export async function buildExport(): Promise<Record<string, unknown>> {
+  await syncOnline();
   const tables = {
     settings: db.settings, rating: db.rating, progress: db.progress, units: db.units, daily: db.daily, streak: db.streak,
     badges: db.badges, puzzleLog: db.puzzleLog, openingRep: db.openingRep, openingCards: db.openingCards,
-    games: db.games, ratingLog: db.ratingLog, studies: db.studies,
+    games: db.games, ratingLog: db.ratingLog, studies: db.studies, onlineGames: db.online, gameNotes: db.notes,
   };
   const out: Record<string, unknown> = { app: 'Shatranj', exportedAt: new Date().toISOString(), onThisDevice: {} };
   const device = out.onThisDevice as Record<string, unknown>;
   for (const [name, table] of Object.entries(tables)) device[name] = await table.toArray();
   // The server copies exist only for signed-in players; a failure here must never block the download.
   const server: Record<string, unknown> = {};
-  for (const [name, url] of [['profile', '/api/me'], ['onlineGames', '/api/games']] as const) {
+  for (const [name, url] of [['profile', '/api/me'], ['dailyGamesInPlay', '/api/games']] as const) {
     try {
       const res = await fetch(url, { credentials: 'include' });
       if (res.ok) server[name] = await res.json();

@@ -14,7 +14,7 @@ import { useMemo } from 'react';
 /** Analyse: the board, and everything that looks back at games. */
 export default function Analyze() {
   const { t } = useTranslation();
-  const games = useLiveQuery(() => db.games.count(), []);
+  const games = useLiveQuery(async () => (await db.games.count()) + (await db.online.count()), []);
   const studies = useLiveQuery(() => db.studies.count(), []);
   // the board shows where your last game ended
   const fen = useMemo(() => {

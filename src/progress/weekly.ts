@@ -1,3 +1,4 @@
+import { pastGames } from '../games/past';
 import { db, type DailyRow, type GameRow, type PuzzleLogRow } from './db';
 import { dayCounts } from './week';
 import { dayBefore } from './streak';
@@ -26,7 +27,7 @@ export function lastSeven(end: string): string[] {
 const share = (rows: PuzzleLogRow[]): number | null => (rows.length >= 5 ? Math.round((rows.filter((r) => r.correct).length / rows.length) * 100) : null);
 
 /** The last seven days as numbers. Dates are local YYYY-MM-DD; puzzle and game times are ISO and compared by day. */
-export function summariseWeek(dates: string[], daily: DailyRow[], log: PuzzleLogRow[], games: GameRow[]): WeekSummary {
+export function summariseWeek(dates: string[], daily: DailyRow[], log: PuzzleLogRow[], games: Pick<GameRow, 'at' | 'you' | 'result'>[]): WeekSummary {
   const first = dates[0];
   const prevFirst = dates.reduce((d) => dayBefore(d), first); // seven days before `first`: where the week before starts
   const byDate = new Map(daily.map((d) => [d.date, d]));
@@ -56,6 +57,6 @@ export function habitOf(s: WeekSummary): Habit {
 
 export async function loadWeek(): Promise<WeekSummary> {
   const dates = lastSeven(today());
-  const [daily, log, games] = await Promise.all([db.daily.bulkGet(dates), db.puzzleLog.toArray(), db.games.toArray()]);
+  const [daily, log, games] = await Promise.all([db.daily.bulkGet(dates), db.puzzleLog.toArray(), pastGames()]);
   return summariseWeek(dates, daily.filter((d): d is DailyRow => !!d), log, games);
 }

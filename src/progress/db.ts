@@ -1,3 +1,4 @@
+import type { Reason, Speed } from '../live/game';
 import Dexie, { type EntityTable } from 'dexie';
 import type { Card as OpeningCard } from '../openings/srs';
 import type { ReviewCard } from '../review/queue';
@@ -156,7 +157,26 @@ export interface GameRow {
   times?: number[];
   /** Starred by the player: kept however old it gets. */
   fav?: boolean;
+  /** How it ended; missing on games saved before this was stored. */
+  reason?: Reason;
+  /** The other player's display name, for online games. */
+  name?: string;
 }
+
+/** This device's copy of a finished online game. The account keeps the original; `botId` is the opponent's username. */
+export interface OnlineRow extends Omit<GameRow, 'id' | 'fav'> {
+  id: string;
+  speed: Speed;
+  rated: boolean;
+  /** Your rating before and after a rated game. */
+  from?: number;
+  to?: number;
+}
+
+/** One side's accuracy in a reviewed game, in percent. Null: too few moves to say. */
+export interface SideNote { all: number | null; opening: number | null; middlegame: number | null; endgame: number | null }
+/** What is remembered about a game: its review (key: the moves), or a star on an online game (key: the game's id). */
+export interface NoteRow { key: string; w?: SideNote; b?: SideNote; fav?: boolean }
 
 /** One point on a rating graph. Online ratings are logged when a rated game ends; puzzles and bots are derived. */
 export interface RatingLogRow {
@@ -205,6 +225,8 @@ export class ShalaDB extends Dexie {
   ratingLog!: EntityTable<RatingLogRow, 'key'>;
   studies!: EntityTable<StudyRow, 'id'>;
   reviewCards!: EntityTable<ReviewCard, 'id'>;
+  online!: EntityTable<OnlineRow, 'id'>;
+  notes!: EntityTable<NoteRow, 'key'>;
 
   constructor(name = 'shatranj-shala') {
     super(name);
@@ -238,6 +260,11 @@ export class ShalaDB extends Dexie {
     // The review queue: exercises you missed, coming back on a schedule.
     this.version(6).stores({
       reviewCards: 'id, due',
+    });
+    // Online games, copied here so the history and statistics open at once, and what reviews found.
+    this.version(7).stores({
+      online: 'id, at',
+      notes: 'key',
     });
   }
 }

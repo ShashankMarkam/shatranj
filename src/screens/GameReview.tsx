@@ -26,6 +26,8 @@ import { THEME_ICON } from '../puzzles/themes';
 import { nameAt } from '../openings/data';
 import { useOpenings } from '../openings/useOpenings';
 import { addPositionCard } from '../review/queue';
+import { db, type SideNote } from '../progress/db';
+import { noteKey } from '../games/past';
 
 const FULL = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
 const LOOK = { nodes: 100_000, movetime: 500, multiPv: 2 }; // a fixed amount of work, so a second review agrees with the first
@@ -176,6 +178,15 @@ function Review({ game }: { game: FinishedGame }) {
     return out;
   }, [ready, seen, parsed, book, game]);
   const phases = useMemo(() => phasesOf(parsed.fens), [parsed]);
+  // what the review found is remembered, so the history and your statistics can show it
+  useEffect(() => {
+    if (state !== 'done' || !rows.length || game.start || game.botId === 'sample') return;
+    const side = (s: Colour): SideNote => {
+      const of = (p?: (typeof PHASES)[number]) => accuracyOf(p ? rows.filter((_, i) => phases[i] === p) : rows, s);
+      return { all: of(), opening: of('opening'), middlegame: of('middlegame'), endgame: of('endgame') };
+    };
+    void db.notes.put({ key: noteKey(game.moves), w: side('w'), b: side('b') }).catch(() => undefined);
+  }, [state, rows, phases, game]);
   const errors = useMemo(() => rows.flatMap((r, i) => (r.mover === you && isError(r.grade) && r.best ? [i] : [])), [rows, you]);
   const ranked = useMemo(() => {
     const turn = (i: number) => swing(seen[i].score, seen[i + 1].score, you);

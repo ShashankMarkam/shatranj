@@ -15,7 +15,7 @@ export const PAGES: [string, IconName, string][] = [
   ['/train/solo', 'rook', 'solo.title'], ['/train/clock', 'clock', 'clock.title'], ['/play/game', 'ghoda', 'pl.bots'], ['/play/friend', 'people', 'pl.friend'], ['/play/friends', 'chai', 'nav.friends'],
   ['/play/leaderboard', 'crown', 'lb.title'], ['/play/history', 'clock', 'play.history'], ['/train/analysis', 'board', 'analyze.board'], ['/play/review', 'eye', 'analyze.review'],
   ['/play/import', 'cloud', 'analyze.import'], ['/train/editor', 'pawn', 'analyze.editor'], ['/train/openings/explore', 'kitaab', 'analyze.explorer'], ['/analyze/classics', 'kamal', 'classic.title'],
-  ['/learn', 'kitaab', 'tab.learn'], ['/me/stamps', 'sparkle', 'stamp.album'], ['/me/insights', 'board', 'insights.link'], ['/me/recap', 'surya', 'recap.title'], ['/me/streak', 'diya', 'me.streak'],
+  ['/learn', 'kitaab', 'tab.learn'], ['/me/stamps', 'sparkle', 'stamp.album'], ['/me/ratings', 'patang', 'ratings.title'], ['/me/recap', 'surya', 'recap.title'], ['/me/streak', 'diya', 'me.streak'],
   ['/me/profile', 'person', 'me.editProfile'], ['/me/account', 'person', 'account.h'], ['/me/privacy', 'lock', 'me.privacy'], ['/me/board', 'board', 'bset.title'], ['/me/display', 'palette', 'me.row.display'],
   ['/me/play', 'goti', 'gp.page'], ['/donate', 'chai', 'donate.title'], ['/me/language', 'globe', 'me.row.language'], ['/me/data', 'cloud', 'me.row.data'], ['/me/access', 'keys', 'acc.title'],
 ];

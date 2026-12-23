@@ -11,7 +11,7 @@ import { nameAt } from '../openings/data';
 import { bookMoves, buildTree, nodeAt } from '../openings/tree';
 import { sanAt, tallyNext } from '../openings/explore';
 import { moveText, replay } from '../openings/replay';
-import { db } from '../progress/db';
+import { pastGames } from '../games/past';
 import { Wait } from '../ui/Loading';
 
 /** Walk through the opening book move by move, and see how each move went in your own games. */
@@ -21,7 +21,7 @@ export default function OpeningExplorer() {
   const [path, setPath] = useState<string[]>([]);
   const [view, setView] = useState<'book' | 'mine'>('book');
   const [flip, setFlip] = useState(false);
-  const games = useLiveQuery(() => db.games.toArray(), []);
+  const games = useLiveQuery(pastGames, []);
   const tree = useMemo(() => (data ? buildTree(data.families.flatMap((f) => f.lines)) : null), [data]);
   const rp = useMemo(() => replay(path), [path]);
   const fen = rp.fens[path.length];

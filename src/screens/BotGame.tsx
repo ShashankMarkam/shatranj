@@ -44,6 +44,7 @@ import { Sheet } from '../ui/Sheet';
 import { Ico } from '../ui/Ico';
 import { fenAfter } from '../chess/moves';
 import { ConfirmMove } from '../ui/ConfirmMove';
+import type { GameRow } from '../progress/db';
 import { useGameSettings } from '../ui/GameSettings';
 import { useFocusMode, useHeldMove, useLowTime } from '../ui/gameHooks';
 
@@ -232,7 +233,7 @@ function Game({ bot, variant, you, control, start, options, onNew, onRematch }: 
     // a variant game is not ordinary chess: it stays out of the history and moves no rating
     if (!plain) return;
     if (bot.id === 'mirror') mirrorResult(bot.rating, o.winner === null ? 'drew' : o.winner === you ? 'won' : 'lost');
-    if (!start) void saveGame({ moves: [...ucis.current], you, botId: bot.id, botRating: bot.rating, result, tc: control, ...(timed && { times: [...times.current] }) });
+    if (!start) void saveGame({ moves: [...ucis.current], you, botId: bot.id, botRating: bot.rating, result, reason: o.reason === 'time' ? 'timeout' : o.reason === 'material' ? 'insufficient' : (o.reason as GameRow['reason']), tc: control, ...(timed && { times: [...times.current] }) });
     void track('game_done', 'bot');
   }, [you, bot.id, bot.rating, control, start, timed, plain]);
 

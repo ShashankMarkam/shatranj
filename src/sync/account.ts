@@ -5,6 +5,7 @@ import { EMPTY, merge, stable, type Snapshot } from './merge';
 import { applySnapshot, readSnapshot } from './snapshot';
 import { db } from '../progress/db';
 import { saveProfile } from '../profile/profile';
+import { clearOnline } from '../games/online';
 
 export const accountsEnabled = GOOGLE_CLIENT_ID !== '';
 
@@ -96,6 +97,7 @@ async function onCredential(r: { credential?: string }): Promise<void> {
   const res = await api('/api/session', 'POST', { credential: r.credential }).catch(() => null);
   if (!res?.ok) return set({ status: 'error' });
   const name = nameFrom(r.credential);
+  await clearOnline(); // it may be a different account this time
   try { localStorage.setItem(KEY, JSON.stringify({ name })); } catch { /* storage blocked: signed in for this visit only */ }
   set({ signedIn: true, name, status: 'idle' });
   await syncNow();
@@ -114,6 +116,7 @@ export async function showSignIn(el: HTMLElement): Promise<void> {
 export async function signOut(): Promise<void> {
   await api('/api/session', 'DELETE').catch(() => null);
   try { localStorage.removeItem(KEY); } catch { /* nothing to clear */ }
+  await clearOnline();
   set({ signedIn: false, name: null, status: 'idle' });
 }
 

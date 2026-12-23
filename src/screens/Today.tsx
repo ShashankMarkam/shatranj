@@ -1,8 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
-import { setLastGame } from '../engine/lastGame';
+import { nameOf, useGames, useOpenReview } from '../games/past';
 import { usePrefs } from '../prefs/prefs';
 import { finalBoard, outcomeOf } from '../games/store';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -42,7 +41,7 @@ function Card({ to, fen, art, title, stat, cta, done }: { to: string; fen: strin
 /** Home: play now, or carry on with puzzles, a lesson or a game with Sheru. */
 export default function Today() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const review = useOpenReview();
   const prefs = usePrefs();
   const [tc, setTc] = useState(3);
   const profile = useProfile();
@@ -54,7 +53,7 @@ export default function Today() {
   const day = useLiveQuery(() => db.daily.get(todayDate()), []);
   const due = useLiveQuery(dueCount, []) ?? 0;
   const gamesToday = useLiveQuery(() => db.games.where('at').aboveOrEqual(new Date(`${todayDate()}T00:00:00`).toISOString()).count(), []) ?? 0;
-  const recent = useLiveQuery(() => db.games.orderBy('at').reverse().limit(3).toArray(), []) ?? [];
+  const recent = useGames()?.slice(0, 3) ?? [];
   const [pool, setPool] = useState<PuzzleItem[]>([]);
   useEffect(() => {
     let live = true;
@@ -111,9 +110,9 @@ export default function Today() {
           <h2>{t('h.recent')}</h2>
           <div className="list-rows card-rows h-recent">
             {recent.map((g) => (
-              <button key={g.id} type="button" onClick={() => { setLastGame({ moves: g.moves, you: g.you, botId: g.botId, botRating: g.botRating, result: g.result, times: g.times }); navigate('/play/review'); }}>
+              <button key={g.id} type="button" onClick={() => review(g)}>
                 <MiniBoard board={finalBoard(g.moves)} flip={g.you === 'b'} />
-                <strong className="grow">{t(`bot.${g.botId}`, { defaultValue: g.botId })} <span className="muted small">{g.botRating}</span></strong>
+                <strong className="grow">{nameOf(g, t)} {g.botRating > 0 && <span className="muted small">{g.botRating}</span>}</strong>
                 <span className={`result-chip ${outcomeOf(g)}`}>{t(`hist.r.${outcomeOf(g)}`)}</span>
               </button>
             ))}

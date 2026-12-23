@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, redirect } from 'react-router';
 import { Crash, NotFound } from '../screens/ErrorPages';
 import { Desk, Settings } from './Frames';
 import { AppShell, Boot, FirstMinute, Inner, InnerWide, Root } from './AppShell';
@@ -99,7 +99,7 @@ export const router = createBrowserRouter([{ Component: Root, HydrateFallback: B
       { path: 'fair-play', ...page(() => import('../screens/FairPlay')) },
       { path: 'heritage', ...page(() => import('../screens/Heritage')) },
       { path: 'me/ratings', ...page(() => import('../screens/Ratings')) },
-      { path: 'me/insights', ...page(() => import('../screens/Insights')) },
+      { path: 'me/insights', loader: () => redirect('/me/ratings') },
       { path: 'me/path', ...page(() => import('../screens/PathLadder')) },
       { path: 'me/path/exam', ...page(() => import('../screens/StageExam')) },
       { path: 'me/week', ...page(() => import('../screens/WeeklyReport')) },
