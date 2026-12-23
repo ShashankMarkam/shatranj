@@ -1,22 +1,17 @@
 /* Hawa identity (docs/visual-identity-hawa.html): pale paper, ink, neel blue; pink, marigold
    and sage only as washes inside drawings. */
 :root {
-  --sq-light: #F4EFE3;
   --sq-dark: #AEC0DE; --note: #23242C;
   --sheru-bg: #DCE8F5; /* the one background behind Sheru, light and dark */
   --breeze-l: #EEF1F5; --breeze-d: #AEC0DE; /* Breeze's sample in Board and sound, whichever board is on */
   --hl-selected: rgba(242, 176, 76, 0.55);
   --hl-target: rgba(35, 36, 44, 0.22);
-  --hl-right: #3F8A63;
   --hl-wrong: #C8442C;
   --hl-last: rgba(242, 176, 76, 0.4);
-
-  --bg: #F8F6F1;
   --surface: #FFFFFF;
   --mist: #E4ECF4;
   --text: #23242C;
   --text-2: #5E626E;
-  --border: #DAD8D2;
   --brand: #3E6FB5;
   --brand-2: #F2B04C;
   --pink: #EDA9B9;
@@ -26,12 +21,7 @@
   --on-brand: #FFFFFF;
   --link: var(--brand); /* blue words and icons; lighter than the button blue in the dark */
   --danger: #C8442C; --good: #2F7A54; /* red and green under white words */
-
-  --radius: 4px;
   --space: 8px;
-  --font: "Mukta", "Noto Sans", system-ui, sans-serif;
-  --font-display: "Baloo 2", "Mukta", system-ui, sans-serif;
-  --font-label: "Poppins", "Mukta", system-ui, sans-serif;
   /* the window in the page's own pixels: larger text zooms the page, and plain dvh/vw would overshoot by that much */
   --zoom: 1; --vh: calc(100dvh / var(--zoom)); --vw: calc(100vw / var(--zoom));
   --step-0: 16px;

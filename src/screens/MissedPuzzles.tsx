@@ -5,6 +5,7 @@ import { TopBack } from '../ui/TopBack';
 import { loadMissed } from '../puzzles/missed';
 import type { PuzzleItem } from '../puzzles/store';
 import { Session } from './PuzzlePlay';
+import { LastBoard } from '../ui/PuzzleSays';
 import { Loading } from '../ui/Loading';
 
 /** Replay the puzzles you got wrong (newest first, up to 30). One solved first try drops off the list. */
@@ -20,13 +21,14 @@ export default function MissedPuzzles() {
   const title = t('train.missed');
   if (!set) return <Loading to="/train" title={title} />;
   if (set.length === 0) {
-    return (
+    return (<>
+      <LastBoard />
       <div className="fit-screen">
         <TopBack to="/train" title={title} />
         <div className="card stack center"><h2>{t('train.missed.none')}</h2><p className="muted">{t('train.missed.noneSub')}</p></div>
         <div className="lesson-foot"><Link className="btn" to="/train">{t('puzzle.backTrain')}</Link></div>
       </div>
-    );
+    </>);
   }
   return <Session key={round} backTo="/train" backLabel={t('puzzle.backTrain')} title={title} set={set} onMore={() => { setSet(null); setRound((r) => r + 1); }} />;
 }

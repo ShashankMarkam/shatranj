@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 export function SheruSays({ children, live = false }: { children: ReactNode; live?: boolean }) {
   return (
     <div className="says">
-      <img className="sheru-av" src="/art/sheru-avatar.png" alt="" width="44" height="44" />
+      <img className="sheru-av" src="/art/sheru-avatar.webp" alt="" width="44" height="44" />
       <div className="card says-card" aria-live={live ? 'polite' : undefined}>{children}</div>
     </div>
   );
@@ -17,7 +17,7 @@ export function HintBtn({ onClick, disabled, label }: { onClick: () => void; dis
   const text = label ?? t('screen.lesson.hint');
   return (
     <button type="button" className="hint-btn sm" aria-label={text} title={text} disabled={disabled} onClick={onClick}>
-      <img src="/art/hint-bulb.png" alt="" />
+      <img src="/art/hint-bulb.webp" alt="" />
     </button>
   );
 }

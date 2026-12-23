@@ -5,7 +5,7 @@ import { Avatar } from '../profile/profile';
 import { Flair } from '../profile/Flair';
 
 export const START_BOARD = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
-export const SHERU_IMG = '/art/sheru-avatar.png';
+export const SHERU_IMG = '/art/sheru-avatar.webp';
 
 /** A player beside the board: picture, name, rating, flair and clock. */
 export function PlayerTag({ img, avatar = '', name, rating, flair, clock }: { img?: string; avatar?: string; name: string; rating?: number | string; flair?: string; clock?: string }) {

@@ -46,9 +46,3 @@ export const THEME_ICON: Record<string, IconName> = {
 export const CATEGORY_ICON: Record<ThemeCategory, IconName> = {
   tactics: 'fork', mates: 'crown', endgames: 'chand', phases: 'board', length: 'clock',
 };
-export const CATEGORY_WASH: Record<ThemeCategory, string> = {
-  tactics: '#C7D8EC', mates: '#EDA9B9', endgames: '#9DB596', phases: '#F2B04C', length: '#C7D8EC',
-};
-
-/** Icon for a puzzle level (1-10): grows from pawn to sun, like climbing ranks. */
-export const LEVEL_ICON: IconName[] = ['pawn', 'ghoda', 'ghoda', 'bishop', 'bishop', 'rook', 'rook', 'crown', 'crown', 'surya'];

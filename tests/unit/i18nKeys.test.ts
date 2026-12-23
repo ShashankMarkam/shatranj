@@ -5,6 +5,7 @@ import hi from '../../src/i18n/hi.json';
 import { ALL_UNITS, LEVELS } from '../../src/content/levels';
 import { SUPPORTED_LANGUAGES } from '../../src/i18n';
 import { STAMP_IDS } from '../../src/stamps/catalog';
+import { ALL_THEME_IDS } from '../../src/puzzles/themes';
 
 // Keys built with template strings are invisible to scripts/check-i18n.mjs, so check them here.
 const dynamicKeys = [
@@ -16,10 +17,8 @@ const dynamicKeys = [
   ...['invalid', 'notFound', 'closed', 'rateLimited', 'offline', 'unknown'].map((c) => `import.err.${c}`),
   ...['rapid', 'blitz'].map((u) => `import.used.${u}`),
   ...['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((d) => `day.${d}`),
-  ...['warm', 'skill', 'apply', 'game'].flatMap((p) => [`today.plan.${p}`, `today.plan.${p}.sub`]),
   ...['done', 'current', 'open', 'locked'].map((s) => `learn.state.${s}`),
-  ...['fork', 'pin', 'skewer', 'mateIn1', 'mateIn2', 'hangingPiece'].map((x) => `theme.${x}`),
-  ...['openings', 'endgames', 'editor'].flatMap((x) => [`train.${x}`, `train.${x}.sub`]),
+  ...ALL_THEME_IDS.map((x) => `ptheme.${x}`),
   ...['meera', 'rohan', 'dev', 'anaya'].flatMap((b) => [`bot.${b}`, `bot.${b}.style`]),
   ...['pawn', 'knight', 'bishop', 'rook', 'queen', 'king'].map((r) => `rank.${r}`),
   ...STAMP_IDS.flatMap((id) => [`stamp.${id}.name`, `stamp.${id}.how`]),

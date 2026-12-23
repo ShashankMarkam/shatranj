@@ -1,7 +1,7 @@
 import { checkStamps } from '../stamps/award';
 import { db } from '../progress/db';
 import { today } from '../progress/clock';
-import { countCards, newCard, type Card, type Counts } from './srs';
+import { newCard, type Card } from './srs';
 import type { OpeningFamily, OpeningLine, Side } from './data';
 
 /** How many lines "Add to repertoire" brings in: the family's own line and its shortest variations. */
@@ -52,8 +52,4 @@ export async function loadCards(): Promise<Card[]> {
 export async function saveCard(card: Card): Promise<void> {
   await db.openingCards.put(card);
   void checkStamps();
-}
-
-export async function openingCounts(): Promise<Counts> {
-  return countCards(await db.openingCards.toArray(), today());
 }

@@ -35,7 +35,3 @@ export async function loadMissed(limit = MISSED_LIMIT): Promise<PuzzleItem[]> {
     .filter((r): r is PuzzleRow => !!r)
     .map((r) => ({ id: r.id, fen: r.fen, solution: r.solution, rating: r.rating, themes: r.themes, popularity: r.popularity, nbPlays: r.nbPlays, gameUrl: r.gameUrl }));
 }
-
-export async function missedCount(): Promise<number> {
-  return (await loadMissed()).length;
-}

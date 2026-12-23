@@ -24,17 +24,6 @@ export const saveProfile = (p: Partial<Profile>): Promise<void> =>
     profileAt: new Date().toISOString(),
   });
 
-/** A picked photo, cropped square and shrunk to 160px so it stays tiny (about 10 KB) in storage and sync. */
-export async function resizePhoto(file: File): Promise<string> {
-  const bmp = await createImageBitmap(file);
-  const side = Math.min(bmp.width, bmp.height);
-  const c = document.createElement('canvas');
-  c.width = c.height = 160;
-  c.getContext('2d')!.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 160, 160);
-  bmp.close();
-  return c.toDataURL('image/jpeg', 0.8);
-}
-
 export function Avatar({ avatar, size = 72 }: { avatar: string; size?: number }) {
   const photo = avatar.startsWith('data:image/') || avatar.startsWith('/api/avatar/');
   const icon = (AVATAR_ICONS as string[]).includes(avatar) ? (avatar as IconName) : 'kamal';

@@ -43,10 +43,6 @@ export function sanOf(fen: string, uci: Uci): string {
   return playUci(c, uci)?.san ?? uci;
 }
 
-export function isMate(fen: string): boolean {
-  return new Chess(fen).isCheckmate();
-}
-
 /** Board orientation for an exercise: the player (side to move at the start) sits at the bottom. */
 export function orientationFor(fen: string): 'white' | 'black' {
   return sideToMove(fen) === 'w' ? 'white' : 'black';

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { Why } from '../chess/why';
 import { Bubble } from './Stage';
+import { START } from '../chess/parseInput';
 import { Piece } from './Piece';
 import { MiniBoard } from '../openings/MiniBoard';
 import { fenAfter } from '../chess/moves';
@@ -23,8 +24,8 @@ export function PuzzleSays({ white, feedback, why, idea }: { white: boolean; fee
   );
 }
 
-/** Beside the end of a set on a wide screen: how the last puzzle finished. It takes the place of the frame's own board. */
-export function LastBoard({ fen, line }: { fen: string; line: string[] }) {
+/** Beside a page without a board of its own, on a wide screen: how the last position finished, or the starting position. It takes the place of the frame's own board. */
+export function LastBoard({ fen = START, line = [], flip = fen.split(' ')[1] === 'b' }: { fen?: string; line?: string[]; flip?: boolean }) {
   const end = line.reduce((f, uci) => fenAfter(f, uci) ?? f, fen);
-  return <div className="desk-board"><MiniBoard board={end.split(' ')[0]} flip={fen.split(' ')[1] === 'b'} /></div>;
+  return <div className="desk-board"><MiniBoard board={end.split(' ')[0]} flip={flip} /></div>;
 }

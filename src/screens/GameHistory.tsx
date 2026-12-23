@@ -43,7 +43,7 @@ export default function GameHistory() {
       </TopBack>
       {games && all.length === 0 ? (
         <div className="pg fin" style={{ justifyContent: 'center', alignItems: 'center' }}>
-          <img className="sheru-av" src="/art/sheru-avatar.png" alt="" width="96" height="96" />
+          <img className="sheru-av" src="/art/sheru-avatar.webp" alt="" width="96" height="96" />
           <h2 className="display">{t('hist.none')}</h2>
           <p className="muted">{t('hist.noneSub')}</p>
           <Link className="btn btn-ico" to="/play/game"><Ico name="play" /><span>{t('pl.sheru')}</span></Link>

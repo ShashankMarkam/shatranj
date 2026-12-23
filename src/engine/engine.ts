@@ -1,4 +1,4 @@
-import { parseInfo, toWhite, type Score } from './score';
+import { parseInfo, type Score } from './score';
 import { saverOn } from '../prefs/device';
 
 export interface SearchLine {
@@ -110,9 +110,4 @@ export class Engine {
     this.listeners.clear();
     this.worker.terminate();
   }
-}
-
-/** Convert a search line to White's point of view. */
-export function whiteScore(line: SearchLine, turn: 'w' | 'b'): Score {
-  return toWhite(line.score, turn);
 }

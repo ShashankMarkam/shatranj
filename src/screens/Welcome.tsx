@@ -36,7 +36,7 @@ export default function Welcome() {
       <div className="wl-art">
         <span className="w-chk tl" aria-hidden="true" />
         <span className="w-chk br" aria-hidden="true" />
-        <img src="/art/sheru-hero.png" alt={t('ob1.heroAlt')} />
+        <img src="/art/sheru-hero.webp" alt={t('ob1.heroAlt')} />
       </div>
       <div className="wl-main">
         <span className="wl-brand"><img src="/icons/logo.svg" alt="" width="44" height="44" /><strong>{t('app.name')}</strong></span>

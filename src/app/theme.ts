@@ -49,8 +49,3 @@ function subscribe(cb: () => void) {
 export function useThemeChoice(): ThemeChoice {
   return useSyncExternalStore(subscribe, getThemeChoice, () => 'light');
 }
-
-/** Flip between light and dark based on what is showing now. */
-export function toggleTheme(): void {
-  setThemeChoice(isDarkNow() ? 'light' : 'dark');
-}

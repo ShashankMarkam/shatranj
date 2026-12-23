@@ -3,11 +3,11 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
 const RULES = [
-  { id: 'castling', img: '/art/rule-castling.png' },
-  { id: 'enpassant', img: '/art/rule-enpassant.png' },
-  { id: 'promotion', img: '/art/rule-promotion.png' },
-  { id: 'draws', img: '/art/rule-draws.png' },
-  { id: 'touchmove', img: '/art/rule-touchmove.png' },
+  { id: 'castling', img: '/art/rule-castling.webp' },
+  { id: 'enpassant', img: '/art/rule-enpassant.webp' },
+  { id: 'promotion', img: '/art/rule-promotion.webp' },
+  { id: 'draws', img: '/art/rule-draws.webp' },
+  { id: 'touchmove', img: '/art/rule-touchmove.webp' },
 ] as const;
 
 /** Rules refresher (canvas W03): the five rules people forget, then on to finding your level. */

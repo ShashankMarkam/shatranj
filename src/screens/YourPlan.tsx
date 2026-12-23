@@ -38,7 +38,7 @@ export default function YourPlan() {
       </header>
       <div className="cv" style={{ paddingTop: 8, gap: 10 }}>
         <div className="yp-say">
-          <img className="sheru-av" src="/art/sheru-avatar.png" alt="" width="84" height="84" />
+          <img className="sheru-av" src="/art/sheru-avatar.webp" alt="" width="84" height="84" />
           <p className="yp-bub" style={{ margin: 0 }}>{t('plan1.at')} <strong>{t('plan1.level', { n: level, name: t(`level.${level}.name`) })}</strong>{t('plan1.good')}</p>
         </div>
         <div className="yp-card">

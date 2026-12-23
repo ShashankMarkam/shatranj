@@ -18,6 +18,7 @@ import { HintBtn } from '../ui/bits';
 import { LookFirstButton } from '../ui/LookFirstButton';
 import { addPositionCard } from '../review/queue';
 import { Chess } from 'chess.js';
+import { LastBoard } from '../ui/PuzzleSays';
 import { Loading } from '../ui/Loading';
 
 interface Item { card: Card; retry: boolean }
@@ -58,7 +59,8 @@ export default function OpeningTrainer() {
   }
   if (!data || !queue) return <Loading to={back} title={title} />;
   if (queue.length === 0) {
-    return (
+    return (<>
+      <LastBoard />
       <div className="fit-screen">
         <TopBack to={back} title={title} />
         <div className="card stack center">
@@ -67,7 +69,7 @@ export default function OpeningTrainer() {
         </div>
         <div className="lesson-foot"><Link className="btn btn-ico" to="/train/openings"><Ico name="search" /><span>{t('trainer.browse')}</span></Link></div>
       </div>
-    );
+    </>);
   }
   return <Session key={round} data={data} initial={queue} backTo={back} onMore={() => { setQueue(null); setRound((r) => r + 1); }} />;
 }
@@ -95,7 +97,9 @@ function Session({ data, initial, backTo, onMore }: { data: OpeningsData; initia
 
   if (finished) {
     const tomorrow = addDays(today(), 1);
-    return (
+    const last = queue[pos].card;
+    return (<>
+      <LastBoard line={data.lineById.get(last.id)?.uci} flip={last.side === 'b'} />
       <div className="fit-screen">
         <TopBack to={backTo} title={t('openings.trainer')} />
         <div className="card stack center">
@@ -109,7 +113,7 @@ function Session({ data, initial, backTo, onMore }: { data: OpeningsData; initia
           <Link className="btn secondary btn-ico" to={backTo}><Ico name="back" /><span>{t('trainer.back')}</span></Link>
         </div>
       </div>
-    );
+    </>);
   }
   return (
     <div className="fit-screen split" style={{ ['--chrome' as string]: '330px' }}>

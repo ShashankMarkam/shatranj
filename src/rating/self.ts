@@ -6,7 +6,6 @@ import type { LevelId } from '../chess/exercise/types';
 /** The rating the player says they have. Where guided learning, Train and Today start from. */
 export const DEFAULT_SELF = 400;
 export type SelfSite = 'chesscom' | 'lichess' | 'fide' | 'other';
-export const SELF_SITES: readonly SelfSite[] = ['chesscom', 'lichess', 'fide', 'other'];
 export const SELF_MIN = 100;
 export const SELF_MAX = 3000;
 

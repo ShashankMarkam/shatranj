@@ -41,11 +41,6 @@ export function pickBotMove(cands: Candidate[], slipChance: number, rand: () => 
   return pool[Math.floor(rand() * pool.length) % pool.length].uci;
 }
 
-/** The bot's level in plain words; the i18n key is `bot.level.<name>`. */
-export function levelWords(rating: number): 'new' | 'basics' | 'club' | 'sharp' {
-  return rating < 900 ? 'new' : rating < 1250 ? 'basics' : rating < 1550 ? 'club' : 'sharp';
-}
-
 /** Sheru plays at 25 levels, 100 points apart. */
 export const SHERU_LEVELS = 25;
 export const sheruRating = (level: number): number => 300 + 100 * Math.max(1, Math.min(SHERU_LEVELS, level));
