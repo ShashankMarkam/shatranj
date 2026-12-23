@@ -14,6 +14,13 @@ export function watchForUpdates(): void {
   navigator.serviceWorker.addEventListener('controllerchange', () => { ready = true; listeners.forEach((f) => f()); });
 }
 
+/** An app resumed from the background loads no page, so it would never ask for a new version: ask each time it comes back. */
+export function checkOnReturn(registration: Pick<ServiceWorkerRegistration, 'update'>): void {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void registration.update().catch(() => undefined);
+  });
+}
+
 /** "A new version is ready" with a button to reload. Never reloads by itself. */
 export function UpdateToast() {
   const { t } = useTranslation();

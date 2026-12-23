@@ -276,5 +276,9 @@
   "update.0-59-0.3": "The analysis board can play the moves by itself, and you can tap an engine line to play it.",
   "update.0-59-1.title": "Steadier reviews",
   "update.0-59-1.1": "Reviewing the same game again now gives the same marks, and your turning points are listed from the biggest down.",
-  "update.0-59-1.2": "The evaluation switch has its own icon, and the analysis board has a clear button to turn it on."
+  "update.0-59-1.2": "The evaluation switch has its own icon, and the analysis board has a clear button to turn it on.",
+  "update.0-72-0.title": "Tidier clubs",
+  "update.0-72-0.1": "Club chat now looks like a chat, with the message box at the bottom of the screen. Tap a message to delete or report it.",
+  "update.0-72-0.2": "Club and friend buttons are now icons, and anything that removes something asks first.",
+  "update.0-72-0.3": "The app now looks for a new version each time you come back to it."
 }

@@ -10,6 +10,7 @@ import { Empty } from '../ui/Empty';
 import { Waiting } from '../ui/Waiting';
 import { CATEGORIES, COUNTRIES, countryName, send, useApi, type ClubRow } from '../clubs/api';
 import { ClubForm } from '../clubs/ClubForm';
+import { IconAction } from '../ui/IconAction';
 
 interface Found { clubs: ClubRow[]; invites: { id: number; name: string; icon: string; message: string }[] }
 
@@ -43,9 +44,9 @@ function ClubsBody() {
       {link && (
         <div className="panel-card">
           <p><strong>{t('club.linkInvite')}</strong></p>
-          <div className="grid2">
-            <button type="button" className="btn" onClick={() => void join({ invite: link })}>{t('club.join')}</button>
-            <button type="button" className="btn secondary" onClick={() => setParams({}, { replace: true })}>{t('live.decline')}</button>
+          <div className="actions">
+            <IconAction ico="join" label={t('club.join')} onClick={() => void join({ invite: link })} />
+            <IconAction ico="x" quiet label={t('live.decline')} onClick={() => setParams({}, { replace: true })} />
           </div>
         </div>
       )}
@@ -62,7 +63,7 @@ function ClubsBody() {
           ))}
         </div>
       )}
-      <Segmented<'all' | 'mine'> label={t('club.title')} value={scope} onChange={setScope} options={[{ value: 'all', label: t('lb.all') }, { value: 'mine', label: t('club.mine') }]} />
+      <Segmented<'all' | 'mine'> label={t('club.title')} value={scope} onChange={setScope} options={[{ value: 'all', name: t('lb.all'), label: <Icon name="globe" size={26} /> }, { value: 'mine', name: t('club.mine'), label: <Icon name="shield" size={26} /> }]} />
       <input className="input" type="search" value={q} maxLength={40} placeholder={t('club.search')} aria-label={t('club.search')} onChange={(e) => setQ(e.target.value)} />
       <div className="grid2">
         <select className="input" aria-label={t('club.category')} value={category} onChange={(e) => setCategory(e.target.value)}>
@@ -91,7 +92,7 @@ function ClubsBody() {
           ))}
         </div>
       )}
-      <button type="button" className="btn secondary btn-ico" onClick={() => setMaking(true)}><Ico name="plus" /><span>{t('club.new')}</span></button>
+      <div className="actions"><IconAction ico="plus" label={t('club.new')} onClick={() => setMaking(true)} /></div>
     </>
   );
 }

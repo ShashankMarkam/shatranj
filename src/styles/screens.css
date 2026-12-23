@@ -662,6 +662,5 @@ a.lesson-row:hover { border-color: var(--brand); }
 @media (min-width: 1024px) { .stamp-toast, .update-toast { left: 12px; top: auto; bottom: 16px; width: 196px; flex-wrap: wrap; padding: 10px; transform: none; animation-name: toast-side; } :is(.stamp-toast, .update-toast) .btn { flex: 1 0 100%; } .update-toast span { flex-basis: 100%; } }
 @keyframes toast-side { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
  .person-link, .person-link:visited { color: inherit; text-decoration: none; }
-.friend-link { display: flex; gap: 8px; }
-.friend-link .btn { flex: 1; min-width: 0; }
-.friend-link .btn.secondary { flex: none; width: auto; }
+.friend-link { display: flex; justify-content: center; gap: 12px; }
+.friend-link .btn { width: 64px; flex: none; padding-inline: 0; }

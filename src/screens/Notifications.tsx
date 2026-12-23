@@ -27,7 +27,7 @@ export default function Notifications({ inbox, due, signedIn, onClose }: { inbox
           <div key={c.gameId} className="panel-row friend-row">
             <Avatar avatar={c.avatar} size={40} />
             <span className="grow"><strong>{c.displayName || c.username}</strong><span className="muted small">{t('nt.challenge', { tc: `${c.base / 60}+${c.inc}` })}</span></span>
-            <Link className="btn compact" to={`/g/${c.gameId}`} onClick={() => { void act({ action: 'dismiss', gameId: c.gameId }); onClose(); }}>{t('friends.join')}</Link>
+            <Link className="btn compact icon-only" to={`/g/${c.gameId}`} aria-label={t('friends.join')} title={t('friends.join')} onClick={() => { void act({ action: 'dismiss', gameId: c.gameId }); onClose(); }}><Ico name="play" size={22} /></Link>
             <button type="button" className="ico-btn" aria-label={t('live.decline')} title={t('live.decline')} onClick={() => void act({ action: 'dismiss', gameId: c.gameId })}><Ico name="x" size={22} /></button>
           </div>
         ))}

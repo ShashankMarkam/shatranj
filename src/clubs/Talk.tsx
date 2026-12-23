@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../profile/profile';
@@ -14,8 +14,11 @@ interface Feed { posts: Post[] }
 type Kind = 'news' | 'note' | 'topic';
 const url = '/api/club-posts';
 
-/** One message, with delete (yours, or any for an admin) and report (anyone else's). */
-function Message({ post, club, role, onGone }: { post: Post; club: number; role: Role; onGone: () => void }) {
+/**
+ * One message, with delete (yours, or any for an admin) and report (anyone else's). In chat it is a bubble, yours on the
+ * right, and the two buttons wait until you tap it. `follow`: the one above is from the same person.
+ */
+function Message({ post, club, role, onGone, bubble = false, follow = false }: { post: Post; club: number; role: Role; onGone: () => void; bubble?: boolean; follow?: boolean }) {
   const { t, i18n } = useTranslation();
   const [ask, setAsk] = useState<'' | 'delete' | 'report'>('');
   const [note, setNote] = useState('');
@@ -26,17 +29,22 @@ function Message({ post, club, role, onGone }: { post: Post; club: number; role:
     setNote(r.error || (what === 'report' ? t('report.reported') : ''));
     if (what === 'delete' && !r.error) onGone();
   }
+  const mine = bubble && post.mine;
+  const time = bubble ? new Date(post.at).toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' }) : when(post.at, i18n.language);
   return (
-    <article className="club-msg">
-      <Avatar avatar={post.avatar} size={32} />
-      <div className="grow">
-        <p className="small"><Link className="person-link" to={`/u/${post.username}`}><strong>{post.displayName || post.username}</strong> <Flair id={post.flair} /></Link> <span className="muted tiny">{when(post.at, i18n.language)}</span></p>
+    <article className={['club-msg', bubble && 'chatline', mine && 'own', follow && 'again'].filter(Boolean).join(' ')} tabIndex={bubble ? 0 : undefined}>
+      {!mine && (follow ? <span className="club-gap" /> : <Avatar avatar={post.avatar} size={32} />)}
+      <div className="club-text">
+        {!mine && !follow && <p className="small"><Link className="person-link" to={`/u/${post.username}`}><strong>{post.displayName || post.username}</strong> <Flair id={post.flair} /></Link></p>}
         {post.title && <p><strong>{post.title}</strong></p>}
         <p className="club-body">{post.body}</p>
+        <span className="club-time">{time}</span>
         {note && <p className="muted tiny" role="status">{note}</p>}
       </div>
-      {(post.mine || isAdmin(role)) && <button type="button" className="ico-btn" aria-label={t('club.remove')} title={t('club.remove')} onClick={() => setAsk('delete')}><Ico name="trash" size={18} /></button>}
-      {!post.mine && <button type="button" className="ico-btn" aria-label={t('club.report')} title={t('club.report')} onClick={() => setAsk('report')}><Ico name="flag" size={18} /></button>}
+      <div className="club-acts">
+        {(post.mine || isAdmin(role)) && <button type="button" className="ico-btn" aria-label={t('club.remove')} title={t('club.remove')} onClick={() => setAsk('delete')}><Ico name="trash" size={18} /></button>}
+        {!post.mine && <button type="button" className="ico-btn" aria-label={t('club.report')} title={t('club.report')} onClick={() => setAsk('report')}><Ico name="flag" size={18} /></button>}
+      </div>
       {ask && <Confirm title={t(ask === 'delete' ? 'club.removeQ' : 'club.reportQ')} body={post.body.slice(0, 120)} yes={t(ask === 'delete' ? 'club.remove' : 'club.report')} icon={ask === 'delete' ? 'trash' : 'flag'} onYes={() => void go()} onNo={() => setAsk('')} />}
     </article>
   );
@@ -98,7 +106,7 @@ function useChat(club: number): [Post[] | null | undefined, () => void] {
 }
 
 export function Chat({ club, role }: { club: number; role: Role }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [posts, again] = useChat(club);
   const log = useRef<HTMLDivElement>(null);
   const last = posts?.at(-1)?.id;
@@ -109,7 +117,16 @@ export function Chat({ club, role }: { club: number; role: Role }) {
         {posts === undefined && <Waiting />}
         {posts === null && <p className="status bad">{t('friends.errGeneric')}</p>}
         {posts?.length === 0 && <Empty><p>{t('club.noChat')}</p></Empty>}
-        {posts?.map((p) => <Message key={p.id} post={p} club={club} role={role} onGone={again} />)}
+        {posts?.map((p, i) => {
+          const day = new Date(p.at).toDateString();
+          const newDay = i === 0 || new Date(posts[i - 1].at).toDateString() !== day;
+          return (
+            <Fragment key={p.id}>
+              {newDay && <p className="club-day">{new Date(p.at).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' })}</p>}
+              <Message post={p} club={club} role={role} onGone={again} bubble follow={!newDay && posts[i - 1].username === p.username} />
+            </Fragment>
+          );
+        })}
       </div>
       <Compose club={club} kind="chat" max={300} onSent={again} />
     </div>

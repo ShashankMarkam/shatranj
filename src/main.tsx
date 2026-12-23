@@ -18,7 +18,7 @@ import { startAutoSync } from './sync/account';
 import { PrefsEffects } from './prefs/prefs';
 import { registerSW } from 'virtual:pwa-register';
 import './app/install';
-import { UpdateToast, watchForUpdates } from './app/update';
+import { checkOnReturn, UpdateToast, watchForUpdates } from './app/update';
 import { Tooltips } from './ui/Tooltips';
 import { repairStartLevel } from './rating/self';
 import { checkStamps } from './stamps/award';
@@ -32,7 +32,7 @@ void repairStartLevel().catch(() => undefined);
 setTimeout(() => void checkStamps(), 4000);
 void track('app_open');
 startAutoSync();
-registerSW({ immediate: true });
+registerSW({ immediate: true, onRegisteredSW: (_url, registration) => { if (registration) checkOnReturn(registration); } });
 watchForUpdates();
 
 void i18nReady.then(() => {

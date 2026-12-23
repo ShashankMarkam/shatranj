@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../app/Icon';
 import { Toggle } from '../ui/Toggle';
+import { IconAction } from '../ui/IconAction';
 import { CATEGORIES, CLUB_ICONS, COUNTRIES, countryName, type ClubProfile } from './api';
 
 const BLANK: ClubProfile = { name: '', description: '', about: '', icon: 'person', category: '', country: '', private: false };
@@ -35,9 +36,9 @@ export function ClubForm({ start = BLANK, yes, error, onSave, onCancel }: { star
       <div className="panel"><Toggle label={t('club.private')} sub={t('club.privateNote')} on={p.private} onChange={(v) => set('private', v)} /></div>
       <p className="muted small">{t('club.public')}</p>
       {error && <p className="status bad" role="alert">{error}</p>}
-      <div className="grid2">
-        <button type="submit" className="btn" disabled={p.name.trim().length < 3}>{yes}</button>
-        <button type="button" className="btn secondary" onClick={onCancel}>{t('club.cancel')}</button>
+      <div className="actions">
+        <IconAction submit ico="check" label={yes} disabled={p.name.trim().length < 3} />
+        <IconAction ico="x" quiet label={t('club.cancel')} onClick={onCancel} />
       </div>
     </form>
   );

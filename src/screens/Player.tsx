@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../profile/profile';
 import { Flair } from '../profile/Flair';
 import { TopBack } from '../ui/TopBack';
-import { Ico } from '../ui/Ico';
 import { Confirm } from '../ui/Confirm';
 import { Sheet } from '../ui/Sheet';
 import { Empty } from '../ui/Empty';
@@ -14,6 +13,7 @@ import { refreshInbox } from '../live/inbox';
 import { RequireAccount } from './RequireAccount';
 import { ReportBlock } from './ReportBlock';
 import { FriendLink } from './FriendLink';
+import { IconAction } from '../ui/IconAction';
 
 interface Profile {
   username: string; displayName: string; avatar: string; flair?: string;
@@ -80,31 +80,30 @@ function PlayerBody({ name }: { name: string }) {
       {error && <p role="alert" className="error">{error}</p>}
       {p.you ? (
         <>
-          <FriendLink username={p.username} />
-          <Link className="btn secondary" to="/me/profile">{t('profile.title')}</Link>
+          <FriendLink username={p.username}><IconAction ico="edit" quiet label={t('profile.title')} to="/me/profile" /></FriendLink>
         </>
       ) : p.blocked ? (
         <>
           <p className="muted small center" role="status">{t('player.blocked')}</p>
-          <button type="button" className="btn secondary" onClick={() => void act('unblock')}>{t('player.unblock')}</button>
+          <div className="actions"><IconAction ico="refresh" quiet label={t('player.unblock')} onClick={() => void act('unblock')} /></div>
         </>
       ) : p.relation === 'friend' ? (
-        <div className="grid2">
-          <Link className="btn btn-ico" to={`/play/friend?to=${encodeURIComponent(p.username)}`}><Ico name="swords" /><span>{t('friends.challenge')}</span></Link>
-          <button type="button" className="btn secondary btn-ico" onClick={() => setSheet('remove')}><Ico name="userx" /><span>{t('friends.remove')}</span></button>
+        <div className="actions">
+          <IconAction ico="swords" label={t('friends.challenge')} to={`/play/friend?to=${encodeURIComponent(p.username)}`} />
+          <IconAction ico="userx" quiet label={t('friends.remove')} onClick={() => setSheet('remove')} />
         </div>
       ) : p.relation === 'received' ? (
-        <div className="grid2">
-          <button type="button" className="btn" onClick={() => void act('accept')}>{t('friends.accept')}</button>
-          <button type="button" className="btn secondary" onClick={() => void act('remove')}>{t('live.decline')}</button>
+        <div className="actions">
+          <IconAction ico="check" label={t('friends.accept')} onClick={() => void act('accept')} />
+          <IconAction ico="x" quiet label={t('live.decline')} onClick={() => void act('remove')} />
         </div>
       ) : p.relation === 'sent' ? (
         <>
           <p className="muted small center" role="status">{t('player.sent')}</p>
-          <button type="button" className="btn secondary" onClick={() => void act('remove')}>{t('friends.cancel')}</button>
+          <div className="actions"><IconAction ico="x" quiet label={t('friends.cancel')} onClick={() => void act('remove')} /></div>
         </>
       ) : p.canAdd ? (
-        <button type="button" className="btn btn-ico" onClick={() => void act('request')}><Ico name="plus" /><span>{t('player.add')}</span></button>
+        <div className="actions"><IconAction ico="invite" label={t('player.add')} onClick={() => void act('request')} /></div>
       ) : (
         <p className="muted small center">{t('player.closed')}</p>
       )}

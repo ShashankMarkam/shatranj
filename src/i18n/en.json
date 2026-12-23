@@ -6031,5 +6031,13 @@
   "nt.club.news_other": "{{count}} new updates",
   "privacy.clubs.h": "Clubs",
   "privacy.clubs.p": "What you write in a club (chat, announcements, notes and forum) is stored on our server and shown to that club’s members. Chat keeps the newest 200 messages. Joining, roles, sign-ups, votes and admin actions are stored too. A reported message is kept with the report. You can delete your own messages, and deleting your account removes what you wrote and every club you own.",
-  "club.callOff": "Call off the match"
+  "club.callOff": "Call off the match",
+  "club.requestSent": "Request sent",
+  "club.signedUp": "You are signed up",
+  "club.callOffQ": "Call off this match?",
+  "club.callOffBody": "Everyone who signed up is released. This cannot be undone.",
+  "club.kickQ": "Remove {{name}}?",
+  "club.kickBody": "They leave the club and can only come back if they are let in again.",
+  "club.newLinkQ": "Make a new link?",
+  "club.newLinkBody": "The link you already shared will stop working."
 }

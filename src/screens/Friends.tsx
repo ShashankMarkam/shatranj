@@ -101,7 +101,7 @@ function FriendsBody() {
           <div className="panel">
             {data.challenges.map((c) => (
               <Row key={c.gameId} p={c} sub={`${c.base / 60}+${c.inc}`}>
-                <button type="button" className="btn compact" onClick={() => { void post({ action: 'dismiss', gameId: c.gameId }); navigate(`/g/${c.gameId}`); }}>{t('friends.join')}</button>
+                <button type="button" className="btn compact icon-only" aria-label={t('friends.join')} title={t('friends.join')} onClick={() => { void post({ action: 'dismiss', gameId: c.gameId }); navigate(`/g/${c.gameId}`); }}><Ico name="play" size={22} /></button>
                 <button type="button" className="ico-btn" aria-label={t('live.decline')} title={t('live.decline')} onClick={() => void act({ action: 'dismiss', gameId: c.gameId })}><Ico name="x" size={22} /></button>
               </Row>
             ))}

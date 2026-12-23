@@ -8,6 +8,7 @@ import { playUci } from '../chess/moves';
 import { Avatar } from '../profile/profile';
 import { TIME_CONTROLS, isDaily } from '../live/game';
 import { Ico } from '../ui/Ico';
+import { IconAction } from '../ui/IconAction';
 import { Sheet } from '../ui/Sheet';
 import { Confirm } from '../ui/Confirm';
 import { Empty } from '../ui/Empty';
@@ -52,10 +53,10 @@ export function NewEvent({ club: first, from, rival, onDone, onClose }: { club: 
     <Sheet title={t('club.newEvent')} onClose={onClose}>
       <div className="segmented" role="group" aria-label={t('club.newEvent')}>
         {(rival ? (['match', 'vote'] as const) : (['match', 'vote', 'arena'] as const)).map((k) => (
-          <button key={k} type="button" className="seg" aria-pressed={kind === k} onClick={() => setKind(k)}>{t(`club.ev.${k}`)}</button>
+          <button key={k} type="button" className="seg" aria-pressed={kind === k} aria-label={t(`club.ev.${k}`)} title={t(`club.ev.${k}`)} onClick={() => setKind(k)}><Icon name={ICON[k]} size={28} /></button>
         ))}
       </div>
-      <p className="muted small">{t(`club.ev.${kind}Note`)}</p>
+      <p className="small"><strong>{t(`club.ev.${kind}`)}.</strong> <span className="muted">{t(`club.ev.${kind}Note`)}</span></p>
       {from && from.length > 1 && <select className="input" aria-label={t('club.fromClub')} value={club} onChange={(e) => setClub(Number(e.target.value))}>{from.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}
       {kind !== 'arena' && !rival && (
         <>
@@ -91,7 +92,7 @@ export function NewEvent({ club: first, from, rival, onDone, onClose }: { club: 
         </div>
       )}
       {error && <p className="status bad" role="alert">{error}</p>}
-      <button type="button" className="btn btn-ico" disabled={kind !== 'arena' && !other} onClick={() => void create()}><Ico name="send" /><span>{t(kind === 'arena' ? 'club.create' : 'club.challenge')}</span></button>
+      <div className="actions"><IconAction ico={kind === 'arena' ? 'check' : 'send'} label={t(kind === 'arena' ? 'club.create' : 'club.challenge')} disabled={kind !== 'arena' && !other} onClick={() => void create()} /></div>
     </Sheet>
   );
 }
@@ -110,7 +111,7 @@ export function EventList({ club, role, open }: { club: number; role: Role; open
   ];
   return (
     <>
-      {runsEvents(role) && <button type="button" className="btn secondary btn-ico" onClick={() => setMaking(true)}><Ico name="plus" /><span>{t('club.newEvent')}</span></button>}
+      {runsEvents(role) && <div className="actions"><IconAction ico="plus" label={t('club.newEvent')} onClick={() => setMaking(true)} /></div>}
       {rows.length === 0 && <Empty><p>{t('club.noEvents')}</p></Empty>}
       {rows.length > 0 && (
         <div className="panel">
@@ -139,6 +140,7 @@ export function Match({ club, role, id, back }: { club: number; role: Role; id: 
   const go = useNavigate();
   const [d, again] = useApi<MatchData>(`${url}?club=${club}&match=${id}`, 20000);
   const [error, setError] = useState('');
+  const [calling, setCalling] = useState(false);
   async function act(action: string) {
     const r = await send(t, url, { action, club, id, type: 'match' });
     setError(r.error);
@@ -155,16 +157,16 @@ export function Match({ club, role, id, back }: { club: number; role: Role; id: 
         <p className="muted small">{t('club.days', { count: m.base / 86400 })} · {m.status === 'playing' ? (m.done ? t('club.over') : t('club.st.playing')) : t(`club.st.${m.status}`)}</p>
         {m.status === 'playing' && <p className="club-score num">{m.mine} : {m.theirs}</p>}
         {error && <p className="status bad" role="alert">{error}</p>}
-        {m.status === 'asked' && runsEvents(role) && (
-          <div className="grid2">
-            {!m.challenger && <button type="button" className="btn" onClick={() => void act('accept')}>{t('friends.accept')}</button>}
-            <button type="button" className="btn secondary" onClick={() => void act('decline')}>{t(m.challenger ? 'club.cancel' : 'live.decline')}</button>
-          </div>
-        )}
-        {m.status === 'open' && role && <button type="button" className={d.joined ? 'btn secondary' : 'btn'} onClick={() => void act(d.joined ? 'withdraw' : 'signup')}>{t(d.joined ? 'club.withdraw' : 'club.signup')}</button>}
-        {m.status === 'open' && runsEvents(role) && <button type="button" className="link-btn small muted" onClick={() => void act('decline')}>{t('club.callOff')}</button>}
-        {m.status === 'open' && runsEvents(role) && <button type="button" className="btn secondary btn-ico" disabled={!d.players.some((p) => p.mine) || !d.players.some((p) => !p.mine)} onClick={() => void act('start')}><Ico name="play" /><span>{t('club.startMatch')}</span></button>}
+        {m.status === 'open' && d.joined && <p className="muted small center">{t('club.signedUp')}</p>}
+        <div className="actions">
+          {m.status === 'asked' && runsEvents(role) && !m.challenger && <IconAction ico="check" label={t('friends.accept')} onClick={() => void act('accept')} />}
+          {m.status === 'asked' && runsEvents(role) && <IconAction ico="x" quiet label={t(m.challenger ? 'club.cancel' : 'live.decline')} onClick={() => void act('decline')} />}
+          {m.status === 'open' && role && <IconAction ico={d.joined ? 'door' : 'join'} quiet={d.joined} label={t(d.joined ? 'club.withdraw' : 'club.signup')} onClick={() => void act(d.joined ? 'withdraw' : 'signup')} />}
+          {m.status === 'open' && runsEvents(role) && <IconAction ico="play" label={t('club.startMatch')} disabled={!d.players.some((p) => p.mine) || !d.players.some((p) => !p.mine)} onClick={() => void act('start')} />}
+          {m.status === 'open' && runsEvents(role) && <IconAction ico="x" quiet label={t('club.callOff')} onClick={() => setCalling(true)} />}
+        </div>
       </div>
+      {calling && <Confirm title={t('club.callOffQ')} body={t('club.callOffBody')} yes={t('club.callOff')} icon="x" onYes={() => { setCalling(false); void act('decline'); }} onNo={() => setCalling(false)} />}
       {m.status === 'open' && d.players.length > 0 && (
         <div className="grid2 club-sides">
           {[true, false].map((side) => (
@@ -225,9 +227,9 @@ export function VoteChess({ club, role, id, back }: { club: number; role: Role; 
       {error && <p className="status bad" role="alert">{error}</p>}
       {v.status === 'asked' ? (
         runsEvents(role) && (
-          <div className="grid2">
-            {!v.challenger && <button type="button" className="btn" onClick={() => void act({ action: 'accept' })}>{t('friends.accept')}</button>}
-            <button type="button" className="btn secondary" onClick={() => void act({ action: 'decline' })}>{t(v.challenger ? 'club.cancel' : 'live.decline')}</button>
+          <div className="actions">
+            {!v.challenger && <IconAction ico="check" label={t('friends.accept')} onClick={() => void act({ action: 'accept' })} />}
+            <IconAction ico="x" quiet label={t(v.challenger ? 'club.cancel' : 'live.decline')} onClick={() => void act({ action: 'decline' })} />
           </div>
         )
       ) : (
@@ -285,9 +287,16 @@ export function Arena({ club, role, id }: { club: number; role: Role; id: number
         <strong className="h3">{t('club.ev.arena')} {tcName(a.base, a.inc)}</strong>
         <p className="muted small">{now >= a.endsAt ? t('club.over') : now < a.startsAt ? when(a.startsAt, i18n.language) : t('club.left', { count: left })}</p>
         {error && <p className="status bad" role="alert">{error}</p>}
-        {running && role && (seeking
-          ? <button type="button" className="btn secondary btn-ico" onClick={() => setSeeking(false)}><Ico name="x" /><span>{t('club.seeking')}</span></button>
-          : <button type="button" className="btn btn-ico" onClick={() => { setError(''); setSeeking(true); }}><Ico name="play" /><span>{t('club.play')}</span></button>)}
+        {running && role && (
+          <>
+            {seeking && <p className="muted small center" role="status"><span className="spinner" aria-hidden="true" /> {t('club.seeking')}</p>}
+            <div className="actions">
+              {seeking
+                ? <IconAction ico="x" quiet label={t('common.cancel')} onClick={() => setSeeking(false)} />
+                : <IconAction ico="play" label={t('club.play')} onClick={() => { setError(''); setSeeking(true); }} />}
+            </div>
+          </>
+        )}
       </div>
       {d.standings.length === 0 ? <Empty><p>{t('club.noGames')}</p></Empty> : (
         <div className="panel">

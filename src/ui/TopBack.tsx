@@ -5,7 +5,7 @@ import { backTarget } from '../app/back';
 import { useTranslation } from 'react-i18next';
 
 /** Header for full-screen flows: back arrow and title, then any buttons. `onBack` goes back a step inside the same screen. */
-export function TopBack({ to = '', title, onBack, children }: { to?: string; title: string; onBack?: () => void; children?: ReactNode }) {
+export function TopBack({ to = '', title, onBack, children }: { to?: string; title: ReactNode; onBack?: () => void; children?: ReactNode }) {
   const { t } = useTranslation();
   return (
     <header className="topback">

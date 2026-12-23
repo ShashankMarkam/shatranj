@@ -205,7 +205,7 @@
 .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; box-shadow: 0 4px 0 #8F2F1E; }
 .btn.danger-outline { color: var(--hl-wrong); border: 1px solid var(--edge); box-shadow: none; }
 .btn.secondary, .btn.danger-outline { background: var(--surface); }
-.btn.icon-only { padding: 0; min-width: 56px; flex: none; width: 56px; }
+.btn.icon-only { padding: 0; min-width: 64px; flex: none; width: 64px; }
 .btn.icon-only > svg { width: 24px; height: 24px; }
 .btn-row { align-items: center; }
 .chip, .chip[aria-pressed='true'] { background: var(--surface); }
@@ -921,18 +921,44 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
 .fin > .hicon { align-self: center; margin-inline: auto; }
 
 /* Clubs */
-.club-head ~ .segmented { flex-shrink: 0; }
-.club-head { display: flex; align-items: center; gap: 12px; }
-.club-head h2 { margin: 0; font-size: 22px; line-height: 1.2; overflow-wrap: anywhere; }
-.club-head p, .club-body { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
-.club-back { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 44px; font-weight: 700; }
-.club-chat { display: flex; flex-direction: column; gap: 8px; height: max(240px, calc(var(--vh) - var(--bars, 0px) - 290px)); }
-.club-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
-.club-msg { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; }
+.club-page { display: flex; flex-direction: column; gap: 12px; }
+/* the chat takes exactly the space between the bars, so the box to write in sits at the bottom */
+.club-page.fill { height: calc(var(--vh) - var(--bars, 0px) - 23px); min-height: 320px; }
+@media (min-width: 1024px) { .club-page.fill { height: calc(var(--vh) - var(--pad)); } }
+.club-page > * { flex: none; margin-block: 0; }
+.club-page > .topback { margin: -8px -8px 0; }
+.club-page.fill > .club-chat { flex: 1; min-height: 0; }
+.club-title { display: flex; align-items: center; gap: 10px; min-width: 0; text-align: left; }
+.club-title > span { display: grid; min-width: 0; }
+.club-title strong { font-size: 17px; line-height: 1.25; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.club-title small { font-size: 13px; font-weight: 400; letter-spacing: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.topback h1:has(> .club-title) { flex: 1; min-width: 0; }
+.club-body { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.actions { display: flex; justify-content: center; gap: 12px; }
+.actions:empty { display: none; }
+.club-chat { display: flex; flex-direction: column; gap: 10px; }
+.club-log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+.club-log > :first-child { margin-top: auto; }
+.club-day { align-self: center; margin: 8px 0 4px; font-size: 12px; color: var(--text-2); }
+.club-msg { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; }
 .club-msg p { margin: 0; }
-.club-msg .grow { min-width: 0; }
-.club-msg .ico-btn { min-width: 32px; min-height: 32px; opacity: .6; }
+.club-text { flex: 1; min-width: 0; }
+.club-time { font-size: 11px; color: var(--text-2); }
+.chatline { padding: 0; margin-top: 8px; border-radius: var(--r); }
+.chatline.again { margin-top: 0; }
+.club-gap { width: 32px; flex: none; }
+.chatline .club-text { flex: 0 1 auto; max-width: 78%; padding: 7px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px 16px 16px 16px; }
+.chatline .club-time { display: block; text-align: right; line-height: 1.2; }
+.chatline.own { flex-direction: row-reverse; }
+.chatline.own .club-text { background: var(--mist); border-color: transparent; border-radius: 16px 4px 16px 16px; }
+.club-acts { display: flex; }
+.club-acts .ico-btn { min-width: 36px; min-height: 36px; opacity: .65; }
+.chatline .club-acts { display: none; align-self: center; }
+.chatline:focus-within .club-acts { display: flex; }
+button.panel-row.danger { color: var(--hl-wrong); }
 .club-compose { display: grid; gap: 8px; }
+.club-chat .row-send .input { border-radius: 999px; padding-inline: 18px; }
+.club-chat .row-send .btn { width: 52px; border-radius: 999px; flex: none; }
 .row-send { display: flex; gap: 8px; }
 .row-send .input { flex: 1; min-width: 0; }
 .club-form { display: grid; gap: 12px; }
