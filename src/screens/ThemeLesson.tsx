@@ -19,7 +19,7 @@ export default function ThemeLesson() {
         <Icon name={THEME_ICON[theme] ?? 'board'} size={56} />
         <div>
           <p className="eyebrow">{t('tl.eyebrow')}</p>
-          <h1 className="display">{t(`ptheme.${theme}`)}</h1>
+          <h2 className="display">{t(`ptheme.${theme}`)}</h2>
         </div>
       </div>
       <section className="card stack" aria-labelledby="tl-what">

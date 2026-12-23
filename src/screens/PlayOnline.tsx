@@ -87,7 +87,7 @@ export default function PlayOnline() {
   return (
     <section className="pg">
       <TopBack to="/play" title={t('pl.quick')} />
-      <RequireAccount><OnlineBody /></RequireAccount>
+      <RequireAccount why="online"><OnlineBody /></RequireAccount>
     </section>
   );
 }

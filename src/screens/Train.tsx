@@ -10,6 +10,7 @@ import { type PuzzleItem } from '../puzzles/store';
 import { dueCount } from '../review/queue';
 import { loadDaily } from './DailyPuzzle';
 import { useSelfRating } from '../rating/self';
+import { usePuzzleStats } from '../puzzles/rating';
 import { CATEGORY_ICON, THEME_CATEGORIES } from '../puzzles/themes';
 
 /** Train: real puzzle themes from the Lichess database. */
@@ -22,6 +23,7 @@ export default function Train() {
     return () => { live = false; };
   }, []);
   const self = useSelfRating();
+  const puzzles = usePuzzleStats();
   const due = useLiveQuery(dueCount, []) ?? 0;
   const dailySolved = useLiveQuery(async () => (daily ? (await db.puzzleLog.where('puzzleId').equals(daily.id).toArray()).some((r) => r.correct) : false), [daily?.id]) ?? false;
 
@@ -30,7 +32,7 @@ export default function Train() {
       { to: `/train/level/${self.level}`, icon: 'goti', label: t('tr.rated') },
       { to: '/train/puzzle', icon: 'surya', label: t('train.daily.title'), done: dailySolved },
       { to: '/train/review', icon: 'eye', label: t('train.review'), n: due },
-      { to: '/train/mode/storm', icon: 'diya', label: t('tr.quick') },
+      { to: '/train/mode/storm', icon: 'cloud', label: t('tr.quick') },
       { to: '/train/woodpecker', icon: 'patang', label: t('train.woodpecker') },
       { to: '/train/missed', icon: 'blast', label: t('tr.mistakes') },
     ] },
@@ -48,7 +50,7 @@ export default function Train() {
     <section className="page train" aria-labelledby="screen-title">
       <header className="page-title">
         <h1 id="screen-title" className="display">{t('train.title')}<Scribble /></h1>
-        <span className="pz-rate" title={t('puzzle.yourRating', { n: self.rating })}><Icon name="goti" size={28} /><b className="num">{self.rating}</b></span>
+        {puzzles && <Link className="pz-rate" to="/me/ratings" title={t('puzzle.yourRating', { n: puzzles.rating })}><Icon name="goti" size={28} /><b className="num">{puzzles.rating}</b></Link>}
       </header>
       {sections.map((s) => (
         <section key={s.h} className="tile-sec">

@@ -93,7 +93,7 @@ export default function Clubs() {
     <section>
       <h1 className="sr-only">{t('club.title')}</h1>
       <PlayStage at="clubs">
-      <RequireAccount><ClubsBody /></RequireAccount>
+      <RequireAccount why="clubs"><ClubsBody /></RequireAccount>
       </PlayStage>
     </section>
   );

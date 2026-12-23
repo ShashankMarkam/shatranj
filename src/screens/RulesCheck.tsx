@@ -19,7 +19,7 @@ export default function RulesCheck() {
         <Link to="/start" className="icon-btn" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>
         <span style={{ flex: 1 }} />
       </header>
-      <div className="cv" style={{ paddingTop: 0, gap: 10, minHeight: 'calc(100dvh - var(--bars, 0px) - 60px)' }}>
+      <div className="cv" style={{ paddingTop: 0, gap: 10 }}>
         <p className="eyebrow">
           {t('rules.eyebrow')}
           <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: -2, marginLeft: 6 }}><circle cx="8" cy="9" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M8 9V6.5M6.5 1.8h3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
@@ -37,7 +37,6 @@ export default function RulesCheck() {
             </div>
           ))}
         </div>
-        <p className="muted tiny" style={{ margin: 0 }}>{t('rules.foot')}</p>
         <div className="stack cv-foot" style={{ marginTop: 'auto', width: '100%' }}>
           <Link className="btn btn-ico" to="/start/check">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><line x1="22" x2="18" y1="12" y2="12" /><line x1="6" x2="2" y1="12" y2="12" /><line x1="12" x2="12" y1="6" y2="2" /><line x1="12" x2="12" y1="22" y2="18" /></svg>

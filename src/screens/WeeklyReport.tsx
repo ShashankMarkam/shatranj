@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { showDate } from '../progress/dates';
 import { Link } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { TopBack } from '../ui/TopBack';
@@ -27,7 +28,7 @@ export default function WeeklyReport() {
   const shown = wins.slice(0, 3);
   const habit = habitOf(w);
   const gp = goal ? goalProgress(goal, self.rating, new Date()) : null;
-  const date = (iso: string) => new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${iso}T00:00:00`));
+  const date = (iso: string) => showDate(iso, i18n.language);
   const text = t('week.shareText', { days: w.days, lessons: w.lessons, puzzles: w.puzzles });
   return (
     <div className="pg">

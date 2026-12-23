@@ -36,7 +36,7 @@ h1, h2, h3, .display { font-weight: 800; letter-spacing: -.02em; }
 .btn.btn-ico > span { overflow: hidden; text-overflow: ellipsis; }
 .btn.btn-ico > svg, .btn.btn-ico > img { width: 20px; height: 20px; flex: none; }
 .btn.btn-ico > svg { stroke: currentColor; stroke-width: 2.2; }
-.btn.secondary.btn-ico { color: var(--brand); box-shadow: none; }
+.btn.secondary.btn-ico { color: var(--link); box-shadow: none; }
 .btn.compact.btn-ico { height: 40px; min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 14px; font-weight: 600; gap: 6px; }
 .btn[aria-disabled='true'], .btn:disabled { opacity: .4; box-shadow: none; pointer-events: none; }
 .btn-row { display: flex; gap: 8px; }
@@ -70,3 +70,6 @@ h1, h2, h3, .display { font-weight: 800; letter-spacing: -.02em; }
 /* no underlines anywhere */
 a, a:hover, a:visited { text-decoration: none; }
 a:not([class]) { font-weight: 600; }
+/* the opening stamps and amber pills keep their words readable in the dark */
+:root[data-theme='dark'] { --tint: 22%; --pill-text: #FFD79A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --tint: 22%; --pill-text: #FFD79A; } }

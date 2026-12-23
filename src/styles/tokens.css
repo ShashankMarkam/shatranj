@@ -24,6 +24,8 @@
   --xp: #D2631F;
   --streak: #B8761A;
   --on-brand: #FFFFFF;
+  --link: var(--brand); /* blue words and icons; lighter than the button blue in the dark */
+  --danger: #C8442C; --good: #2F7A54; /* red and green under white words */
 
   --radius: 4px;
   --space: 8px;
@@ -51,7 +53,7 @@
     --text: #F4F8FF;
     --text-2: #B6C6E0;
     --border: #38507A;
-    --brand: #2F7DE1;
+    --brand: #2872D3; --link: #6FB1FF;
     --brand-2: #6FB1FF;
     --pink: #283D63;
     --sage: #223557;
@@ -59,7 +61,7 @@
     --streak: #9CCBFF;
     --on-brand: #FFFFFF;
     --hl-right: #5FD39A;
-    --hl-wrong: #F26B6B;
+    --hl-wrong: #FF8D86;
     --icon-ink: #F4F8FF;
   }
 }
@@ -75,7 +77,7 @@
     --text: #F4F8FF;
     --text-2: #B6C6E0;
     --border: #38507A;
-    --brand: #2F7DE1;
+    --brand: #2872D3; --link: #6FB1FF;
     --brand-2: #6FB1FF;
     --pink: #283D63;
     --sage: #223557;
@@ -83,6 +85,6 @@
     --streak: #9CCBFF;
     --on-brand: #FFFFFF;
     --hl-right: #5FD39A;
-    --hl-wrong: #F26B6B;
+    --hl-wrong: #FF8D86;
     --icon-ink: #F4F8FF;
 }

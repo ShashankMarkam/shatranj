@@ -24,12 +24,9 @@ export default function LanguageSettings() {
           <label key={k} className="panel-row"><input type="radio" name="notation" checked={p.moveNames === k} onChange={() => set({ moveNames: k })} /><span className="grow"><strong>{['Nf3', 'Bxe5', 'O-O'].map((m) => (k === 'words' ? sanWords(m, t) : m)).join(' · ')}</strong><span className="muted small">{t(`ls.${k}`)}</span></span></label>
         ))}
       </div>
-      <h2>{t('ls.moves')}</h2>
       <div className="panel">
         <Toggle label={t('ls.speak')} sub={t('ls.speak.sub')} on={p.speakMoves} onChange={(v) => set({ speakMoves: v })} />
-        <Toggle label={t('acc.type')} sub={t('acc.type.sub')} on={p.typeMoves} onChange={(v) => set({ typeMoves: v })} />
       </div>
-      <p className="muted small">{t('ls.foot')}</p>
     </section>
   );
 }

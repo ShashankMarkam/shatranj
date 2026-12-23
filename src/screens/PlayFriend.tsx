@@ -43,7 +43,7 @@ export default function PlayFriend() {
   return (
     <section className="pg">
       <TopBack to="/play" title={t('pl.invite')} />
-      <RequireAccount>
+      <RequireAccount why="friend">
         <>
           {to && <p><strong>{t('live.challenging', { name: `@${to}` })}</strong></p>}
           <TimeGrid value={tc} onChange={setTc} daily />

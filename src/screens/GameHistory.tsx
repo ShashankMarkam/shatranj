@@ -1,32 +1,46 @@
-import { Icon } from '../app/Icon';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../progress/db';
+import { db, type GameRow } from '../progress/db';
+import { showDate } from '../progress/dates';
 import { TopBack } from '../ui/TopBack';
 import { Segmented } from '../ui/Segmented';
+import { Confirm } from '../ui/Confirm';
 import { MiniBoard } from '../openings/MiniBoard';
+import { Icon } from '../app/Icon';
 import { Ico } from '../ui/Ico';
 import { setLastGame } from '../engine/lastGame';
 import { finalBoard, outcomeOf, type Outcome } from '../games/store';
 
 type Filter = 'all' | Outcome;
+const STEP = 20;
 
-/** Your finished bot games. They live on this device only. */
+/** Your finished bot games, newest first. They live on this device only. A row opens the review. */
 export default function GameHistory() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const games = useLiveQuery(() => db.games.orderBy('at').reverse().toArray(), []);
   const [filter, setFilter] = useState<Filter>('all');
-  const [armed, setArmed] = useState(false);
+  const [limit, setLimit] = useState(STEP);
+  const [gone, setGone] = useState<GameRow | 'all' | null>(null); // what the player asked to delete
   const all = games ?? [];
   const count = (f: Filter) => (f === 'all' ? all.length : all.filter((g) => outcomeOf(g) === f).length);
   const shown = filter === 'all' ? all : all.filter((g) => outcomeOf(g) === filter);
+  const review = (g: GameRow) => {
+    setLastGame({ moves: g.moves, you: g.you, botId: g.botId, botRating: g.botRating, result: g.result, times: g.times });
+    navigate('/play/review');
+  };
+  const remove = () => {
+    void (gone === 'all' ? db.games.clear() : gone?.id != null && db.games.delete(gone.id));
+    setGone(null);
+  };
 
   return (
     <section className="stack">
-      <TopBack to="/play" title={t('hist.title')} />
+      <TopBack to="/play" title={t('hist.title')}>
+        {all.length > 0 && <button type="button" className="ico-btn" aria-label={t('hist.clear')} title={t('hist.clear')} onClick={() => setGone('all')}><Ico name="trash" size={22} /></button>}
+      </TopBack>
       {games && all.length === 0 ? (
         <div className="pg fin" style={{ justifyContent: 'center', alignItems: 'center' }}>
           <img className="sheru-av" src="/art/sheru-avatar.png" alt="" width="96" height="96" />
@@ -37,34 +51,32 @@ export default function GameHistory() {
         </div>
       ) : (
         <>
-          <Segmented<Filter> label={t('hist.filter')} value={filter} onChange={setFilter}
+          <Segmented<Filter> label={t('hist.filter')} value={filter} onChange={(f) => { setFilter(f); setLimit(STEP); }}
             options={(['all', 'won', 'lost', 'drew'] as const).map((f) => ({ value: f, label: `${t(`hist.${f}`)} ${count(f)}` }))} />
-          <ul className="game-list">
-            {shown.map((g) => {
-              const o = outcomeOf(g);
-              return (
-                <li key={g.id} className="game-row">
-                  <div className="game-thumb"><MiniBoard board={finalBoard(g.moves)} flip={g.you === 'b'} /></div>
-                  <div className="grow">
-                    <strong>{t(`bot.${g.botId}`, { defaultValue: g.botId })} <span className="muted small">{g.botRating}</span></strong>
-                    <span className="muted small block">{t('hist.meta', { colour: t(g.you === 'w' ? 'hist.white' : 'hist.black'), moves: Math.ceil(g.moves.length / 2), tc: g.tc === 'none' ? t('bs.noClock') : g.tc })}</span>
-                    <span className="muted small block">{new Date(g.at).toLocaleDateString()}</span>
-                  </div>
-                  <div className="game-actions">
-                    <span className={`result-chip ${o}`}>{t(`hist.r.${o}`)}</span>
-                    <button type="button" className="btn compact" onClick={() => { setLastGame({ moves: g.moves, you: g.you, botId: g.botId, botRating: g.botRating, result: g.result, times: g.times }); navigate('/play/review'); }}>{t('hist.review')}</button>
-                    <button type="button" className="btn secondary compact" aria-label={t('hist.delete')} onClick={() => g.id != null && void db.games.delete(g.id)}><Icon name="close" size={20} /></button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="muted small center">{t('hist.note')}</p>
-          <button type="button" className={`btn secondary danger${armed ? ' armed' : ''}`} onClick={() => { if (!armed) { setArmed(true); return; } void db.games.clear().then(() => setArmed(false)); }}>
-            {armed ? t('hist.clear.confirm') : t('hist.clear')}
-          </button>
+          {shown.length > 0 && (
+            <ul className="panel g-list">
+              {shown.slice(0, limit).map((g) => {
+                const o = outcomeOf(g);
+                return (
+                  <li key={g.id}>
+                    <button type="button" className="g-open" onClick={() => review(g)}>
+                      <MiniBoard board={finalBoard(g.moves)} flip={g.you === 'b'} />
+                      <span className="grow">
+                        <strong>{t(`bot.${g.botId}`, { defaultValue: g.botId })} <span className="muted small">{g.botRating}</span></strong>
+                        <span className="muted small">{g.tc === 'none' ? t('bs.noClock') : g.tc} · {t('studies.moves', { count: Math.ceil(g.moves.length / 2) })}</span>
+                      </span>
+                      <span className="g-end"><span className={`result-chip ${o}`}>{t(`hist.r.${o}`)}</span><span className="muted small">{showDate(g.at, i18n.language, { day: 'numeric', month: 'short' })}</span></span>
+                    </button>
+                    <button type="button" className="ico-btn" aria-label={t('hist.delete')} title={t('hist.delete')} onClick={() => setGone(g)}><Icon name="close" size={18} /></button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {shown.length > limit && <button type="button" className="btn secondary" onClick={() => setLimit(limit + STEP)}>{t('common.more')}</button>}
         </>
       )}
+      {gone && <Confirm title={t(gone === 'all' ? 'hist.clearQ' : 'hist.deleteQ')} body={t('hist.gone')} yes={t('studies.delete')} icon="trash" onYes={remove} onNo={() => setGone(null)} />}
     </section>
   );
 }

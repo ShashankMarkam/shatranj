@@ -3,11 +3,12 @@ import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, type StudyRow } from '../progress/db';
+import { showDate } from '../progress/dates';
 import { TopBack } from '../ui/TopBack';
 
 /** Analysis you saved from the analysis board, grouped by the collection name you give each one. Stays on this device. */
 export default function Studies() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const rows = useLiveQuery(() => db.studies.orderBy('at').reverse().toArray(), []);
   const [editing, setEditing] = useState<number | null>(null);
@@ -45,7 +46,7 @@ export default function Studies() {
                     </>
                   ) : (
                     <>
-                      <span className="grow"><strong>{r.title}</strong> <span className="muted small block">{t('studies.moves', { count: r.moves.length })} · {new Date(r.at).toLocaleDateString()}</span></span>
+                      <span className="grow"><strong>{r.title}</strong> <span className="muted small block">{t('studies.moves', { count: r.moves.length })} · {showDate(r.at, i18n.language)}</span></span>
                       <span className="row-actions">
                         <button type="button" className="btn compact" onClick={() => navigate(`/train/analysis?study=${r.id}`)}>{t('studies.open')}</button>
                         <button type="button" className="btn secondary compact" onClick={() => setEditing(r.id ?? null)}>{t('studies.edit')}</button>

@@ -143,7 +143,7 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
         <Link to="/start" className="icon-btn" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>
         <StepChip n={3} />
       </header>
-      <div className="cv" style={{ paddingTop: 4, gap: 12, minHeight: 'calc(100dvh - var(--bars, 0px) - 76px)', ['--board-cap' as string]: 'calc(100dvh - var(--bars, 0px) - 476px)' }}>
+      <div className="cv" style={{ paddingTop: 4, gap: 12, ['--board-cap' as string]: 'calc(100dvh - var(--bars, 0px) - 476px)' }}>
         <h1 className="display">{t('check1.title')}</h1>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div className="progress" style={{ flex: 1 }} role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={index} aria-label={t('check.progress', { n: index + 1, total })}>
@@ -174,7 +174,7 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
           {status === 'active' ? (
             <>
               <div className="feedback fb-illegal" aria-live="polite">{illegal ? t('puzzle.illegal') : hint ? t('check1.hint') : ''}</div>
-              <button type="button" className="small" style={{ background: 'none', border: 0, color: 'var(--brand)', font: 'inherit', fontWeight: 600, cursor: 'pointer', padding: '8px' }} onClick={() => void skip()}>{t('check1.skip')}</button>
+              <button type="button" className="small" style={{ background: 'none', border: 0, color: 'var(--link)', font: 'inherit', fontWeight: 600, cursor: 'pointer', padding: '8px' }} onClick={() => void skip()}>{t('check1.skip')}</button>
             </>
           ) : (
             <div className={`explain-panel ${status}`} style={{ width: '100%' }}>

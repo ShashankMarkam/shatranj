@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import en from '../../src/i18n/en.json';
-import hi from '../../src/i18n/hi.json';
+import en from '../../src/i18n/updates.en.json';
+import hi from '../../src/i18n/updates.hi.json';
 import { CURRENT_VERSION, UPDATES, updateKey } from '../../src/content/updates';
 
 describe('update log', () => {

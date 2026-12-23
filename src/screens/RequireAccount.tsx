@@ -10,7 +10,7 @@ import { GoogleButton } from './GoogleButton';
 let confirmed = false; // the server knows this account's username; forgotten on sign-out
 
 /** Shows its children only to a signed-in player who has chosen a username; otherwise says what is missing and how to fix it. */
-export function RequireAccount({ children }: { children: ReactNode }) {
+export function RequireAccount({ why, children }: { why: 'online' | 'friend' | 'friends' | 'clubs' | 'top' | 'games' | 'races'; children: ReactNode }) {
   const { t } = useTranslation();
   const { signedIn } = useAccount();
   const saved = useProfile().username !== '';
@@ -25,8 +25,9 @@ export function RequireAccount({ children }: { children: ReactNode }) {
   if (!accountsEnabled || !signedIn) {
     return (
       <Empty>
-        <p>{t('live.needAccount')}</p>
+        <h2>{t(`need.${why}`)}</h2>
         {accountsEnabled && <GoogleButton />}
+        <Link className="small" to="/play/game?bot=rohan">{t('need.bots')} ›</Link>
       </Empty>
     );
   }

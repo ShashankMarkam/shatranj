@@ -1,11 +1,13 @@
 /**
  * The public update log, newest first. To record a release: add an entry at the top and its
- * text under `update.<version with dashes>.title` and `.1` to `.n` in en.json and hi.json.
+ * text under `update.<version with dashes>.title` and `.1` to `.n` in src/i18n/updates.en.json and updates.hi.json
+ * (their own files, so only the What's new page downloads them).
  * The first entry is the version the app shows as current.
  */
 export interface Update { version: string; date: string; items: number }
 
 export const UPDATES: Update[] = [
+  { version: '0.60.0', date: '2026-12-23', items: 3 },
   { version: '0.59.1', date: '2026-12-23', items: 2 },
   { version: '0.59.0', date: '2026-12-23', items: 3 },
   { version: '0.58.0', date: '2026-12-23', items: 3 },

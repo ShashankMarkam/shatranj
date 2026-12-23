@@ -162,7 +162,7 @@ export default function Friends() {
     <section>
       <h1 className="sr-only">{t('friends.title')}</h1>
       <PlayStage at="friends">
-      <RequireAccount><FriendsBody /></RequireAccount>
+      <RequireAccount why="friends"><FriendsBody /></RequireAccount>
       <p className="muted small">{t('fr.note')} <Link to="/me/privacy">{t('me.privacy')}</Link></p>
       </PlayStage>
     </section>

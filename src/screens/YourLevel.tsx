@@ -39,7 +39,7 @@ export default function YourLevel() {
         <Link to="/welcome" className="icon-btn" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>
         <StepChip n={2} />
       </header>
-      <div className="cv" style={{ paddingTop: 4, gap: 10, overflowX: 'clip', minHeight: 'calc(100dvh - var(--bars, 0px) - 76px)' }}>
+      <div className="cv" style={{ paddingTop: 4, gap: 10, overflowX: 'clip' }}>
         <h1 className="display">{t('ob2.title')}</h1>
         <div className="lv-hero" aria-live="polite">
           <div className="lv-stage" aria-hidden="true">

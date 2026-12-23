@@ -41,7 +41,7 @@ function GoalRing({ done, goal }: { done: number; goal: number }) {
   );
 }
 
-/** Streak, points, today's goal and the bell. In the top bar on phones, in the side menu on wide screens. */
+/** Streak, points and today's goal. In the top bar on phones, in the side menu on wide screens. */
 function Stats() {
   const { t } = useTranslation();
   // The dev date panel moves "today"; re-read the numbers when it does.
@@ -68,18 +68,17 @@ function Stats() {
   const s = stats ?? { streak: 0, xp: 0, done: 0, goal: 1 };
 
   return (
-    <div className="stats">
+    <>
       <Link to="/me/streak" className={`stat streak${s.streak === 0 ? ' at-risk' : ''}`} aria-label={t('topbar.streak', { count: s.streak })} title={t('topbar.streak.tip')}>
         <Icon name="diya" size={22} width={4} /> {s.streak}
       </Link>
-      <Link to="/me" className="stat xp" aria-label={t('topbar.xp', { count: s.xp })} title={t('topbar.xp.tip')}>
-        <Icon name="goti" size={20} width={4} /> {s.xp}
+      <Link to="/me/stamps" className="stat xp" aria-label={t('topbar.xp', { count: s.xp })} title={t('topbar.xp.tip')}>
+        <Icon name="sparkle" size={20} width={4} /> {s.xp}
       </Link>
       <Link to="/me?tab=settings" className="stat goal" aria-label={t('topbar.goal', { done: s.done, goal: s.goal })} title={t('topbar.goal.tip')}>
         <GoalRing done={s.done} goal={s.goal} /> {s.done}/{s.goal}
       </Link>
-      <Bell />
-    </div>
+    </>
   );
 }
 
@@ -90,7 +89,7 @@ function TopBar({ quiet = false }: { quiet?: boolean }) {
     <header className="topbar">
       <div className="column">
         <Link className="brand" to="/" title={t('topbar.brand')}><img src="/icons/logo.svg" alt="" width="28" height="28" />{t('app.name')}</Link>
-        {quiet ? <Bell /> : <Stats />}
+        <div className="stats">{!quiet && <Stats />}<Bell /></div>
       </div>
     </header>
   );
@@ -171,9 +170,9 @@ function SideNav() {
   const items: [Section, string][] = [['today', '/'], ['learn', '/learn'], ['train', '/train'], ['play', '/play'], ['analyze', '/analyze'], ['friends', '/play/friends'], ['me', '/me']];
   return (
     <nav className="sidenav" aria-label={t('app.name')}>
-      <Link className="sidenav-brand" to="/"><img src="/icons/logo.svg" alt="" width="32" height="32" /><span>{t('app.name')}</span></Link>
+      <div className="sidenav-top"><Link className="sidenav-brand" to="/"><img src="/icons/logo.svg" alt="" width="32" height="32" /><span>{t('app.name')}</span></Link><Bell /></div>
       {items.map(([id, to]) => <Link key={id} className="sidenav-item" to={to} state={FROM_MENU} aria-current={id === here ? 'page' : undefined}><NavIcon id={id} size={26} />{t(id === 'friends' ? 'nav.friends' : `tab.${id}`)}</Link>)}
-      <Stats />
+      <div className="stats"><Stats /></div>
     </nav>
   );
 }

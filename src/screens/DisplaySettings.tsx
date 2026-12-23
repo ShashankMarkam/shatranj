@@ -1,4 +1,3 @@
-import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { TopBack } from '../ui/TopBack';
 import { Segmented } from '../ui/Segmented';
@@ -37,7 +36,6 @@ export default function DisplaySettings() {
         <Toggle label={t('ds.font')} sub={t('ds.font.sub')} on={p.readFont} onChange={(v) => set({ readFont: v })} />
         <Toggle label={t('acc.calm')} sub={t('acc.calm.sub')} on={p.calm} onChange={(v) => set({ calm: v })} />
       </div>
-      <Link className="small" to="/me/board">{t('bset.title')} ›</Link>
     </section>
   );
 }

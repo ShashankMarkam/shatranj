@@ -7,7 +7,7 @@ export default function FairPlay() {
   return (
     <section className="stack">
       <TopBack to="/me/privacy" title={t('fp.title')} />
-      <h1 className="display" style={{ fontSize: 26 }}>{t('fp.h')}</h1>
+      <h2 className="display" style={{ fontSize: 26 }}>{t('fp.h')}</h2>
       <div className="panel">
         {[1, 2, 3, 4].map((i) => <div key={i} className="panel-row"><span className="plan-no now">{i}</span><span className="grow small">{t(`fp.${i}`)}</span></div>)}
       </div>

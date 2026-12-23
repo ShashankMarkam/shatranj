@@ -5,11 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { Segmented } from '../ui/Segmented';
-import { RANKS, RANK_XP, rankOf } from '../progress/rank';
+import { RANKS, rankOf } from '../progress/rank';
 import { useInstallPrompt } from '../app/install';
 import { replayIntro } from '../ui/Splash';
 import { Sheet } from '../ui/Sheet';
-import { STAMPS, STAMP_SETS } from '../stamps/catalog';
+import { STAMPS } from '../stamps/catalog';
 import { StampArt } from '../stamps/StampArt';
 import { DebugClock } from '../ui/DebugClock';
 import { useStats } from '../progress/useStats';
@@ -17,16 +17,13 @@ import { updateSettings, useSettings } from '../progress/settings';
 import { SOURCE_URL } from '../app/about';
 import { CURRENT_VERSION } from '../content/updates';
 import { Icon } from '../app/Icon';
-import { Piece } from '../ui/Piece';
+import { Ico } from '../ui/Ico';
 import { Avatar, useProfile } from '../profile/profile';
 import { useSelfRating } from '../rating/self';
 
-const RANK_PIECE = ['wP', 'wN', 'wB', 'wR', 'wQ', 'wK'];
-
-/** Me: profile, stamps, badges, settings. */
+/** Me: profile, numbers, the way to every report, newest stamps; settings on the second tab. */
 export default function Me() {
   const { t } = useTranslation();
-  const rating = useLiveQuery(() => db.rating.get('main'), []);
   const stats = useStats();
   const settings = useSettings();
   const goal = settings?.dailyGoal ?? 1;
@@ -37,7 +34,8 @@ export default function Me() {
   const profile = useProfile();
   const earned = useLiveQuery(() => db.badges.toArray(), []);
   const earnedMap = new Map((earned ?? []).map((b) => [b.id, b.earnedAt]));
-  const [openStamp, setOpenStamp] = useState<string | null>(null);
+  // your newest stamps, then the next ones to earn
+  const recent = [...[...earnedMap].filter(([id]) => STAMPS.some((s) => s.id === id)).sort((a, b) => b[1].localeCompare(a[1])).map(([id]) => id), ...STAMPS.filter((s) => !earnedMap.has(s.id)).map((s) => s.id)].slice(0, 6);
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') === 'settings' ? 'settings' : 'stats';
   const setTab = (v: 'stats' | 'settings') => setParams(v === 'settings' ? { tab: v } : {}, { replace: true });
@@ -50,7 +48,7 @@ export default function Me() {
           <Avatar avatar={profile.avatar} />
           <div className="grow">
             <h1 id="screen-title">{profile.name || t('me.guest')} <Flair id={profile.flair} size={26} /></h1>
-            <p className="muted">{profile.username ? `@${profile.username} · ` : ''}{self.rating} · {t('me.rank', { rank: t(`rank.${RANKS[rank.index]}`) })}</p>
+            <p className="muted">{profile.username ? `@${profile.username} · ` : ''}{self.rating} · {t(`rank.${RANKS[rank.index]}`)}</p>
           </div>
           <Link className="btn secondary compact" to="/me/profile">{t('me.editProfile')}</Link>
         </div>
@@ -58,50 +56,20 @@ export default function Me() {
       <Segmented label={t('me.tabs')} value={tab} options={[{ value: 'stats', label: t('me.tab.stats') }, { value: 'settings', label: t('me.settings') }]} onChange={setTab} />
       {tab === 'stats' ? (
       <>
-      <dl className="me-stats">
-        {([['me.streak', stats.streak, 'diya'], ['me.bestStreak', stats.best, 'crown'], ['me.xp', stats.xp, 'goti'], ['me.lessons', stats.lessons, 'kitaab']] as const).map(([k, v, icon]) => (
-          <div key={k}><span className="me-stat-ico"><Icon name={icon} size={30} /></span><dt>{t(k)}</dt><dd className="num">{v}</dd></div>
+      <div className="me-stats">
+        {([['me.streak', stats.streak, 'diya', '/me/streak'], ['me.bestStreak', stats.best, 'crown', '/me/streak'], ['me.xp', stats.xp, 'sparkle', '/me/stamps'], ['me.lessons', stats.lessons, 'kitaab', '/learn']] as const).map(([k, v, icon, to]) => (
+          <Link key={k} to={to}><span className="me-stat-ico"><Icon name={icon} size={30} /></span><span>{t(k)}</span><b className="num">{v}</b></Link>
         ))}
-      </dl>
-      <div className="big-tiles low" style={{ ['--n' as string]: 8 }}>
-        {([['/me/skills', 'eye', 'sk.title'], ['/me/ratings', 'patang', 'me.c.rating'], ['/me/week', 'surya', 'me.c.week'], ['/me/path', 'up', 'me.c.path'], ['/me/insights', 'board', 'insights.link'], ['/me/plan', 'chand', 'plan.title'], ['/me/streak', 'diya', 'streak.title'], [rating ? `/start/import/${rating.site}` : '/start', 'cloud', rating ? 'me.reimport' : 'me.findLevel']] as const).map(([to, icon, k]) => (
+      </div>
+      <div className="big-tiles low" style={{ ['--n' as string]: 6 }}>
+        {([['/me/skills', 'eye', 'sk.title'], ['/me/ratings', 'patang', 'me.c.rating'], ['/me/week', 'surya', 'me.c.week'], ['/me/path', 'up', 'me.c.path'], ['/me/insights', 'board', 'insights.link'], ['/me/plan', 'chand', 'plan.title']] as const).map(([to, icon, k]) => (
           <Link key={to} to={to}><Icon name={icon} size={40} /><strong>{t(k)}</strong></Link>
         ))}
       </div>
-      <h2>{t('me.stamps')}</h2>
-      <div className="card stack">
-        <div className="meter" role="img" aria-label={t('me.rankProgress', { pct: rank.pct })}><i style={{ width: `${rank.pct}%` }} /></div>
-        <ul className="rank-row">
-          {RANKS.map((r, i) => (
-            <li key={r} className={i === rank.index ? 'here' : i < rank.index ? 'earned' : 'locked'}>
-              <span className="rank-disc" aria-hidden="true"><Piece code={RANK_PIECE[i]} size={52} /></span>
-              <strong className="small">{t(`rank.${r}`)}</strong>
-              <span className="muted tiny num">{t('rank.from', { n: RANK_XP[i] })}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="row-between"><h2 style={{ margin: 0 }}>{t('stamp.album')}</h2><span className="muted small num">{t('stamp.count', { earned: STAMPS.filter((st) => earnedMap.has(st.id)).length, total: STAMPS.length })}</span></div>
-      <div className="card stack">
-        {STAMP_SETS.map((set) => (
-          <section key={set} className="stack" aria-label={t(`stamp.set.${set}`)}>
-            <h3 className="album-h">{t(`stamp.set.${set}`)}</h3>
-            <ul className="album">
-              {STAMPS.filter((st) => st.set === set).map((st) => {
-                const got = earnedMap.has(st.id);
-                return (
-                  <li key={st.id}>
-                    <button type="button" className="album-item" onClick={() => setOpenStamp(st.id)} aria-label={`${t(`stamp.${st.id}.name`)}, ${got ? t('me.earned') : t('me.locked')}`}>
-                      <StampArt id={st.id} earned={got} size={84} />
-                      <span className="small">{t(`stamp.${st.id}.name`)}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
-      </div>
+      <Link className="card me-album" to="/me/stamps">
+        <span className="row-between"><strong className="h2">{t('stamp.album')}</strong><span className="muted small num">{t('stamp.count', { earned: STAMPS.filter((st) => earnedMap.has(st.id)).length, total: STAMPS.length })}</span><Ico name="fwd" /></span>
+        <span className="me-recent">{recent.map((id) => <StampArt key={id} id={id} earned={earnedMap.has(id)} size={84} />)}</span>
+      </Link>
       </>
       ) : (
       <>
@@ -129,19 +97,6 @@ export default function Me() {
         </div>
       </div>
       </>
-      )}
-
-      {openStamp && (
-        <Sheet title={t(`stamp.${openStamp}.name`)} onClose={() => setOpenStamp(null)}>
-          <div className="center"><StampArt id={openStamp} earned={earnedMap.has(openStamp)} size={168} thump={earnedMap.has(openStamp)} /></div>
-          <p className="stamp-why">{t(`stamp.${openStamp}.why`)}</p>
-          <p className="muted"><strong>{t('stamp.how')}</strong> {t(`stamp.${openStamp}.how`)}</p>
-          <p className="small">
-            {earnedMap.has(openStamp)
-              ? t('stamp.earnedOn', { date: new Date(earnedMap.get(openStamp) ?? '').toLocaleDateString() })
-              : t('stamp.locked')}
-          </p>
-        </Sheet>
       )}
 
       {showInstall && (

@@ -71,7 +71,7 @@ export default function Club() {
   return (
     <section className="stack">
       <TopBack to="/play/clubs" title={t('club.title')} />
-      <RequireAccount><ClubBody id={id} /></RequireAccount>
+      <RequireAccount why="clubs"><ClubBody id={id} /></RequireAccount>
     </section>
   );
 }

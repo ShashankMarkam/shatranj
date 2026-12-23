@@ -103,9 +103,11 @@ async function onCredential(r: { credential?: string }): Promise<void> {
   if (name && !(await db.settings.get('main'))?.displayName) await saveProfile({ name });
 }
 
+let started = false; // Google wants its set-up called once per page load, however many buttons are drawn
 export async function showSignIn(el: HTMLElement): Promise<void> {
   const g = await loadGis();
-  g.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onCredential, ux_mode: 'popup' });
+  if (!started) g.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onCredential, ux_mode: 'popup' });
+  started = true;
   g.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: 260 });
 }
 

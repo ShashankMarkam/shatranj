@@ -2,6 +2,7 @@ import { Icon } from '../app/Icon';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { showDate } from '../progress/dates';
 import { TopBack } from '../ui/TopBack';
 import { Board, type Arrow, type HighlightKind } from '../chess/Board';
 import type { Square } from '../chess/exercise/types';
@@ -25,7 +26,7 @@ const OPPONENT_DELAY = 550;
 
 /** 2026-12-12 -> "12 Dec" in the app language. */
 function niceDate(date: string, lang: string): string {
-  return new Date(`${date}T12:00:00`).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short' });
+  return showDate(date, lang, { day: 'numeric', month: 'short' });
 }
 
 /**
@@ -219,7 +220,7 @@ function LineRun({ data, item, onDone }: { data: OpeningsData; item: Item; onDon
   return (
     <>
       <div className="row-between meta-row">
-        <span className="eyebrow">{line.name}</span>
+        <h1 className="eyebrow">{line.name}</h1>
         <span className="count-chip">{line.eco}</span>
       </div>
       <Board fen={fen} orientation={orientation} interactive={yourTurn} onMove={yourTurn ? onMove : undefined}

@@ -54,6 +54,7 @@ export const router = createBrowserRouter([{ Component: Root, HydrateFallback: B
       { path: 'me/account', ...page(() => import('../screens/AccountSettings')) },
       { path: 'me/privacy', ...page(() => import('../screens/PrivacySettings')) },
       { path: 'me/chat', ...page(() => import('../screens/ChatSettings')) },
+      { path: 'me/stamps', ...page(() => import('../screens/Stamps')) },
       { path: 'me/skills', ...page(() => import('../screens/SkillMap')) },
       { path: 'fair-play', ...page(() => import('../screens/FairPlay')) },
       { path: 'heritage', ...page(() => import('../screens/Heritage')) },

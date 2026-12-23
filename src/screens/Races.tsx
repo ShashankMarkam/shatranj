@@ -75,7 +75,7 @@ export default function Races() {
   return (
     <section className="stack">
       <TopBack to="/play" title={t('race.title0')} />
-      <RequireAccount><Body /></RequireAccount>
+      <RequireAccount why="races"><Body /></RequireAccount>
     </section>
   );
 }

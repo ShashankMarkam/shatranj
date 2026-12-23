@@ -43,7 +43,7 @@ export default function MyGames() {
     <section className="pg">
       <TopBack to="/play" title={t('dg.title')} />
       <p className="muted small">{t('dg.sub')}</p>
-      <RequireAccount><Body /><div className="pg-foot"><Link className="btn btn-ico" to="/play/friend?daily=1"><Ico name="plus" /><span>{t('mygames.start')}</span></Link></div></RequireAccount>
+      <RequireAccount why="games"><Body /><div className="pg-foot"><Link className="btn btn-ico" to="/play/friend?daily=1"><Ico name="plus" /><span>{t('mygames.start')}</span></Link></div></RequireAccount>
     </section>
   );
 }

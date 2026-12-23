@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { showDate } from '../progress/dates';
 import { TopBack } from '../ui/TopBack';
 import { Segmented } from '../ui/Segmented';
 import { Sheet } from '../ui/Sheet';
@@ -28,7 +29,7 @@ export default function WeeklyPlan() {
   const [draft, setDraft] = useState<number | null>(null);
   const [months, setMonths] = useState<3 | 6 | 12>(6);
   const target = draft ?? goal?.target ?? Math.round((self.rating + 100) / 50) * 50;
-  const fmt = (iso: string) => new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${iso}T00:00:00`));
+  const fmt = (iso: string) => showDate(iso, i18n.language);
   const gp = goal ? goalProgress(goal, self.rating, new Date()) : null;
   return (
     <div className="pg">

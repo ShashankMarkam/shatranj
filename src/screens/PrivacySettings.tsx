@@ -6,6 +6,7 @@ import { Avatar, useProfile } from '../profile/profile';
 import { TopBack } from '../ui/TopBack';
 import { Toggle } from '../ui/Toggle';
 import { usePrefs } from '../prefs/prefs';
+import { updateSettings, useSettings } from '../progress/settings';
 import { useAccount } from '../sync/account';
 
 interface Mine { blocked: { username: string; displayName: string; avatar: string }[]; acceptRequests: boolean }
@@ -16,6 +17,7 @@ export default function PrivacySettings() {
   const { signedIn } = useAccount();
   const profile = useProfile();
   const prefs = usePrefs();
+  const counts = useSettings()?.analyticsOptIn ?? false;
   const [mine, setMine] = useState<Mine | null>(null);
   const [error, setError] = useState(false);
   const [n, setN] = useState(0);
@@ -45,6 +47,7 @@ export default function PrivacySettings() {
         <span className="small"><strong>{profile.username ? `@${profile.username}` : t('me.guest')} <Flair id={profile.flair} /></strong><br /><span className="muted">{t('profile.publicNote')}</span></span>
       </Link>
       <div className="panel">
+        <Toggle label={t('acc.counts')} sub={t('acc.counts.sub')} on={counts} onChange={(v) => void updateSettings({ analyticsOptIn: v })} />
         <Link className="panel-row slim" to="/me/chat"><span className="grow"><strong>{t('cs.title')}</strong></span><span className="muted small">{t(prefs.chat ? 'cs.quick' : 'cs.off')}</span><span className="chev" aria-hidden="true">›</span></Link>
         <Link className="panel-row slim" to="/fair-play"><span className="grow"><strong>{t('fp.title')}</strong></span><span className="chev" aria-hidden="true">›</span></Link>
         <Link className="panel-row slim" to="/privacy"><span className="grow"><strong>{t('pv.policy')}</strong></span><span className="chev" aria-hidden="true">›</span></Link>

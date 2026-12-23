@@ -19,7 +19,7 @@ export function Explained({ text }: { text: string }) {
     <>
       {text.split(new RegExp(SQUARE_RE.source, 'g')).map((part, i) =>
         i % 2 === 1 && colours[part]
-          ? <b key={i} className="sq-name" style={{ color: colours[part], ['--sq' as string]: colours[part] }}>{part}</b>
+          ? <b key={i} className="sq-name" style={{ ['--sq' as string]: colours[part] }}>{part}</b>
           : <Fragment key={i}>{part}</Fragment>)}
     </>
   );
