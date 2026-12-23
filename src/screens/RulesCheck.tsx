@@ -24,15 +24,15 @@ export default function RulesCheck() {
           {t('rules.eyebrow')}
           <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: -2, marginLeft: 6 }}><circle cx="8" cy="9" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M8 9V6.5M6.5 1.8h3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
         </p>
-        <h1 className="display" style={{ fontSize: 26 }}>{t('rules.title')}</h1>
+        <h1 className="display">{t('rules.title')}</h1>
         <p className="muted small" style={{ margin: '0 0 4px' }}>{t('rules.intro')}</p>
         <div style={{ display: 'grid', gap: 10 }}>
           {RULES.map((r) => (
             <div key={r.id} className="card" style={{ display: 'grid', gridTemplateColumns: '48px minmax(0, 1fr)', columnGap: 14, alignItems: 'center', padding: '14px 16px' }}>
               <img src={r.img} alt="" style={{ width: 48, height: 48, display: 'block' }} />
               <span style={{ display: 'grid', gap: 3 }}>
-                <strong style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 18, lineHeight: 1.15 }}>{t(`rules.${r.id}`)}</strong>
-                <span style={{ fontSize: 13.5, lineHeight: 1.4, color: 'var(--text-2)' }}>{t(`rules.${r.id}.sub`)}</span>
+                <strong style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 17, lineHeight: 1.15 }}>{t(`rules.${r.id}`)}</strong>
+                <span style={{ fontSize: 14, lineHeight: 1.4, color: 'var(--text-2)' }}>{t(`rules.${r.id}.sub`)}</span>
               </span>
             </div>
           ))}

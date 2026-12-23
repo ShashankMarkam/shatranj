@@ -24,9 +24,9 @@ export default function SkillMap() {
       <div className="stack">
       {next && <p className="hint small"><span className="hint-tag">{t('sk.next')}</span>{t(`sk.${next.id}`)}. {t(next.pct === null ? 'sk.next.new' : 'sk.next.weak')}</p>}
       <Link className="small" to="/concepts">{t('sk.all')} ›</Link>
+        {next && <div className="pg-foot"><Link className="btn btn-ico" to={next.to}><Ico name="train" /><span>{t('sk.start')}</span></Link></div>}
       </div>
       </div>
-      {next && <div className="pg-foot"><Link className="btn btn-ico" to={next.to}><Ico name="train" /><span>{t('sk.start')}</span></Link></div>}
     </section>
   );
 }

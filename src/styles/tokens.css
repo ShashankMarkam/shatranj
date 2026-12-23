@@ -33,9 +33,9 @@
   --font-display: "Baloo 2", "Mukta", system-ui, sans-serif;
   --font-label: "Poppins", "Mukta", system-ui, sans-serif;
   --step-0: 16px;
-  --step-1: 18px;
-  --step-2: 22px;
-  --step-3: 30px;
+  --step-1: 17px;
+  --step-2: 20px;
+  --step-3: 24px;
 }
 
 /* Dark palette (Chess.com-style): one flat blue-dark surface, bright text, blue accent, icons in their original colours.

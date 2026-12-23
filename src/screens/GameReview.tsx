@@ -118,7 +118,7 @@ export default function GameReview() {
     return (
       <div className="pg fin" style={{ justifyContent: 'center', alignItems: 'center', width: '100%', maxWidth: 480, marginInline: 'auto' }}>
         <img className="sheru-av" src={SHERU_IMG} alt="" width="96" height="96" />
-        <h1 className="display" style={{ fontSize: 26 }}>{t('review.noGame')}</h1>
+        <h1 className="display">{t('review.noGame')}</h1>
         <p className="muted">{t('review.noGame.sub')}</p>
         <Link className="btn btn-ico" to="/play/game"><Ico name="play" /><span>{t('pl.sheru')}</span></Link>
         <Link className="btn secondary btn-ico" to="/play/import"><Ico name="download" /><span>{t('gimport.title')}</span></Link>

@@ -44,10 +44,10 @@ export default function YourPlan() {
         <div className="yp-card">
           <div className="yp-head">
             <span className="yp-badge"><img src={PIECE[stage.key]} alt="" style={{ width: 30, height: 30, display: 'block' }} /></span>
-            <strong style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 19 }}>{t('plan1.stage', { n: stage.id, name })}</strong>
+            <strong style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 17 }}>{t('plan1.stage', { n: stage.id, name })}</strong>
           </div>
           <div className="yp-body">
-            <span className="num" style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 30, lineHeight: 1.1 }}>{t('pres.range', { lo, hi })}</span>
+            <span className="num" style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 24, lineHeight: 1.1 }}>{t('pres.range', { lo, hi })}</span>
             <span className="muted small">{t('plan1.guess')}</span>
             <span className="yp-range" role="img" aria-label={t('plan1.rangeAlt', { lo, hi, name, from: stage.lo, to: stage.hi === Infinity ? '' : stage.hi })}>
               <i style={{ left: `${left}%`, width: `${width}%` }} /><b style={{ left: `${left}%`, width: `${width}%` }} />

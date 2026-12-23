@@ -1,4 +1,8 @@
 {
+  "update.0-65-0.title": "Calmer pages",
+  "update.0-65-0.1": "Every page now uses the same headings and text sizes, and page names are no longer written twice.",
+  "update.0-65-0.2": "Find your level now uses the full-size board, like the puzzles.",
+  "update.0-65-0.3": "The rating graph always fits the window.",
   "update.0-64-0.title": "Sheru explains more",
   "update.0-64-0.1": "When a puzzle move fails, Sheru tells you why. When it is over, he says what made it work.",
   "update.0-64-0.2": "Games, puzzle sets, timed drills and mini-games now end with a word from Sheru and one clear next step.",

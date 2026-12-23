@@ -14,11 +14,10 @@ export default function ThemeLesson() {
   if (!kinds) return <Navigate to={`/train/${theme}`} replace />;
   return (
     <div className="pg theme-lesson">
-      <TopBack to={`/train/${theme}`} title={t(`ptheme.${theme}`)} />
+      <TopBack to={`/train/${theme}`} title={t('tl.eyebrow')} />
       <div className="cat-banner" style={{ ['--wash' as string]: '#C7D8EC' }}>
         <Icon name={THEME_ICON[theme] ?? 'board'} size={56} />
         <div>
-          <p className="eyebrow">{t('tl.eyebrow')}</p>
           <h2 className="display">{t(`ptheme.${theme}`)}</h2>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, Navigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { TopBack } from '../ui/TopBack';
 import { Icon } from '../app/Icon';
@@ -29,6 +29,8 @@ export default function ThemeLevels() {
     return () => { live = false; };
   }, [theme, attempt]);
 
+  const cat = THEME_CATEGORIES.find((c) => (c.themes as readonly string[]).includes(theme));
+  if (!cat) return <Navigate to="/train" replace />; // an old or mistyped address
   const rows = items ? PUZZLE_LEVELS.map((lv) => {
     const list = inLevel(items, lv);
     return { lv, total: list.length, done: list.filter((p) => solved.has(p.id)).length };
@@ -36,7 +38,7 @@ export default function ThemeLevels() {
   const start = rows.find((r) => r.lv >= startAt && r.done < r.total) ?? rows.find((r) => r.done < r.total);
   return (
     <div className="pg">
-      <TopBack to={`/train/themes/${THEME_CATEGORIES.find((c) => (c.themes as readonly string[]).includes(theme))?.id ?? 'tactics'}`} title={t('tr.puzzles')} />
+      <TopBack to={`/train/themes/${cat.id}`} title={t(`pcat.${cat.id}`)} />
       <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
         <Icon name={THEME_ICON[theme] ?? 'board'} size={56} />
         <div>

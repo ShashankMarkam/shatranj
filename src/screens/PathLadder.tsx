@@ -19,7 +19,6 @@ export default function PathLadder() {
   return (
     <div className="pg">
       <TopBack to="/me" title={t('path.title')} />
-      <h2 className="display" style={{ fontSize: 24 }}>{t('path.head')}</h2>
       <p className="muted small">{t('path.intro')}</p>
       <div className="panel p2">
         {STAGES.map((s) => {

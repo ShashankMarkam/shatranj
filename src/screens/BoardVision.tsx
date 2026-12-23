@@ -89,7 +89,6 @@ export default function BoardVision() {
           </>
         ) : (
           <>
-            <h2 className="display">{t('vision.sub')}</h2>
             <SheruSays><p>{drill === 'find' ? t('vision.find.rule') : t('vision.colour.rule')}</p></SheruSays>
           </>
         )}

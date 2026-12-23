@@ -173,7 +173,7 @@ export default function PuzzleMode() {
           </>
         ) : (
           <>
-            <h2 className="display">{raceId && race ? t('race.title', { name: `@${race.opponent}` }) : title}</h2>
+            {raceId > 0 && race && <h2 className="display">{t('race.title', { name: `@${race.opponent}` })}</h2>}
             <SheruSays><p>{t(`modes.rules.${mode}`, { penalty: STORM_PENALTY })}</p>{raceId > 0 && <p className="muted small">{t('race.rules')}</p>}</SheruSays>
             {!raceId && <p className="muted small">{t('modes.best', { n: best[mode] })}</p>}
           </>

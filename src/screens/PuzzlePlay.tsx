@@ -1,6 +1,6 @@
 import { backTarget } from '../app/back';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Puzzle } from '../chess/exercise/Puzzle';
 import type { ExerciseStatus } from '../chess/exercise/shared';
@@ -17,6 +17,7 @@ import { playSound } from '../sound/sound';
 import { Icon } from '../app/Icon';
 import { addPositionCard } from '../review/queue';
 import { ideaOf } from '../puzzles/idea';
+import { ALL_THEME_IDS } from '../puzzles/themes';
 import { SheruSays } from '../ui/bits';
 import { LastBoard, PuzzleSays, type PuzzleFeedback } from '../ui/PuzzleSays';
 import type { Why } from '../chess/why';
@@ -39,6 +40,7 @@ export default function PuzzlePlay() {
     return () => { live = false; };
   }, [theme, level, attempt, round]);
 
+  if (!ALL_THEME_IDS.some((x) => x === theme)) return <Navigate to="/train" replace />; // an old or mistyped address
   if (failed) {
     return (
       <div className="fit-screen">
@@ -105,7 +107,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
         {stats && (
           <div className="card fin-card">
             <span className="muted small">{t('tr.puzzleRating')}</span>
-            <span className="num" style={{ fontSize: 22 }}>{stats.rating}{gain !== 0 && <span style={{ color: gain > 0 ? 'var(--hl-right)' : 'var(--hl-wrong)', fontSize: 15 }}> {gain > 0 ? '+' : '−'}{Math.abs(gain)}</span>}</span>
+            <span className="num" style={{ fontSize: 20 }}>{stats.rating}{gain !== 0 && <span style={{ color: gain > 0 ? 'var(--hl-right)' : 'var(--hl-wrong)', fontSize: 15 }}> {gain > 0 ? '+' : '−'}{Math.abs(gain)}</span>}</span>
           </div>
         )}
         <SheruSays><p>{t(one ? (firstTry ? 'puzzle.one.great' : 'puzzle.one.hard') : `puzzle.set.${share >= 0.8 ? 'great' : share >= 0.5 ? 'good' : 'hard'}`)}</p></SheruSays>

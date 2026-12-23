@@ -128,10 +128,10 @@ export default function Woodpecker() {
   return (
     <div className="pg">
       <TopBack to="/train" title={t('wood.title')} />
-      <h2 className="display" style={{ fontSize: 26 }}>{t('wood.set', { n: set.items.length })}</h2>
+      <h2>{t('wood.set', { n: set.items.length })}</h2>
       <p className="muted small">{t('wood.about')}</p>
       <div className="card row-between">
-        <span><span className="muted tiny">{t('wood.cycle')}</span><br /><b className="num" style={{ fontSize: 22 }}>{t('wood.cycleOf', { n: Math.min(set.cycles.length + 1, CYCLES), total: CYCLES })}</b></span>
+        <span><span className="muted tiny">{t('wood.cycle')}</span><br /><b className="num" style={{ fontSize: 20 }}>{t('wood.cycleOf', { n: Math.min(set.cycles.length + 1, CYCLES), total: CYCLES })}</b></span>
         <span><span className="muted tiny">{t('wood.target')}</span><br /><b className="num" style={{ fontSize: target ? 22 : 15 }}>{target ? fmtMs(target) : t('wood.firstRun')}</b></span>
       </div>
       {last && <p role="status"><strong>{t('wood.lastRun', { time: fmtMs(last.ms), solved: last.solved, total: set.items.length })}</strong></p>}

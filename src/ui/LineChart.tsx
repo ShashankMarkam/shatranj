@@ -13,10 +13,10 @@ export function LineChart({ points, label, max = 60 }: { points: Point[]; label:
   const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.rating).toFixed(1)}`).join(' ');
   const last = pts[pts.length - 1];
   return (
-    <svg className="line-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+    <svg className="line-chart" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={label}>
       <path d={`${line} L${x(pts.length - 1)} ${H - PAD} L${x(0)} ${H - PAD} Z`} className="line-area" />
       <path d={line} className="line-stroke" />
-      <circle cx={x(pts.length - 1)} cy={y(last.rating)} r="4" className="line-dot" />
+      <path d={`M${x(pts.length - 1)} ${y(last.rating)}h0`} className="line-dot" />
     </svg>
   );
 }

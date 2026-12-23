@@ -59,7 +59,7 @@ export default function WeeklyPlan() {
       </div>
       <div className="card" style={{ display: 'grid', gap: 4 }}>
         <span className="muted small">{t('plan.with', { count: hours })}</span>
-        <strong style={{ fontSize: 18 }}>{t('plan.perDay', { n: Math.round((hours * 60) / 7) })}</strong>
+        <strong style={{ fontSize: 17 }}>{t('plan.perDay', { n: Math.round((hours * 60) / 7) })}</strong>
         <span className="muted tiny">{t('plan.spent.note')}</span>
       </div>
       <Link className="small" to="/study-plan">{t('plan.days')} ›</Link>

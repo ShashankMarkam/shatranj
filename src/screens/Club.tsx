@@ -42,7 +42,7 @@ function ClubBody({ id }: { id: number }) {
   return (
     <>
       <div className="panel-card">
-        <h2 className="display" style={{ fontSize: 24 }}>{d.club.name}</h2>
+        <h2 className="display">{d.club.name}</h2>
         {d.club.description && <p>{d.club.description}</p>}
         <p className="muted small">{t('club.members', { count: d.members.length })}{d.club.owner && ` · ${t('club.owner', { name: d.club.owner })}`}</p>
         {error && <p className="status bad" role="status">{error}</p>}

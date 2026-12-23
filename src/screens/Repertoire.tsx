@@ -21,8 +21,7 @@ export default function Repertoire() {
   const group = (side: 'w' | 'b') => fams.map((id) => ({ fam: data?.famById.get(id), cards: (cards as Card[]).filter((c) => c.famId === id && c.side === side) })).filter((x) => x.fam && x.cards.length);
   return (
     <div className="pg">
-      <TopBack to="/train/openings" title={t('train.openings')} />
-      <div className="row-between"><h2 className="display" style={{ fontSize: 26 }}>{t('openings.rep.title')}</h2>{all.due > 0 && <span className="badge brand">{t('rp.due', { count: all.due })}</span>}</div>
+      <TopBack to="/train/openings" title={t('openings.rep.title')}>{all.due > 0 && <span className="badge brand">{t('rp.due', { count: all.due })}</span>}</TopBack>
       {failed && <div className="card stack"><p>{t('train.loadError')}</p><button type="button" className="btn secondary btn-ico" onClick={retry}><Ico name="retry" /><span>{t('train.retry')}</span></button></div>}
       {!failed && (!data || !cards) && <p className="muted" role="status">{t('train.loading')}</p>}
       {data && cards && fams.length === 0 && <Empty pose="thoughtful"><p>{t('openings.rep.empty')}</p></Empty>}
@@ -31,7 +30,7 @@ export default function Repertoire() {
           const list = group(side);
           return list.length > 0 && (
             <div key={side} style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
-              <h3 className="eyebrow">{t(side === 'w' ? 'rp.white' : 'rp.black')}</h3>
+              <h2>{t(side === 'w' ? 'rp.white' : 'rp.black')}</h2>
               <div className="panel">
                 {list.map(({ fam, cards: cs }) => {
                   const c = countCards(cs, today());

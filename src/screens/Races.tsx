@@ -39,7 +39,7 @@ function Body() {
   return (
     <>
       {error && <p role="alert" className="error">{error}</p>}
-      <h2 className="eyebrow">{t('race.new')}</h2>
+      <h2>{t('race.new')}</h2>
       {friends.length === 0 ? (
         <Empty><p>{t('race.noFriends')}</p><Link className="btn" to="/play/friends">{t('race.findFriends')}</Link></Empty>
       ) : (
@@ -53,7 +53,7 @@ function Body() {
           ))}
         </div>
       )}
-      {races.length > 0 && <h2 className="eyebrow">{t('race.yours')}</h2>}
+      {races.length > 0 && <h2>{t('race.yours')}</h2>}
       {races.length > 0 && <div className="panel">
         {races.map((r) => (
           <Link key={r.id} className="panel-row" to={`/train/mode/storm?race=${r.id}`}>

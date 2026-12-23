@@ -37,7 +37,7 @@ h1, h2, h3, .display { font-weight: 800; letter-spacing: -.02em; }
 .btn.btn-ico > svg, .btn.btn-ico > img { width: 20px; height: 20px; flex: none; }
 .btn.btn-ico > svg { stroke: currentColor; stroke-width: 2.2; }
 .btn.secondary.btn-ico { color: var(--link); box-shadow: none; }
-.btn.compact.btn-ico { height: 40px; min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 14px; font-weight: 600; gap: 6px; }
+.btn.compact.btn-ico { height: 40px; min-height: 40px; padding: 0 14px; border-radius: 8px; font-size: 14px; font-weight: 600; gap: 6px; }
 .btn[aria-disabled='true'], .btn:disabled { opacity: .4; box-shadow: none; pointer-events: none; }
 .btn-row { display: flex; gap: 8px; }
 .btn-row > .btn { flex: 1 1 0; min-width: 0; }
@@ -59,7 +59,7 @@ h1, h2, h3, .display { font-weight: 800; letter-spacing: -.02em; }
 
 /* bottom tabs: names under the icons */
 .tab { gap: 3px; }
-.tab::before { content: attr(aria-label); order: 2; font-family: var(--font-label); font-size: 11.5px; font-weight: 600; line-height: 1.1; letter-spacing: 0; color: var(--text-2); }
+.tab::before { content: attr(aria-label); order: 2; font-family: var(--font-label); font-size: 12px; font-weight: 600; line-height: 1.1; letter-spacing: 0; color: var(--text-2); }
 .tab.active::before { color: var(--text); }
 /* only the page or tab you are on is in colour; the rest is grey */
 :is(.tab, .sidenav-item, .side-tabs > *):not([aria-current='page'], [aria-selected='true']) :is(.hicon, .avatar) { filter: grayscale(1); opacity: 0.8; }

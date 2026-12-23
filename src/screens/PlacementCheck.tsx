@@ -10,6 +10,11 @@ import { db } from '../progress/db';
 import { updateSettings } from '../progress/settings';
 import { ratingOfLevel } from '../rating/self';
 import { TopBack } from '../ui/TopBack';
+import { Ico } from '../ui/Ico';
+import { HintBtn } from '../ui/bits';
+import { PuzzleSays } from '../ui/PuzzleSays';
+import { useFitBoard } from '../ui/useFitBoard';
+import { ideaOf } from '../puzzles/idea';
 import { loadPlacement, type PuzzleItem } from '../puzzles/store';
 import { levelAfterSix, pickSix, SIX, type PlacementPool } from '../placement/sixPuzzleCheck';
 import { nextLevel, pickAt, resultLevel, START_LEVEL, TEN } from '../placement/tenPuzzleTest';
@@ -74,6 +79,8 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
   const [canContinue, setCanContinue] = useState(false);
   const [hint, setHint] = useState(false);
   const timer = useRef<number | undefined>(undefined);
+  const root = useRef<HTMLDivElement>(null);
+  useFitBoard(root);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   // Level 1 from an import needs no check; start there at once.
@@ -138,57 +145,35 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
 
   const whiteToMove = p.fen.split(' ')[1] === 'w';
   return (
-    <div className="cv" style={{ padding: 0, gap: 0 }}>
-      <header className="cv-top">
+    <div ref={root} className="fit-screen split pz" style={{ ['--chrome' as string]: '385px' }}>
+      <header className="lesson-top">
         <Link to="/start" className="icon-btn" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>
-        <StepChip n={3} />
+        <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={index} aria-label={t('check.progress', { n: index + 1, total })}>
+          <div className="progress-fill" style={{ width: `${(index / total) * 100}%` }} />
+        </div>
+        <span className="num small muted" aria-hidden="true">{index + 1}/{total}</span>
       </header>
-      <div className="cv" style={{ paddingTop: 4, gap: 12, ['--board-cap' as string]: 'calc(100dvh - var(--bars, 0px) - 476px)' }}>
-        <h1 className="display">{t('check1.title')}</h1>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div className="progress" style={{ flex: 1 }} role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={index} aria-label={t('check.progress', { n: index + 1, total })}>
-            <div className="progress-fill" style={{ width: `${(index / total) * 100}%` }} />
+      <div className="row-between meta-row"><strong>{t('check1.title')}</strong><StepChip n={3} /></div>
+      <PuzzleSays white={whiteToMove} feedback={status === 'solved' ? 'right' : status === 'revealed' ? 'answer' : illegal ? 'illegal' : 'none'} idea={ideaOf(p.themes)} />
+      <Puzzle
+        key={p.id}
+        look={false}
+        exercise={ex}
+        status={status}
+        shake={shake}
+        onRight={() => answered(true)}
+        onWrong={() => { setShake((s) => s + 1); answered(false); }}
+        onIllegal={() => setIllegal(true)}
+        foot={status === 'active' ? (<>
+          <div className="row-between">
+            <p className="muted small grow" style={{ margin: 0 }} aria-live="polite">{hint ? t('check1.hint') : `${t(mode === 'six' ? 'check1.six' : 'check1.ten', { total })} ${t('check1.notimer')}`}</p>
+            <HintBtn disabled={hint} onClick={() => setHint(true)} />
           </div>
-          <span className="num small muted">{t('check1.puzzle', { n: index + 1, total })}</span>
-        </div>
-        <p className="prompt">{t(whiteToMove ? 'check1.white' : 'check1.black')}</p>
-        <Puzzle
-          key={p.id}
-          look={false}
-          exercise={ex}
-          status={status}
-          shake={shake}
-          onRight={() => answered(true)}
-          onWrong={() => { setShake((s) => s + 1); answered(false); }}
-          onIllegal={() => setIllegal(true)}
-        />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <p className="muted small" style={{ margin: 0, flex: 1 }}>
-          {t(mode === 'six' ? 'check1.six' : 'check1.ten', { total })}{' '}
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: -2, margin: '0 3px 0 2px' }}><line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" /></svg>
-          {t('check1.notimer')}
-        </p>
-          {status === 'active' && <button type="button" className={`hint-btn${hint ? ' on' : ''}`} aria-label={t('game.hint')} aria-pressed={hint} onClick={() => setHint(!hint)}><img src="/art/hint-bulb.png" alt="" style={{ width: 36, height: 'auto', display: 'block' }} /></button>}
-        </div>
-        <div style={{ marginTop: 'auto', display: 'grid', gap: 10, justifyItems: 'center' }}>
-          {status === 'active' ? (
-            <>
-              <div className="feedback fb-illegal" aria-live="polite">{illegal ? t('puzzle.illegal') : hint ? t('check1.hint') : ''}</div>
-              <button type="button" className="small" style={{ background: 'none', border: 0, color: 'var(--link)', font: 'inherit', fontWeight: 600, cursor: 'pointer', padding: '8px' }} onClick={() => void skip()}>{t('check1.skip')}</button>
-            </>
-          ) : (
-            <div className={`explain-panel ${status}`} style={{ width: '100%' }}>
-              <div className={`feedback fb-${status === 'solved' ? 'right' : 'answer'}`} aria-live="polite">
-                <span aria-hidden="true">{status === 'solved' ? '✓ ' : '✗ '}</span>
-                {status === 'solved' ? t('puzzle.right') : t('check.shown')}
-              </div>
-              <button type="button" className="btn" disabled={!canContinue} onClick={next}>
-                {index + 1 >= total ? t('check.seeResult') : t('puzzle.next')}
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
+          <button type="button" className="btn secondary btn-ico" onClick={() => void skip()}><Ico name="skip" /><span>{t('check1.skip')}</span></button>
+        </>) : (
+          <button type="button" className="btn btn-ico" disabled={!canContinue} onClick={next}><Ico name="next" /><span>{index + 1 >= total ? t('check.seeResult') : t('puzzle.next')}</span></button>
+        )}
+      />
     </div>
   );
 }
