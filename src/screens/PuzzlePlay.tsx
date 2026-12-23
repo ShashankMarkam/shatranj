@@ -1,6 +1,6 @@
 import { backTarget } from '../app/back';
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { Navigate, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Puzzle } from '../chess/exercise/Puzzle';
 import type { ExerciseStatus } from '../chess/exercise/shared';
@@ -18,7 +18,7 @@ import { Icon } from '../app/Icon';
 import { addPositionCard } from '../review/queue';
 import { ideaOf } from '../puzzles/idea';
 import { ALL_THEME_IDS } from '../puzzles/themes';
-import { SheruSays } from '../ui/bits';
+import { Finish } from '../ui/Finish';
 import { LastBoard, PuzzleSays, type PuzzleFeedback } from '../ui/PuzzleSays';
 import type { Why } from '../chess/why';
 import { Wait } from '../ui/Loading';
@@ -97,26 +97,17 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
 
   if (finished) {
     const one = set.length === 1;
-    const share = firstTry / set.length;
     return (<>
       <LastBoard fen={set[index].fen} line={set[index].solution} />
-      <div className="pg fin">
-        <p className="eyebrow" style={{ marginTop: 16 }}>{title}</p>
-        <h1 className="display">{one ? t(firstTry ? 'puzzle.one.right' : 'puzzle.one.wrong') : t('puzzle.doneTitle')}</h1>
-        {!one && <p className="rating-big">{firstTry}<span className="muted" style={{ fontSize: 28 }}>/{set.length}</span></p>}
-        {!one && <p className="muted">{t('puzzle.doneScore', { ok: firstTry, total: set.length })}</p>}
-        {stats && (
-          <div className="card fin-card">
-            <span className="muted small">{t('tr.puzzleRating')}</span>
-            <span className="num" style={{ fontSize: 20 }}>{stats.rating}{gain !== 0 && <span style={{ color: gain > 0 ? 'var(--hl-right)' : 'var(--hl-wrong)', fontSize: 15 }}> {gain > 0 ? '+' : '−'}{Math.abs(gain)}</span>}</span>
-          </div>
-        )}
-        <SheruSays><p>{t(one ? (firstTry ? 'puzzle.one.great' : 'puzzle.one.hard') : `puzzle.set.${share >= 0.8 ? 'great' : share >= 0.5 ? 'good' : 'hard'}`)}</p></SheruSays>
-        <div className="pg-foot">
-          {onMore && <button type="button" className="btn btn-ico" onClick={onMore}><Ico name="next" /><span>{t('puzzle.again')}</span></button>}
-          <Link className={`btn btn-ico${onMore ? ' secondary' : ''}`} to={backTo}><Ico name="back" /><span>{backLabel ?? t('puzzle.backTheme')}</span></Link>
-        </div>
-      </div>
+      <Finish
+        art={<Icon name={!one || firstTry ? 'goti' : 'bulb'} size={76} width={2.4} draw />}
+        title={one ? t(firstTry ? 'puzzle.one.right' : 'puzzle.one.wrong') : t('puzzle.doneTitle')}
+        big={!one && <>{firstTry}<span className="muted">/{set.length}</span></>}
+        note={stats && <>{t('tr.puzzleRating')} <span className="num">{stats.rating}</span>{gain !== 0 && <strong className={`num ${gain > 0 ? 'up' : 'down'}`}> {gain > 0 ? '+' : '−'}{Math.abs(gain)}</strong>}</>}
+        back={{ to: backTo, label: backLabel ?? t('puzzle.backTheme') }}
+      >
+        {onMore && <button type="button" className="btn btn-ico" onClick={onMore}><Ico name="next" /><span>{t('puzzle.again')}</span></button>}
+      </Finish>
     </>);
   }
 

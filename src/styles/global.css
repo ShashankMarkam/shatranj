@@ -140,8 +140,6 @@ p { margin: 0 0 calc(var(--space) * 2); }
   border: 6px dotted var(--brand-2); outline: 1px solid var(--border); outline-offset: 6px;
   background-image: radial-gradient(ellipse 60% 55% at 50% 52%, color-mix(in srgb, var(--pink) 55%, transparent), transparent 70%);
 }
-.xp-big { font-family: var(--font-label); font-size: var(--step-3); font-weight: 500; color: var(--xp); margin: 0; }
-.complete .card p { margin: 0; }
 
 /* start and import screens */
 .choice {

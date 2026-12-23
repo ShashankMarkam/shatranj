@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../app/Icon';
 import { Ico } from '../ui/Ico';
-import { SheruSays } from '../ui/bits';
 import type { Outcome } from '../games/store';
 import { ResultArt } from '../ui/ResultArt';
 
@@ -34,7 +33,6 @@ export function GameOver({ title, sub, outcome, rating, onReview, onRematch, rem
       {outcome ? <ResultArt outcome={outcome} /> : <span className="go-badge"><Icon name="board" size={56} width={2.4} /></span>}
       <h1 className="display">{title}</h1>
       <p className="muted">{sub}</p>
-      {onReview && outcome && <SheruSays><p>{t(outcome === 'won' ? 'go.sheru.won' : outcome === 'drew' ? 'go.sheru.drew' : 'go.sheru')}</p></SheruSays>}
       {rating}
       <button type="button" className="link-btn small go-see" onClick={onBoard}>{t('go.board')}</button>
       {children}

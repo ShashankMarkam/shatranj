@@ -18,6 +18,7 @@ import { HintBtn } from '../ui/bits';
 import { LookFirstButton } from '../ui/LookFirstButton';
 import { addPositionCard } from '../review/queue';
 import { Chess } from 'chess.js';
+import { Finish } from '../ui/Finish';
 import { LastBoard } from '../ui/PuzzleSays';
 import { Loading } from '../ui/Loading';
 
@@ -100,19 +101,15 @@ function Session({ data, initial, backTo, onMore }: { data: OpeningsData; initia
     const last = queue[pos].card;
     return (<>
       <LastBoard line={data.lineById.get(last.id)?.uci} flip={last.side === 'b'} />
-      <div className="fit-screen">
-        <TopBack to={backTo} title={t('openings.trainer')} />
-        <div className="card stack center">
-          <h2>{t('trainer.doneTitle')}</h2>
-          <p>{t('trainer.doneScore', { ok: stats.perfect, total: stats.done })}</p>
-          {stats.slips > 0 && <p className="muted">{t('trainer.doneSlips', { count: stats.slips })}</p>}
-          {stats.nextDue && <p className="muted small">{t(stats.nextDue <= tomorrow ? 'trainer.nextTomorrow' : 'trainer.nextOn', { date: niceDate(stats.nextDue, i18n.language) })}</p>}
-        </div>
-        <div className="lesson-foot">
-          <button type="button" className="btn btn-ico" onClick={onMore}><Ico name="next" /><span>{t('trainer.more')}</span></button>
-          <Link className="btn secondary btn-ico" to={backTo}><Ico name="back" /><span>{t('trainer.back')}</span></Link>
-        </div>
-      </div>
+      <Finish
+        art={<Icon name="kitaab" size={76} width={2.4} draw />}
+        title={t('trainer.doneTitle')}
+        big={<>{stats.perfect}<span className="muted">/{stats.done}</span></>}
+        note={stats.nextDue && t(stats.nextDue <= tomorrow ? 'trainer.nextTomorrow' : 'trainer.nextOn', { date: niceDate(stats.nextDue, i18n.language) })}
+        back={{ to: backTo, label: t('trainer.back') }}
+      >
+        <button type="button" className="btn btn-ico" onClick={onMore}><Ico name="next" /><span>{t('trainer.more')}</span></button>
+      </Finish>
     </>);
   }
   return (

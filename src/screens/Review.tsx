@@ -12,7 +12,7 @@ import { Empty } from '../ui/Empty';
 import { Ico } from '../ui/Ico';
 import { dueCards, isSource, recordReview, saveGrade, type ReviewCard } from '../review/queue';
 import { playSound } from '../sound/sound';
-import { SheruSays } from '../ui/bits';
+import { Finish } from '../ui/Finish';
 import { LastBoard, PuzzleSays, type PuzzleFeedback } from '../ui/PuzzleSays';
 import type { Why } from '../chess/why';
 import { Loading } from '../ui/Loading';
@@ -39,10 +39,10 @@ export default function Review() {
       </div>
     );
   }
-  return <Cards key={round} set={set} title={title} onMore={() => { setSet(null); setRound((r) => r + 1); }} />;
+  return <Cards key={round} set={set} onMore={() => { setSet(null); setRound((r) => r + 1); }} />;
 }
 
-function Cards({ set, title, onMore }: { set: ReviewCard[]; title: string; onMore: () => void }) {
+function Cards({ set, onMore }: { set: ReviewCard[]; onMore: () => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [index, setIndex] = useState(0);
@@ -62,17 +62,14 @@ function Cards({ set, title, onMore }: { set: ReviewCard[]; title: string; onMor
   if (finished) {
     return (<>
       <LastBoard fen={set[index].fen} line={set[index].line} />
-      <div className="pg fin">
-        <p className="eyebrow" style={{ marginTop: 16 }}>{title}</p>
-        <h1 className="display">{t('review.doneTitle')}</h1>
-        <p className="rating-big">{clean}<span className="muted" style={{ fontSize: 28 }}>/{set.length}</span></p>
-        <p className="muted">{t('review.doneScore', { ok: clean, total: set.length })}</p>
-        <SheruSays><p>{t(`puzzle.set.${clean / set.length >= 0.8 ? 'great' : clean / set.length >= 0.5 ? 'good' : 'hard'}`)}</p></SheruSays>
-        <div className="pg-foot">
-          <button type="button" className="btn btn-ico" onClick={onMore}><Ico name="next" /><span>{t('review.more')}</span></button>
-          <Link className="btn secondary btn-ico" to="/train"><Ico name="back" /><span>{t('puzzle.backTrain')}</span></Link>
-        </div>
-      </div>
+      <Finish
+        art={<Icon name="goti" size={76} width={2.4} draw />}
+        title={t('review.doneTitle')}
+        big={<>{clean}<span className="muted">/{set.length}</span></>}
+        back={{ to: '/train', label: t('puzzle.backTrain') }}
+      >
+        <button type="button" className="btn btn-ico" onClick={onMore}><Ico name="next" /><span>{t('review.more')}</span></button>
+      </Finish>
     </>);
   }
 

@@ -7,6 +7,7 @@ import { ExerciseView } from '../chess/exercise/ExerciseView';
 import type { ExerciseStatus } from '../chess/exercise/shared';
 import type { Exercise } from '../chess/exercise/types';
 import { Icon } from '../app/Icon';
+import { Finish } from '../ui/Finish';
 import { Ico } from '../ui/Ico';
 import { LeaveGuard } from '../ui/LeaveGuard';
 import { useFitBoard } from '../ui/useFitBoard';
@@ -131,22 +132,18 @@ function Runner({ unitId, questions, testOut, onAgain }: { unitId: string; quest
 
   if (result) {
     return (
-      <section className="stack complete">
-        <div className="stamp" aria-hidden="true"><Icon name={result.passed ? 'kalash' : 'lock'} size={60} width={2.6} draw /></div>
-        <h1 className="center">{t(result.passed ? 'utest.passed' : 'utest.failed')}</h1>
-        <div className="card stack center">
-          <p className="xp-big">{t('utest.score', { score: result.score, total: result.total })}</p>
-          {!result.passed && <p className="muted">{t('utest.need', { pass: passMark(result.total) })}</p>}
-          {result.xp > 0 && <p>{t('screen.lessonComplete.xp', { xp: result.xp })}</p>}
-          {result.unitDone && <p>✓ {t('utest.unitDone')}</p>}
-          {result.unlocked && <p>{t('utest.unlocked', { name: t(findUnit(result.unlocked)?.titleKey ?? '') })}</p>}
-          {result.levelBadge && <p>★ {t('utest.levelBadge', { n: result.levelBadge })}</p>}
-        </div>
-        <div className="lesson-foot">
-          {!result.passed && <button type="button" className="btn btn-ico" onClick={onAgain}><Ico name="retry" /><span>{t('utest.retry')}</span></button>}
-          <Link className={`btn btn-ico${result.passed ? '' : ' secondary'}`} to="/learn"><Ico name="back" /><span>{t('screen.lessonComplete.backToPath')}</span></Link>
-        </div>
-      </section>
+      <Finish
+        art={<div className="stamp" aria-hidden="true"><Icon name={result.passed ? 'kalash' : 'lock'} size={60} width={2.6} draw /></div>}
+        title={t(result.passed ? 'utest.passed' : 'utest.failed')}
+        big={<>{result.score}<span className="muted">/{result.total}</span></>}
+        note={!result.passed ? t('utest.need', { pass: passMark(result.total) })
+          : result.levelBadge ? t('utest.levelBadge', { n: result.levelBadge })
+          : result.unlocked ? t('utest.unlocked', { name: t(findUnit(result.unlocked)?.titleKey ?? '') })
+          : result.xp > 0 && t('screen.lessonComplete.xp', { xp: result.xp })}
+        back={{ to: '/learn', label: t('screen.lessonComplete.backToPath') }}
+      >
+        {!result.passed && <button type="button" className="btn btn-ico" onClick={onAgain}><Ico name="retry" /><span>{t('utest.retry')}</span></button>}
+      </Finish>
     );
   }
 
