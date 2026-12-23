@@ -31,10 +31,10 @@ export default function LessonComplete() {
       title={t(r?.perfect ? 'screen.lessonComplete.perfect' : 'screen.lessonComplete.title')}
       big={r && <span className="xp">{t('screen.lessonComplete.xp', { xp: r.xp })}</span>}
       note={note}
+      use={use && <Link className="btn" to={use.to}>{t(use.label)}</Link>}
       back={{ to: '/learn', label: t('screen.lessonComplete.backToPath') }}
     >
-      {use ? <Link className="btn btn-ico" to={use.to}><Ico name="next" /><span>{t(use.label)}</span></Link>
-        : next && <Link className="btn btn-ico" to={`/lesson/${next}`}><Ico name="next" /><span>{t('screen.lessonComplete.next')}</span></Link>}
+      {next && <Link className={`btn btn-ico${use ? ' secondary fn-next' : ''}`} to={`/lesson/${next}`}><Ico name="next" /><span>{t('screen.lessonComplete.next')}</span></Link>}
     </Finish>
   );
 }

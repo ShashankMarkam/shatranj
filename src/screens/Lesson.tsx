@@ -225,7 +225,7 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
           </div>
         )}
 
-        {status === 'revealed' && <div className="explain-panel revealed"><p className="muted">{t(rushed && looks ? 'habit.rushing' : `habit.${ex.type}`)}</p></div>}
+        {status === 'revealed' && !(ex.type === 'tapSquare' && ex.kind === 'custom') && <div className="explain-panel revealed"><p className="muted">{t(rushed && looks ? 'habit.rushing' : `habit.${ex.type}`)}</p></div>}
         {status !== 'active' && (
           <button type="button" className="btn btn-ico" disabled={!canContinue} onClick={next}><Ico name="next" /><span>{t('screen.lesson.continue')}</span></button>
         )}

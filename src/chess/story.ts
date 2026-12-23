@@ -37,6 +37,21 @@ function through(c: Chess, square: Square): { key: 'pin' | 'skewer'; front: Piec
   return null;
 }
 
+/** Whether the side that just moved would mate at once if it could move again. */
+function matesNext(c: Chess): boolean {
+  if (c.inCheck()) return false;
+  const [board, turn, castle, , half, full] = c.fen().split(' ');
+  const again = new Chess(`${board} ${turn === 'w' ? 'b' : 'w'} ${castle} - ${half} ${full}`);
+  return again.moves().some((san) => san.endsWith('#'));
+}
+
+/** Whether no enemy pawn can ever stop or take the pawn on `square`. */
+function isPassed(c: Chess, square: Square): boolean {
+  const me = c.get(square)!.color;
+  const near = (q: Square) => Math.abs(q.charCodeAt(0) - square.charCodeAt(0)) <= 1 && (me === 'w' ? q[1] > square[1] : q[1] < square[1]);
+  return !c.findPiece({ type: 'p', color: other(me) }).some(near);
+}
+
 /**
  * What a solution does on this very board, move by move, from the solver's side: the key idea first, then how it ends.
  * Only what the position proves is said; a line it cannot describe gives nothing.
@@ -77,6 +92,8 @@ export function storyOf(fen: string, line: string[]): Beat[] {
     else if (m.promotion) beats.push({ key: 'promote', params: { ...p, square: m.to } });
     else if (c.inCheck()) beats.push({ key: 'check', params: p });
     else if (hit.length === 1 && !offered) beats.push({ key: 'attack', params: { ...p, a: hit[0].type, as: hit[0].square } });
+    else if (matesNext(c)) beats.push({ key: 'threat', params: p });
+    else if (m.piece === 'p' && isPassed(c, m.to)) beats.push({ key: 'runner', params: { ...p, square: `${m.to[0]}${me === 'w' ? 8 : 1}` } });
     else continue;
     idea = true;
   }

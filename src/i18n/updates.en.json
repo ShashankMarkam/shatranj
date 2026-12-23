@@ -1,4 +1,9 @@
 {
+  "update.0-82-0.title": "See it before you play it",
+  "update.0-82-0.1": "Many units now start by asking you to point: the pinned piece, the guard you can take, every square the king can run to. Then you find the move.",
+  "update.0-82-0.2": "Each new unit opens with one small, clear picture of its idea.",
+  "update.0-82-0.3": "Famous games on small phones give Sheru's story more room, so its last line no longer hides.",
+  "update.0-82-0.4": "Sheru can now tell you when a quiet move threatens mate, or when no pawn can stop yours.",
   "update.0-81-1.title": "Small fixes",
   "update.0-81-1.1": "Shorter lesson names on Home, a clearer card before each lesson, and one tidy row of buttons on the analysis board.",
   "update.0-81-0.title": "Lessons meet real games",

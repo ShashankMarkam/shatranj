@@ -1,3 +1,4 @@
+import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
 import en from '../../src/i18n/en.json';
 import hi from '../../src/i18n/hi.json';
@@ -20,6 +21,8 @@ describe('unit intros', () => {
       expect(en, key).toHaveProperty([key]);
       expect(hi, key).toHaveProperty([key]);
       expect((en as unknown as Record<string, string>)[key].length, `${key} stays short`).toBeLessThanOrEqual(85);
+      const go = intro.arrows?.find((a) => a.tone === 'right' && +unit[1] > 3);
+      if (go) expect(() => new Chess(intro.fen).move(go), `${unit} arrow is a legal move`).not.toThrow();
       for (const a of intro.arrows ?? []) expect([a.from, a.to].every((q) => SQUARE.test(q)), unit).toBe(true);
     }
   });

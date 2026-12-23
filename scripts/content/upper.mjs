@@ -2,7 +2,7 @@
 // theme: [question to ask of the position, how to look, the principle], each [English, Hindi].
 export const THEMES = {
   fork: [['Which one move hits two things at once?', 'कौन सी एक चाल दो चीज़ों पर वार करती है?'], ['Look for checks that also touch another piece.', 'ऐसी शह ढूँढें जो किसी और मोहरे को भी छुए।'], ['Two targets, one move to answer: one of them falls.', 'दो निशाने, जवाब की एक चाल: एक तो गिरेगा।']],
-  pin: [['Which piece cannot move, and why?', 'कौन सा मोहरा हिल नहीं सकता, और क्यों?'], ['Look along the lines to the king and queen.', 'राजा और वज़ीर तक की लाइनें देखो।'], ['A pinned piece is a poor guard. Attack it again.', 'बँधा मोहरा कमज़ोर रक्षक है। उस पर फिर वार करो।']],
+  pin: [['Which piece cannot move, and why?', 'कौन सा मोहरा हिल नहीं सकता, और क्यों?'], ['Look along the lines to the king and queen.', 'राजा और वज़ीर तक की लाइनें देखो।'], ['A pinned piece is a poor guard.', 'बँधा मोहरा कमज़ोर रक्षक है। उस पर फिर वार करो।']],
   skewer: [['What stands behind their big piece?', 'उनके बड़े मोहरे के पीछे क्या है?'], ['Attack the big piece along a line.', 'लाइन में बड़े मोहरे पर हमला करो।'], ['The big piece has to go, and the one behind is yours.', 'बड़े मोहरे को हटना होगा, और पीछे वाला आपका।']],
   discoveredAttack: [['Which piece is hiding an attack behind it?', 'किस मोहरे के पीछे हमला छिपा है?'], ['Move the front piece with a threat of its own.', 'आगे का मोहरा अपनी धमकी के साथ हटाओ।'], ['Two threats from one move are hard to answer.', 'एक चाल की दो धमकियों का जवाब मुश्किल है।']],
   doubleCheck: [['Can two pieces check at once?', 'क्या दो मोहरे एक साथ शह दे सकते हैं?'], ['Find the piece that opens a line and checks too.', 'वह मोहरा ढूँढें जो लाइन खोले और खुद भी शह दे।'], ['Against two checks only the king can move.', 'दो शहों के सामने सिर्फ़ राजा चल सकता है।']],
@@ -56,7 +56,7 @@ export const UNITS = {
   'L4-U05': { themes: ['trappedPiece'], title: ['Trapped pieces', 'फँसे मोहरे'], intro: ['A piece that has gone too far may have no road back. Close the last one.', 'बहुत आगे गए मोहरे के पास लौटने का रास्ता नहीं होता। आखिरी भी बंद करो।'], recap: ['Count safe squares, for their pieces and for yours.', 'सुरक्षित घर गिनें, उनके मोहरों के और अपने भी।'] },
   'L4-U06': { themes: ['pawnEndgame'], title: ['Pawn endings', 'प्यादों का एंडगेम'], intro: ['With only kings and pawns left, every single move counts. So count them.', 'सिर्फ़ राजा और प्यादे बचे हों तो हर चाल गिनी जाती है। तो गिनो।'], recap: ['King in front, count the race, keep one spare move.', 'राजा आगे, दौड़ गिनें, एक चाल बचाकर रखो।'] },
   'L5-U01': { themes: ['intermezzo'], title: ['The in-between move', 'बीच की चाल'], intro: ['There is an obvious move, and they expect it. First, look for something better.', 'एक साफ़ चाल है, और वे उसी का इंतज़ार कर रहे हैं। पहले कुछ बेहतर ढूँढो।'], recap: ['Before you take back, look for one stronger move.', 'वापस लेने से पहले एक मज़बूत चाल ढूँढो।'] },
-  'L5-U02': { themes: ['clearance'], title: ['Clear the way', 'रास्ता साफ़ करें'], intro: ['The winning move is there, but your own piece is standing on it.', 'जीत की चाल मौजूद है, पर उस पर आपका अपना मोहरा खड़ा है।'], recap: ['If the idea almost works, ask what is in its way.', 'विचार लगभग चल रहा हो तो पूछें रास्ते में क्या है।'] },
+  'L5-U02': { themes: ['clearance'], title: ['Clear the way', 'रास्ता साफ़ करें'], intro: ['Your own piece may hold the winning line. Move it with check, and the next one comes.', 'जीत की लाइन पर आपका अपना मोहरा हो सकता है। उसे शह के साथ हटाएँ, फिर अगला आता है।'], recap: ['If the idea almost works, ask what is in its way.', 'विचार लगभग चल रहा हो तो पूछें रास्ते में क्या है।'] },
   'L5-U03': { themes: ['exposedKing'], title: ['The open king', 'खुला राजा'], intro: ['A king without cover cannot rest. Keep every check, but choose the right one.', 'बिना आड़ का राजा चैन से नहीं रहता। शह बहुत हैं, सही वाली चुनो।'], recap: ['Drive the king to your pieces, not away from them.', 'राजा को अपने मोहरों की ओर भगाएँ, दूर नहीं।'] },
   'L5-U04': { themes: ['defensiveMove'], title: ['Defend and win', 'बचें और जीतें'], intro: ['They have a threat of their own. One good move answers it.', 'उनकी भी एक धमकी है। एक अच्छी चाल उसका जवाब देती है।'], recap: ['See their threat first. Then keep what you have.', 'पहले उनकी धमकी देखो। फिर जो है उसे सँभालो।'] },
   'L5-U05': { themes: ['rookEndgame'], title: ['Rook endings', 'हाथी का एंडगेम'], intro: ['Rook endings come up more than any other. The active rook decides most of them.', 'हाथी के एंडगेम सबसे ज़्यादा आते हैं। ज़्यादातर का फ़ैसला चुस्त हाथी करता है।'], recap: ['Rooks behind passed pawns, king to the front.', 'हाथी खुले प्यादे के पीछे, राजा आगे।'] },
@@ -76,3 +76,22 @@ export const UNITS = {
 };
 /** The five lessons of every unit. {u} is the unit's title. */
 export const STEPS = [['{u}: the idea', '{u}: विचार'], ['{u}: spot it', '{u}: पहचानें'], ['{u}: look deeper', '{u}: और गहरा'], ['{u}: mixed in', '{u}: मिला-जुला'], ['{u}: no clues', '{u}: बिना इशारे']];
+
+/** Before the move: point at what matters. Only themes where the right squares can be proven (TAP in scripts/gen-upper.mjs). */
+export const TAPS = {
+  fork: ['Tap the two pieces one move could hit.', 'वे दो मोहरे छुएँ जिन पर एक चाल वार कर सकती है।'],
+  pin: ['Tap the piece that cannot leave its line.', 'वह मोहरा छुएँ जो अपनी लाइन नहीं छोड़ सकता।'],
+  doubleCheck: ['Tap your two pieces that can check together.', 'अपने वे दो मोहरे छुएँ जो साथ में शह दे सकते हैं।'],
+  discoveredAttack: ['Tap your piece waiting behind another.', 'अपना वह मोहरा छुएँ जो दूसरे के पीछे खड़ा है।'],
+  hangingPiece: ['Tap their piece with no guard.', 'उनका वह मोहरा छुएँ जिसका कोई रक्षक नहीं।'],
+  mateIn2: ['Tap every square their king can step to now.', 'वे सब घर छुएँ जहाँ उनका राजा अभी जा सकता है।'],
+  backRankMate: ['Tap the pawns that shut their king in.', 'वे प्यादे छुएँ जिन्होंने उनके राजा को बंद किया है।'],
+  capturingDefender: ['Tap the guard you can take.', 'वह रक्षक छुएँ जिसे आप ले सकते हैं।'],
+  deflection: ['Tap the piece you want to pull away.', 'वह मोहरा छुएँ जिसे आप खींचना चाहते हैं।'],
+  attraction: ['Tap the king or queen you want to move.', 'वह राजा या वज़ीर छुएँ जिसे आप हिलाना चाहते हैं।'],
+  exposedKing: ['Tap every square their king can step to now.', 'वे सब घर छुएँ जहाँ उनका राजा अभी जा सकता है।'],
+  defensiveMove: ['They want to mate. Tap the square where it would land.', 'वे मात देना चाहते हैं। वह घर छुएँ जहाँ वह चाल आएगी।'],
+  advancedPawn: ['Tap your pawn closest to becoming a queen.', 'अपना वह प्यादा छुएँ जो वज़ीर बनने के सबसे पास है।'],
+  queenRookEndgame: ['Tap every square their king can step to now.', 'वे सब घर छुएँ जहाँ उनका राजा अभी जा सकता है।'],
+};
+export const TAPPED = ['You see it. Now find the move.', 'आपने देख लिया। अब चाल ढूँढें।'];
