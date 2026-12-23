@@ -1,4 +1,9 @@
 {
+  "update.0-63-0.title": "A better board",
+  "update.0-63-0.1": "A piece you drag stays exactly where you drop it, and its legal squares show while you hold it.",
+  "update.0-63-0.2": "A king in check glows red on every board, and captured pieces show beside each player.",
+  "update.0-63-0.3": "Choosing a promotion opens on the square itself, and square names are readable in every board colour.",
+  "update.0-63-0.4": "On a computer, right-click and drag to draw your own arrows.",
   "update.0-62-0.title": "Clearer choices",
   "update.0-62-0.1": "Deleting or removing something always asks in the same way, and says what happens.",
   "update.0-62-0.2": "Puzzle themes that shared one icon now have their own, and Mate in 1 to 5 show their number.",

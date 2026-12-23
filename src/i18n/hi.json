@@ -518,6 +518,8 @@
     "friends.title",
     "friends.unblock",
     "game.again",
+    "game.ahead_one",
+    "game.ahead_other",
     "game.back",
     "game.black",
     "game.by.agreement",
@@ -12043,5 +12045,7 @@
   "report.blockQ": "{{name}} को ब्लॉक करें?",
   "report.blockBody": "आप दोनों का फिर मुकाबला नहीं होगा, और वे आपको चुनौती या संदेश नहीं भेज सकेंगे।",
   "studies.delQ": "यह विश्लेषण हटाएँ?",
-  "studies.delBody": "यह सिर्फ़ इसी डिवाइस पर है, इसलिए वापस नहीं लाया जा सकता।"
+  "studies.delBody": "यह सिर्फ़ इसी डिवाइस पर है, इसलिए वापस नहीं लाया जा सकता।",
+  "game.ahead_one": "{{count}} अंक आगे",
+  "game.ahead_other": "{{count}} अंक आगे"
 }

@@ -780,7 +780,7 @@ textarea.input { resize: none; font: inherit; }
 @media (prefers-color-scheme: dark) {
   :root[data-contrast='1']:not([data-theme='light']) { --text: #FFFFFF; --text-2: #E8ECF3; --border: #AEB7C8; }
 }
-:root[data-board='contrast'] { --sq-light: #FFFFFF; --sq-dark: #8A9BB5; }
+:root[data-board='contrast'] { --sq-light: #FFFFFF; --sq-dark: #8A9BB5; --note: #23242C; }
 .typed { display: grid; grid-template-columns: 1fr auto; gap: var(--space); align-items: center; margin-top: var(--space); }
 .typed .input { min-width: 0; }
 .typed > button:last-child { grid-column: 1 / -1; }

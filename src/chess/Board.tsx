@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Chess } from 'chess.js';
-import { Chessboard, defaultPieces, type ChessboardOptions } from 'react-chessboard';
+import { Chessboard, defaultArrowOptions, defaultPieces, type ChessboardOptions } from 'react-chessboard';
 import type { Square, Uci } from './exercise/types';
 import { legalTargets, moveKind, needsPromotion, sideToMove } from './moves';
 import { usePrefs } from '../prefs/prefs';
@@ -9,7 +9,7 @@ import { parseTyped, piecesBySide } from './typed';
 import { playSound } from '../sound/sound';
 import { useSquareColours } from './squareColours';
 
-export type HighlightKind = 'selected' | 'target' | 'right' | 'wrong' | 'missing' | 'last' | 'pick' | 'star';
+export type HighlightKind = 'selected' | 'target' | 'right' | 'wrong' | 'missing' | 'last' | 'pick' | 'star' | 'check';
 
 export interface Arrow {
   from: Square;
@@ -51,6 +51,7 @@ function squareStyle(kinds: HighlightKind[], occupied: boolean, tint?: string): 
   if (kinds.includes('star')) layers.push('linear-gradient(rgba(242,176,76,.32), rgba(242,176,76,.32))');
   if (kinds.includes('last')) layers.push('linear-gradient(rgba(242,176,76,.4), rgba(242,176,76,.4))');
   if (kinds.includes('selected') || kinds.includes('pick')) layers.push('linear-gradient(rgba(242,176,76,.6), rgba(242,176,76,.6))');
+  if (kinds.includes('check')) layers.push('radial-gradient(circle, rgba(200,68,44,.95) 0 22%, rgba(200,68,44,.55) 48%, transparent 74%)');
   if (kinds.includes('right')) layers.push('linear-gradient(rgba(63,138,99,.55), rgba(63,138,99,.55))');
   if (kinds.includes('wrong')) layers.push('linear-gradient(rgba(200,68,44,.55), rgba(200,68,44,.55))');
   if (kinds.includes('target')) {
@@ -120,6 +121,12 @@ export function Board({
   const pendingPromo = promo && promo.fen === fen ? promo : null;
   const targets = useMemo(() => (selected ? legalTargets(fen, selected) : []), [fen, selected]);
   const turn = sideToMove(fen);
+  // tapping exercises may ask who is in check, so only a board you play on shows it
+  const inCheck = useMemo(() => {
+    if (free || onTapSquare) return null;
+    const attacked = (c: 'w' | 'b') => position.findPiece({ type: 'k', color: c }).find((k) => position.isAttacked(k, c === 'w' ? 'b' : 'w'));
+    return attacked('w') ?? attacked('b') ?? null;
+  }, [position, free, onTapSquare]);
   // Typed moves and "read the board" (for screen readers and low vision), switched on in Access and data.
   const showTyped = prefs.typeMoves && !!onMove && interactive && !onTapSquare && !free;
   const [typed, setTyped] = useState('');
@@ -208,27 +215,38 @@ export function Board({
     position: fen,
     boardOrientation: orientation,
     allowDragging: interactive && !onTapSquare && !!onMove && !pendingPromo && prefs.moveMethod !== 'click',
-    allowDrawingArrows: false,
+    // right-click and drag draws your own arrow, on boards you play or study on
+    allowDrawingArrows: !!onMove && !onTapSquare,
+    arrowOptions: { ...defaultArrowOptions, colors: { ...defaultArrowOptions.colors, default: '#F2A93B', shift: '#3F8A63', ctrl: '#C4503F' }, opacity: 0.8 },
     animationDurationInMs: prefs.calm || prefs.dataSaver ? 0 : 220,
     showNotation: coords ?? prefs.coords,
     lightSquareStyle: { backgroundColor: 'var(--sq-light)' },
     darkSquareStyle: { backgroundColor: 'var(--sq-dark)' },
     boardStyle: { borderRadius: 8, overflow: 'hidden' },
     // sized by the board, so letters stay in the corner and clear of the pieces
-    alphaNotationStyle: { fontSize: COORD, fontWeight: 600, color: 'var(--text)', bottom: 1, right: 2, lineHeight: 1, zIndex: 2, pointerEvents: 'none', textShadow: '0 0 2px var(--bg), 0 0 2px var(--bg), 0 0 3px var(--bg)' },
-    numericNotationStyle: { fontSize: COORD, fontWeight: 600, color: 'var(--text)', opacity: 0.7, top: 1, left: 2, lineHeight: 1 },
+    alphaNotationStyle: { fontSize: COORD, fontWeight: 600, bottom: 1, right: 2, lineHeight: 1, zIndex: 2, pointerEvents: 'none' },
+    numericNotationStyle: { fontSize: COORD, fontWeight: 600, top: 1, left: 2, lineHeight: 1 },
+    // each square names itself in a colour that reads on it, in every board theme and in dark mode
+    lightSquareNotationStyle: { color: '#23242C' },
+    darkSquareNotationStyle: { color: 'var(--note)' },
     draggingPieceStyle: { transform: 'scale(1.15)' },
+    dropSquareStyle: { boxShadow: 'inset 0 0 0 4px rgba(242,176,76,.9)' },
+    onPieceDrag: ({ square }) => { if (square) setSel({ fen, square }); },
+    onPieceDragCancel: () => setSel(null),
     canDragPiece: ({ piece }) => piece.pieceType.startsWith(turn),
     onPieceDrop: ({ sourceSquare, targetSquare }) => {
       if (!targetSquare || !interactive) return false;
-      if (sourceSquare !== targetSquare && !attempt(sourceSquare, targetSquare)) bump();
       setSel(null);
-      return false; // the exercise decides what the board shows next
+      if (sourceSquare === targetSquare) return false;
+      const ok = attempt(sourceSquare, targetSquare);
+      if (!ok) bump();
+      return ok && !needsPromotion(fen, sourceSquare, targetSquare); // the piece stays where it was dropped, with no second slide
     },
     onSquareClick: ({ square }) => handleTap(square),
     squareRenderer: ({ square, children }) => {
       const kinds: HighlightKind[] = (highlights[square] ?? []).filter((k) => prefs.lastMove || k !== 'last');
       if (selected === square) kinds.push('selected');
+      if (inCheck === square && !kinds.includes('right') && !kinds.includes('wrong')) kinds.push('check');
       if (prefs.showLegal && targets.includes(square)) kinds.push('target');
       const occupied = !!position.get(square as never);
       return (
@@ -275,6 +293,25 @@ export function Board({
     <div className="board-wrap">
       <div className="board" role="grid" aria-label={t('board.label')}>
         <Chessboard options={options} />
+        {pendingPromo && (() => {
+          // the four pieces stand on the promotion square and the ones beside it, like a drawer
+          const file = 'abcdefgh'.indexOf(pendingPromo.to[0]);
+          const top = (pendingPromo.to[1] === '8') === (orientation === 'white');
+          const close = () => setPromo(null);
+          return (
+            <div className="promo-back" onClick={close} onKeyDown={(e) => { if (e.key === 'Escape') close(); }}>
+              <div className="promo" role="dialog" aria-modal="true" aria-label={t('board.promote')} style={{ left: `${(orientation === 'white' ? file : 7 - file) * 12.5}%`, [top ? 'top' : 'bottom']: 0, flexDirection: top ? 'column' : 'column-reverse' }}>
+                {PROMOTION_PIECES.map((p, i) => (
+                  <button key={p} type="button" autoFocus={i === 0} aria-label={t(`piece.${p}`)} title={t(`piece.${p}`)}
+                    onClick={(e) => { e.stopPropagation(); close(); onMove?.(pendingPromo.from + pendingPromo.to + p); }}>
+                    {defaultPieces[`${turn}${p.toUpperCase()}`]()}
+                  </button>
+                ))}
+                <button type="button" className="x" aria-label={t('board.cancel')} title={t('board.cancel')} onClick={close}>×</button>
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {showTyped && (
@@ -285,31 +322,6 @@ export function Board({
         </form>
       )}
       {prefs.typeMoves && <p className={sayText ? 'typed-say' : 'sr-only'} role="status" aria-live="polite">{sayText || t('board.turnIs', { side: t(turn === 'w' ? 'board.sideW' : 'board.sideB') })}</p>}
-
-      {pendingPromo && (
-        <div className="promo" role="dialog" aria-label={t('board.promote')}>
-          <p>{t('board.promote')}</p>
-          <div className="promo-pieces">
-            {PROMOTION_PIECES.map((p) => (
-              <button
-                key={p}
-                type="button"
-                className="promo-btn"
-                aria-label={t(`piece.${p}`)}
-                onClick={() => {
-                  setPromo(null);
-                  onMove?.(pendingPromo.from + pendingPromo.to + p);
-                }}
-              >
-                {defaultPieces[`${turn}${p.toUpperCase()}`]()}
-              </button>
-            ))}
-          </div>
-          <button type="button" className="btn secondary" onClick={() => setPromo(null)}>
-            {t('board.cancel')}
-          </button>
-        </div>
-      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { Flair } from '../profile/Flair';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Chess } from 'chess.js';
@@ -24,18 +24,19 @@ import { logRating } from '../rating/history';
 import { announce } from '../ui/announce';
 import { track } from '../analytics/track';
 import { describeMove } from '../chess/speak';
-import { Act, BoardCtls, Ctl, MoveStrip, OptRow, Turn, MoveList, OpeningRow, fenAt, fmtClock } from './gameParts';
+import { Act, BoardCtls, Ctl, MoveStrip, OptRow, Turn, MoveList, OpeningRow, fenAt, lastMarks, fmtClock } from './gameParts';
 import { Icon } from '../app/Icon';
 import { ReportBlock } from './ReportBlock';
 import { usePrefs } from '../prefs/prefs';
 import { setLastGame } from '../engine/lastGame';
+import { Taken } from '../ui/Taken';
 
 const START = new Chess().fen();
 
 /** The same position with the other side to move, so the board offers your moves while it is the opponent's turn (premove). */
 const asIfMyTurn = (fen: string, me: Color): string => { const f = fen.split(' '); f[1] = me; f[3] = '-'; return f.join(' '); };
 
-function Bar({ seat, clock, active, low }: { seat: GameView['white']; clock: number; active: boolean; low: boolean }) {
+function Bar({ seat, taken, clock, active, low }: { seat: GameView['white']; taken?: ReactNode; clock: number; active: boolean; low: boolean }) {
   const { t } = useTranslation();
   return (
     <div className="player-bar">
@@ -43,6 +44,7 @@ function Bar({ seat, clock, active, low }: { seat: GameView['white']; clock: num
       <span>
         {seat ? <><strong>{seat.displayName || seat.username} <Flair id={seat.flair} /></strong> <span className="muted small"><span className="wide-only">@{seat.username} </span>{seat.rating !== undefined && <>{seat.rating}{seat.prov ? '?' : ''}</>}</span></> : <span className="muted">{t('live.empty')}</span>}
       </span>
+      {taken}
       <span className={`clock${active ? ' run' : ''}${low ? ' low' : ''}`}>{fmtClock(clock)}</span>
     </div>
   );
@@ -226,9 +228,9 @@ export default function LiveGame() {
       )}
       <div className="game-grid">
         <div className={`game-board${flipped ? ' flipped' : ''}`} style={link === 'lost' ? { opacity: 0.6 } : undefined}>
-          <Bar seat={opp && prefs.hideNames && playing ? { ...opp, username: theirName, displayName: theirName, avatar: '', flair: '' } : opp} clock={left(them)} active={playing === true && turn === them} low={left(them) < 20_000 && playing === true} />
-          <Board fen={oldFen ?? boardFen} orientation={(you === 'b') !== flipped ? 'black' : 'white'} interactive={link !== 'lost' && at === null && (myTurn === true || premoveOn)} onMove={(uci) => (myTurn ? send({ t: 'move', uci }) : setPremove(uci))} highlights={at === null ? { ...highlights, ...pre } : {}} />
-          <Bar seat={seatOf(you ?? 'w')} clock={left(you ?? 'w')} active={playing === true && turn === (you ?? 'w')} low={left(you ?? 'w') < 20_000 && playing === true} />
+          <Bar seat={opp && prefs.hideNames && playing ? { ...opp, username: theirName, displayName: theirName, avatar: '', flair: '' } : opp} taken={<Taken fen={oldFen ?? boardFen} by={them} />} clock={left(them)} active={playing === true && turn === them} low={left(them) < 20_000 && playing === true} />
+          <Board fen={oldFen ?? boardFen} orientation={(you === 'b') !== flipped ? 'black' : 'white'} interactive={link !== 'lost' && at === null && (myTurn === true || premoveOn)} onMove={(uci) => (myTurn ? send({ t: 'move', uci }) : setPremove(uci))} highlights={at === null ? { ...highlights, ...pre } : lastMarks(g?.moves[at - 1])} />
+          <Bar seat={seatOf(you ?? 'w')} taken={<Taken fen={oldFen ?? boardFen} by={you ?? 'w'} />} clock={left(you ?? 'w')} active={playing === true && turn === (you ?? 'w')} low={left(you ?? 'w') < 20_000 && playing === true} />
         </div>
         <aside className="side game-side">
           {done ? <div className="side-body">{resultCard()}</div> : (

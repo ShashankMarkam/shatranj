@@ -10,6 +10,7 @@ import { nameAt } from '../openings/data';
 import { useOpenings } from '../openings/useOpenings';
 import { useTranslation } from 'react-i18next';
 import { Icon, type IconName } from '../app/Icon';
+import type { HighlightKind } from '../chess/Board';
 import { usePrefs } from '../prefs/prefs';
 import { sanWords } from '../chess/speak';
 
@@ -20,11 +21,12 @@ export function fmtClock(ms: number): string {
 }
 
 /** Name, rating and (optional) clock, above or below the board. */
-export function PlayerBar({ icon, img, avatar, name, flair, sub, clock, active, low }: { icon: IconName; img?: string; avatar?: string; name: string; flair?: string; sub?: string; clock?: string; active?: boolean; low?: boolean }) {
+export function PlayerBar({ icon, img, avatar, name, flair, sub, taken, clock, active, low }: { icon: IconName; taken?: ReactNode; img?: string; avatar?: string; name: string; flair?: string; sub?: string; clock?: string; active?: boolean; low?: boolean }) {
   return (
     <div className="player-bar">
       {img ? <img className="sheru-av" src={img} alt="" width="32" height="32" /> : avatar !== undefined ? <Avatar avatar={avatar} size={36} /> : <span className="avatar"><Icon name={icon} size={26} width={2.8} /></span>}
       <span><strong>{name} <Flair id={flair} /></strong>{sub && <> <span className="muted small">{sub}</span></>}</span>
+      {taken}
       {clock !== undefined && <span className={`clock${active ? ' run' : ''}${low ? ' low' : ''}`}>{clock}</span>}
     </div>
   );
@@ -155,6 +157,9 @@ export function fenAt(moves: string[], ply: number | null, start?: string): stri
   moves.slice(0, ply).forEach((m) => playUci(c, m));
   return c.fen();
 }
+
+/** The two squares of a move, lit as the last one played. */
+export const lastMarks = (uci?: string): Record<string, HighlightKind[]> => (uci ? { [uci.slice(0, 2)]: ['last'], [uci.slice(2, 4)]: ['last'] } : {});
 
 /** Look back through the game: first, previous, next, last. `at` is how many moves are shown; null is the live position. */
 function GameNav({ n, at, onAt }: { n: number; at: number | null; onAt: (at: number | null) => void }) {

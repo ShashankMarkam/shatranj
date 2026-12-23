@@ -6017,5 +6017,7 @@
   "report.blockQ": "Block {{name}}?",
   "report.blockBody": "You will not be matched again, and they cannot challenge you or write to you.",
   "studies.delQ": "Delete this analysis?",
-  "studies.delBody": "It is saved only on this device, so it cannot be brought back."
+  "studies.delBody": "It is saved only on this device, so it cannot be brought back.",
+  "game.ahead_one": "{{count}} point ahead",
+  "game.ahead_other": "{{count}} points ahead"
 }

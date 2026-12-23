@@ -32,8 +32,9 @@ import { classify, winLoss, type MoveClass } from '../engine/review';
 import { useFitBoard } from '../ui/useFitBoard';
 import { setLastGame } from '../engine/lastGame';
 import { saveGame } from '../games/store';
-import { Act, BoardCtls, Ctl, MoveStrip, OptRow, Turn, MoveList, OpeningRow, PlayerBar, fenAt, fmtClock, useOpeningName } from './gameParts';
+import { Act, BoardCtls, Ctl, MoveStrip, OptRow, Turn, MoveList, OpeningRow, PlayerBar, fenAt, lastMarks, fmtClock, useOpeningName } from './gameParts';
 import { seeMove, type Seen } from '../chess/comment';
+import { Taken } from '../ui/Taken';
 import { Bubble, PlayerTag, SHERU_IMG, Stage } from '../ui/Stage';
 import { Piece } from '../ui/Piece';
 import { LookFirstButton } from '../ui/LookFirstButton';
@@ -131,11 +132,6 @@ function Setup({ bot, start, colour, control, options, onBot, onColour, onContro
 /** An on or off choice as a picture tile: coloured when on. */
 function Opt({ icon, label, on, onChange }: { icon: IconName; label: string; on: boolean; onChange: (on: boolean) => void }) {
   return <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)}><Icon name={icon} size={30} /><span>{label}</span></button>;
-}
-
-function kingSquare(chess: Chess, colour: Colour): string | null {
-  for (const row of chess.board()) for (const p of row) if (p && p.type === 'k' && p.color === colour) return p.square;
-  return null;
 }
 
 function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: BotInfo; you: Colour; control: Control; start?: string; options: BotOptions; onNew: () => void; onRematch: () => void }) {
@@ -415,9 +411,8 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
   const highlights = useMemo(() => {
     const h: Record<string, HighlightKind[]> = {};
     if (last) { h[last.from] = ['last']; h[last.to] = ['last']; }
-    if (pos.isCheck()) { const k = kingSquare(pos, pos.turn()); if (k) h[k] = [...(h[k] ?? []), 'wrong']; }
     return h;
-  }, [last, pos]);
+  }, [last]);
 
   const opening = useOpeningName(uciList);
   const mineList = useMemo(() => (theirSeen ? uciList.slice(0, -1) : uciList), [uciList, theirSeen]);
@@ -464,9 +459,9 @@ function Game({ bot, you, control, start, options, onNew, onRematch }: { bot: Bo
         <div className={`game-board${flipped ? ' flipped' : ''}`}>
           {/* on a phone Sheru speaks above the board, and when he is the opponent his clock sits beside him */}
           {speaks && <div className="talk phone-only"><Bubble live>{words}</Bubble>{sheruPlays && timed && <span className={`clock${turn === bots ? ' run' : ''}${lowOf(bots) ? ' low' : ''}`}>{clockOf(bots)}</span>}</div>}
-          <PlayerBar icon="ghoda" img={sheruPlays ? SHERU_IMG : undefined} name={botName} sub={`(${bot.rating})`} clock={clockOf(bots)} active={!over && turn === bots} low={lowOf(bots)} />
-          <Board fen={oldFen ?? fen} orientation={(you === 'w') !== flipped ? 'white' : 'black'} interactive={myTurn && !warn && at === null} onMove={tryMove} highlights={at === null ? highlights : {}} arrows={arrows} />
-          <PlayerBar icon="kamal" avatar={avatar} name={myName || t('game.you')} flair={flair} clock={clockOf(you)} active={!over && turn === you} low={lowOf(you)} />
+          <PlayerBar icon="ghoda" img={sheruPlays ? SHERU_IMG : undefined} name={botName} sub={`(${bot.rating})`} taken={<Taken fen={oldFen ?? fen} by={bots} />} clock={clockOf(bots)} active={!over && turn === bots} low={lowOf(bots)} />
+          <Board fen={oldFen ?? fen} orientation={(you === 'w') !== flipped ? 'white' : 'black'} interactive={myTurn && !warn && at === null} onMove={tryMove} highlights={at === null ? highlights : lastMarks(uciList[at - 1])} arrows={arrows} />
+          <PlayerBar icon="kamal" avatar={avatar} name={myName || t('game.you')} flair={flair} taken={<Taken fen={oldFen ?? fen} by={you} />} clock={clockOf(you)} active={!over && turn === you} low={lowOf(you)} />
         </div>
         <aside className="side game-side">
           {done ? <div className="side-body">

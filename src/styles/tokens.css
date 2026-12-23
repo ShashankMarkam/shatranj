@@ -2,7 +2,7 @@
    and sage only as washes inside drawings. */
 :root {
   --sq-light: #F4EFE3;
-  --sq-dark: #AEC0DE;
+  --sq-dark: #AEC0DE; --note: #23242C;
   --sheru-bg: #DCE8F5; /* the one background behind Sheru, light and dark */
   --breeze-l: #EEF1F5; --breeze-d: #AEC0DE; /* Breeze's sample in Board and sound, whichever board is on */
   --hl-selected: rgba(242, 176, 76, 0.55);
@@ -43,7 +43,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --sq-light: #E6ECF5;
-    --sq-dark: #4A76AB; --breeze-l: #E6ECF5; --breeze-d: #4A76AB;
+    --sq-dark: #4A76AB; --note: #FFFFFF; --breeze-l: #E6ECF5; --breeze-d: #4A76AB;
     --hl-selected: rgba(255, 220, 90, 0.55);
     --hl-target: rgba(0, 0, 0, 0.3);
     --hl-last: rgba(255, 220, 90, 0.35);
@@ -67,7 +67,7 @@
 }
 :root[data-theme='dark'] {
     --sq-light: #E6ECF5;
-    --sq-dark: #4A76AB; --breeze-l: #E6ECF5; --breeze-d: #4A76AB;
+    --sq-dark: #4A76AB; --note: #FFFFFF; --breeze-l: #E6ECF5; --breeze-d: #4A76AB;
     --hl-selected: rgba(255, 220, 90, 0.55);
     --hl-target: rgba(0, 0, 0, 0.3);
     --hl-last: rgba(255, 220, 90, 0.35);
