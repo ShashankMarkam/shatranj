@@ -8,6 +8,7 @@ import type { ExerciseStatus } from '../chess/exercise/shared';
 import type { Exercise } from '../chess/exercise/types';
 import { Icon } from '../app/Icon';
 import { Finish } from '../ui/Finish';
+import { StampArt } from '../stamps/StampArt';
 import { Ico } from '../ui/Ico';
 import { LeaveGuard } from '../ui/LeaveGuard';
 import { useFitBoard } from '../ui/useFitBoard';
@@ -133,7 +134,7 @@ function Runner({ unitId, questions, testOut, onAgain }: { unitId: string; quest
   if (result) {
     return (
       <Finish
-        art={<div className="stamp" aria-hidden="true"><Icon name={result.passed ? 'kalash' : 'lock'} size={60} width={2.6} draw /></div>}
+        art={<StampArt id="end-test" earned={result.passed} size={120} thump />}
         title={t(result.passed ? 'utest.passed' : 'utest.failed')}
         big={<>{result.score}<span className="muted">/{result.total}</span></>}
         note={!result.passed ? t('utest.need', { pass: passMark(result.total) })

@@ -13,6 +13,7 @@ import { Ico } from '../ui/Ico';
 import { dueCards, isSource, recordReview, saveGrade, type ReviewCard } from '../review/queue';
 import { playSound } from '../sound/sound';
 import { Finish } from '../ui/Finish';
+import { StampArt } from '../stamps/StampArt';
 import { LastBoard, PuzzleSays, type PuzzleFeedback } from '../ui/PuzzleSays';
 import type { Why } from '../chess/why';
 import { Loading } from '../ui/Loading';
@@ -63,7 +64,7 @@ function Cards({ set, onMore }: { set: ReviewCard[]; onMore: () => void }) {
     return (<>
       <LastBoard fen={set[index].fen} line={set[index].line} />
       <Finish
-        art={<Icon name="goti" size={76} width={2.4} draw />}
+        art={<StampArt id="end-puzzle" earned size={120} thump />}
         title={t('review.doneTitle')}
         big={<>{clean}<span className="muted">/{set.length}</span></>}
         back={{ to: '/train', label: t('puzzle.backTrain') }}

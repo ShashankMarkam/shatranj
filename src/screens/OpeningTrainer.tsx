@@ -19,6 +19,7 @@ import { LookFirstButton } from '../ui/LookFirstButton';
 import { addPositionCard } from '../review/queue';
 import { Chess } from 'chess.js';
 import { Finish } from '../ui/Finish';
+import { StampArt } from '../stamps/StampArt';
 import { LastBoard } from '../ui/PuzzleSays';
 import { Loading } from '../ui/Loading';
 
@@ -102,7 +103,7 @@ function Session({ data, initial, backTo, onMore }: { data: OpeningsData; initia
     return (<>
       <LastBoard line={data.lineById.get(last.id)?.uci} flip={last.side === 'b'} />
       <Finish
-        art={<Icon name="kitaab" size={76} width={2.4} draw />}
+        art={<StampArt id="end-opening" earned size={120} thump />}
         title={t('trainer.doneTitle')}
         big={<>{stats.perfect}<span className="muted">/{stats.done}</span></>}
         note={stats.nextDue && t(stats.nextDue <= tomorrow ? 'trainer.nextTomorrow' : 'trainer.nextOn', { date: niceDate(stats.nextDue, i18n.language) })}

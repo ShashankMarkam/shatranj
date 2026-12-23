@@ -624,7 +624,7 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
 }
 .lc-title { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.2; } .lc-row { display: flex; gap: 10px; } .lc-row > .btn { flex: 1; } .lc-row > .btn.secondary { flex: none; width: 60px; padding-inline: 0; }
 /* every finish page: the result in the middle, the buttons at the bottom */
-.finish .fn-main { margin-block: auto; padding-block: 16px; display: grid; justify-items: center; gap: 8px; } .finish .fn-main > .hicon, .finish .stamp { margin: 0 0 16px; } .finish .stamp { width: 104px; } .finish .new-stamp-row { margin-bottom: 12px; }
+.finish .fn-main { margin-block: auto; padding-block: 16px; display: grid; justify-items: center; gap: 8px; } .finish .fn-main > .stamp-art { margin-bottom: 16px; } .finish .new-stamp-row { margin-bottom: 12px; }
 .finish p { margin: 0; } .finish .fn-big { font-family: var(--font-display); font-size: 40px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; } .finish .xp { color: var(--xp); } .finish .fn-note { font-size: 16px; } .finish .up { color: var(--hl-right); } .finish .down { color: var(--hl-wrong); }
 .finish > .lc-row { position: sticky; bottom: calc(var(--tab-h, 0px) + 8px); width: 100%; max-width: 420px; margin-inline: auto; }
 /* on a phone a lesson keeps the board in one place, at the top, from the first card to the last exercise: the words come below it */

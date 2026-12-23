@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { nextLessonId } from '../content/loadLesson';
 import type { LessonResult } from './Lesson';
 import { Ico } from '../ui/Ico';
-import { Icon } from '../app/Icon';
 import { Finish } from '../ui/Finish';
 import { StampArt } from '../stamps/StampArt';
 import { findUnit } from '../content/levels';
@@ -26,7 +25,7 @@ export default function LessonComplete() {
     <Finish
       art={r?.newStamps?.length
         ? <div className="new-stamp-row">{r.newStamps.slice(0, 3).map((id, i) => <span key={id} className="new-stamp" style={{ ['--n' as string]: i }}><StampArt id={id} earned size={r.newStamps!.length > 1 ? 88 : 120} thump /></span>)}</div>
-        : <div className="stamp" aria-hidden="true"><Icon name="kitaab" size={60} width={2.6} draw /></div>}
+        : <StampArt id="end-lesson" earned size={120} thump />}
       title={t(r?.perfect ? 'screen.lessonComplete.perfect' : 'screen.lessonComplete.title')}
       big={r && <span className="xp">{t('screen.lessonComplete.xp', { xp: r.xp })}</span>}
       note={note}

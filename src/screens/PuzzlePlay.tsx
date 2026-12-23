@@ -19,6 +19,7 @@ import { addPositionCard } from '../review/queue';
 import { ideaOf } from '../puzzles/idea';
 import { ALL_THEME_IDS } from '../puzzles/themes';
 import { Finish } from '../ui/Finish';
+import { StampArt } from '../stamps/StampArt';
 import { LastBoard, PuzzleSays, type PuzzleFeedback } from '../ui/PuzzleSays';
 import type { Why } from '../chess/why';
 import { Wait } from '../ui/Loading';
@@ -100,7 +101,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
     return (<>
       <LastBoard fen={set[index].fen} line={set[index].solution} />
       <Finish
-        art={<Icon name={!one || firstTry ? 'goti' : 'bulb'} size={76} width={2.4} draw />}
+        art={<StampArt id="end-puzzle" earned={!one || firstTry > 0} size={120} thump />}
         title={one ? t(firstTry ? 'puzzle.one.right' : 'puzzle.one.wrong') : t('puzzle.doneTitle')}
         big={!one && <>{firstTry}<span className="muted">/{set.length}</span></>}
         note={stats && <>{t('tr.puzzleRating')} <span className="num">{stats.rating}</span>{gain !== 0 && <strong className={`num ${gain > 0 ? 'up' : 'down'}`}> {gain > 0 ? '+' : '−'}{Math.abs(gain)}</strong>}</>}
