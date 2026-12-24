@@ -1093,6 +1093,10 @@ button.panel-row.danger { color: var(--hl-wrong); }
   .h-card { grid-template-rows: 1fr auto; row-gap: 8px; } .h-card .h-cta { min-height: 44px; padding: 8px 4px; font-size: var(--fs-s); }
   @media (max-width: 340px) { .h-info > :is(svg, img) { display: none; } }
 }
+/* Learn: the long lesson path scrolls inside a panel that ends level with the board */
+@media (min-width: 900px), (min-width: 640px) and (max-height: 480px) { .stage:has(.lp-node) .side { max-height: max(var(--b), 480px); } }
+.side-foot .foot-row > .btn { max-width: none; }
+.learn .side-body > section { display: grid; gap: 8px; }
 /* Learn on a phone: title, tabs, level and the coach stay put; only what is under them scrolls, and the button sits over the tabs bar */
 @media (max-width: 639px) and (min-height: 560px) {
   .column:has(> .learn) { padding-block: 8px; }

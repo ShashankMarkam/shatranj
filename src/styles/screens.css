@@ -176,13 +176,11 @@ body { transition: background-color 0.3s ease, color 0.3s ease; }
 /* Lesson complete: buttons pinned so they never fall below the fold */
 
 /* ---------- Wide screens: use the width instead of one thin column ---------- */
-.learn { display: grid; gap: calc(var(--space) * 1.5); }
 @media (min-width: 900px), (min-width: 640px) and (max-height: 480px) {
   .column { max-width: 1120px; padding-inline: calc(var(--space) * 4); }
   .tabbar .column { max-width: 640px; }
   .cols { grid-template-columns: 1fr 1fr; gap: calc(var(--space) * 4); align-items: start; }
   .cols .grid2 { grid-template-columns: repeat(3, 1fr); }
-  .learn { grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); gap: 20px 28px; align-items: start; }
   .chips { flex-wrap: wrap; overflow: visible; }
   .path { --row: 180px; --node: 84px; }
   .node { width: 84px; height: 84px; }
