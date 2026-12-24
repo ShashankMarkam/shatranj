@@ -1,4 +1,7 @@
 {
+  "update.0-93-0.title": "Clearer privacy page",
+  "update.0-93-0.1": "The privacy page now says that the person who runs Shatranj can see your account and progress to look after the app.",
+  "update.0-93-0.2": "Two releases that were mixed together on this page are apart again.",
   "update.0-92-0.title": "Animals, stickers and a calendar",
   "update.0-92-0.1": "Profile pictures are now hand-drawn animals, and flairs are bright new stickers.",
   "update.0-92-0.2": "Past days is a month calendar with your streak on top.",
@@ -10,8 +13,8 @@
   "update.0-91-0.title": "Analyse in big tiles",
   "update.0-91-0.1": "On phones, Analyse now shows large tiles with new drawings.",
   "update.0-91-0.2": "Long player names on the versus card are no longer cut off.",
-  "update.0-91-0.title": "Analyse button",
-  "update.0-91-0.1": "On phones, the Analysis board button now sits just above the bottom bar.",
+  "update.0-90-1.title": "Analyse button",
+  "update.0-90-1.1": "On phones, the Analysis board button now sits just above the bottom bar.",
   "update.0-90-0.title": "New stamps and a versus screen",
   "update.0-90-0.1": "Every stamp is redrawn as a bright badge.",
   "update.0-90-0.2": "Famous games on phones open on a full-screen versus card.",

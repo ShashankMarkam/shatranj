@@ -1,5 +1,5 @@
 // POST /api/report -> { username, reason: 'cheating' | 'abuse' | 'leaving' | 'offensive' | 'other', gameId? } or { postId, reason } for a club message
-// Reports are only stored. The owner reads the `reports` table in the Cloudflare dashboard; nothing happens to the reported player automatically.
+// Reports are only stored. The owner reads them at /admin (Community); nothing happens to the reported player automatically.
 import { readSession, reply, sameOrigin, type AuthEnv } from '../_lib/auth';
 
 const REASONS = new Set(['cheating', 'abuse', 'leaving', 'offensive', 'other']);

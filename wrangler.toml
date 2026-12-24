@@ -1,5 +1,5 @@
 # Config for the Cloudflare Pages project `shatranj-app` (the Git integration reads this file too).
-# Secrets (SESSION_SECRET, CONTACT_EMAIL) live in Cloudflare, never here. GOOGLE_CLIENT_ID is public.
+# Secrets (SESSION_SECRET, CONTACT_EMAIL, and ADMIN_SUBS: the Google user ids that may open /admin) live in Cloudflare, never here. GOOGLE_CLIENT_ID is public.
 name = "shatranj-app"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-12-07"

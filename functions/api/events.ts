@@ -1,5 +1,5 @@
 // POST /api/events -> { name, key? }. Adds one to a daily counter. Nothing identifies the sender: no cookie, no account, no IP is kept.
-// The owner reads totals in the Cloudflare dashboard:  SELECT name, key, SUM(n) FROM events_daily GROUP BY name, key;
+// The owner sees app opens at /admin; every total is in the Cloudflare dashboard:  SELECT name, key, SUM(n) FROM events_daily GROUP BY name, key;
 import { reply, sameOrigin, type D1Like } from '../_lib/auth';
 
 /** Only these events, and for each the exact shape its key may have, so the table cannot be filled with junk. */
