@@ -23,7 +23,7 @@ export function PlayerSheet({ id, onClose }: { id: string; onClose: () => void }
             <Who p={p} size={56} sub={p.username ? `@${p.username}` : tx('noProfile')} />
             <ul>
               <li>{tx('col.seen')} <b>{w.ago(p.seen)}</b></li>
-              {p.joined > 0 && <li>{tx('col.joined')} <b>{w.day(new Date(p.joined).toISOString(), { day: 'numeric', month: 'short', year: 'numeric' })}</b></li>}
+              <li>{tx('col.joined')} <b>{p.joined ? w.when(p.joined) : tx('joinedUnknown')}</b></li>
               {p.strikes > 0 && <li>{tx('strikes')} <b>{p.strikes}</b></li>}
               {p.reports > 0 && <li>{tx('reports')} <b>{p.reports}</b></li>}
             </ul>

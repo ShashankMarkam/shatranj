@@ -40,6 +40,8 @@ export const useWords = () => {
   const day = (d: string, o: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }) => showDate(d, i18n.language, o);
   return {
     t, day,
+    /** the day and the time, in the owner's own time zone */
+    when: (ms: number) => day(new Date(ms).toISOString(), { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }),
     speed: (s: string) => (s === 'rapid' ? tx('rapid') : t(`live.speed.${s as Speed}`)),
     ending: (r: string) => known(`end.${r}`, r),
     theme: (id: string) => known(`ptheme.${id}`, id),

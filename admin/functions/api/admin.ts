@@ -18,6 +18,7 @@ const num = (k: string) => `MIN(MAX(COALESCE(CAST(${field(k)} AS INTEGER), 0), 0
 const list = (k: string) => `json_each(s.data, '$.${k}') e`;
 const DAILY = `SELECT s.sub AS sub, ${field('date')} AS day, ${num('lessons')} AS lessons, ${num('puzzles')} AS puzzles, ${num('xp')} AS xp FROM sync s, ${list('daily')}`;
 const EVERYONE = 'SELECT sub FROM players UNION SELECT sub FROM sync';
+const JOINED = 'COALESCE(s.created_at, p.created_at, 0)'; // 0: before join dates were kept
 const SEEN = 'MAX(COALESCE(p.last_seen, 0), COALESCE(s.updated_at, 0))';
 
 const isDay = (d: unknown): d is string => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d);
@@ -63,13 +64,13 @@ async function overview(env: Env, me: string, days: number, tz: number) {
     all<{ day: string; n: number }>(`SELECT day, COUNT(DISTINCT sub) AS n FROM (${ACTS}) GROUP BY day`, from, today, since),
     all<{ day: string; lessons: number; puzzles: number }>(`SELECT day, SUM(lessons) AS lessons, SUM(puzzles) AS puzzles FROM (${DAILY}) WHERE day BETWEEN ? AND ? GROUP BY day`, before, today),
     all<{ day: string; n: number }>(`SELECT ${gameDay} AS day, COUNT(*) AS n FROM games WHERE ended_at >= ? GROUP BY day`, sinceBefore),
-    all<{ day: string; n: number }>(`SELECT date(created_at / 1000 + ${shift}, 'unixepoch') AS day, COUNT(*) AS n FROM players WHERE created_at >= ? GROUP BY day`, sinceBefore),
+    all<{ day: string; n: number }>(`SELECT date(${JOINED} / 1000 + ${shift}, 'unixepoch') AS day, COUNT(*) AS n FROM (${EVERYONE}) x LEFT JOIN players p ON p.sub = x.sub LEFT JOIN sync s ON s.sub = x.sub WHERE ${JOINED} >= ? GROUP BY day`, sinceBefore),
     one<{ now: number; prev: number; kept: number }>(
       `SELECT COALESCE(SUM(a), 0) AS now, COALESCE(SUM(b), 0) AS prev, COALESCE(SUM(a AND b), 0) AS kept FROM (SELECT MAX(day >= ?4) AS a, MAX(day < ?4) AS b FROM (${ACTS}) GROUP BY sub)`, before, today, sinceBefore, from),
     one<{ solved: number; tried: number }>(
       `SELECT COALESCE(SUM(${field('correct')} = 1), 0) AS solved, COUNT(*) AS tried FROM sync s, ${list('puzzleLog')} WHERE substr(${field('at')}, 1, 10) BETWEEN ? AND ?`, from, today),
     all<Record<string, string | number | null>>(
-      `SELECT COALESCE(p.username, '~' || s.rowid) AS id, p.username AS username, ${NAME} AS name, ${AVATAR} AS avatar, COALESCE(p.created_at, 0) AS joined, ${SEEN} AS seen,
+      `SELECT COALESCE(p.username, '~' || s.rowid) AS id, p.username AS username, ${NAME} AS name, ${AVATAR} AS avatar, ${JOINED} AS joined, ${SEEN} AS seen,
          COALESCE(p.strikes, 0) AS strikes,
          (SELECT COALESCE(SUM(${num('xp')}), 0) FROM ${list('daily')}) AS xp,
          COALESCE(json_array_length(s.data, '$.progress'), 0) AS lessons,
@@ -132,7 +133,7 @@ async function onePlayer(env: Env, id: string): Promise<Response> {
   const all = async <T>(sql: string, ...v: unknown[]) => (await env.DB.prepare(sql).bind(...v).all<T>()).results;
   const [p, copy, ratings, games, record, social, clubs] = await Promise.all([
     env.DB.prepare(`SELECT p.username AS username, ${NAME} AS name, ${AVATAR} AS avatar, p.created_at AS joined, p.last_seen AS seen, p.strikes AS strikes, p.rated_ban_until AS ban FROM players p WHERE sub = ?`).bind(who.sub).first<Record<string, string | number>>(),
-    env.DB.prepare('SELECT data, updated_at FROM sync WHERE sub = ?').bind(who.sub).first<{ data: string; updated_at: number }>(),
+    env.DB.prepare('SELECT data, updated_at, created_at FROM sync WHERE sub = ?').bind(who.sub).first<{ data: string; updated_at: number; created_at: number }>(),
     all('SELECT speed, CAST(ROUND(rating) AS INTEGER) AS rating, games FROM ratings WHERE sub = ? AND games > 0 ORDER BY games DESC', who.sub),
     all("SELECT id, white_username AS white, black_username AS black, tc_base AS base, tc_inc AS inc, result, reason, plies, rated, ended_at AS at, white_sub = ?1 AS asWhite FROM games WHERE white_sub = ?1 OR black_sub = ?1 ORDER BY ended_at DESC LIMIT 10", who.sub),
     env.DB.prepare("SELECT COUNT(*) AS games, COALESCE(SUM((result = '1-0' AND white_sub = ?1) OR (result = '0-1' AND black_sub = ?1)), 0) AS won, COALESCE(SUM(result = '1/2-1/2'), 0) AS drawn FROM games WHERE white_sub = ?1 OR black_sub = ?1").bind(who.sub).first<Record<string, number>>(),
@@ -150,7 +151,7 @@ async function onePlayer(env: Env, id: string): Promise<Response> {
   }
   const log = rows('puzzleLog');
   return reply({
-    id, username: p?.username ?? null, name: p?.name ?? '', avatar: p?.avatar ?? '', joined: p?.joined ?? 0, seen: Math.max(Number(p?.seen ?? 0), copy?.updated_at ?? 0), strikes: p?.strikes ?? 0, ban: p?.ban ?? 0,
+    id, username: p?.username ?? null, name: p?.name ?? '', avatar: p?.avatar ?? '', joined: copy?.created_at ?? p?.joined ?? 0, seen: Math.max(Number(p?.seen ?? 0), copy?.updated_at ?? 0), strikes: p?.strikes ?? 0, ban: p?.ban ?? 0,
     daily: rows('daily').filter((d) => isDay(d.date)).sort((a, b) => (String(a.date) < String(b.date) ? -1 : 1)).slice(-400).map((d) => ({ day: d.date, xp: n0(d.xp), lessons: n0(d.lessons), puzzles: n0(d.puzzles) })),
     streak: n0(streak.current), best: n0(streak.best), stamps: rows('badges').length, puzzles: log.length, solved: log.filter((a) => a.correct === true).length,
     lessons: rows('progress').filter((r) => typeof r.lessonId === 'string' && r.lessonId.length < 16).sort((a, b) => (String(a.completedAt) < String(b.completedAt) ? 1 : -1)).map((r) => ({ id: r.lessonId, mistakes: n0(r.mistakes) })).slice(0, 200),

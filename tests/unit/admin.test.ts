@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import { makeSession, type D1Like } from '../../functions/_lib/auth';
+import { onRequestPut as save } from '../../functions/api/sync';
 import { onRequestGet as admin } from '../../admin/functions/api/admin';
 import en from '../../admin/i18n/admin.en.json';
 import hi from '../../admin/i18n/admin.hi.json';
@@ -25,7 +26,7 @@ function world() {
   };
   const now = Date.now();
   const player = (sub: string, name: string) => raw.prepare('INSERT INTO players (sub, username, display_name, avatar, created_at, updated_at, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?)').run(sub, name, name.toUpperCase(), 'diya', now, now, now);
-  const sync = (sub: string, data: unknown) => raw.prepare('INSERT INTO sync (sub, data, updated_at) VALUES (?, ?, ?)').run(sub, JSON.stringify(data), now);
+  const sync = (sub: string, data: unknown, joined = now) => raw.prepare('INSERT INTO sync (sub, data, updated_at, created_at) VALUES (?, ?, ?, ?)').run(sub, JSON.stringify(data), now, joined);
   const get = async (sub: string | null, query = 'days=7', admins: string | undefined = ` ${OWNER} ,`) => {
     const cookie = sub ? `sh_session=${await makeSession(SECRET, sub)}` : null;
     const request = { url: `https://x.test/api/admin?${query}`, headers: { get: (k: string) => (k.toLowerCase() === 'cookie' ? cookie : null) } } as unknown as Request;
@@ -41,10 +42,10 @@ function world() {
     progress: [{ lessonId: 'L1-U01-01', mistakes: 1, perfect: false, completedAt: today }],
     puzzleLog: [{ at: `${today}T01:00:00Z`, correct: true, themes: ['fork'] }, { at: `${today}T01:00:00Z`, correct: false, themes: ['fork', 'pin'] }],
   });
-  sync(GHOST, { v: 1, daily: [] });
+  sync(GHOST, { v: 1, daily: [] }, 0); // joined before dates were kept
   raw.prepare("INSERT INTO games (id, white_sub, black_sub, white_username, black_username, tc_base, tc_inc, result, reason, pgn, plies, started_at, ended_at, rated) VALUES ('g1', ?, ?, 'alice', 'owner', 180, 2, '1-0', 'checkmate', '', 40, ?, ?, 1)").run(ALICE, OWNER, now, now);
   raw.prepare("INSERT INTO reports (reporter, reported, reason, created_at) VALUES (?, ?, 'cheating', ?)").run(ALICE, OWNER, now);
-  return { raw, sync, get };
+  return { raw, db, sync, get };
 }
 
 describe('admin dashboard data', () => {
@@ -93,6 +94,29 @@ describe('admin dashboard data', () => {
     expect(r.body.series[6]).toMatchObject({ lessons: 2, puzzles: 10003 });
     const odd = r.body.players.find((p: { username: null | string; xp: number; id: string }) => p.username === null && p.id !== '~2');
     expect((await w.get(OWNER, `player=${odd.id}`)).status).toBe(200);
+  });
+
+  it('keeps the moment an account is first saved, and never moves it', async () => {
+    const w = world();
+    const NEW = '900000000000000000009';
+    const put = async () => {
+      const h = new Map([['cookie', `sh_session=${await makeSession(SECRET, NEW)}`], ['origin', 'https://x.test']]);
+      const request = { url: 'https://x.test/api/sync', headers: { get: (k: string) => h.get(k.toLowerCase()) ?? null }, text: async () => '{"v":1}' } as unknown as Request;
+      expect((await save({ request, env: { DB: w.db, SESSION_SECRET: SECRET } })).status).toBe(200);
+      return w.raw.prepare('SELECT created_at AS c, updated_at AS u FROM sync WHERE sub = ?').get(NEW) as { c: number; u: number };
+    };
+    const first = await put();
+    expect(first.c).toBe(first.u);
+    await new Promise((r) => setTimeout(r, 15));
+    const later = await put();
+    expect(later.c).toBe(first.c);
+    expect(later.u).toBeGreaterThan(first.u);
+    const { body } = await w.get(OWNER);
+    expect(body.series[6].joined).toBe(3); // owner, alice and the new one; not the account with no date
+    // an old account that makes a profile today did not join today
+    w.raw.prepare("INSERT INTO players (sub, username, display_name, avatar, created_at, updated_at) VALUES (?, 'ghost', '', '', ?, 1)").run(GHOST, Date.now());
+    expect((await w.get(OWNER)).body.series[6].joined).toBe(3);
+    expect((await w.get(OWNER, 'player=ghost')).body.joined).toBe(0);
   });
 
   it('refuses unknown ranges', async () => {

@@ -33,7 +33,6 @@
   "withProfile": "{{n}} with a public profile",
   "online": "{{n}} online",
   "onlineNow": "Online now",
-  "newProfiles": "New profiles",
   "activity": "Activity",
   "m.lessons": "Lessons",
   "m.puzzles": "Puzzles",
@@ -124,5 +123,8 @@
   "none.clubs": "No clubs yet",
   "signout": "Sign out",
   "notYours": "This account cannot open the dashboard",
-  "signinFailed": "Sign-in did not work. Try again."
+  "signinFailed": "Sign-in did not work. Try again.",
+  "newPlayers": "New players",
+  "newest": "Newest",
+  "joinedUnknown": "Before 25 Dec 2026"
 }

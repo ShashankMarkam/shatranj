@@ -34,7 +34,7 @@ export function OverviewPage({ d, open, go }: P) {
           <span>{tx('withProfile', { n: nice(d.totals.profiles) })}</span>
         </div>
       </Card>
-      <section className="ad-card b"><Tile label={tx('newProfiles')} value={nice(total(d, 'joined'))}><Change now={total(d, 'joined')} before={d.previous.joined} days={d.days} /></Tile></section>
+      <section className="ad-card b"><Tile label={tx('newPlayers')} value={nice(total(d, 'joined'))}><Change now={total(d, 'joined')} before={d.previous.joined} days={d.days} /></Tile></section>
       <Card title={tx('activity')} icon="train" className="c" tools={<Segmented label={tx('activity')} value={metric} options={(['puzzles', 'lessons', 'games'] as const).map((v) => ({ value: v, label: tx(`m.${v}`) }))} onChange={setMetric} />}>
         <Columns items={cols} label={tx(`m.${metric}`)} empty={tx('none.period')} every={cols.length > 9 ? 2 : 1} />
       </Card>
@@ -57,7 +57,7 @@ export function OverviewPage({ d, open, go }: P) {
 }
 
 type Sort = 'seen' | 'joined' | 'xp' | 'lessons' | 'puzzles' | 'streak' | 'rating' | 'games';
-const COLS: [Sort, string][] = [['xp', 'wide'], ['lessons', 'wide'], ['puzzles', ''], ['streak', 'wide'], ['rating', 'wide'], ['games', 'wide'], ['seen', '']];
+const COLS: [Sort, string][] = [['xp', 'wide'], ['lessons', 'wide'], ['puzzles', ''], ['streak', 'wide'], ['rating', 'wide'], ['games', 'wide'], ['joined', 'wide'], ['seen', '']];
 
 function PeopleTable({ people, open, sort, onSort }: { people: Person[]; open: (id: string) => void; sort?: Sort; onSort?: (s: Sort) => void }) {
   const tx = useTx();
@@ -73,6 +73,7 @@ function PeopleTable({ people, open, sort, onSort }: { people: Person[]; open: (
             <td className="r wide">{nice(p.xp)}</td><td className="r wide">{nice(p.lessons)}</td>
             <td className="r">{nice(p.puzzles)}<small>{p.puzzles ? percent(p.solved, p.puzzles) : ''}</small></td>
             <td className="r wide">{p.streak || '–'}</td><td className="r wide">{p.rating ?? '–'}</td><td className="r wide">{nice(p.games)}</td>
+            <td className="r wide" title={p.joined ? w.when(p.joined) : tx('joinedUnknown')}>{p.joined ? w.day(new Date(p.joined).toISOString(), { day: 'numeric', month: 'short', year: 'numeric' }) : '–'}</td>
             <td className="r">{w.ago(p.seen)}</td>
           </tr>
         ))}
@@ -87,6 +88,9 @@ export function PlayersPage({ d, open }: P) {
   const [sort, setSort] = useState<Sort>('seen');
   const [show, setShow] = useState(25);
   const find = q.trim().toLowerCase().replace(/^@/, '');
+  const w = useWords();
+  const cols = useColumns(d, 'joined');
+  const newest = d.players.filter((p) => p.joined).sort((a, b) => b.joined - a.joined).slice(0, 5);
   const found = d.players.filter((p) => !find || p.name.toLowerCase().includes(find) || p.username?.includes(find)).sort((a, b) => (b[sort] ?? -1) - (a[sort] ?? -1));
   return (
     <>
@@ -94,7 +98,13 @@ export function PlayersPage({ d, open }: P) {
         <section className="ad-card"><Tile label={tx('accounts')} value={nice(d.totals.accounts)} /></section>
         <section className="ad-card"><Tile label={tx('onlineNow')} value={nice(d.totals.online)} /></section>
         <section className="ad-card"><Tile label={tx('activePlayers')} value={nice(d.active)}><Change now={d.active} before={d.previous.active} days={d.days} /></Tile></section>
-        <section className="ad-card"><Tile label={tx('newProfiles')} value={nice(total(d, 'joined'))}><Change now={total(d, 'joined')} before={d.previous.joined} days={d.days} /></Tile></section>
+        <section className="ad-card"><Tile label={tx('newPlayers')} value={nice(total(d, 'joined'))}><Change now={total(d, 'joined')} before={d.previous.joined} days={d.days} /></Tile></section>
+      </div>
+      <div className="ad-two">
+        <Card title={tx('newPlayers')} icon="invite" className="big"><Columns items={cols} label={tx('newPlayers')} empty={tx('none.period')} every={cols.length > 9 ? 2 : 1} /></Card>
+        <Card title={tx('newest')} icon="calendar">
+          {newest.length ? <ul className="ad-new">{newest.map((p) => <li key={p.id}><button type="button" onClick={() => open(p.id)}><Who p={p} sub={w.when(p.joined)} /></button></li>)}</ul> : <p className="ad-none flat">{tx('none.players')}</p>}
+        </Card>
       </div>
       <section className="ad-card">
         <div className="ad-find">

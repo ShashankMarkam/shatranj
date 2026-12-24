@@ -1,7 +1,7 @@
 // GET /api/sync    -> your saved progress (or {data:null} when there is none yet)
 // PUT /api/sync    -> save it (one JSON snapshot per Google user)
 // DELETE /api/sync -> erase your cloud copy
-// Only the Google user id and the snapshot are stored: no email, no name, no game history.
+// Only the Google user id, the snapshot, and when it was first and last saved are stored: no email, no name, no game history.
 import { readSession, reply, sameOrigin, touchPlayer, type AuthEnv } from '../_lib/auth';
 
 interface Ctx {
@@ -32,7 +32,7 @@ export async function onRequestPut({ request, env }: Ctx): Promise<Response> {
     return reply({ error: 'invalid' }, 400);
   }
   if (typeof data !== 'object' || data === null || (data as { v?: unknown }).v !== 1) return reply({ error: 'invalid' }, 400);
-  await env.DB.prepare('INSERT INTO sync (sub, data, updated_at) VALUES (?, ?, ?) ON CONFLICT(sub) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at')
+  await env.DB.prepare('INSERT INTO sync (sub, data, updated_at, created_at) VALUES (?1, ?2, ?3, ?3) ON CONFLICT(sub) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at')
     .bind(sub, text, Date.now())
     .run();
   return reply({ ok: true });
