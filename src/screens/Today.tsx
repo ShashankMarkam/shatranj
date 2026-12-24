@@ -7,6 +7,7 @@ import { finalBoard, outcomeOf } from '../games/store';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { useCoach } from '../coach/useCoach';
+import { MIN_GAMES } from '../coach/diagnose';
 import { stepFen, useStepName } from '../coach/words';
 import { today as todayDate } from '../progress/clock';
 import { useStats } from '../progress/useStats';
@@ -90,6 +91,7 @@ export default function Today() {
         <Link className="h-streak" to="/me/streak"><Icon name="diya" size={34} /><strong>{t('today.streak', { count: stats.streak })}</strong></Link>
       </div>
       {due > 0 && <Link className="h-due" to="/train/review"><Icon name="eye" size={26} /><strong>{t('h.due', { count: due })}</strong><Ico name="fwd" /></Link>}
+      {coach && coach.diagnosis.games < MIN_GAMES && <Link className="h-due" to="/play/import"><Icon name="tray" size={26} /><strong>{t('coach.import')}</strong><Ico name="fwd" /></Link>}
       <div className="h-grid">
         {lessonCard}
         {prefs.homePlay && <div className="h-play">

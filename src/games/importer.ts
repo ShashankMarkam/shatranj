@@ -11,6 +11,8 @@ export interface ImportedGame {
   /** '1-0', '0-1', '1/2-1/2' or '*'. */
   result: string;
   date: string;
+  /** The PGN TimeControl tag, e.g. "600+5". */
+  tc?: string;
   /** UCI moves from the standard start. */
   moves: string[];
   /** The side the player had, or null when the name did not match either player. */
@@ -38,7 +40,7 @@ export function parseGame(pgn: string, username = ''): ImportedGame | null {
     const white = h.White ?? '?';
     const black = h.Black ?? '?';
     return {
-      id: h.Link ?? (h.Site?.startsWith('http') ? h.Site : `${white}-${black}-${h.UTCDate ?? h.Date ?? ''}-${h.UTCTime ?? ''}-${moves.length}`),
+      id: h.Link ?? (h.Site?.startsWith('http') ? h.Site : `${white}-${black}-${h.UTCDate ?? h.Date ?? ''}-${h.UTCTime ?? ''}-${moves.join('')}`),
       white,
       black,
       whiteElo: elo(h.WhiteElo),
@@ -46,6 +48,7 @@ export function parseGame(pgn: string, username = ''): ImportedGame | null {
       result: ['1-0', '0-1', '1/2-1/2'].includes(h.Result ?? '') ? (h.Result as string) : '*',
       date: (h.UTCDate ?? h.Date ?? '').replace(/\./g, '-'),
       moves,
+      tc: h.TimeControl,
       you: me && white.toLowerCase() === me ? 'w' : me && black.toLowerCase() === me ? 'b' : null,
     };
   } catch {

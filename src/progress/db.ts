@@ -176,9 +176,36 @@ export interface OnlineRow extends Omit<GameRow, 'id' | 'fav'> {
 /** One side's accuracy in a reviewed game, in percent. Null: too few moves to say. */
 export interface SideNote { all: number | null; opening: number | null; middlegame: number | null; endgame: number | null }
 /** One move of yours that cost a lot: which half-move, how bad, why (`reason.*`), and in which part of the game. */
-export interface Slip { ply: number; key: string; phase: 'opening' | 'middlegame' | 'endgame'; rushed?: boolean }
-/** What Sheru learnt from a game you played. An imported game keeps only this, never its moves. */
-export interface Scan { at: string; you: 'w' | 'b'; result: 'won' | 'drew' | 'lost'; slips: Slip[]; /** You were winning clearly and did not win. */ lostWin?: boolean }
+export interface Slip {
+  ply: number;
+  key: string;
+  phase: 'opening' | 'middlegame' | 'endgame';
+  rushed?: boolean;
+  /** The position you had to move in, what you played, the engine's line and its score there (White's side). */
+  fen?: string;
+  played?: string;
+  line?: string[];
+  score?: { cp?: number; mate?: number };
+  /** The piece at stake, when one was left to be taken. */
+  piece?: string;
+  /** You have since found a good move here yourself. */
+  fixed?: boolean;
+}
+/** What Sheru learnt from a game you played. `v` 2 keeps the position of each mistake; older scans are read again.
+ *  An imported game keeps only this, never its moves. */
+export interface Scan {
+  v?: 2;
+  at: string;
+  you: 'w' | 'b';
+  result: 'won' | 'drew' | 'lost';
+  slips: Slip[];
+  /** You were winning clearly and did not win. */
+  lostWin?: boolean;
+  /** Imported games only: where from, against whom, how fast. Your own games are looked up in the history. */
+  from?: 'lichess' | 'chesscom' | 'pgn';
+  opp?: string;
+  speed?: string;
+}
 /** What is remembered about a game: its review and what the coach found (key: the moves, or "x:" and an id for an imported game), or a star on an online game (key: the game's id). */
 export interface NoteRow { key: string; w?: SideNote; b?: SideNote; fav?: boolean; scan?: Scan }
 

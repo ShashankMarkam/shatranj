@@ -1088,7 +1088,7 @@ button.panel-row.danger { color: var(--hl-wrong); }
 
 @media (max-width: 639px) {
   /* a phone has its own back gesture; arrows that step back inside one screen are buttons and stay */
-  a.icon-btn.back { display: none; }
+  .icon-btn.back { display: none; }
   /* the button ends where the little board ends */
   .h-card { grid-template-rows: 1fr auto; row-gap: 8px; } .h-card .h-cta { min-height: 44px; padding: 8px 4px; font-size: var(--fs-s); }
   @media (max-width: 340px) { .h-info > :is(svg, img) { display: none; } }
@@ -1154,3 +1154,27 @@ button.panel-row.danger { color: var(--hl-wrong); }
 .avatar.animal { background: #FFF8EC; overflow: hidden; }
 .icon-pick { background: #FFF8EC; } .icon-pick.on { box-shadow: 0 0 0 3px var(--brand); }
 .flair { filter: drop-shadow(1px 1.5px 0 #17154B); overflow: visible; }
+
+/* ---------- Mistakes: filters as chips, games as headed lists, and the tip under the practice board ---------- */
+.mk-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.mk-chips > .seg { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; min-height: 40px; padding: 0 14px; border: 1px solid var(--border); background: var(--surface); text-decoration: none; }
+.mk-chips > .seg[aria-pressed='true'] { border-color: var(--brand); background: var(--brand); color: #fff; }
+.mk-group .mk-chips { gap: 6px; } .mk-group .mk-chips > .seg { min-height: 36px; padding: 0 12px; }
+.mk-group { display: grid; gap: 6px; margin-bottom: 14px; }
+.mk-game { display: grid; gap: 6px; }
+.mk-head { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.mk-head > strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk .list-rows b.num { flex: 0 0 auto; min-width: 84px; }
+.drill-tip { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--surface); font-size: var(--fs-s); line-height: 1.35; }
+.drill-tip > p { margin: 0; }
+.rv-who strong { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+@media (max-width: 639px), (max-width: 899px) and (min-height: 481px) {
+  .rv-drill .bub-text { height: 124px; }
+  .rv-drill .side-body { padding-top: 8px; }
+}
+
+/* famous games: a title or a pair of names takes a second line rather than being cut */
+.lib .gh .grow > strong, .lib .gh .grow > .small:not(.muted) { white-space: normal; }
+.ox-rows .wdl { margin-top: 4px; }
+.ox-rows .panel-row { min-height: 48px; }
+@media (min-width: 900px) { .ox > .topback h1:has(> .ttl) { font-size: var(--fs-l); } .ox > .topback .icon-btn { margin: 0 -6px; } }

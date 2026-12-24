@@ -1,0 +1,48 @@
+import { db, type Scan, type Slip } from '../progress/db';
+import { noteKey, pastGames } from '../games/past';
+import { areasOf, type Area } from './diagnose';
+
+/** How fast a game was, from "600+5" (seconds) or "10+0" (minutes). */
+export function speedOf(tc: string | undefined, minutes = false): string | undefined {
+  const m = /^(\d+)(?:\+(\d+))?$/.exec(tc ?? '');
+  if (!m) return undefined;
+  const total = Number(m[1]) * (minutes ? 60 : 1) + 40 * Number(m[2] ?? 0);
+  return total < 180 ? 'bullet' : total < 600 ? 'blitz' : total < 1800 ? 'rapid' : 'classical';
+}
+
+export const SOURCES = ['bot', 'online', 'lichess', 'chesscom', 'pgn'] as const;
+export type Source = (typeof SOURCES)[number];
+export const SPEEDS = ['bullet', 'blitz', 'rapid', 'classical', 'daily'] as const;
+
+/** One game with the mistakes found in it. `name` is a bot's id when the game was against a bot. */
+export interface MistakeGame { key: string; at: string; you: 'w' | 'b'; result: Scan['result']; source: Source; speed?: string; name: string; lostWin?: boolean; slips: Slip[] }
+
+export interface Filter { source?: Source; speed?: string; area?: Area; phase?: Slip['phase'] }
+
+/** The games and mistakes that pass, newest first. A game with nothing left is dropped. */
+export function filterMistakes(games: MistakeGame[], f: Filter): MistakeGame[] {
+  return games
+    .filter((g) => (!f.source || g.source === f.source) && (!f.speed || g.speed === f.speed) && (f.area !== 'convert' || g.lostWin))
+    .map((g) => ({ ...g, slips: g.slips.filter((s) => (!f.phase || s.phase === f.phase) && (!f.area || f.area === 'convert' || areasOf({ slips: [s] }).has(f.area))) }))
+    .filter((g) => g.slips.length > 0);
+}
+
+/** Every game Sheru has read that still has a mistake to show. Games deleted from the history are left out. */
+export async function loadMistakes(): Promise<MistakeGame[]> {
+  const [notes, games] = await Promise.all([db.notes.toArray(), pastGames()]);
+  const mine = new Map(games.map((g) => [noteKey(g.moves), g]));
+  return notes.flatMap((n): MistakeGame[] => {
+    const s = n.scan;
+    if (s?.v !== 2 || !s.slips.length) return [];
+    const base = { key: n.key, at: s.at, you: s.you, result: s.result, slips: s.slips, lostWin: s.lostWin };
+    if (s.from) return [{ ...base, source: s.from, speed: s.speed, name: s.opp ?? '?' }];
+    const g = mine.get(n.key);
+    if (!g) return [];
+    return [{ ...base, source: g.speed ? 'online' : 'bot', speed: g.speed ?? speedOf(g.tc, true), name: g.speed ? g.name || g.botId : g.botId }];
+  }).sort((a, b) => b.at.localeCompare(a.at));
+}
+
+/** You found a good move yourself. Matched by the position and your move, however the game is filed. */
+export async function markFixed(fen: string, played: string): Promise<void> {
+  await db.notes.toCollection().modify((n) => { for (const s of n.scan?.slips ?? []) if (s.fen === fen && s.played === played) s.fixed = true; });
+}

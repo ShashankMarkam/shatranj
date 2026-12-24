@@ -11,10 +11,10 @@ import { AREAS, MIN_GAMES, type Area } from '../coach/diagnose';
 import type { Coach } from '../coach/steps';
 import type { Reading } from '../coach/scan';
 import { useCoachSays } from '../coach/words';
+import { TRAIN } from '../coach/trainFor';
 import { loadSkills } from '../progress/skills';
 
 const ICON: Record<Area, IconName> = { loose: 'goti', missed: 'fork', opening: 'kitaab', convert: 'crown', middlegame: 'board', endgame: 'chand', rush: 'clock' };
-const TO: Record<Area, string> = { loose: '/train/hangingPiece', missed: '/train/fork', opening: '/train/openings', convert: '/train/endgames', middlegame: '/imbalances', endgame: '/train/endgames', rush: '/train/clock' };
 
 /** What the coach sees in your play: habits from your games, and how sure you are of each skill. */
 export function CoachReport({ tabs, coach, reading }: { tabs: ReactNode; coach: Coach | undefined; reading: Reading | null }) {
@@ -27,14 +27,14 @@ export function CoachReport({ tabs, coach, reading }: { tabs: ReactNode; coach: 
     <Stage label={t('coach.tab.report')} head={tabs} foot={<Link className="btn secondary btn-ico" to="/play/import"><Ico name="download" /><span>{t('coach.import')}</span></Link>}>
       {!coach || !d ? <Waiting rows={5} /> : (
         <>
-          <Bubble>{d.games < MIN_GAMES ? t('coach.few', { count: MIN_GAMES - d.games }) : says(coach)}{d.good && d.good !== coach.focus ? ` ${t(`coach.good.${d.good}`)}` : ''}</Bubble>
+          <Bubble>{d.games < MIN_GAMES ? t('coach.few', { count: MIN_GAMES - d.games }) : !d.found.length && !coach.skill ? t('coach.none', { count: d.games }) : says(coach)}{d.good && d.good !== coach.focus ? ` ${t(`coach.good.${d.good}`)}` : ''}</Bubble>
           {reading && <p className="muted small coach-reading" role="status">{t('coach.reading', { n: reading.done + 1, of: reading.of })}</p>}
           {d.games >= MIN_GAMES && (
             <section>
               <h2 className="coach-h">{t('coach.games', { count: d.games })}</h2>
               <div className="list-rows">
                 {rows.map(({ area, games }) => (
-                  <Link key={area} to={TO[area]}><Icon name={ICON[area]} size={28} /><span className="grow coach-area"><strong>{t(`coach.area.${area}`)}</strong><span className="bar"><i style={{ width: `${(games / d.games) * 100}%`, background: games / d.games >= 0.5 ? 'var(--hl-wrong)' : undefined }} /></span></span><span className="num small">{games}/{d.games}</span></Link>
+                  <Link key={area} to={games ? `/analyze/mistakes?area=${area}` : TRAIN[area]}><Icon name={ICON[area]} size={28} /><span className="grow coach-area"><strong>{t(`coach.area.${area}`)}</strong><span className="bar"><i style={{ width: `${(games / d.games) * 100}%`, background: games / d.games >= 0.5 ? 'var(--hl-wrong)' : undefined }} /></span></span><span className="num small">{games}/{d.games}</span></Link>
                 ))}
               </div>
             </section>

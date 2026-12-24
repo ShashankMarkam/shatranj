@@ -13,7 +13,7 @@ export function useThinking() {
     /** `reply` is the other side's best answer, for a mistake the board alone cannot explain. */
     slip: (fen: string, played: string, best: string, reply?: string): string => {
       const r = reasonFor(fen, played, best);
-      if (reply && r.key !== 'mate' && r.key !== 'hang') return t('slip.allows', { reply, san: r.params.san });
+      if (reply && r.key !== 'mate' && r.key !== 'hang' && r.key !== 'allowsFork') return t('slip.allows', { reply, san: r.params.san });
       return t(`slip.${r.key}`, { ...r.params, piece: name(r.params.piece), attacker: name(r.params.attacker), what: what(r.extra) });
     },
   };

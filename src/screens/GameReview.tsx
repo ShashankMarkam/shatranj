@@ -2,7 +2,7 @@ import { Waiting } from '../ui/Waiting';
 import { grantEventStamp } from '../stamps/award';
 import { announceStamps } from '../stamps/events';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router';
+import { Link, useNavigate, useLocation, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Chess } from 'chess.js';
 import { Board, type Arrow, type HighlightKind } from '../chess/Board';
@@ -22,12 +22,12 @@ import { GRADES, OK_LOSS, PHASES, accuracyOf, bookLength, gradeMove, isError, is
 import { SAMPLE_GAME, getLastGame, setLastGame, type FinishedGame } from '../engine/lastGame';
 import { Act, Ctl, EvalBar, MoveList, OpeningRow, PlayCtls, type MoveItem } from './gameParts';
 import { CoachBubble, EvalGraph, MoveBadge, SquareMark, Verdict, type Mood } from './reviewParts';
-import { THEME_OF, reasonFor, type Reason } from '../chess/reason';
+import { THEME_OF, momentKey, reasonFor, type Reason } from '../chess/reason';
 import { THEME_ICON } from '../puzzles/themes';
 import { nameAt } from '../openings/data';
 import { useOpenings } from '../openings/useOpenings';
-import { addPositionCard } from '../review/queue';
-import { db, type SideNote } from '../progress/db';
+import type { SideNote } from '../progress/db';
+import { readScan, saveReview } from '../coach/scan';
 import { noteKey , toFinished, useGames } from '../games/past';
 
 const FULL = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
@@ -162,11 +162,13 @@ function Review({ game }: { game: FinishedGame }) {
   const seen = useMemo(() => (state === 'running' ? raw : settle(raw, parsed.ucis, parsed.turns)), [raw, state, parsed]);
   const { data: book } = useOpenings();
   const [showEval, setShowEval] = useState(true);
-  const [view, setView] = useState<'summary' | 'coach' | 'drill'>('summary');
+  // in the address, so the phone's own back gesture returns to the summary
+  const [params, setParams] = useSearchParams();
+  const view = params.get('view') === 'coach' ? 'coach' : 'summary';
+  const setView = (v: 'summary' | 'coach') => { if (v === view) return; if (v === 'coach') setParams({ view: v }); else void navigate(-1); };
   const [ply, setPly] = useState(0);
   const [peek, setPeek] = useState<number | null>(null); // the move under the mouse on the graph
   const [mode, setMode] = useState<Mode | null>(null);
-  const [drill, setDrill] = useState({ at: 0, ok: 0, added: false });
   const root = useRef<HTMLDivElement>(null);
   useFitBoard(root);
 
@@ -182,7 +184,7 @@ function Review({ game }: { game: FinishedGame }) {
       const best = seen[i].lines[0]?.uci ?? '';
       const slip = isSlip(grade) && !!best;
       out.push({
-        grade, loss, mover: parsed.turns[i], best, bestSan: best ? sanOf(fen, best) : '', reason: slip ? reasonFor(fen, uci, best) : null,
+        grade, loss, mover: parsed.turns[i], best, bestSan: best ? sanOf(fen, best) : '', reason: slip ? reasonFor(fen, uci, best, seen[i + 1].lines[0]?.uci, (seen[i].score.mate ?? 0) * (parsed.turns[i] === 'w' ? 1 : -1) > 0) : null,
         rushed: isError(grade) && game.times?.[i] !== undefined && game.times[i] < RUSHED_S,
       });
     }
@@ -196,8 +198,10 @@ function Review({ game }: { game: FinishedGame }) {
       const of = (p?: (typeof PHASES)[number]) => accuracyOf(p ? rows.filter((_, i) => phases[i] === p) : rows, s);
       return { all: of(), opening: of('opening'), middlegame: of('middlegame'), endgame: of('endgame') };
     };
-    void db.notes.put({ key: noteKey(game.moves), w: side('w'), b: side('b') }).catch(() => undefined);
-  }, [state, rows, phases, game]);
+    void saveReview(game, { w: side('w'), b: side('b') }, raw).catch(() => undefined);
+  }, [state, rows, phases, game, raw]);
+  /** Your mistakes with their positions, the same list the Mistakes page keeps. */
+  const slips = useMemo(() => (ready ? readScan(game.moves, game.you, raw, game.times, game.start).slips : []), [ready, raw, game]);
   const errors = useMemo(() => rows.flatMap((r, i) => (r.mover === you && isError(r.grade) && r.best ? [i] : [])), [rows, you]);
   const ranked = useMemo(() => {
     const turn = (i: number) => swing(seen[i].score, seen[i + 1].score, you);
@@ -263,21 +267,16 @@ function Review({ game }: { game: FinishedGame }) {
     if (!tryer) return;
     const { i } = tryer;
     if (uci === rows[i].best) return setMode({ ...tryer, state: 'right', uci });
+    if (uci === parsed.ucis[i]) return setMode({ ...tryer, state: 'wrong', uci });
     const after = fenAfter(parsed.fens[i], uci);
     if (!after) return;
     setMode({ ...tryer, state: 'checking', uci });
     const loss = await cost(after, seen[i].score, you);
     // ignore the answer if you have moved on meanwhile
-    setMode((m) => (m?.kind === 'try' && m.i === i && m.state === 'checking' && m.uci === uci ? { ...m, state: loss !== null && loss < OK_LOSS ? 'right' : 'wrong' } : m));
+    setMode((m) => (m?.kind === 'try' && m.i === i && m.state === 'checking' && m.uci === uci ? { ...m, state: loss === null ? 'shown' : loss < OK_LOSS ? 'right' : 'wrong' } : m));
   }
 
-  const startDrill = () => { setDrill({ at: 0, ok: 0, added: false }); setView('drill'); startTry(errors[0]); };
-  const drillOver = view === 'drill' && drill.at >= errors.length;
-  const nextDrill = () => {
-    const at = drill.at + 1;
-    setDrill({ ...drill, at, ok: drill.ok + (tryer?.state === 'right' ? 1 : 0) });
-    if (at < errors.length) startTry(errors[at]); else setMode(null);
-  };
+  const startDrill = () => void navigate('/analyze/mistakes/drill', { state: { items: slips.map((slip) => ({ key: noteKey(game.moves), you, slip })) } });
   const nextMoment = moments.find((p) => p > ply);
 
   // ---------- the board ----------
@@ -316,13 +315,11 @@ function Review({ game }: { game: FinishedGame }) {
       <p><strong>{t(`rv.line.${why.head}`)}</strong></p>
       <p className="rv-pv">{lineSans.map((s, i) => <button key={i} type="button" aria-current={why.at === i + 1} onClick={() => setMode({ ...why, auto: false, at: i + 1 })}>{lineNo(i)}{s}</button>)}</p>
     </CoachBubble>
-  ) : drillOver ? (
-    <CoachBubble mood="proud"><p><strong>{drill.ok === errors.length ? t('rv.drillAll') : t('rv.drillEnd', { ok: drill.ok, total: errors.length })}</strong></p></CoachBubble>
   ) : tryer ? (
     <CoachBubble mood={tryer.state === 'right' ? 'proud' : tryer.state === 'wrong' ? 'worry' : 'think'}>
       <p><strong>{tryer.state === 'right' ? t(tryer.uci === rows[tryer.i].best ? 'review.tryRight' : 'rv.tryAlso', { san: sanOf(parsed.fens[tryer.i], tryer.uci!) })
         : tryer.state === 'shown' ? t('rv.answer', { san: rows[tryer.i].bestSan })
-        : tryer.state === 'wrong' ? t('review.tryWrong')
+        : tryer.state === 'wrong' ? t(tryer.uci === parsed.ucis[tryer.i] ? 'md.same' : 'review.tryWrong')
         : t('rv.tryQ', { san: moveName(tryer.i) })}</strong></p>
       {tryer.hint && (tryer.state === 'ask' || tryer.state === 'wrong') && <p>{t('hint.piece', { piece: piece(new Chess(parsed.fens[tryer.i]).get(rows[tryer.i].best.slice(0, 2) as never)?.type ?? 'p'), from: rows[tryer.i].best.slice(0, 2) })}</p>}
     </CoachBubble>
@@ -339,23 +336,11 @@ function Review({ game }: { game: FinishedGame }) {
     <>
       <Act icon="tick" label={t('rv.done')} onClick={() => setMode(null)} />
     </>
-  ) : drillOver ? (
-    <>
-      <Act icon={drill.added ? 'eye' : 'save'} label={t(drill.added ? 'rv.queue' : 'rv.keep')} onClick={() => (drill.added ? navigate('/train/review') : void Promise.all(errors.map((i) => addPositionCard(parsed.fens[i], [rows[i].best], 'game'))).then(() => setDrill((d) => ({ ...d, added: true }))))} />
-      <Act icon="redo" label={t('rv.again')} onClick={startDrill} />
-      <Act icon="tick" label={t('rv.finish')} onClick={() => setView('summary')} />
-    </>
   ) : tryer && tryer.state !== 'right' && tryer.state !== 'shown' ? (
     <>
       <Act icon="eye" label={t('review.tryShow')} onClick={() => setMode({ ...tryer, state: 'shown', uci: undefined })} />
       <Act icon="bulb" label={t('game.hint')} disabled={tryer.hint} onClick={() => setMode({ ...tryer, hint: true })} />
-      <Act icon="fwd" label={t('rv.skip')} onClick={() => (view === 'drill' ? nextDrill() : setMode(null))} />
-    </>
-  ) : tryer && view === 'drill' ? (
-    <>
-      <Act icon="bulb" label={t('rv.showWhy')} disabled onClick={() => undefined} />
-      <Act icon="redo" label={t('rv.retry')} disabled={tryer.state === 'right'} onClick={() => startTry(tryer.i)} />
-      <Act icon="fwd" label={t('review.next')} onClick={nextDrill} />
+      <Act icon="fwd" label={t('rv.skip')} onClick={() => setMode(null)} />
     </>
   ) : (
     <>
@@ -379,10 +364,10 @@ function Review({ game }: { game: FinishedGame }) {
   const here = tryer ? tryer.i : shown;
 
   return (
-    <div className={`game rv rv-${view}`} style={{ ['--chrome' as string]: view === 'drill' ? '256px' : '326px' }} ref={root}>
+    <div className={`game rv rv-${view}`} style={{ ['--chrome' as string]: '326px' }} ref={root}>
       <TopBack
-        to="/play/history" onBack={view === 'summary' ? undefined : () => { goTo(ply); setView('summary'); }}
-        title={view === 'drill' && !drillOver ? `${t('rv.fix')} ${drill.at + 1}/${errors.length}` : view === 'drill' ? t('rv.fix') : t('review.title')}
+        to="/play/history" gesture onBack={view === 'summary' ? undefined : () => { goTo(ply); setView('summary'); }}
+        title={t('review.title')}
       >
         {view !== 'summary' && <Ctl icon="bot" label={t('rv.playOn', { n: Math.floor(here / 2) + 1 })} onClick={() => navigate(`/play/game?level=${sheruLevel(game.botRating || 1000)}&fen=${encodeURIComponent(parsed.fens[here])}`)} />}
         {view === 'coach' && <Ctl icon="evalbar" className="phone-only" label={t(showEval ? 'eval.hide' : 'eval.show')} on={showEval} onClick={() => setShowEval(!showEval)} />}
@@ -408,7 +393,7 @@ function Review({ game }: { game: FinishedGame }) {
                   </div>
                 ) : (
                   <CoachBubble mood={state !== 'done' ? 'worry' : errors.length ? 'think' : 'proud'}>
-                    <p>{state === 'failed' ? t('review.fail') : state === 'stopped' ? t('rv.stopped') : big === undefined ? t('rv.clean') : t('rv.big', { what: t(`moment.${rows[big].reason!.key}`), n: Math.floor(big / 2) + 1 })}</p>
+                    <p>{state === 'failed' ? t('review.fail') : state === 'stopped' ? t('rv.stopped') : big === undefined ? t('rv.clean') : t('rv.big', { what: t(`moment.${momentKey(rows[big].reason!.key, rows[big].reason!.params.piece)}`), n: Math.floor(big / 2) + 1 })}</p>
                   </CoachBubble>
                 )}
                 {graph}
@@ -422,7 +407,7 @@ function Review({ game }: { game: FinishedGame }) {
                         <button key={i} type="button" className="panel-row row-btn" onClick={() => { goTo(i + 1); setView('coach'); }}>
                           <span className="muted num small">#{k + 1}</span>
                           <MoveBadge grade={rows[i].grade} size={26} />
-                          <span className="grow"><strong>{moveName(i)}</strong><span className="muted small">{t(`moment.${rows[i].reason!.key}`)}</span></span>
+                          <span className="grow"><strong>{moveName(i)}</strong><span className="muted small">{t(`moment.${momentKey(rows[i].reason!.key, rows[i].reason!.params.piece)}`)}</span></span>
                           <b className="num rv-minus">{swing(seen[i].score, seen[i + 1].score, you).toFixed(1)}</b>
                         </button>
                       ))}
@@ -434,9 +419,9 @@ function Review({ game }: { game: FinishedGame }) {
                 {state === 'running'
                   ? <button type="button" className="btn secondary" onClick={stop}>{t('review.cancel')}</button>
                   : (
-                    <div className={errors.length ? 'grid2' : ''}>
-                      <button type="button" className={`btn btn-ico${errors.length ? ' secondary' : ''}`} style={{ width: '100%' }} onClick={() => { goTo(0); setView('coach'); }}><Ico name="play" /><span>{t('rv.start')}</span></button>
-                      {errors.length > 0 && <button type="button" className="btn btn-ico" onClick={startDrill}><Ico name="target" /><span>{t('rv.fixN', { count: errors.length })}</span></button>}
+                    <div className={slips.length ? 'grid2' : ''}>
+                      <button type="button" className={`btn btn-ico${slips.length ? ' secondary' : ''}`} style={{ width: '100%' }} onClick={() => { goTo(0); setView('coach'); }}><Ico name="play" /><span>{t('rv.start')}</span></button>
+                      {slips.length > 0 && <button type="button" className="btn btn-ico" onClick={startDrill}><Ico name="target" /><span>{t('rv.fixN', { count: slips.length })}</span></button>}
                     </div>
                   )}
               </div>
@@ -491,7 +476,7 @@ function Scoreboard({ rows, done, you, them, phases, game, names, faces, childre
       {children}
       {done && (
         <div className="rv-table">
-          {PHASES.map((p) => {
+          {PHASES.filter((p) => rows.some((_, i) => phases[i] === p)).map((p) => {
             const list = rows.filter((_, i) => phases[i] === p);
             const grade = (s: Colour, k: number) => {
               const x = pct(list, s);
@@ -499,7 +484,7 @@ function Scoreboard({ rows, done, you, them, phases, game, names, faces, childre
             };
             return <div key={p} className="rv-tr"><span>{t(`rv.phase.${p}`)}</span>{grade(you, 0)}<span className="mid"><Icon name={THEME_ICON[p]} size={22} /></span>{grade(them, 1)}</div>;
           })}
-          {GRADES.map((g) => {
+          {GRADES.filter((g) => rows.some((x) => x.grade === g)).map((g) => {
             const count = (s: Colour, k: number) => { const c = rows.filter((x) => x.mover === s && x.grade === g).length; return <b className={`num c${k}${c ? '' : ' muted'}`}>{c}</b>; };
             return <div key={g} className="rv-tr"><span>{t(`grade.${g}`)}</span>{count(you, 0)}<span className="mid"><MoveBadge grade={g} size={22} /></span>{count(them, 1)}</div>;
           })}

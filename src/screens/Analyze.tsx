@@ -6,6 +6,7 @@ import { Icon, type IconName } from '../app/Icon';
 import { Ico } from '../ui/Ico';
 import { Stage } from '../ui/Stage';
 import { db } from '../progress/db';
+import { loadMistakes } from '../coach/mistakes';
 import { getLastGame } from '../engine/lastGame';
 import { Chess } from 'chess.js';
 import { playUci } from '../chess/moves';
@@ -16,6 +17,7 @@ export default function Analyze() {
   const { t } = useTranslation();
   const games = useLiveQuery(async () => (await db.games.count()) + (await db.online.count()), []);
   const studies = useLiveQuery(() => db.studies.count(), []);
+  const toFix = useLiveQuery(async () => (await loadMistakes()).reduce((n, g) => n + g.slips.filter((s) => !s.fixed).length, 0), []);
   // the board shows where your last game ended
   const fen = useMemo(() => {
     const g = getLastGame();
@@ -24,6 +26,7 @@ export default function Analyze() {
   }, []);
   const rows: [string, IconName, string, number?][] = [
     ['/play/review', 'lupa', 'analyze.review'],
+    ['/analyze/mistakes', 'blast', 'mk.title', toFix],
     ['/play/history', 'history', 'play.history', games],
     ['/train/studies', 'bookmark', 'analyze.saved', studies],
     ['/play/import', 'tray', 'analyze.import'],

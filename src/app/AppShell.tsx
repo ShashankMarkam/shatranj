@@ -83,7 +83,7 @@ type Section = 'today' | 'learn' | 'train' | 'play' | 'analyze' | 'friends' | 'm
 function sectionOf(path: string): Section {
   if (path === '/' || path === '/search') return 'today';
   if (/^\/(learn|lesson|unit|what-is-chess|concepts|imbalances|heritage)/.test(path)) return 'learn';
-  if (/^\/(analyze|train\/(analysis|studies|editor)|play\/(review|history|import))/.test(path)) return 'analyze';
+  if (/^\/(analyze|train\/(analysis|studies|editor|openings\/explore)|play\/(review|history|import))/.test(path)) return 'analyze';
   if (/^\/(play\/(friends|clubs|races|leaderboard)|u\/)/.test(path)) return 'friends';
   if (path.startsWith('/train')) return 'train';
   if (/^\/(play|g\/)/.test(path)) return 'play';

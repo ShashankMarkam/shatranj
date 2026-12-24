@@ -24,13 +24,13 @@ export const MIN_GAMES = 3;
 const LATEST = 30;
 /** A piece given away decides more games than a poor plan does. */
 const WEIGHT: Record<Area, number> = { loose: 1.3, missed: 1.15, convert: 1.1, opening: 1, endgame: 1, middlegame: 0.9, rush: 0.8 };
-const MISSED = new Set(['mate', 'winPiece', 'fork', 'pin']);
+const MISSED = new Set(['mate', 'mateLine', 'winPiece', 'fork', 'pin']);
 
 /** Which areas one game shows. */
 export function areasOf(s: Pick<Scan, 'slips' | 'lostWin'>): Set<Area> {
   const out = new Set<Area>();
   for (const x of s.slips) {
-    if (x.key === 'hang') out.add('loose');
+    if (x.key === 'hang' || x.key === 'allowsFork') out.add('loose');
     else if (MISSED.has(x.key)) out.add('missed');
     else out.add(x.phase);
     if (x.rushed) out.add('rush');

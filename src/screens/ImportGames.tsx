@@ -22,13 +22,22 @@ export default function ImportGames() {
   const [reading, setReading] = useState<Reading | 'done' | null>(null); // Sheru learning from these games
   const stop = useRef<(() => void) | null>(null);
   useEffect(() => () => stop.current?.(), []);
-  const study = () => { stop.current?.(); setReading({ done: 0, of: games!.length }); stop.current = readImported(games!, (r) => setReading(r ?? 'done')); };
+  const study = () => { stop.current?.(); setReading({ done: 0, of: games!.length }); stop.current = readImported(games!, site, (r) => setReading(r ?? 'done')); };
 
+  // a pasted file does not say which player is you: offer the names in it, most frequent first
+  const names = site === 'pgn' && games && !games.some((g) => g.you)
+    ? [...games.flatMap((g) => [g.white, g.black]).reduce((n, x) => n.set(x, (n.get(x) ?? 0) + 1), new Map<string, number>())].filter(([x]) => x !== '?').sort((a, b) => b[1] - a[1]).slice(0, 4).map(([x]) => x)
+    : [];
+  const iAm = (who: string) => setGames(parseGames(pgn, who));
+  const iPlayed = (side: 'w' | 'b') => setGames(games!.map((g) => ({ ...g, you: side })));
+  /** What was being read, or had been read, belongs to the games just cleared. */
+  const forget = () => { stop.current?.(); setReading(null); };
   const ready = site === 'pgn' ? pgn.trim().length > 0 : validUser(name);
   const run = async () => {
     setBusy(true);
     setError('');
     setGames(null);
+    forget();
     try {
       const found = site === 'pgn' ? parseGames(pgn) : await fetchGames(site, name);
       setGames(found);
@@ -53,21 +62,30 @@ export default function ImportGames() {
   return (
     <div className="pg">
       <TopBack to="/analyze" title={t('gimport.title')} />
-      <p className="muted">{t('gimport.intro')}</p>
-      <div className="field"><span className="field-label">{t('gimport.from')}</span><Segmented label={t('gimport.from')} value={site} onChange={(s) => { setSite(s); setGames(null); setError(''); }} options={[{ value: 'lichess', label: 'Lichess' }, { value: 'chesscom', label: 'Chess.com' }, { value: 'pgn', label: 'PGN' }]} /></div>
+      <div className="field"><span className="field-label">{t('gimport.from')}</span><Segmented label={t('gimport.from')} value={site} onChange={(s) => { setSite(s); setGames(null); setError(''); forget(); }} options={[{ value: 'lichess', label: 'Lichess' }, { value: 'chesscom', label: 'Chess.com' }, { value: 'pgn', label: 'PGN' }]} /></div>
       {site === 'pgn' ? (
         <textarea className="input" rows={4} value={pgn} onChange={(e) => setPgn(e.target.value)} placeholder={t('gimport.pgn')} aria-label={t('gimport.pgn')} />
       ) : (
         <label className="field">
           <span className="field-label">{t('gimport.username')}</span>
-          <input className="input" value={name} onChange={(e) => setName(e.target.value)} autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-invalid={!!name && !validUser(name)} />
+          <input className="input" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && ready && !busy) void run(); }} enterKeyHint="search" autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-invalid={!!name && !validUser(name)} />
         </label>
       )}
       {error && <p className="status bad" role="alert">{error}</p>}
       {games && games.length === 0 && <Empty pose="thoughtful"><p>{t('gimport.none')}</p></Empty>}
       {games && games.length > 0 && (
         <>
-          {games.some((g) => g.you) && (reading === 'done' ? <Link className="btn btn-ico" to="/learn?tab=report"><Ico name="bulb" /><span>{t('coach.see')}</span></Link>
+          {!games.some((g) => g.you) && (
+            <div className="field">
+              <span className="field-label">{t('gimport.who')}</span>
+              <div className="mk-chips">
+                {names.length
+                  ? names.map((x) => <button key={x} type="button" className="seg" onClick={() => iAm(x)}>{x}</button>)
+                  : (['w', 'b'] as const).map((s) => <button key={s} type="button" className="seg" onClick={() => iPlayed(s)}>{t(s === 'w' ? 'game.white' : 'game.black')}</button>)}
+              </div>
+            </div>
+          )}
+          {games.some((g) => g.you) && (reading === 'done' ? <Link className="btn btn-ico" to="/analyze/mistakes"><Ico name="bulb" /><span>{t('coach.see')}</span></Link>
             : <button type="button" className="btn btn-ico" disabled={!!reading} onClick={study}><Ico name="bulb" /><span>{reading ? t('coach.reading', { n: reading.done + 1, of: reading.of }) : t('coach.study')}</span></button>)}
           <p className="eyebrow" role="status">{t('gimport.found', { count: games.length })}</p>
           <div className="panel">

@@ -1,4 +1,10 @@
 {
+  "update.0-94-0.title": "Sheru now coaches your mistakes",
+  "update.0-94-0.1": "A new Mistakes page under Analyse: every slip from your games and puzzles, with filters, and one button to practise them.",
+  "update.0-94-0.2": "Fixing a mistake now tells you what went wrong, hints step by step, and shows why the good move works.",
+  "update.0-94-0.3": "Fewer wrong labels: even trades are no longer called lost pieces, and walking into a fork is named for what it is.",
+  "update.0-94-0.4": "Bring in pasted games and say which player you are. Imported mistake positions are saved on this device only.",
+  "update.0-94-0.5": "Tidier opening explorer, famous games, review and import screens.",
   "update.0-93-1.title": "Join date",
   "update.0-93-1.1": "Your account now keeps the date and time you joined. The privacy page says so too.",
   "update.0-93-0.title": "Clearer privacy page",

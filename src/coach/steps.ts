@@ -134,7 +134,8 @@ export async function loadCoach(): Promise<Coach> {
   const unitId = level > MAX_GUIDED_LEVEL ? null : currentUnitId(ALL_UNITS, path.statuses, path.startLevel);
   const lesson = ALL_UNITS.find((u) => u.id === unitId)?.lessonIds.find((id) => !path.completedLessons.has(id)) ?? null;
   let plan: Plan | null = null;
-  try { const p = JSON.parse(kept?.value ?? 'null') as Plan | null; if (p?.date === date && p.level === level) plan = p; } catch { /* made again below */ }
+  try { const p = JSON.parse(kept?.value ?? 'null') as Plan | null; if (p?.date === date && p.level === level && (p.focus === focus || doneSteps(p, now).some(Boolean))) plan = p; // new games can change the focus, until you have started
+    } catch { /* made again below */ }
   if (!plan) {
     const { doneDrills } = await import('../endgames/done');
     plan = makePlan({ date, level, lesson, due, focus, minutes: Math.round(((settings?.weeklyHours ?? 4) * 60) / 7), guessed: new Set(meta.map((m) => m.key.slice(6))), drills: doneDrills(), base: now });
@@ -145,7 +146,7 @@ export async function loadCoach(): Promise<Coach> {
 /** Keeps the plan `loadCoach` made. Apart from reading, because a live query may not write. */
 export async function keepPlan(plan: Plan): Promise<void> {
   const kept = await db.meta.get(KEY);
-  if (!kept || !kept.value.includes(`"date":"${plan.date}","level":${plan.level},`)) await db.meta.put({ key: KEY, value: JSON.stringify(plan) });
+  if (!kept || !kept.value.includes(`"date":"${plan.date}","level":${plan.level},"focus":${JSON.stringify(plan.focus)},`)) await db.meta.put({ key: KEY, value: JSON.stringify(plan) });
 }
 
 /** A screen says its part is done. Nothing happens when today's plan has no such step. Never throws. */

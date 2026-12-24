@@ -2,9 +2,11 @@ import { Chess } from 'chess.js';
 import { playUci } from '../chess/moves';
 import { reasonFor } from '../chess/reason';
 import { Engine } from '../engine/engine';
-import { gradeMove, isError, phasesOf, type Checked, type Colour } from '../engine/grade';
+import { gradeMove, isError, phasesOf, settle, type Checked, type Colour } from '../engine/grade';
 import { scoreToCp, toWhite, winPercent, type Score } from '../engine/score';
-import { db, type Scan, type Slip } from '../progress/db';
+import { db, type NoteRow, type Scan, type Slip } from '../progress/db';
+import { speedOf } from './mistakes';
+import type { FinishedGame } from '../engine/lastGame';
 import { noteKey, pastGames } from '../games/past';
 import { outcomeOf } from '../games/store';
 import type { ImportedGame } from '../games/importer';
@@ -14,26 +16,59 @@ const MOST = 30;
 const RUSHED_S = 3;
 const WINNING = 88; // percent: about four pawns
 
-/** What the engine's view of a game says about how you played it. `seen` has one entry for every position, from White's side. */
-export function readScan(moves: string[], you: Colour, seen: Checked[], times?: number[]): Pick<Scan, 'slips' | 'lostWin'> & { top: number } {
-  const c = new Chess();
+/** What the engine's view of a game says about how you played it. `raw` has one entry for every position, from White's side.
+ *  The review and the coach both come through here, so they name the same mistakes. */
+export function readScan(moves: string[], you: Colour, raw: Checked[], times?: number[], start?: string): Pick<Scan, 'slips' | 'lostWin'> & { top: number } {
+  const c = new Chess(start);
   const fens = [c.fen()];
-  for (const u of moves) { if (!playUci(c, u)) break; fens.push(c.fen()); }
+  const turns: Colour[] = [];
+  for (const u of moves) { const turn = c.turn(); if (!playUci(c, u)) break; turns.push(turn); fens.push(c.fen()); }
+  const seen = settle(raw, moves, turns);
   const phases = phasesOf(fens);
   const slips: Slip[] = [];
   let top = 0;
   let prev: { uci: string; loss: number } | undefined;
-  for (let i = 0; i + 1 < Math.min(seen.length, fens.length); i++) {
+  for (let i = 0; i < turns.length && i + 1 < seen.length; i++) {
     const { grade, loss } = gradeMove(fens[i], moves[i], seen[i], seen[i + 1].score, false, prev);
     prev = { uci: moves[i], loss };
-    const mine = (i % 2 === 0) === (you === 'w');
     const white = winPercent(scoreToCp(seen[i + 1].score));
     top = Math.max(top, you === 'w' ? white : 100 - white);
-    if (!mine || !isError(grade)) continue;
-    const best = seen[i].lines[0]?.uci;
-    slips.push({ ply: i, key: best ? reasonFor(fens[i], moves[i], best).key : 'generic', phase: phases[i], ...(times?.[i] !== undefined && times[i] < RUSHED_S && { rushed: true }) });
+    const line = seen[i].lines[0];
+    if (turns[i] !== you || !isError(grade) || !line) continue;
+    const forced = (seen[i].score.mate ?? 0) * (you === 'w' ? 1 : -1) > 0;
+    const r = reasonFor(fens[i], moves[i], line.uci, seen[i + 1].lines[0]?.uci, forced);
+    slips.push({
+      ply: i, key: r.key, phase: phases[i], fen: fens[i], played: moves[i], line: (line.pv.length ? line.pv : [line.uci]).slice(0, 5), score: seen[i].score,
+      ...(r.params.piece && { piece: r.params.piece }), ...(times?.[i] !== undefined && times[i] < RUSHED_S && { rushed: true }),
+    });
   }
   return { slips, top };
+}
+
+export const scanOf = (g: { at: string; you: Colour; result: Scan['result'] }, found: ReturnType<typeof readScan>): Scan =>
+  ({ v: 2, at: g.at, you: g.you, result: g.result, slips: found.slips, ...(found.top >= WINNING && g.result !== 'won' && { lostWin: true }) });
+
+/** The game in your history that this finished one is, if it is one you played from the normal start. */
+export const ownGame = <T extends { moves: string[] }>(game: FinishedGame, games: T[]): T | undefined =>
+  (game.start || game.botId === 'import' ? undefined : games.find((g) => noteKey(g.moves) === noteKey(game.moves)));
+
+/** Keeps a finished review. The coach learns from it only when the game is in your own history: not the sample,
+ *  an imported game (already kept under its own id), or one set up from another position. */
+export async function saveReview(game: FinishedGame, marks: Pick<NoteRow, 'w' | 'b'>, raw: Checked[]): Promise<void> {
+  const key = noteKey(game.moves);
+  const mine = ownGame(game, await pastGames());
+  if (!mine) return db.transaction('rw', db.notes, async () => { await db.notes.put({ ...(await db.notes.get(key)), key, ...marks }); });
+  const result = mine.result === '1/2-1/2' ? 'drew' : (mine.result === '1-0') === (mine.you === 'w') ? 'won' : 'lost';
+  await saveScan(key, scanOf({ at: mine.at, you: mine.you, result }, readScan(mine.moves, mine.you, raw, mine.times)), marks);
+}
+
+/** Keeps what was found about one game, beside its review, without forgetting which mistakes you have already fixed. */
+export async function saveScan(key: string, scan: Scan, review?: Pick<NoteRow, 'w' | 'b'>): Promise<void> {
+  await db.transaction('rw', db.notes, async () => {
+    const old = await db.notes.get(key);
+    const fixed = new Set(old?.scan?.slips.filter((s) => s.fixed).map((s) => s.ply));
+    await db.notes.put({ ...old, ...review, key, scan: { ...scan, at: old?.scan?.at ?? scan.at, slips: scan.slips.map((s) => (fixed.has(s.ply) ? { ...s, fixed: true } : s)) } });
+  });
 }
 
 async function check(e: Engine, moves: string[], stop: () => boolean): Promise<Checked[] | null> {
@@ -54,7 +89,7 @@ async function check(e: Engine, moves: string[], stop: () => boolean): Promise<C
 }
 
 export interface Reading { done: number; of: number }
-type Job = { key: string; at: string; moves: string[]; you: Colour; result: Scan['result']; times?: number[] };
+type Job = { key: string; at: string; moves: string[]; you: Colour; result: Scan['result']; times?: number[]; extra?: Pick<Scan, 'from' | 'opp' | 'speed'> };
 
 /** Reads games one after another and keeps what it finds. `onStep` hears how far it is; calling the returned function stops it, and the next visit carries on. */
 function read(jobs: () => Promise<Job[]>, onStep: (r: Reading | null) => void): () => void {
@@ -71,10 +106,7 @@ function read(jobs: () => Promise<Job[]>, onStep: (r: Reading | null) => void): 
         const g = todo[i];
         const seen = await check(engine, g.moves, () => stopped);
         if (!seen) return;
-        const { slips, top } = readScan(g.moves, g.you, seen, g.times);
-        const scan: Scan = { at: g.at, you: g.you, result: g.result, slips, ...(top >= WINNING && g.result !== 'won' && { lostWin: true }) };
-        const old = await db.notes.get(g.key);
-        await db.notes.put({ ...old, key: g.key, scan });
+        await saveScan(g.key, { ...scanOf(g, readScan(g.moves, g.you, seen, g.times)), ...g.extra });
       }
     } catch { /* no engine on this device: the coach works from puzzles and lessons alone */ } finally {
       engine?.destroy();
@@ -87,16 +119,17 @@ function read(jobs: () => Promise<Job[]>, onStep: (r: Reading | null) => void): 
 /** Your own latest games that have not been read yet. */
 export const readMyGames = (onStep: (r: Reading | null) => void): (() => void) => read(async () => {
   const [games, notes] = await Promise.all([pastGames(), db.notes.toArray()]);
-  const known = new Set(notes.filter((n) => n.scan).map((n) => n.key));
-  return games.slice(0, MOST).filter((g) => g.moves.length >= 16 && !known.has(noteKey(g.moves)))
+  const known = new Set(notes.filter((n) => n.scan?.v === 2).map((n) => n.key));
+  return games.filter((g) => g.moves.length >= 16 && !known.has(noteKey(g.moves))).slice(0, MOST)
     .map((g) => ({ key: noteKey(g.moves), at: g.at, moves: g.moves, you: g.you, result: outcomeOf(g), times: g.times }));
 }, onStep);
 
 /** Games from Chess.com, Lichess or a file: read once, and only what was found is kept. */
-export const readImported = (games: ImportedGame[], onStep: (r: Reading | null) => void): (() => void) => read(async () => {
-  const known = new Set((await db.notes.toArray()).filter((n) => n.scan).map((n) => n.key));
+export const readImported = (games: ImportedGame[], from: NonNullable<Scan['from']>, onStep: (r: Reading | null) => void): (() => void) => read(async () => {
+  const known = new Set((await db.notes.toArray()).filter((n) => n.scan?.v === 2).map((n) => n.key));
   return games.filter((g) => g.you && g.result !== '*' && g.moves.length >= 16 && !known.has(`x:${g.id}`))
-    .map((g) => ({ key: `x:${g.id}`, at: g.date || '2000-01-01', moves: g.moves, you: g.you!, result: g.result === '1/2-1/2' ? 'drew' : (g.result === '1-0') === (g.you === 'w') ? 'won' : 'lost' }));
+    .map((g) => ({ key: `x:${g.id}`, at: g.date || '2000-01-01', moves: g.moves, you: g.you!, result: g.result === '1/2-1/2' ? 'drew' : (g.result === '1-0') === (g.you === 'w') ? 'won' : 'lost',
+      extra: { from, opp: g.you === 'w' ? g.black : g.white, speed: speedOf(g.tc) } }));
 }, onStep);
 
 export const loadScans = async (): Promise<Scan[]> => (await db.notes.toArray()).flatMap((n) => (n.scan ? [n.scan] : []));

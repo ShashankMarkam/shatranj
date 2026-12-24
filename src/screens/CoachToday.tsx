@@ -7,6 +7,7 @@ import { Bubble, START_BOARD, Stage } from '../ui/Stage';
 import { Waiting } from '../ui/Waiting';
 import { THEME_ICON } from '../puzzles/themes';
 import { minutesOf, type Coach } from '../coach/steps';
+import { MIN_GAMES } from '../coach/diagnose';
 import type { Reading } from '../coach/scan';
 import { STEP_ICON, stepFen, useCoachSays, useStepName } from '../coach/words';
 
@@ -41,6 +42,7 @@ export function CoachToday({ tabs, coach, reading, onCourse }: { tabs: ReactNode
               </li>
             ))}
           </ol>
+          {coach.diagnosis.games < MIN_GAMES && <Link className="h-due" to="/play/import"><Icon name="tray" size={26} /><strong>{t('coach.import')}</strong><Ico name="fwd" /></Link>}
           {reading && <p className="muted small coach-reading" role="status">{t('coach.reading', { n: reading.done + 1, of: reading.of })}</p>}
         </>
       )}
