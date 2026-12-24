@@ -416,7 +416,7 @@ html { scrollbar-gutter: stable; }
 .h-done { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--good); color: #fff; }
 @media (min-width: 640px) {
   .h-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .h-card { grid-template-columns: minmax(0, 1fr); align-content: start; } .h-card .miniboard { grid-row: auto; } .h-info { min-height: 48px; }
+  .h-card { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; } .h-card .miniboard { grid-row: auto; } .h-info { min-height: 48px; }
   /* a tablet: the title beside the clocks, then three equal buttons under them */
   .h-play { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 8px; } .h-play .qm { grid-column: 2 / -1; } .h-play .big-rows { display: contents; }
 }
