@@ -41,7 +41,7 @@ export default function YourLevel() {
   return (
     <div className="cv" style={{ padding: 0, gap: 0 }}>
       <header className="cv-top">
-        <Link to="/welcome" className="icon-btn" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>
+        <Link to="/welcome" className="icon-btn back" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>
         <StepChip n={2} />
       </header>
       <div className="cv" style={{ paddingTop: 4, gap: 10, overflowX: 'clip' }}>

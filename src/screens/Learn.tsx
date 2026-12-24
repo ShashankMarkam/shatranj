@@ -27,7 +27,7 @@ export default function Learn() {
     </>
   );
   return (
-    <section aria-labelledby="screen-title">
+    <section className="learn" aria-labelledby="screen-title">
       {tab === 'course' ? <Course tabs={tabs} /> : tab === 'report' ? <CoachReport tabs={tabs} coach={coach} reading={reading} /> : <CoachToday tabs={tabs} coach={coach} reading={reading} onCourse={() => go('course')} />}
     </section>
   );

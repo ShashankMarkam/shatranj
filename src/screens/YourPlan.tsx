@@ -33,7 +33,7 @@ export default function YourPlan() {
   return (
     <div className="cv" style={{ padding: 0, gap: 0 }}>
       <header className="cv-top">
-        <Link to={`/start/result?l=${level}`} className="icon-btn" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>
+        <Link to={`/start/result?l=${level}`} className="icon-btn back" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>
         <h1 className="sr-only">{t('plan1.step')}</h1><StepChip n={3} label={t('plan1.step')} />
       </header>
       <div className="cv" style={{ paddingTop: 8, gap: 10 }}>

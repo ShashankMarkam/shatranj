@@ -1,15 +1,11 @@
-import { INK, SCENES, type Plate } from './scenes';
+import { SCENES, star, type Plate } from './scenes';
 
 const W = 100;
 const H = 124;
-/** Light and dark of each printing plate. */
-const PLATES: Record<Plate, [string, string, string]> = {
-  blue: ['#BCD5F5', '#4A7CC4', '#1F3F7C'], orange: ['#FFE0A6', '#EE9A35', '#A34D12'], green: ['#C6E8CB', '#4FA06C', '#1D5B3C'], red: ['#F9CDC2', '#D3604F', '#7E2130'],
-  violet: ['#DDD2F6', '#8468C4', '#43307D'], night: ['#5E77B4', '#2B3B70', '#121A38'], teal: ['#BFE8E6', '#3F9BA4', '#155863'],
-};
-const METALS: Record<string, string[]> = {
-  gold: ['#FFF3B8', '#F6C445', '#B9781B'], gold2: ['#FFE48A', '#DE9E2C', '#8F5614'], silver: ['#FFFFFF', '#C6D0DF', '#77859E'], silver2: ['#EEF2F8', '#A9B6CA', '#64728B'], paper: ['#FFFFFF', '#F7EFDC', '#D8C7A0'], onyx: ['#7A86A8', '#343D5C', '#141A30'],
-  ruby: ['#FF9A8C', '#D23B3F', '#7C1428'], emerald: ['#A6E6B4', '#3D9E62', '#145238'], sapphire: ['#A9CCFF', '#3D73C8', '#173670'], ice: ['#FFFFFF', '#A9DDF5', '#3F8FBE'], stone: ['#F0EBDD', '#BDB6A6', '#7D776A'], wood: ['#D79A5C', '#96592C', '#4E2A13'], fire: ['#FFD45E', '#F2762A', '#B8231F'],
+/** For each colourway: the paper tint behind, the seal, its lettering and its swirls. */
+const COLOURS: Record<Plate, [field: string, seal: string, text: string, swirl: string]> = {
+  blue: ['#FFD9A8', '#3E6FB5', '#FFFFFF', '#7EA6E0'], orange: ['#CFE0FA', '#F2A93B', '#23294A', '#FFD083'], green: ['#FBE3C4', '#2F8055', '#FFF3DA', '#63B488'], red: ['#FCE1B6', '#E0603A', '#FFF3DA', '#F69468'],
+  violet: ['#D3F0E4', '#7C4FA6', '#FFF0FA', '#B187D6'], night: ['#FAD3DD', '#232C57', '#7FE6C4', '#5568C4'], teal: ['#FBD9D0', '#17807A', '#FFE3D3', '#4DB6AB'],
 };
 /** The edge of the paper, bitten by round perforations. */
 const EDGE = (() => {
@@ -17,45 +13,34 @@ const EDGE = (() => {
   const run = (n: number, dx: number, dy: number, len: number) => { const gap = (len - n * 2 * r) / (n + 1); return Array.from({ length: n }, () => `l${dx * gap} ${dy * gap}a${r} ${r} 0 0 0 ${dx * 2 * r} ${dy * 2 * r}`).join('') + `l${dx * gap} ${dy * gap}`; };
   return `M0 0${run(12, 1, 0, W)}${run(15, 0, 1, H)}${run(12, -1, 0, W)}${run(15, 0, -1, H)}Z`;
 })();
-/** A banknote rosette: one line looping round a circle. */
-const rosette = (cx: number, cy: number, r: number, a: number, n: number, turn = 0) => {
-  const N = 220;
-  let d = '';
-  for (let i = 0; i <= N; i++) { const t = (i / N) * Math.PI * 2; const q = r + a * Math.sin(n * t + turn); d += `${i ? 'L' : 'M'}${(cx + q * Math.cos(t)).toFixed(1)} ${(cy + q * Math.sin(t)).toFixed(1)}`; }
-  return `${d}Z`;
-};
-const GUILLOCHE = [0, 1.05, 2.1, 3.15, 4.2, 5.25].map((k) => rosette(50, 54, 35, 9, 12, k)).join('') + [0, 1.57, 3.14, 4.71].map((k) => rosette(50, 54, 20, 7, 9, k)).join('');
-const WAVES = Array.from({ length: 24 }, (_, i) => { const y = 12 + i * 4; return `M6 ${y}q5.500 -3 11 0t11 0t11 0t11 0t11 0t11 0t11 0t11 0`; }).join('');
+/** The seal's scalloped rim: 20 round bumps. */
+const SEAL = (() => {
+  const at = (i: number) => { const a = (i / 20) * Math.PI * 2; return `${(50 + 39.5 * Math.cos(a)).toFixed(2)} ${(62 + 39.5 * Math.sin(a)).toFixed(2)}`; };
+  return `M${at(0)}${Array.from({ length: 20 }, (_, i) => `A6.6 6.6 0 0 1 ${at(i + 1)}`).join('')}Z`;
+})();
+/** Loose pen swirls round the object, the same four turned about. */
+const SWIRLS = ['M28 52q4 -7 9 -4q4 3 0 6', 'M26 66q6 -3 7 2t-4 6', 'M31 79q5 -5 9 -1q2 4 -2 5', 'M41 39q4 4 8 0t8 0'];
 
-/** The stamp: perforated paper, an engraved plate with its own rosettes and frame, the picture, and a ribbon with the value. */
+/** The stamp: perforated paper, a flat colour, and a round seal with the value written round it. */
 export default function StampPicture({ id }: { id: string }) {
   const s = SCENES[id];
   if (!s) return null;
-  const [hi, mid, lo] = PLATES[s.plate];
-  const wide = Math.min(76, 22 + s.value.length * 5.4);
+  const [field, seal, text, swirl] = COLOURS[s.plate];
+  const tilt = ((id.length * 7) % 13) - 6; // no two neighbours stand quite alike
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" aria-hidden="true" focusable="false">
-      <defs>
-        {Object.entries(METALS).map(([k, c]) => <linearGradient key={k} id={`g-${k}`} x1="0.15" y1="0" x2="0.75" y2="1">{c.map((x, i) => <stop key={i} offset={[0, 0.5, 1][i]} stopColor={x} />)}</linearGradient>)}
-        <radialGradient id={`pl-${s.plate}`} cx="50%" cy="42%" r="72%"><stop offset="0" stopColor={hi} /><stop offset=".55" stopColor={mid} /><stop offset="1" stopColor={lo} /></radialGradient>
-        <pattern id="hatch" width="1.500" height="1.500" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 0V1.500" stroke={INK} strokeWidth=".6" /></pattern>
-        <clipPath id="plate"><rect x="6" y="6" width="88" height="112" rx="2" /></clipPath>
-        <clipPath id="gate"><path d="M32 90V52A18 18 0 0 1 68 52V90Z" /></clipPath>
-      </defs>
       <path d={EDGE} fill="#FFFDF6" /><path d={EDGE} fill="none" stroke="#C9C2AE" strokeWidth=".5" />
-      <g clipPath="url(#plate)">
-        <rect x="6" y="6" width="88" height="112" fill={`url(#pl-${s.plate})`} />
-        <path d={WAVES} fill="none" stroke="#fff" strokeWidth=".35" opacity=".28" />
-        <path d={GUILLOCHE} fill="none" stroke="#fff" strokeWidth=".32" opacity=".55" />
-        {s.art}
+      <rect x="6" y="6" width="88" height="112" rx="3" fill={field} />
+      {[[17, 17, 5, seal], [82, 13, 3.2, '#FFFDF6'], [86, 110, 5, seal], [15, 108, 3, '#FFFDF6'], [68, 111, 2.2, seal]].map(([x, y, r, c]) => <path key={`${x}${y}`} d={star(x as number, y as number, r as number, 4, 0.32)} fill={c as string} />)}
+      <path d={SEAL} fill={seal} />
+      <g fill="none" stroke={swirl} strokeWidth="1.8" strokeLinecap="round">{SWIRLS.map((d) => <g key={d}><path d={d} /><path d={d} transform="matrix(-1 0 0 1 100 0)" /></g>)}</g>
+      <path id="stamp-top" d="M20.5 62A29.5 29.5 0 0 1 79.5 62" fill="none" />
+      <path id="stamp-low" d="M15.5 62A34.5 34.5 0 0 0 84.5 62" fill="none" />
+      <g fill={text} fontWeight="800" textAnchor="middle" style={{ textTransform: 'uppercase' }}>
+        <text fontSize={s.value.length > 9 ? 9 : 11} letterSpacing=".8"><textPath href="#stamp-top" startOffset="50%">{s.value}</textPath></text>
+        <text fontSize="8.5" letterSpacing="1.8"><textPath href="#stamp-low" startOffset="50%">SHATRANJ</textPath></text>
       </g>
-      <rect x="6" y="6" width="88" height="112" rx="2" fill="none" stroke={lo} strokeWidth="1.600" />
-      <rect x="8.200" y="8.200" width="83.600" height="107.600" rx="1" fill="none" stroke="#FFF3C9" strokeWidth=".7" />
-      {[[6, 6, 0], [94, 6, 90], [94, 118, 180], [6, 118, 270]].map(([x, y, r]) => <g key={r} transform={`translate(${x} ${y}) rotate(${r})`}><path d="M0 0H15Q15 5 10 6Q12 11 6 10Q5 15 0 15Z" fill={lo} /><path d="M2 2H10Q9 4 6.500 4.300Q7 7 4.300 6.500Q4 9 2 10Z" fill="url(#g-gold)" /></g>)}
-      <path d={`M30 6H70L66.500 14.500H33.500Z`} fill={lo} /><text x="50" y="12.600" textAnchor="middle" fontSize="5.200" fontWeight="800" letterSpacing=".9" fill="#FFF3C9">SHATRANJ</text>
-      <path d={`M${50 - wide / 2} 98h-7l3.500 6l-3.500 6h7ZM${50 + wide / 2} 98h7l-3.500 6l3.500 6h-7Z`} fill="url(#g-gold2)" stroke={INK} strokeWidth=".8" strokeLinejoin="round" />
-      <rect x={50 - wide / 2} y="96" width={wide} height="14" rx="1.500" fill="url(#g-gold)" stroke={INK} strokeWidth="1" />
-      <text x="50" y="106.300" textAnchor="middle" fontSize={s.value.length > 9 ? 7.6 : 9} fontWeight="800" fill={INK}>{s.value}</text>
+      <g transform={`translate(50 63) rotate(${tilt})`}>{s.art}</g>
     </svg>
   );
 }

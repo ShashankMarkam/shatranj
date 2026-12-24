@@ -3,9 +3,9 @@ import { Link, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ratingOfLevel } from '../rating/self';
 import { STAGES, stageOf } from '../progress/stages';
+import { StampArt } from '../stamps/StampArt';
 
 const CONFETTI = ['#5DB39A', '#B07CC6', '#C0C6CF', '#F2B04C', '#E57B6B', '#6FA8DC'];
-const PIECE: Record<string, string> = { knight: '/art/rank-knight.svg', bishop: '/art/piece-wb.svg', rook: '/art/rank-rook.svg', queen: '/art/rank-queen.svg', king: '/art/rank-king.svg', master: '/art/rank-master.svg' };
 
 /** Where a level starts: an honest range around its rating, rounded to 50. */
 export function rangeOf(level: number): { lo: number; hi: number } {
@@ -25,19 +25,15 @@ export default function PlacementResult() {
   const name = t(`stage.${stage.key}`);
   return (
     <div className="cv" style={{ padding: 0, gap: 0 }}>
-      <header className="pr-top"><Link to="/start/check" className="icon-btn" aria-label={t('common.back')}><Icon name="back" size={22} /></Link></header>
+      <header className="pr-top"><Link to="/start/check" className="icon-btn back" aria-label={t('common.back')}><Icon name="back" size={22} /></Link></header>
       <div className="cv" style={{ padding: 'max(24px, calc(calc(0.2 * var(--vh)) - 93px)) 24px 28px', gap: 14, textAlign: 'center', alignItems: 'center' }}>
         <div className="st-wrap">
-          <div className="st">
-            <div className="st-in">
-              <img src={PIECE[stage.key]} alt={name} />
+          <span role="img" aria-label={name}><StampArt id={`stage-${stage.key}`} earned size={176} thump /></span>
               {Array.from({ length: 36 }, (_, i) => {
                 const a = (i / 36) * Math.PI * 2 + (i % 3) * 0.3;
                 const r = 70 + ((i * 37) % 60);
                 return <span key={i} className="cf" aria-hidden="true" style={{ ['--dx' as string]: `${Math.round(Math.cos(a) * r)}px`, ['--dy' as string]: `${Math.round(Math.sin(a) * r)}px`, ['--rot' as string]: `${(i % 2 ? 1 : -1) * (340 + ((i * 53) % 120))}deg`, background: CONFETTI[i % CONFETTI.length], animationDelay: `${0.28 + (i % 12) * 0.02}s` }} />;
               })}
-            </div>
-          </div>
         </div>
         <p className="eyebrow" style={{ marginTop: 10 }}>{t('pres.solved', { n: solved, total })} · {t('pres.stage', { n: stage.id, total: STAGES.length })}</p>
         <h1 className="display" style={{ fontSize: 'var(--fs-xl)', margin: 0 }}>{t('pres.start', { name })}</h1>

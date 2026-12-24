@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Chess, type Square } from 'chess.js';
@@ -12,6 +12,7 @@ import { Ico } from '../ui/Ico';
 import { EvalGraph, MoveBadge, SquareMark } from './reviewParts';
 import { Ctl, MoveList, OptRow, PlayCtls, lastMarks } from './gameParts';
 import { MastersSheet } from './MastersSheet';
+import { GameIntro } from './GameIntro';
 import { useLines } from '../engine/useLines';
 import { formatScore, scoreToCp, toWhite, winPercent, type Score } from '../engine/score';
 import { OK_LOSS, type Grade } from '../engine/grade';
@@ -156,11 +157,7 @@ function Viewer({ game }: { game: Game }) {
   const phone = onPhone();
   // phones have no title bar: the players and the game's name are shown over the board as it opens
   const [intro, setIntro] = useState(() => !params.get('at') && !guessing);
-  useEffect(() => {
-    if (!intro || !title) return;
-    const off = setTimeout(() => setIntro(false), 2600);
-    return () => clearTimeout(off);
-  }, [intro, title]);
+  const skip = useCallback(() => setIntro(false), []);
   if (guessing) {
     return <Guess game={game} fens={fens} took={took} side={side} title={title} text={text} cp={great?.cp} best={great && best} get={get} choicesAt={(ply) => (great ? stored?.[ply] : ply === asked ? lines.rows : undefined) ?? NOTHING} onAsk={setAsked}
       onBack={(ply) => { goTo(ply); if (pushed) void navigate(-1); else setParams({ g: game.id }, { replace: true }); }} />;
@@ -224,7 +221,7 @@ function Viewer({ game }: { game: Game }) {
   const shownLine = line?.slice(0, alt!.step);
   const fen = shownLine ? shownLine.reduce((f, u) => fenAfter(f, u) ?? f, fens[from]) : fens[at];
   return (
-    <Frame title={title} game={game} side={side} moved={at ? (white ? 'w' : 'b') : undefined} over={at === n} move={move} intro={intro && title && at === 0 ? () => setIntro(false) : undefined}
+    <Frame title={title} game={game} side={side} moved={at ? (white ? 'w' : 'b') : undefined} over={at === n} move={move}
       board={{ fen, arrows: slipped ? [{ from: slipped.slice(0, 2) as Square, to: slipped.slice(2, 4) as Square, tone: 'right' }] : [], highlights: lastMarks(shownLine?.at(-1) ?? played), interactive: false, mark: !line && mark ? badge(played, mark.grade, side) : undefined }}
       foot={line && alt
         ? <PlayCtls key="alt" n={line.length} at={alt.step} onAt={(x) => (x ? setAlt({ ...alt, step: x }) : setAlt(null))} end={<Ctl icon="back" label={t('lib.backToGame')} onClick={() => setAlt(null)} />} onMenu={() => setMenu(true)} />
@@ -249,6 +246,7 @@ function Viewer({ game }: { game: Game }) {
           </div>
         </Sheet>
       )}
+      {intro && at === 0 && <GameIntro white={game.white} black={game.black} year={Number(game.year) || undefined} title={(great ? text : event !== null) ? title : ''} onDone={skip} />}
       {quote && own && <Sheet title={shortName(own.by)} onClose={() => setQuote(false)}>{words}</Sheet>}
       {more && <MastersSheet fen={fen} onClose={() => setMore(false)} />}
     </Frame>
@@ -283,7 +281,7 @@ function badge(uci: string, grade: Grade, side: 'w' | 'b') {
 }
 
 /** The board with everything said about it beside it, the same in both ways of using a game. */
-function Frame({ title, game, side, moved, move, over, board, onBack, intro, children, foot }: { /** Show the opening card over the board; called to skip it. */ intro?: () => void; title: string; game: Game; side: 'w' | 'b'; /** Who made the move being shown. */ moved?: 'w' | 'b'; /** That move, written at the end of their row. */ move?: ReactNode; over: boolean; board: BoardProps; onBack?: () => void; children: ReactNode; foot: ReactNode }) {
+function Frame({ title, game, side, moved, move, over, board, onBack, children, foot }: { title: string; game: Game; side: 'w' | 'b'; /** Who made the move being shown. */ moved?: 'w' | 'b'; /** That move, written at the end of their row. */ move?: ReactNode; over: boolean; board: BoardProps; onBack?: () => void; children: ReactNode; foot: ReactNode }) {
   const { t } = useTranslation();
   /** A player at their own side of the board. The ring round the photo is the colour they play; the score waits for the end. */
   const who = (c: 'w' | 'b') => {
@@ -302,15 +300,7 @@ function Frame({ title, game, side, moved, move, over, board, onBack, intro, chi
     <div className="game an mg" style={{ ['--chrome' as string]: '392px' }}>
       <TopBack to={HOME} title={title} onBack={onBack} />
       <div className="game-grid">
-        <div className="game-board">{who(side === 'w' ? 'b' : 'w')}<Board orientation={side === 'w' ? 'white' : 'black'} {...board} />{who(side)}
-          {intro && (
-            <div className="mg-intro" aria-hidden="true" onClick={intro}>
-              <span className="top"><Face name={side === 'w' ? game.black : game.white} size={72} />{nameOf(side === 'w' ? game.black : game.white)}</span>
-              <strong>{title}</strong>
-              <span className="low"><Face name={side === 'w' ? game.white : game.black} size={72} />{nameOf(side === 'w' ? game.white : game.black)}</span>
-            </div>
-          )}
-        </div>
+        <div className="game-board">{who(side === 'w' ? 'b' : 'w')}<Board orientation={side === 'w' ? 'white' : 'black'} {...board} />{who(side)}</div>
         <aside className="side game-side">
           <div className="side-body">
             {children}

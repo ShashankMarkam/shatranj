@@ -148,7 +148,7 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
   return (
     <div ref={root} className="fit-screen split pz" style={{ ['--chrome' as string]: '385px' }}>
       <header className="lesson-top">
-        <Link to="/start" className="icon-btn" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>
+        <Link to="/start" className="icon-btn back" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={index} aria-label={t('check.progress', { n: index + 1, total })}>
           <div className="progress-fill" style={{ width: `${(index / total) * 100}%` }} />
         </div>

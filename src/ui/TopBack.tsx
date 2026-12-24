@@ -11,7 +11,7 @@ export function TopBack({ to = '', title, onBack, children }: { to?: string; tit
     <header className="topback">
       {onBack
         ? <button type="button" className="icon-btn" aria-label={t('common.back')} onClick={onBack}><Icon name="back" size={22} /></button>
-        : <Link to={backTarget(to)} className="icon-btn" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>}
+        : <Link to={backTarget(to)} className="icon-btn back" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>}
       <h1>{title}</h1>
       {children}
     </header>

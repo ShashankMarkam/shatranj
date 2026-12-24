@@ -75,7 +75,7 @@ export default function RatingImport() {
   return (
     <section className="cv" style={{ padding: 0, gap: 0 }} aria-labelledby="screen-title">
       <header className="cv-top">
-        <Link to="/start" className="icon-btn" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>
+        <Link to="/start" className="icon-btn back" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>
         <StepChip n={3} />
       </header>
       <form className="cv ri" onSubmit={(e) => void run(e)}>
