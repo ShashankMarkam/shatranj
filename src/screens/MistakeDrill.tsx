@@ -15,7 +15,6 @@ import { formatScore, toWhite, type Score } from '../engine/score';
 import { addPositionCard } from '../review/queue';
 import type { Slip } from '../progress/db';
 import { TopBack } from '../ui/TopBack';
-import { useFitBoard } from '../ui/useFitBoard';
 import { Act, Ctl, PlayCtls } from './gameParts';
 import { CoachBubble } from './reviewParts';
 
@@ -53,8 +52,6 @@ function Drill({ items }: { items: DrillItem[] }) {
   const [deep, setDeep] = useState<{ fen: string; lines: Line[]; reply: string[]; after?: Score } | null>(null);
   const [show, setShow] = useState<{ head: 'bad' | 'best'; at: number; auto: boolean } | null>(null);
   const engine = useRef<Engine | null>(null);
-  const root = useRef<HTMLDivElement>(null);
-  useFitBoard(root);
   useEffect(() => () => { engine.current?.destroy(); engine.current = null; }, []);
 
   const over = at >= items.length;
@@ -210,22 +207,21 @@ function Drill({ items }: { items: DrillItem[] }) {
   );
 
   // under the board: what to take away once it is solved, never before
-  // its room is kept from the start, so the board is the same size before and after you solve it
-  const tip = (
-    <div className="drill-tip" style={over || open || fine ? { visibility: 'hidden' } : undefined}>
+  // what to take away once it is solved, never before
+  const tip = !over && !open && !fine && (
+    <div className="drill-tip">
       <p><strong>{t('md.remember')}</strong> {t(`rule.${kind}`)}</p>
       <p className="muted small num">{t('md.eval', { score: formatScore(best.score) })}{alsoGood.length ? ` · ${t('md.also', { moves: alsoGood.join(', ') })}` : ''}</p>
     </div>
   );
 
   return (
-    <div className="game rv rv-drill" style={{ ['--chrome' as string]: '300px' }} ref={root}>
+    <div className="game rv rv-drill">
       <TopBack to="/analyze/mistakes" title={over ? t('rv.fix') : `${t('rv.fix')} ${at + 1}/${items.length}`}>
         {!over && <Ctl icon="bot" label={t('rv.playOn', { n: Number(fen.split(' ')[5]) })} onClick={() => navigate(`/play/game?level=${sheruLevel(1000)}&fen=${encodeURIComponent(fen)}`)} />}
       </TopBack>
       <div className="game-grid">
         <div className="game-board">
-          <div className="talk phone-only">{bubble}</div>
           <div className="board-eval">
             <Board fen={board} orientation={you === 'w' ? 'white' : 'black'} highlights={highlights} arrows={arrows} interactive={!over && !show && !!ready && !fine && (state.kind === 'ask' || state.kind === 'wrong')} onMove={(u) => void onTry(u)} />
           </div>
