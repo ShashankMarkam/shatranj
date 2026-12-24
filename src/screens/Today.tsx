@@ -7,7 +7,6 @@ import { finalBoard, outcomeOf } from '../games/store';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { useCoach } from '../coach/useCoach';
-import { MIN_GAMES } from '../coach/diagnose';
 import { stepFen, useStepName } from '../coach/words';
 import { today as todayDate } from '../progress/clock';
 import { useStats } from '../progress/useStats';
@@ -36,7 +35,7 @@ function Card({ to, fen, art, title, stat, cta, done, main }: { to: string; fen:
   );
 }
 
-/** Home: the next step in your training first, then play, puzzles and a game with Sheru. */
+/** Home: play online first, then the next step in your training, puzzles and a game with Sheru. */
 export default function Today() {
   const { t } = useTranslation();
   const review = useOpenReview();
@@ -91,20 +90,19 @@ export default function Today() {
         <Link className="h-streak" to="/me/streak"><Icon name="diya" size={34} /><strong>{t('today.streak', { count: stats.streak })}</strong></Link>
       </div>
       {due > 0 && <Link className="h-due" to="/train/review"><Icon name="eye" size={26} /><strong>{t('h.due', { count: due })}</strong><Ico name="fwd" /></Link>}
-      {coach && coach.diagnosis.games < MIN_GAMES && <Link className="h-due" to="/play/import"><Icon name="tray" size={26} /><strong>{t('coach.import')}</strong><Ico name="fwd" /></Link>}
       <div className="h-grid">
-        {lessonCard}
         {prefs.homePlay && <div className="h-play">
           <h2>{t('pl.online')}</h2>
           <div className="qm" role="group" aria-label={t('live.time')}>
             {QUICK.map((i) => <button key={i} type="button" className="seg" aria-pressed={tc === i} onClick={() => setTc(i)}>{tcLabel(i)}</button>)}
           </div>
-          <Link className="btn secondary" to={`/play/online?tc=${tc}&go=1`}>{t('pl.start')}</Link>
+          <Link className="btn" to={`/play/online?tc=${tc}&go=1`}>{t('pl.start')}</Link>
           <div className="big-rows">
             <Link className="big-row" to="/play/game?bot=rohan"><Icon name="ghoda" size={28} />{t('pl.bots')}</Link>
             <Link className="big-row" to="/play/friend"><Icon name="people" size={28} />{t('pl.friend')}</Link>
           </div>
         </div>}
+        {lessonCard}
         {puzzleCard}
         <Card to="/play/game" fen="r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w" art={<img className="sheru-av" src={SHERU_IMG} alt="" width="36" height="36" style={{ width: 36, height: 36 }} />} title={t('bot.sheru')} done={gamesToday > 0} cta={t('pl.sheru')} />
       </div>
