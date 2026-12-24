@@ -23,13 +23,13 @@ export default function Analyze() {
     try { const c = new Chess(g.start); g.moves.forEach((m) => playUci(c, m)); return c.fen(); } catch { return undefined; }
   }, []);
   const rows: [string, IconName, string, number?][] = [
-    ['/play/review', 'eye', 'analyze.review'],
-    ['/play/history', 'clock', 'play.history', games],
-    ['/train/studies', 'goti', 'analyze.saved', studies],
-    ['/play/import', 'cloud', 'analyze.import'],
-    ['/train/editor', 'pawn', 'analyze.editor'],
-    ['/train/openings/explore', 'kitaab', 'analyze.explorer'],
-    ['/analyze/classics', 'kamal', 'classic.title'],
+    ['/play/review', 'lupa', 'analyze.review'],
+    ['/play/history', 'history', 'play.history', games],
+    ['/train/studies', 'bookmark', 'analyze.saved', studies],
+    ['/play/import', 'tray', 'analyze.import'],
+    ['/train/editor', 'pencil', 'analyze.editor'],
+    ['/train/openings/explore', 'compass', 'analyze.explorer'],
+    ['/analyze/classics', 'trophy', 'classic.title'],
   ];
   return (
     <section className="analyze" aria-labelledby="screen-title">
@@ -38,7 +38,7 @@ export default function Analyze() {
         head={<h1 id="screen-title" className="side-title"><Icon name="board" size={28} /><span>{t('analyze.title')}<Scribble /></span></h1>}
         foot={<Link className="btn btn-ico" to="/train/analysis"><Ico name="search" /><span>{t('analyze.board')}</span></Link>}
       >
-        <div className="list-rows">
+        <div className="list-rows an-tiles">
           {rows.map(([to, icon, label, n]) => <Link key={to} to={to} state={to === '/play/review' ? { newest: true } : undefined}><Icon name={icon} size={30} /><strong>{t(label)}</strong>{n ? <span className="count-chip">{n}</span> : null}</Link>)}
         </div>
       </Stage>

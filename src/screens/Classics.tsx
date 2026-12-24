@@ -16,10 +16,24 @@ import { loadGreatText, type GreatText } from '../content/greatsText';
 import { gamesOf, has, loadShelf, loadShelves, playersOf, type MasterGame as Game, type Shelf } from '../library/library';
 import { nameOf } from '../library/players';
 import { Face, Flag } from '../library/Person';
+import { Scribble } from '../ui/Scribble';
+import { Ico, type IcoName } from '../ui/Ico';
 import MasterGame from './MasterGame';
 
 type Tab = 'greats' | 'titles' | 'events' | 'players';
 const STEP = 20;
+/** Year ranges for the filter; 0 is every year. */
+const ERAS = [[0, 9999], [0, 1899], [1900, 1949], [1950, 1999], [2000, 9999]] as const;
+
+/** A square button that opens the phone's own list: an invisible select over an icon. */
+function Pick({ icon, label, value, onChange, options }: { icon: IcoName; label: string; value: string; onChange: (v: string) => void; options: [string, string][] }) {
+  return (
+    <span className={`lib-pick${value === options[0][0] ? '' : ' on'}`}>
+      <Ico name={icon} />
+      <select aria-label={label} title={label} value={value} onChange={(e) => onChange(e.target.value)}>{options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}</select>
+    </span>
+  );
+}
 const at = (x: Record<string, string>) => `/analyze/classics?${new URLSearchParams(x)}`;
 
 /** The game library: famous games with their stories, every world championship, great tournaments, and each player's games. */
@@ -47,6 +61,8 @@ function Home() {
   const tab = (['greats', 'titles', 'events', 'players'] as Tab[]).find((x) => x === params.get('tab')) ?? 'greats';
   const [q, setQ] = useState('');
   const [limit, setLimit] = useState(STEP);
+  const [sort, setSort] = useState('');
+  const [era, setEra] = useState('0');
   const [text, setText] = useState<Record<string, GreatText> | null>(null);
   const [look, setLook] = useState(GREATS[0].id);
   const shelves = useShelves();
@@ -57,18 +73,33 @@ function Home() {
   const find = q.trim();
   const list = Array.isArray(shelves) ? shelves : [];
   // typing looks everywhere at once; otherwise one tab at a time
-  const greats = text && (find || tab === 'greats') ? GREATS.filter((g) => !find || has(`${text[g.id].title} ${g.white} ${g.black} ${g.year} ${g.place}`, find)) : [];
-  const sets = find || tab === 'titles' || tab === 'events' ? list.filter((s) => (find ? has(`${s.title} ${s.year} ${s.place} ${t(`lib.kind.${s.kind}`)}`, find) : (s.kind === 'title') === (tab === 'titles'))).sort((a, b) => b.year - a.year) : [];
-  const people = find || tab === 'players' ? playersOf(list, find) : [];
+  const [from, to] = ERAS[Number(era)];
+  const inEra = (year: number) => year >= from && year <= to;
+  // the usual order is oldest first for the great games, newest first for events; '-' turns it round
+  const byYear = <T extends { year: number }>(rows: T[], newest: boolean, title: (x: T) => string) =>
+    [...rows].sort((a, b) => (sort === 'az' ? title(a).localeCompare(title(b)) : (newest !== (sort === '-') ? b.year - a.year : a.year - b.year)));
+  const greats = text && (find || tab === 'greats') ? byYear(GREATS.filter((g) => inEra(g.year) && (!find || has(`${text[g.id].title} ${g.white} ${g.black} ${g.year} ${g.place}`, find))), false, (g) => text[g.id].title) : [];
+  const sets = find || tab === 'titles' || tab === 'events' ? byYear(list.filter((s) => inEra(s.year) && (find ? has(`${s.title} ${s.year} ${s.place} ${t(`lib.kind.${s.kind}`)}`, find) : (s.kind === 'title') === (tab === 'titles'))), true, (s) => s.title) : [];
+  const found = find || tab === 'players' ? playersOf(list, find) : [];
+  const people = sort === 'az' ? [...found].sort((a, b) => nameOf(a.name).localeCompare(nameOf(b.name))) : found;
+  const onPlayers = tab === 'players' && !find;
+  const orders: [string, string][] = onPlayers ? [['', t('lib.sortMost')], ['az', t('lib.sortAz')]]
+    : [['', t(tab === 'greats' ? 'lib.sortOld' : 'lib.sortNew')], ['-', t(tab === 'greats' ? 'lib.sortNew' : 'lib.sortOld')], ['az', t('lib.sortAz')]];
   const needs = tab === 'greats' && !find ? !text : !Array.isArray(shelves);
   const long = Math.max(sets.length, people.length);
   return (<>
     <LastBoard fen={beside.end} flip={beside.result === 'b'} />
-    <section className="stack lib">
-      <TopBack to="/analyze" title={t('classic.title')} />
-      <input className="input" type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(STEP); }} placeholder={t('lib.search')} aria-label={t('lib.search')} />
-      {!find && <Segmented<Tab> label={t('classic.title')} value={tab} onChange={(x) => { setLimit(STEP); setParams(x === 'greats' ? {} : { tab: x }, { replace: true }); }}
-        options={[{ value: 'greats', label: t('lib.greats') }, { value: 'titles', label: t('lib.titles') }, { value: 'events', label: t('lib.events') }, { value: 'players', label: t('lib.players') }]} />}
+    <section className="stack lib lib-home">
+      <TopBack to="/analyze" title={<span>{t('classic.title')}<Scribble /></span>} />
+      <div className="lib-bar">
+        <div className="lib-find">
+          <input className="input" type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(STEP); }} placeholder={t('lib.search')} aria-label={t('lib.search')} />
+          <Pick icon="flip" label={t('lib.sort')} value={orders.some(([v]) => v === sort) ? sort : ''} onChange={(v) => { setSort(v); setLimit(STEP); }} options={orders} />
+          {!onPlayers && <Pick icon="filter" label={t('lib.era')} value={era} onChange={(v) => { setEra(v); setLimit(STEP); }} options={ERAS.map((_, i) => [String(i), t(`lib.era${i}`)])} />}
+        </div>
+        {!find && <Segmented<Tab> label={t('classic.title')} value={tab} onChange={(x) => { setLimit(STEP); setSort(''); setParams(x === 'greats' ? {} : { tab: x }, { replace: true }); }}
+          options={[{ value: 'greats', label: t('lib.greats') }, { value: 'titles', label: t('lib.titles') }, { value: 'events', label: t('lib.events') }, { value: 'players', label: t('lib.players') }]} />}
+      </div>
       {greats.length > 0 && (
         <ul className="g-list gh">
           {greats.map((g) => {
@@ -87,7 +118,7 @@ function Home() {
       {people.length > 0 && <div className="list-rows card-rows">{people.slice(0, find ? 8 : limit).map((p) => <Link key={p.name} to={at({ p: p.name })}><span className="face-flag"><Face name={p.name} size={36} /><Flag name={p.name} /></span><strong>{nameOf(p.name)}</strong><span className="count-chip num">{p.n}</span></Link>)}</div>}
       {sets.length > 0 && <div className="list-rows card-rows">{sets.slice(0, limit).map((s) => <ShelfRow key={s.id} s={s} />)}</div>}
       {long > limit && (!find || sets.length > limit) && <button type="button" className="btn secondary" onClick={() => setLimit(limit + STEP)}>{t('common.more')}</button>}
-      {find && !needs && !greats.length && !sets.length && !people.length && <p className="muted center" role="status">{t('hist.noMatch')}</p>}
+      {(find || era !== '0') && !onPlayers && !needs && !greats.length && !sets.length && !people.length && <p className="muted center" role="status">{t('hist.noMatch')}</p>}
     </section>
   </>);
 }
@@ -126,7 +157,7 @@ function GameList({ shelf, player }: { shelf: string | null; player: string | nu
       <TopBack to="/analyze/classics" title={title} />
       {games === 'none' ? <p className="muted center" role="status">{t('lib.offline')}</p> : !games ? <Waiting rows={6} /> : (
         <>
-          <input className="input" type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(STEP); }} placeholder={t('hist.search')} aria-label={t('hist.search')} />
+          <div className="lib-bar"><input className="input" type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(STEP); }} placeholder={t('hist.search')} aria-label={t('hist.search')} /></div>
           {!shown.length && <p className="muted center" role="status">{t('hist.noMatch')}</p>}
           <ul className="g-list gh">
             {shown.slice(0, limit).map((g) => (

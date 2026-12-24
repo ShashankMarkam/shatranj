@@ -14,6 +14,7 @@ import { StampArt } from '../stamps/StampArt';
 import { DebugClock } from '../ui/DebugClock';
 import { useStats } from '../progress/useStats';
 import { updateSettings, useSettings } from '../progress/settings';
+import { RatingRow } from '../ui/RatingRow';
 import { SOURCE_URL } from '../app/about';
 import { CURRENT_VERSION } from '../content/updates';
 import { Icon } from '../app/Icon';
@@ -75,6 +76,7 @@ export default function Me() {
       <>
       <div className="two-up">
         <div className="stack">
+          <RatingRow />
           <SettingsList />
         </div>
         <div className="stack">
