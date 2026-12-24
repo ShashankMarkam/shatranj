@@ -192,8 +192,6 @@ function Drill({ items }: { items: DrillItem[] }) {
       <Act icon="redo" label={t('rv.again')} onClick={() => { reset(); setAt(0); setDone(new Set()); shownAt.current.clear(); setSaved(false); setRound(round + 1); }} />
       <Act icon="tick" label={t('rv.finish')} onClick={() => navigate(-1)} />
     </>
-  ) : show ? (
-    <Act icon="tick" label={t('rv.done')} onClick={() => setShow(null)} />
   ) : fine ? (
     <Act icon="fwd" label={t('review.next')} onClick={next} />
   ) : open ? (
@@ -212,8 +210,9 @@ function Drill({ items }: { items: DrillItem[] }) {
   );
 
   // under the board: what to take away once it is solved, never before
-  const tip = !over && !open && !fine && (
-    <div className="drill-tip">
+  // its room is kept from the start, so the board is the same size before and after you solve it
+  const tip = (
+    <div className="drill-tip" style={over || open || fine ? { visibility: 'hidden' } : undefined}>
       <p><strong>{t('md.remember')}</strong> {t(`rule.${kind}`)}</p>
       <p className="muted small num">{t('md.eval', { score: formatScore(best.score) })}{alsoGood.length ? ` · ${t('md.also', { moves: alsoGood.join(', ') })}` : ''}</p>
     </div>
@@ -234,12 +233,14 @@ function Drill({ items }: { items: DrillItem[] }) {
         <aside className="side game-side">
           <div className="side-body">
             {bubble}
-            <div className="acts wide-only">{actions}</div>
+            {!show && <div className="acts wide-only">{actions}</div>}
             {tip}
           </div>
           <div className="side-foot">
-            {show && <PlayCtls key={`${show.head}${show.auto}`} auto={show.auto} n={line.length} at={show.at} onAt={(x) => setShow({ ...show, at: x })} />}
-            <div className="acts phone-only">{actions}</div>
+            <div className="drill-foot">
+              {show ? <PlayCtls key={`${show.head}${show.auto}`} auto={show.auto} n={line.length} at={show.at} onAt={(x) => setShow({ ...show, at: x })} end={<Ctl icon="tick" label={t('rv.done')} onClick={() => setShow(null)} />} />
+                : <div className="acts phone-only">{actions}</div>}
+            </div>
           </div>
         </aside>
       </div>

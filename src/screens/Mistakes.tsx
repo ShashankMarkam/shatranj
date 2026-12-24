@@ -87,7 +87,6 @@ export default function Mistakes() {
               {filter.area && <Link className="seg" to={TRAIN[filter.area]}>{t('mk.train')}</Link>}
             </div>
           )}
-          {reading && <p className="muted small" role="status">{t('coach.reading', { n: reading.done + 1, of: reading.of })}</p>}
           {!games ? <Waiting rows={4} /> : !shown.length ? (
             <Empty pose={games.length ? 'thoughtful' : 'happy'}>
               <p>{t(games.length ? 'mk.noMatch' : 'mk.empty')}</p>
@@ -111,6 +110,7 @@ export default function Mistakes() {
             </section>
           ))}
           <div className="pg-foot">
+            {reading && <p className="muted small" role="status">{t('coach.reading', { n: reading.done + 1, of: reading.of })}</p>}
             {queue.length > 0
               ? <button type="button" className="btn btn-ico" onClick={() => practise(queue)}><Ico name="target" /><span>{t('mk.practise', { count: queue.length })}</span></button>
               : games?.length && chosen.length ? <button type="button" className="btn btn-ico" onClick={() => setParams({}, { replace: true })}><Ico name="x" /><span>{t('mk.clearAll')}</span></button>

@@ -1178,3 +1178,16 @@ button.panel-row.danger { color: var(--hl-wrong); }
 .ox-rows .wdl { margin-top: 4px; }
 .ox-rows .panel-row { min-height: 48px; }
 @media (min-width: 900px) { .ox > .topback h1:has(> .ttl) { font-size: var(--fs-l); } .ox > .topback .icon-btn { margin: 0 -6px; } }
+
+/* the practice board keeps one size: the tip and the row under it have their room whether or not they are filled */
+.drill-tip { align-content: start; }
+@media (max-width: 639px), (max-width: 899px) and (min-height: 481px) {
+  .drill-tip { height: 92px; overflow-y: auto; }
+  .rv-drill .drill-foot { display: grid; align-content: center; min-height: 64px; }
+}
+@media (max-width: 639px) and (max-height: 780px) {
+  .rv-drill .bub-text { height: 96px; }
+  .rv-drill .side-body { padding-top: 4px; gap: 6px; }
+  .drill-tip { height: 60px; padding-block: 6px; }
+  .drill-tip > .num { display: none; }
+}

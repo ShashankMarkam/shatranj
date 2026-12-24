@@ -1,4 +1,6 @@
 {
+  "update.0-94-1.title": "Screens that hold still",
+  "update.0-94-1.1": "The board no longer changes size, and lists no longer jump, when hints, tips or messages appear.",
   "update.0-94-0.title": "Sheru now coaches your mistakes",
   "update.0-94-0.1": "A new Mistakes page under Analyse: every slip from your games and puzzles, with filters, and one button to practise them.",
   "update.0-94-0.2": "Fixing a mistake now tells you what went wrong, hints step by step, and shows why the good move works.",

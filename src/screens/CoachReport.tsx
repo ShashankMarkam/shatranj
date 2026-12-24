@@ -28,7 +28,6 @@ export function CoachReport({ tabs, coach, reading }: { tabs: ReactNode; coach: 
       {!coach || !d ? <Waiting rows={5} /> : (
         <>
           <Bubble>{d.games < MIN_GAMES ? t('coach.few', { count: MIN_GAMES - d.games }) : !d.found.length && !coach.skill ? t('coach.none', { count: d.games }) : says(coach)}{d.good && d.good !== coach.focus ? ` ${t(`coach.good.${d.good}`)}` : ''}</Bubble>
-          {reading && <p className="muted small coach-reading" role="status">{t('coach.reading', { n: reading.done + 1, of: reading.of })}</p>}
           {d.games >= MIN_GAMES && (
             <section>
               <h2 className="coach-h">{t('coach.games', { count: d.games })}</h2>
@@ -48,6 +47,7 @@ export function CoachReport({ tabs, coach, reading }: { tabs: ReactNode; coach: 
           <div className="list-rows">
             {([['/me/plan', 'chand', 'plan.title'], ['/me/week', 'surya', 'week.title'], ['/me/ratings', 'patang', 'me.c.rating']] as const).map(([to, icon, k]) => <Link key={to} to={to}><Icon name={icon} size={28} /><strong>{t(k)}</strong></Link>)}
           </div>
+            {reading && <p className="muted small coach-reading" role="status">{t('coach.reading', { n: reading.done + 1, of: reading.of })}</p>}
         </>
       )}
     </Stage>
