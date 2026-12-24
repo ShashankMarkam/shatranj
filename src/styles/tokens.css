@@ -24,10 +24,10 @@
   --space: 8px;
   /* the window in the page's own pixels: larger text zooms the page, and plain dvh/vw would overshoot by that much */
   --zoom: 1; --vh: calc(100dvh / var(--zoom)); --vw: calc(100vw / var(--zoom));
-  --step-0: 16px;
-  --step-1: 17px;
-  --step-2: 20px;
-  --step-3: 24px;
+  /* the only text sizes and corner sizes in the app: add to a step, not between them */
+  --fs-xs: 12px; --fs-s: 14px; --fs-m: 16px; --fs-l: 20px; --fs-xl: 24px; --fs-2xl: 32px; --fs-3xl: 40px;
+  --r-xs: 4px; --r-s: 8px; --r-l: 16px; --r-pill: 99px;
+  --step-0: var(--fs-m); --step-1: var(--fs-m); --step-2: var(--fs-l); --step-3: var(--fs-xl);
 }
 
 /* Dark palette (Chess.com-style): one flat blue-dark surface, bright text, blue accent, icons in their original colours.

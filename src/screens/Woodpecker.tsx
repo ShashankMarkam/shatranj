@@ -132,8 +132,8 @@ export default function Woodpecker() {
       <h2>{t('wood.set', { n: set.items.length })}</h2>
       <p className="muted small">{t('wood.about')}</p>
       <div className="card row-between">
-        <span><span className="muted tiny">{t('wood.cycle')}</span><br /><b className="num" style={{ fontSize: 18 }}>{t('wood.cycleOf', { n: Math.min(set.cycles.length + 1, CYCLES), total: CYCLES })}</b></span>
-        <span><span className="muted tiny">{t('wood.target')}</span><br /><b className="num" style={{ fontSize: 18 }}>{target ? fmtMs(target) : t('wood.firstRun')}</b></span>
+        <span><span className="muted tiny">{t('wood.cycle')}</span><br /><b className="num" style={{ fontSize: 'var(--fs-m)' }}>{t('wood.cycleOf', { n: Math.min(set.cycles.length + 1, CYCLES), total: CYCLES })}</b></span>
+        <span><span className="muted tiny">{t('wood.target')}</span><br /><b className="num" style={{ fontSize: 'var(--fs-m)' }}>{target ? fmtMs(target) : t('wood.firstRun')}</b></span>
       </div>
       {last && <p role="status"><strong>{t('wood.lastRun', { time: fmtMs(last.ms), solved: last.solved, total: set.items.length })}</strong></p>}
       {points.length > 0 && <span className="field-label">{t('wood.chart')}</span>}

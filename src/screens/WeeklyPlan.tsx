@@ -50,7 +50,7 @@ export default function WeeklyPlan() {
       <div className="stack">
       <div className="card" style={{ display: 'grid', gap: 4 }}>
         <span className="muted small">{t('plan.with', { count: hours })}</span>
-        <strong style={{ fontSize: 17 }}>{t('plan.perDay', { n: Math.round((hours * 60) / 7) })}</strong>
+        <strong style={{ fontSize: 'var(--fs-m)' }}>{t('plan.perDay', { n: Math.round((hours * 60) / 7) })}</strong>
         <span className="muted tiny">{t('plan.fits')}</span>
       </div>
       <Link className="small" to="/learn">{t('h.training')} ›</Link>
@@ -65,7 +65,7 @@ export default function WeeklyPlan() {
             <span className="field-label">{t('plan.target')}</span>
             <span className="btn-row">
               <button type="button" className="btn secondary compact" aria-label={t('plan.lower')} onClick={() => setDraft(Math.max(100, target - 50))}>−</button>
-              <strong className="num" style={{ fontSize: 24, minWidth: 64, textAlign: 'center' }}>{target}</strong>
+              <strong className="num" style={{ fontSize: 'var(--fs-xl)', minWidth: 64, textAlign: 'center' }}>{target}</strong>
               <button type="button" className="btn secondary compact" aria-label={t('plan.higher')} onClick={() => setDraft(Math.min(3000, target + 50))}>+</button>
             </span>
           </div>

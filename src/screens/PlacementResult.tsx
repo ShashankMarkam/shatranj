@@ -40,8 +40,8 @@ export default function PlacementResult() {
           </div>
         </div>
         <p className="eyebrow" style={{ marginTop: 10 }}>{t('pres.solved', { n: solved, total })} · {t('pres.stage', { n: stage.id, total: STAGES.length })}</p>
-        <h1 className="display" style={{ fontSize: 24, margin: 0 }}>{t('pres.start', { name })}</h1>
-        <p className="num" style={{ fontSize: 20, margin: 0, fontWeight: 500 }}>{t('pres.range', { lo, hi })}</p>
+        <h1 className="display" style={{ fontSize: 'var(--fs-xl)', margin: 0 }}>{t('pres.start', { name })}</h1>
+        <p className="num" style={{ fontSize: 'var(--fs-l)', margin: 0, fontWeight: 500 }}>{t('pres.range', { lo, hi })}</p>
         <p className="muted" style={{ margin: 0, maxWidth: 300 }}>{t('pres.honest')}</p>
         <div className="stack cv-foot" style={{ marginTop: 'auto', width: '100%' }}>
           <Link className="btn btn-ico" to={`/start/plan?l=${level}`}>

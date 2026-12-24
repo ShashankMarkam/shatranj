@@ -109,13 +109,13 @@ export default function RatingImport() {
           {found && stage && (
             <div className="ri-card">
               <span className="eyebrow">{t(`import.used.${found.chosen.used}`)} · {siteName}</span>
-              <p className="rating-big num" style={{ fontSize: 56, margin: 0, lineHeight: 1 }}>{found.chosen.rating}</p>
+              <p className="rating-big num" style={{ fontSize: 'var(--fs-3xl)', margin: 0, lineHeight: 1 }}>{found.chosen.rating}</p>
               {found.chosen.fromBlitz && <p className="muted small">{t('import.blitzNote')}</p>}
               <div className="ri-hr" />
               <div className="ri-stage">
                 <span className="ri-badge"><img src={`/art/${stage.key === 'bishop' ? 'piece-wb' : `rank-${stage.key}`}.svg`} alt="" width="40" height="40" /></span>
                 <span style={{ display: 'grid' }}>
-                  <strong style={{ fontSize: 17 }}>{t('plan1.stage', { n: stage.id, name: t(`stage.${stage.key}`) })}</strong>
+                  <strong style={{ fontSize: 'var(--fs-m)' }}>{t('plan1.stage', { n: stage.id, name: t(`stage.${stage.key}`) })}</strong>
                   <span className="muted small num">{stage.id === 1 ? t('stage.range.first', { hi: stage.hi }) : stage.id === 6 ? t('stage.range.last', { lo: stage.lo }) : t('stage.range', { lo: stage.lo, hi: stage.hi })}</span>
                   <span className="ri-bar" aria-hidden="true"><i style={{ width: `${pct}%` }} /><span className="ri-tag num" style={{ left: `${pct}%` }}>{found.chosen.rating}</span></span>
                   <span className="row-between muted tiny num" aria-hidden="true"><span>{stage.lo}</span><span>{top}</span></span>

@@ -44,10 +44,10 @@ export default function YourPlan() {
         <div className="yp-card">
           <div className="yp-head">
             <span className="yp-badge"><img src={PIECE[stage.key]} alt="" style={{ width: 30, height: 30, display: 'block' }} /></span>
-            <strong style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 17 }}>{t('plan1.stage', { n: stage.id, name })}</strong>
+            <strong style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'var(--fs-m)' }}>{t('plan1.stage', { n: stage.id, name })}</strong>
           </div>
           <div className="yp-body">
-            <span className="num" style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 24, lineHeight: 1.1 }}>{t('pres.range', { lo, hi })}</span>
+            <span className="num" style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'var(--fs-xl)', lineHeight: 1.1 }}>{t('pres.range', { lo, hi })}</span>
             <span className="muted small">{t('plan1.guess')}</span>
             <span className="yp-range" role="img" aria-label={t('plan1.rangeAlt', { lo, hi, name, from: stage.lo, to: stage.hi === Infinity ? '' : stage.hi })}>
               <i style={{ left: `${left}%`, width: `${width}%` }} /><b style={{ left: `${left}%`, width: `${width}%` }} />
@@ -65,7 +65,7 @@ export default function YourPlan() {
         <div className="yp-off">
           <span className="yp-tile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--text-2)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'block', flex: 'none' }}><path d="M12 13v8l-4-4" /><path d="m12 21 4-4" /><path d="M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284" /></svg></span>
           <span className="grow" style={{ display: 'grid', gap: 2, flex: 1, minWidth: 0 }}>
-            <strong style={{ fontWeight: 600, fontSize: 15 }}>{t('plan1.offline')}</strong>
+            <strong style={{ fontWeight: 600, fontSize: 'var(--fs-s)' }}>{t('plan1.offline')}</strong>
             <span className="muted tiny">{offline === 'done' ? t('acc.offline.done') : offline === 'fail' ? t('plan1.offline.fail') : t('plan1.offline.sub')}</span>
           </span>
           <button type="button" role="switch" aria-checked={offline === 'done'} aria-label={t('plan1.offline')} className="switch" disabled={offline === 'saving' || offline === 'done'} onClick={save}><i /></button>

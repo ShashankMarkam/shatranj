@@ -31,8 +31,8 @@ export default function RulesCheck() {
             <div key={r.id} className="card" style={{ display: 'grid', gridTemplateColumns: '48px minmax(0, 1fr)', columnGap: 14, alignItems: 'center', padding: '14px 16px' }}>
               <img src={r.img} alt="" style={{ width: 48, height: 48, display: 'block' }} />
               <span style={{ display: 'grid', gap: 3 }}>
-                <strong style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 17, lineHeight: 1.15 }}>{t(`rules.${r.id}`)}</strong>
-                <span style={{ fontSize: 14, lineHeight: 1.4, color: 'var(--text-2)' }}>{t(`rules.${r.id}.sub`)}</span>
+                <strong style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'var(--fs-m)', lineHeight: 1.15 }}>{t(`rules.${r.id}`)}</strong>
+                <span style={{ fontSize: 'var(--fs-s)', lineHeight: 1.4, color: 'var(--text-2)' }}>{t(`rules.${r.id}.sub`)}</span>
               </span>
             </div>
           ))}
