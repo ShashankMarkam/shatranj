@@ -1195,3 +1195,11 @@ button.panel-row.danger { color: var(--hl-wrong); }
   .rv-drill .side-foot { position: static; }
   .rv-drill .drill-foot { display: grid; align-content: center; min-height: 64px; }
 }
+
+/* narrow phones: tile names stay whole, and the level picker's arcs stay off the title */
+@media (max-width: 400px) { .big-tiles a { padding-inline: 2px; } .big-tiles strong { font-size: var(--fs-xs); overflow-wrap: break-word; hyphens: manual; } .play-more a { font-size: var(--fs-xs); } }
+@media (max-width: 639px) and (max-height: 860px) { .lv-swish { display: none; } }
+@media (max-width: 340px) { .play-more a { white-space: normal; } }
+/* the Path on a phone: rows close up so the note stays clear of the exam button */
+@media (max-width: 639px) and (max-height: 780px) { main > .pg.path { gap: 6px; } main > .pg.path > .panel.p2 > .panel-row { min-height: 44px !important; padding-block: 2px; } main > .pg.path .panel-row .grow { line-height: 1.25; } }
+@media (max-width: 340px) { .play-page .big-rows .big-row { font-size: var(--fs-xs); gap: 4px; padding-inline: 2px; min-width: 0; } .play-page .big-rows .hicon { width: 20px; height: 20px; } .play-page .qm .seg { padding-inline: 2px; min-width: 0; } }

@@ -17,7 +17,7 @@ export default function PathLadder() {
   const passed = useLiveQuery(async () => (await db.settings.get('main'))?.stagePassed ?? 0, []) ?? 0;
   const here = stageOf(self.rating);
   return (
-    <div className="pg">
+    <div className="pg path">
       <TopBack to="/me" title={t('path.title')} />
       <p className="muted small">{t('path.intro')}</p>
       <div className="panel p2">
