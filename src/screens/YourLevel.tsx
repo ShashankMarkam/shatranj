@@ -18,15 +18,30 @@ export const RANKS = [
 
 const STEP = 15;
 const RADIUS = 340;
+/** Pixels a finger travels for the wheel to turn by one rank: the gap between two ranks on the arc. */
+const SPACING = (RADIUS * STEP * Math.PI) / 180;
 
 /** Second first-minute screen (canvas W02): turn a wheel to say where you are with chess. */
 export default function YourLevel() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [idx, setIdx] = useState(0);
-  const startX = useRef<number | null>(null);
-  const cur = RANKS[idx];
-  const go = (i: number) => setIdx(Math.max(0, Math.min(RANKS.length - 1, i)));
+  /** Where the wheel sits while a finger is on it, in ranks (1.4 is between bishop and rook). */
+  const [drag, setDrag] = useState<number | null>(null);
+  const start = useRef<{ x: number; idx: number } | null>(null);
+  const dragged = useRef(false);
+  const clamp = (i: number) => Math.max(0, Math.min(RANKS.length - 1, i));
+  const pos = drag ?? idx;
+  const on = Math.round(pos);
+  const cur = RANKS[on];
+  const go = (i: number) => setIdx(clamp(i));
+  const posAt = (x: number, from: { x: number; idx: number }) => clamp(from.idx - (x - from.x) / SPACING);
+  const release = (x: number) => {
+    const from = start.current;
+    start.current = null;
+    if (from && dragged.current) go(Math.round(posAt(x, from)));
+    setDrag(null);
+  };
 
   /** Never played: Level 1 and the easiest puzzles, with no test, then the five short cards. */
   const beginner = async () => {
@@ -51,7 +66,7 @@ export default function YourLevel() {
         </div>
         <div className="lv-mid">
           <div
-            className="lv-wheel"
+            className={`lv-wheel${drag === null ? '' : ' dragging'}`}
             role="listbox"
             tabIndex={0}
             aria-label={t('ob2.choose')}
@@ -60,31 +75,33 @@ export default function YourLevel() {
               e.preventDefault();
               go(idx + (e.key === 'ArrowRight' ? 1 : -1));
             }}
-            onPointerDown={(e) => { startX.current = e.clientX; }}
-            onPointerUp={(e) => {
-              if (startX.current == null) return;
-              const dx = e.clientX - startX.current;
-              startX.current = null;
-              if (Math.abs(dx) < 30) return;
-              go(idx + (dx < 0 ? 1 : -1) * (Math.abs(dx) > 140 ? 2 : 1));
+            onPointerDown={(e) => { start.current = { x: e.clientX, idx }; dragged.current = false; }}
+            onPointerMove={(e) => {
+              const from = start.current;
+              if (!from || (!dragged.current && Math.abs(e.clientX - from.x) < 6)) return;
+              if (!dragged.current) e.currentTarget.setPointerCapture?.(e.pointerId);
+              dragged.current = true;
+              setDrag(posAt(e.clientX, from));
             }}
+            onPointerUp={(e) => release(e.clientX)}
+            onPointerCancel={() => { start.current = null; setDrag(null); }}
           >
-            <LevelDial turn={-idx * STEP} />
+            <LevelDial turn={-pos * STEP} />
             <span className="lv-arc" aria-hidden="true" />
             {RANKS.map((r, k) => {
-              const d = k - idx;
+              const d = k - pos;
               const a = d * STEP;
-              const far = Math.abs(d) > 3;
+              const far = Math.abs(d) > 3.5;
               return (
                 <button
                   key={r.key}
                   type="button"
-                  className={`lv-item${d === 0 ? ' on' : ''}`}
+                  className={`lv-item${k === on ? ' on' : ''}`}
                   role="option"
-                  aria-selected={d === 0}
+                  aria-selected={k === on}
                   aria-label={`${t(`stage.${r.key}`)}, ${r.range}`}
                   style={{ transform: `rotate(${a}deg) translateY(-${RADIUS}px) rotate(${-a}deg) translate(-50%, -36px)`, opacity: far ? 0 : 1, pointerEvents: far ? 'none' : 'auto' }}
-                  onClick={() => go(k)}
+                  onClick={() => { if (!dragged.current) go(k); }}
                 >
                   <span className="lv-dot"><img src={r.img} alt="" /></span>
                 </button>
