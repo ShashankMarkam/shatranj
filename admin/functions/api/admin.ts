@@ -2,8 +2,8 @@
 // GET /api/admin?player=<username or ~number> -> one player in detail
 // Read-only, and only for the accounts listed in the ADMIN_SUBS secret (Google user ids, separated by commas).
 // It must never answer with a Google user id. Saved progress comes from the players' own devices, so every date and number in it is checked here.
-import { readSession, reply, type AuthEnv } from '../_lib/auth';
-import { speedOf } from '../../src/live/game';
+import { readSession, reply, type AuthEnv } from '../../../functions/_lib/auth';
+import { speedOf } from '../../../src/live/game';
 
 type Env = AuthEnv & { ADMIN_SUBS?: string };
 const DAY = 86_400_000;

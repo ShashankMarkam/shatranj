@@ -1,0 +1,14 @@
+# Config for the Cloudflare Pages project `shatranj-admin`, the owner's dashboard. Publish with `npm run admin:deploy`; a push to main does not.
+# Secrets, in Cloudflare only: SESSION_SECRET (its own, not the main site's) and ADMIN_SUBS (the Google user ids that may sign in). GOOGLE_CLIENT_ID is public.
+name = "shatranj-admin"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-07"
+
+# the same database as the main site; this site only reads it
+[[d1_databases]]
+binding = "DB"
+database_name = "shatranj-sync"
+database_id = "cb24e8a0-2223-4798-bba1-e066534760ac"
+
+[vars]
+GOOGLE_CLIENT_ID = "356203717891-t5e3qjv3fq1dnpmgv297g53tepoc726i.apps.googleusercontent.com"

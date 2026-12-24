@@ -1,4 +1,4 @@
-import { Sheet } from '../ui/Sheet';
+import { Sheet } from '../../src/ui/Sheet';
 import { Games, Tile, useWords, Who } from './bits';
 import { Rows } from './charts';
 import { nice, percent, useAdmin, useTx, type Detail } from './data';

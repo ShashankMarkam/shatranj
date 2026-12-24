@@ -30,8 +30,6 @@ export const router = createBrowserRouter([{ Component: Root, HydrateFallback: B
       { path: 'me', Component: Me },
     ],
   },
-  // the owner's dashboard: its own frame, no player menus. The server refuses everyone else.
-  { path: 'admin', ...page(() => import('../admin/Admin')) },
   {
     Component: FirstMinute,
     children: [

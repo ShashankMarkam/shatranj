@@ -2,9 +2,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import { makeSession, type D1Like } from '../../functions/_lib/auth';
-import { onRequestGet as admin } from '../../functions/api/admin';
-import en from '../../src/i18n/admin.en.json';
-import hi from '../../src/i18n/admin.hi.json';
+import { onRequestGet as admin } from '../../admin/functions/api/admin';
+import en from '../../admin/i18n/admin.en.json';
+import hi from '../../admin/i18n/admin.hi.json';
 
 const SECRET = 'test-secret';
 const OWNER = '900000000000000000001';
@@ -105,7 +105,7 @@ describe('admin dashboard data', () => {
 describe('admin dashboard text', () => {
   it('has the same keys in English and Hindi, and every key the page asks for', () => {
     expect(Object.keys(hi).sort()).toEqual(Object.keys(en).sort());
-    const code = readdirSync('src/admin').filter((f) => f.endsWith('.tsx')).map((f) => readFileSync(`src/admin/${f}`, 'utf8')).join('\n');
+    const code = readdirSync('admin/src').filter((f) => f.endsWith('.tsx')).map((f) => readFileSync(`admin/src/${f}`, 'utf8')).join('\n');
     for (const [, k] of code.matchAll(/\btx\('([\w.]+)'/g)) expect(en, k).toHaveProperty([k]);
   });
 });

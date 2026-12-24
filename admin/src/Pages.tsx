@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Segmented } from '../ui/Segmented';
-import { Ico } from '../ui/Ico';
-import { LEVELS } from '../content/levels';
+import logo from '../../public/icons/logo.svg';
+import { Segmented } from '../../src/ui/Segmented';
+import { Ico } from '../../src/ui/Ico';
+import { LEVELS } from '../../src/content/levels';
 import { Card, Change, Games, Tile, useWords, Who } from './bits';
 import { Area, Columns, Rows } from './charts';
 import { buckets, nice, percent, useTx, type Overview, type Person } from './data';
@@ -26,7 +27,7 @@ export function OverviewPage({ d, open, go }: P) {
     <div className="ad-over">
       <Card title={tx('accounts')} className="a" go={{ label: tx('go.players'), onClick: () => go('players') }}>
         <div className="ad-plate">
-          <img src="/icons/logo.svg" alt="" width="28" height="28" />
+          <img src={logo} alt="" width="28" height="28" />
           <span className="ad-live"><i className={d.totals.online ? 'on' : ''} />{tx('online', { n: d.totals.online })}</span>
           <small>{tx('accountsAll')}</small>
           <strong>{nice(d.totals.accounts)}</strong>

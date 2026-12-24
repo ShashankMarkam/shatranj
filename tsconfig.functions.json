@@ -15,5 +15,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["functions", "worker", "src/live"]
+  "include": ["functions", "worker", "src/live", "admin/functions"]
 }

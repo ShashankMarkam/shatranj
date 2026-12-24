@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Ico, type IcoName } from '../ui/Ico';
-import { Avatar } from '../profile/profile';
-import { ALL_UNITS } from '../content/levels';
-import { showDate } from '../progress/dates';
-import { speedOf, type Speed } from '../live/game';
+import { Ico, type IcoName } from '../../src/ui/Ico';
+import { Avatar } from '../../src/profile/profile';
+import { ALL_UNITS } from '../../src/content/levels';
+import { showDate } from '../../src/progress/dates';
+import { speedOf, type Speed } from '../../src/live/game';
 import { nice, useTx, type GameLine, type Person } from './data';
 
 export function Card({ title, icon, go, tools, className = '', children }: { title: string; icon?: IcoName; go?: { label: string; onClick: () => void }; tools?: ReactNode; className?: string; children: ReactNode }) {

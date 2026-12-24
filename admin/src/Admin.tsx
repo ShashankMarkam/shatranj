@@ -1,17 +1,16 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
+import logo from '../../public/icons/logo.svg';
 import { useTranslation } from 'react-i18next';
-import { Ico, type IcoName } from '../ui/Ico';
-import { Segmented } from '../ui/Segmented';
-import { Avatar } from '../profile/profile';
-import { isDarkNow, setThemeChoice, useThemeChoice } from '../app/theme';
-import { useAccount } from '../sync/account';
-import { NotFound } from '../screens/ErrorPages';
-import { GoogleButton } from '../screens/GoogleButton';
+import { Ico, type IcoName } from '../../src/ui/Ico';
+import { Segmented } from '../../src/ui/Segmented';
+import { Avatar } from '../../src/profile/profile';
 import { CommunityPage, GamesPage, LearningPage, OverviewPage, PlayersPage, type Tab } from './Pages';
 import { PlayerSheet } from './PlayerSheet';
+import { SignIn } from './SignIn';
 import { useAdmin, useTx, type Overview } from './data';
-import './admin.css';
+
+const APP = 'https://shatranj-app.pages.dev';
 
 const TABS: Record<Tab, { icon: IcoName; page: typeof OverviewPage }> = {
   overview: { icon: 'home', page: OverviewPage },
@@ -21,50 +20,60 @@ const TABS: Record<Tab, { icon: IcoName; page: typeof OverviewPage }> = {
   community: { icon: 'chat', page: CommunityPage },
 };
 
-/** The owner's dashboard. The server decides who may see it; everyone else gets the page for an address that does not exist. */
+/** The owner's dashboard. The server decides who may see it. */
 export default function Admin() {
-  const { signedIn, status } = useAccount();
-  // a fresh sign-in asks the server again, also after an old one ran out
-  return <Dashboard key={String(signedIn && status !== 'expired')} />;
-}
-
-function Dashboard() {
   const { t } = useTranslation();
   const tx = useTx();
   const [q, setQ] = useSearchParams();
   const [days, setDays] = useState(30);
   const [who, setWho] = useState<string | null>(null);
-  const dark = isDarkNow(useThemeChoice());
+  const [dark, setDark] = useState(document.documentElement.dataset.theme === 'dark');
   const { data: d, fail, busy, again } = useAdmin<Overview>(`days=${days}&tz=${-new Date().getTimezoneOffset()}`);
   const asked = q.get('tab') ?? '';
   const tab: Tab = asked in TABS ? (asked as Tab) : 'overview';
   const go = (x: Tab) => { setQ(x === 'overview' ? {} : { tab: x }); window.scrollTo(0, 0); };
   const Page = TABS[tab].page;
 
-  if (fail === 'forbidden') return <main className="column narrow"><NotFound /></main>;
-  if (fail === 'signin') return <main className="ad ad-gate"><section className="ad-card"><img src="/icons/logo.svg" alt="" width="56" height="56" /><h1>{tx('signin')}</h1><GoogleButton /></section></main>;
+  const flip = () => {
+    const theme = dark ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem('theme', theme); } catch { /* storage blocked: it lasts until reload */ }
+    setDark(!dark);
+  };
+  const signOut = () => void fetch('/api/session', { method: 'DELETE' }).catch(() => undefined).then(again);
+
+  if (fail === 'signin' || fail === 'forbidden') return (
+    <main className="ad ad-gate">
+      <section className="ad-card">
+        <img src={logo} alt="" width="56" height="56" />
+        <h1>{tx(fail === 'signin' ? 'signin' : 'notYours')}</h1>
+        {fail === 'signin' ? <SignIn onDone={again} /> : <button type="button" className="ad-more" onClick={signOut}>{tx('signout')}</button>}
+      </section>
+    </main>
+  );
 
   const tools = (
     <>
       <button type="button" className={`ad-round${busy ? ' busy' : ''}`} aria-label={tx('refresh')} title={tx('refresh')} onClick={again}><Ico name="refresh" /></button>
-      <button type="button" className="ad-round" aria-label={tx(dark ? 'light' : 'night')} title={tx(dark ? 'light' : 'night')} onClick={() => setThemeChoice(dark ? 'light' : 'dark')}><Ico name={dark ? 'sun' : 'moon'} /></button>
+      <button type="button" className="ad-round" aria-label={tx(dark ? 'light' : 'night')} title={tx(dark ? 'light' : 'night')} onClick={flip}><Ico name={dark ? 'sun' : 'moon'} /></button>
     </>
   );
+  const leave = <button type="button" className="ad-round" aria-label={tx('signout')} title={tx('signout')} onClick={signOut}><Ico name="door" /></button>;
   return (
     <div className="ad">
       <header className="ad-top">
-        <Link className="ad-brand" to="/admin"><img src="/icons/logo.svg" alt="" width="32" height="32" /><span>{t('app.name')}</span></Link>
+        <span className="ad-brand"><img src={logo} alt="" width="32" height="32" /><span>{t('app.name')}</span></span>
         <nav aria-label={tx('sections')}>
           {(Object.keys(TABS) as Tab[]).map((k) => <button key={k} type="button" aria-current={k === tab ? 'page' : undefined} aria-label={tx(`tab.${k}`)} onClick={() => go(k)}><Ico name={TABS[k].icon} size={22} /><span>{tx(`tab.${k}`)}</span></button>)}
         </nav>
         <div className="ad-right">
-          <span className="ad-small">{tools}</span>
-          <button type="button" className="ad-round" aria-label={tx('search')} title={tx('search')} onClick={() => { go('players'); setTimeout(() => document.getElementById('ad-search')?.focus(), 50); }}><Ico name="search" /></button>
+          <span className="ad-small">{tools}{leave}</span>
+          <button type="button" className="ad-round ad-seek" aria-label={tx('search')} title={tx('search')} onClick={() => { go('players'); setTimeout(() => document.getElementById('ad-search')?.focus(), 50); }}><Ico name="search" /></button>
           <button type="button" className="ad-round" aria-label={tx('reportsN', { n: d?.totals.reports ?? 0 })} title={tx('reportsN', { n: d?.totals.reports ?? 0 })} onClick={() => go('community')}><Ico name="bell" />{(d?.totals.reports ?? 0) > 0 && <i>{d!.totals.reports}</i>}</button>
-          <Link to="/me" aria-label={tx('mine')} title={tx('mine')}><Avatar avatar={d?.owner.avatar ?? ''} size={40} /></Link>
+          <a href={APP} target="_blank" rel="noreferrer" aria-label={tx('back')} title={tx('back')}><Avatar avatar={d?.owner.avatar ?? ''} size={40} /></a>
         </div>
       </header>
-      <aside className="ad-rail" aria-label={tx('tools')}><div>{tools}</div><div><Link className="ad-round" to="/" aria-label={tx('back')} title={tx('back')}><Ico name="door" /></Link></div></aside>
+      <aside className="ad-rail" aria-label={tx('tools')}><div>{tools}</div><div>{leave}</div></aside>
       <main>
         <div className="ad-title">
           <h1>{tab === 'overview' ? <>{tx('welcome')} <span>{d?.owner.name}</span></> : tx(`tab.${tab}`)}</h1>

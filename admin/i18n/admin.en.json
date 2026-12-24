@@ -14,7 +14,7 @@
   "refresh": "Refresh",
   "night": "Night mode",
   "light": "Light mode",
-  "back": "Back to the app",
+  "back": "Open Shatranj",
   "search": "Search players",
   "sort": "Sort by",
   "more": "Show more",
@@ -115,12 +115,14 @@
   "lastLessons": "Latest lessons",
   "mistakesN": "Mistakes: {{n}}",
   "themesSolved": "Solved by theme",
-  "mine": "My profile",
   "perfect": "Perfect",
   "none.period": "Nothing in this period yet",
   "none.players": "No players yet",
   "none.games": "No online games yet",
   "none.lessons": "No lessons finished yet",
   "none.reports": "No reports",
-  "none.clubs": "No clubs yet"
+  "none.clubs": "No clubs yet",
+  "signout": "Sign out",
+  "notYours": "This account cannot open the dashboard",
+  "signinFailed": "Sign-in did not work. Try again."
 }

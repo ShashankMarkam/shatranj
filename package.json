@@ -19,7 +19,9 @@
     "puzzles": "node scripts/import-puzzles.mjs --in D:/shatranj-shala-data/lichess_db_puzzle.csv.zst && node scripts/build-placement.mjs",
     "fn:dev": "npm run build && wrangler pages dev dist",
     "e2e": "playwright test",
-    "budget": "node scripts/budget.mjs"
+    "budget": "node scripts/budget.mjs",
+    "admin:dev": "vite --config admin/vite.config.ts",
+    "admin:deploy": "tsc -b && vite build --config admin/vite.config.ts && cd admin && wrangler pages deploy --branch main"
   },
   "dependencies": {
     "chess.js": "^1.4.0",
