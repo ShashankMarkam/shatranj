@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Chess, type Square } from 'chess.js';
 import { Board, type BoardProps } from '../chess/Board';
@@ -29,6 +29,7 @@ import { CoachNext } from '../coach/CoachNext';
 import { db } from '../progress/db';
 
 const HOME = '/analyze/classics';
+const onPhone = () => typeof matchMedia === 'function' && matchMedia('(max-width: 639px)').matches;
 const cpScore = (cp: number): Score => (Math.abs(cp) > 9000 ? { mate: Math.sign(cp) * (10000 - Math.abs(cp)) || Math.sign(cp) } : { cp });
 /** A move that could have been played, how it goes on, and White's score after it. */
 interface Choice { line: string[]; cp: number }
@@ -55,6 +56,7 @@ export default function MasterGame({ id }: { id: string }) {
 function Viewer({ game }: { game: Game }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const pushed = !!(useLocation().state as { pushed?: boolean } | null)?.pushed; // guessing was entered from this screen
   const [params, setParams] = useSearchParams();
   const great = greatById(game.id);
   const notes = great && notesOf(game.id);
@@ -88,6 +90,7 @@ function Viewer({ game }: { game: Game }) {
   const goTo = (ply: number) => { setAlt(null); setAt(ply); };
   const [menu, setMenu] = useState(false);
   const [more, setMore] = useState(false); // the same position in other games
+  const [quote, setQuote] = useState(false); // a player's own words, which a phone shows on a tap
   const [scan, setScan] = useState<{ cp: number[]; best: string[] } | null>(null); // a game nobody has scored yet
   const guessing = params.get('mode') === 'guess';
   const [asked, setAsked] = useState<number | null>(null); // a move just guessed, whose alternatives are wanted
@@ -150,9 +153,17 @@ function Viewer({ game }: { game: Game }) {
   }, [great, game, t]);
   const title = !great && event === null ? '' : [great ? text?.title : event, game.year].filter(Boolean).join(', ');
   const label = (ply: number) => `${moveNo(ply)} ${sans[ply - 1]}`;
+  const phone = onPhone();
+  // phones have no title bar: the players and the game's name are shown over the board as it opens
+  const [intro, setIntro] = useState(() => !params.get('at') && !guessing);
+  useEffect(() => {
+    if (!intro || !title) return;
+    const off = setTimeout(() => setIntro(false), 2600);
+    return () => clearTimeout(off);
+  }, [intro, title]);
   if (guessing) {
     return <Guess game={game} fens={fens} took={took} side={side} title={title} text={text} cp={great?.cp} best={great && best} get={get} choicesAt={(ply) => (great ? stored?.[ply] : ply === asked ? lines.rows : undefined) ?? NOTHING} onAsk={setAsked}
-      onBack={(ply) => { goTo(ply); setParams({ g: game.id }, { replace: true }); }} />;
+      onBack={(ply) => { goTo(ply); if (pushed) void navigate(-1); else setParams({ g: game.id }, { replace: true }); }} />;
   }
 
   const moment = notes?.moments.find((m) => plyOf(m.at) === at);
@@ -168,11 +179,13 @@ function Viewer({ game }: { game: Game }) {
   const worse = (was: number, now: number) => (winPercent(was) - winPercent(now)) * (white ? 1 : -1) >= OK_LOSS;
   const about = (uci: string, reply: string | undefined, then: string | undefined, slip: boolean) => thinking.idea(fens[from], uci, { took: took[from - 1], next: reply, later: then, slip });
 
+  const words = own && text?.words?.[own.at] && <p className="mg-own"><b>{t('lib.own', { name: shortName(own.by) })}</b> {text.words[own.at]} <a href={own.url} target="_blank" rel="noreferrer">{own.from}</a></p>;
   let says: ReactNode, spoken: string;
   let move: ReactNode; // the move itself, shown beside the name of the player who made it
   if (at === 0) {
-    spoken = great ? `${text?.why ?? ''}${text?.white ?? ''}${text?.black ?? ''}` : t('lib.hello');
-    says = great ? text && <><p>{text.why}</p><p><b>{shortName(game.white)}:</b> {text.white}</p><p><b>{shortName(game.black)}:</b> {text.black}</p></> : <p>{spoken}</p>;
+    // a phone has room for why the game matters, not both plans too
+    spoken = great ? `${text?.why ?? ''}${phone ? '' : `${text?.white ?? ''}${text?.black ?? ''}`}` : t('lib.hello');
+    says = great ? text && <><p>{text.why}</p>{!phone && <><p><b>{shortName(game.white)}:</b> {text.white}</p><p><b>{shortName(game.black)}:</b> {text.black}</p></>}</> : <p>{spoken}</p>;
   } else if (line && alt) {
     spoken = about(line[0], line[1], line[2], worse(choices[0].cp, choices[alt.i].cp))[0];
     const c = new Chess(fens[from]);
@@ -192,14 +205,18 @@ function Viewer({ game }: { game: Game }) {
     const grade: Grade | null = mark?.grade ?? (opening ? 'book' : top === played ? 'best' : slip ? 'inaccuracy' : cp?.[at] !== undefined ? 'good' : null);
     const told = moment && text?.m[moment.at];
     const idea = [...(opening ? [t('lib.opening', { name: opening })] : []), ...about(played, game.moves[at], game.moves[at + 1], slip || cp?.[at] === undefined)].slice(0, 2);
-    const rest = [...idea, ...(slip && top ? [thinking.slip(fens[from], played, top, lost >= 10 && best?.[at] ? sanOf(fens[at], best[at]) : undefined)] : [])].join(' ');
-    spoken = (told ?? rest) + (own ? text?.words?.[own.at] ?? '' : '');
+    const missed = slip && top ? thinking.slip(fens[from], played, top, lost >= 10 && best?.[at] ? sanOf(fens[at], best[at]) : undefined) : undefined;
+    // one thought on a phone: what went wrong if something did, otherwise what the move was for
+    const rest = (phone ? [missed ?? idea[0]] : [...idea, ...(missed ? [missed] : [])]).join(' ');
+    spoken = (told ?? rest) + (own && !phone ? text?.words?.[own.at] ?? '' : '');
     move = <>{grade && <MoveBadge grade={grade} size={18} />}{label(at)}{cp?.[at] !== undefined && <span className="muted num">{formatScore(cpScore(cp[at]))}</span>}</>;
     says = (
       <>
         <span className="visually-hidden">{label(at)}</span>
         <p>{told ?? <><b>{t('lib.idea', { name: player })}</b> {rest}</>}</p>
-        {own && text?.words?.[own.at] && <p className="mg-own"><b>{t('lib.own', { name: shortName(own.by) })}</b> {text.words[own.at]} <a href={own.url} target="_blank" rel="noreferrer">{own.from}</a></p>}
+        {own && text?.words?.[own.at] && (phone
+          ? <button type="button" className="link-btn small" onClick={() => setQuote(true)}>{t('lib.own', { name: shortName(own.by) })} ›</button>
+          : words)}
       </>
     );
   }
@@ -207,13 +224,13 @@ function Viewer({ game }: { game: Game }) {
   const shownLine = line?.slice(0, alt!.step);
   const fen = shownLine ? shownLine.reduce((f, u) => fenAfter(f, u) ?? f, fens[from]) : fens[at];
   return (
-    <Frame title={title} game={game} side={side} moved={at ? (white ? 'w' : 'b') : undefined} over={at === n} move={move}
+    <Frame title={title} game={game} side={side} moved={at ? (white ? 'w' : 'b') : undefined} over={at === n} move={move} intro={intro && title && at === 0 ? () => setIntro(false) : undefined}
       board={{ fen, arrows: slipped ? [{ from: slipped.slice(0, 2) as Square, to: slipped.slice(2, 4) as Square, tone: 'right' }] : [], highlights: lastMarks(shownLine?.at(-1) ?? played), interactive: false, mark: !line && mark ? badge(played, mark.grade, side) : undefined }}
       foot={line && alt
         ? <PlayCtls key="alt" n={line.length} at={alt.step} onAt={(x) => (x ? setAlt({ ...alt, step: x }) : setAlt(null))} end={<Ctl icon="back" label={t('lib.backToGame')} onClick={() => setAlt(null)} />} onMenu={() => setMenu(true)} />
         : <PlayCtls key="game" n={n} at={at} onAt={goTo} wait={Math.min(9000, 1400 + 40 * spoken.length)} end={<Ctl icon="sparkle" label={t('lib.next')} disabled={!next} onClick={() => next && goTo(next.ply)} />} onMenu={() => setMenu(true)} />}
     >
-      <div className="mg-talk">
+      <div className={`mg-talk${phone && (own || spoken.length > 110) ? ' mg-long' : ''}`}>
         <Bubble live>{says}</Bubble>
         {at > 0 && (lines.failed ? <p className="status bad" role="status">{t('analysis.fail')}</p>
           : (great || on) && <Choices fen={fens[from]} played={played} best={top} choices={choices} open={alt?.i} why={(c) => about(c.line[0], c.line[1], c.line[2], worse(choices[0].cp, c.cp))[0]} onPick={(i) => setAlt(alt?.i === i ? null : { i, step: 1 })} />)}
@@ -223,7 +240,7 @@ function Viewer({ game }: { game: Game }) {
       {menu && (
         <Sheet title={t('gm.options')} onClose={() => setMenu(false)}>
           <div className="list-rows">
-            <OptRow icon="chai" label={t('lib.guess')} onClick={() => setParams({ g: game.id, mode: 'guess' }, { replace: true })} />
+            <OptRow icon="chai" label={t('lib.guess')} onClick={() => { setMenu(false); setIntro(false); setParams({ g: game.id, mode: 'guess' }, { state: { pushed: true } }); }} />
             {!great && <OptRow icon="evalbar" label={t(on ? 'eval.hide' : 'eval.show')} onClick={() => { setMenu(false); setAlt(null); setOn(!on); }} />}
             <OptRow icon="board" label={t('lib.board')} onClick={() => navigate(`/train/analysis?fen=${encodeURIComponent(fen)}`)} />
             <OptRow icon="kitaab" label={t('lib.masters')} onClick={() => { setMenu(false); setMore(true); }} />
@@ -232,6 +249,7 @@ function Viewer({ game }: { game: Game }) {
           </div>
         </Sheet>
       )}
+      {quote && own && <Sheet title={shortName(own.by)} onClose={() => setQuote(false)}>{words}</Sheet>}
       {more && <MastersSheet fen={fen} onClose={() => setMore(false)} />}
     </Frame>
   );
@@ -265,7 +283,7 @@ function badge(uci: string, grade: Grade, side: 'w' | 'b') {
 }
 
 /** The board with everything said about it beside it, the same in both ways of using a game. */
-function Frame({ title, game, side, moved, move, over, board, onBack, children, foot }: { title: string; game: Game; side: 'w' | 'b'; /** Who made the move being shown. */ moved?: 'w' | 'b'; /** That move, written at the end of their row. */ move?: ReactNode; over: boolean; board: BoardProps; onBack?: () => void; children: ReactNode; foot: ReactNode }) {
+function Frame({ title, game, side, moved, move, over, board, onBack, intro, children, foot }: { /** Show the opening card over the board; called to skip it. */ intro?: () => void; title: string; game: Game; side: 'w' | 'b'; /** Who made the move being shown. */ moved?: 'w' | 'b'; /** That move, written at the end of their row. */ move?: ReactNode; over: boolean; board: BoardProps; onBack?: () => void; children: ReactNode; foot: ReactNode }) {
   const { t } = useTranslation();
   /** A player at their own side of the board. The ring round the photo is the colour they play; the score waits for the end. */
   const who = (c: 'w' | 'b') => {
@@ -284,7 +302,15 @@ function Frame({ title, game, side, moved, move, over, board, onBack, children, 
     <div className="game an mg" style={{ ['--chrome' as string]: '392px' }}>
       <TopBack to={HOME} title={title} onBack={onBack} />
       <div className="game-grid">
-        <div className="game-board">{who(side === 'w' ? 'b' : 'w')}<Board orientation={side === 'w' ? 'white' : 'black'} {...board} />{who(side)}</div>
+        <div className="game-board">{who(side === 'w' ? 'b' : 'w')}<Board orientation={side === 'w' ? 'white' : 'black'} {...board} />{who(side)}
+          {intro && (
+            <div className="mg-intro" aria-hidden="true" onClick={intro}>
+              <span className="top"><Face name={side === 'w' ? game.black : game.white} size={72} />{nameOf(side === 'w' ? game.black : game.white)}</span>
+              <strong>{title}</strong>
+              <span className="low"><Face name={side === 'w' ? game.white : game.black} size={72} />{nameOf(side === 'w' ? game.white : game.black)}</span>
+            </div>
+          )}
+        </div>
         <aside className="side game-side">
           <div className="side-body">
             {children}

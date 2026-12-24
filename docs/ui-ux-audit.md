@@ -30,7 +30,7 @@ Not covered: signed-in screens, a live online game, clubs and player pages, larg
 | 14 | Stamp album | Part-filled bar with no label beside "0 of 35" | Low | Fixed |
 
 ## Still open
-1. Type scale: 30 font sizes and 20 corner radii across the style sheets. Folding them into a few steps touches every screen.
+1. Fixed in 0.89.0: seven text sizes and four corner sizes (`tokens.css`), held by `tests/unit/scale.test.ts`.
 2. The wide-screen pages with an example board that does nothing, and the small board under the menu on tablets.
 3. Onboarding keeps the rank picker from the current canvas design.
 
