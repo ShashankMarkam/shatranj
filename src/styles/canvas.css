@@ -1194,3 +1194,6 @@ button.panel-row.danger { color: var(--hl-wrong); }
   .lv-page > .yp-say { grid-column: 2; } .lv-page > .lv-foot { grid-column: 2; position: static; }
 }
 @media (min-width: 640px) and (max-height: 480px) { .lv-page .yp-say { grid-template-columns: 56px minmax(0, 1fr); } .lv-page .sheru-av { width: 56px; height: 56px; } .lv-page .lv-ask { font-size: var(--fs-m); } .lv-page .lv-rank { font-size: var(--fs-xl); } .lv-page .lv-range { font-size: var(--fs-m); } }
+/* under a finger the wheel follows at once; it only glides when let go */
+.lv-wheel.dragging { cursor: grabbing; } .lv-wheel.dragging .lv-item, .lv-wheel.dragging .lv-dial g { transition: none; }
+.lv-item img { pointer-events: none; }
