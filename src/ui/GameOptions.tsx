@@ -43,8 +43,11 @@ export function PieceSwatches() {
   );
 }
 
+/** Switches that Board and sound already has, so the Gameplay page leaves them out. */
+const BOARD_ROWS: (keyof Prefs)[] = ['autoQueen', 'showLegal', 'lastMove', 'coords', 'soundOn'];
+
 /** How a game behaves while you play it. Used on the Gameplay settings page and in the in-game sheet. */
-export function PlayToggles() {
+export function PlayToggles({ inGame = true }: { inGame?: boolean }) {
   const { t } = useTranslation();
   const p = usePrefs();
   const rows: [keyof Prefs, string][] = [
@@ -54,7 +57,7 @@ export function PlayToggles() {
   ];
   return (
     <div className="panel">
-      {rows.map(([key, label]) => <Toggle key={key} label={t(label)} on={p[key] as boolean} onChange={(v) => set({ [key]: v })} />)}
+      {rows.filter(([key]) => inGame || !BOARD_ROWS.includes(key)).map(([key, label]) => <Toggle key={key} label={t(label)} on={p[key] as boolean} onChange={(v) => set({ [key]: v })} />)}
     </div>
   );
 }

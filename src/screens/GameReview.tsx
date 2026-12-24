@@ -2,7 +2,7 @@ import { Waiting } from '../ui/Waiting';
 import { grantEventStamp } from '../stamps/award';
 import { announceStamps } from '../stamps/events';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Chess } from 'chess.js';
 import { Board, type Arrow, type HighlightKind } from '../chess/Board';
@@ -115,12 +115,18 @@ function useChecked(parsed: Parsed) {
 /** Game review: a summary, then Sheru walks through the game with you, then you replay your own mistakes. */
 export default function GameReview() {
   const { t } = useTranslation();
-  const [game, setGame] = useState<FinishedGame | null>(() => getLastGame());
-  useEffect(() => { if (getLastGame()) void grantEventStamp('first-review').then(announceStamps); }, []);
+  // "Review your last game" asks for the newest one in the history, not whichever was opened last in this tab
+  const wantNewest = !!(useLocation().state as { newest?: boolean } | null)?.newest;
+  const [game, setGame] = useState<FinishedGame | null>(() => (wantNewest ? null : getLastGame()));
+  const reviewing = !!game && game !== SAMPLE_GAME;
+  useEffect(() => { if (reviewing) void grantEventStamp('first-review').then(announceStamps); }, [reviewing]);
   // a fresh visit has no "last game" in this tab: take the newest one from the history
   const newest = useGames();
   if (!game && !newest) return <Waiting />;
-  if (!game && newest?.[0]) { const found = toFinished(newest[0]); setLastGame(found); setGame(found); }
+  if (!game && newest) {
+    const found = newest[0] ? toFinished(newest[0]) : getLastGame();
+    if (found) { setLastGame(found); setGame(found); }
+  }
   if (!game) {
     return (
       <div className="pg fin" style={{ justifyContent: 'center', alignItems: 'center', width: '100%', maxWidth: 480, marginInline: 'auto' }}>

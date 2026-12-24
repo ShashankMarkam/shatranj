@@ -24,18 +24,18 @@ import { Ico } from '../ui/Ico';
 import { QUICK, tcLabel } from './quick';
 
 /** One thing to do next: a board, what it is, and the button. The whole card is the link. */
-function Card({ to, fen, art, title, stat, cta, done }: { to: string; fen: string; art: ReactNode; title: string; stat?: ReactNode; cta: string; done?: boolean }) {
+function Card({ to, fen, art, title, stat, cta, done, main }: { to: string; fen: string; art: ReactNode; title: string; stat?: ReactNode; cta: string; done?: boolean; main?: boolean }) {
   const { t } = useTranslation();
   return (
     <Link className="h-card" to={to}>
       <MiniBoard board={fen.split(' ')[0]} flip={fen.split(' ')[1] === 'b'} />
       <span className="h-info">{art}<span className="grow"><strong>{title}</strong>{stat}</span>{done && <span className="h-done" role="img" aria-label={t('td.done')}><Ico name="check" size={16} /></span>}</span>
-      <span className="btn secondary h-cta">{cta}</span>
+      <span className={`btn h-cta${main ? '' : ' secondary'}`}>{cta}</span>
     </Link>
   );
 }
 
-/** Home: play now, or carry on with puzzles, a lesson or a game with Sheru. */
+/** Home: the next step in your training first, then play, puzzles and a game with Sheru. */
 export default function Today() {
   const { t } = useTranslation();
   const review = useOpenReview();
@@ -67,7 +67,6 @@ export default function Today() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [to]);
 
-  // on Level 1 the lesson comes before the puzzle: learn the moves first
   const puzzleCard = (
     <Card
       to={daily && !dailyDone ? '/train/puzzle' : `/train/level/${self.level}`} fen={daily?.fen ?? START_BOARD} art={<Icon name="goti" size={36} />}
@@ -78,7 +77,7 @@ export default function Today() {
   const behind = coach?.done.filter(Boolean).length ?? 0;
   const lessonCard = (
     <Card
-      to={to ?? '/learn'} fen={stepBoard} art={<Icon name="kitaab" size={36} />} title={next?.kind === 'lesson' ? t(`unit.${next.what!.slice(0, 6)}.title`) : next ? stepName(next) : t('h.training')} done={!!coach && !next} cta={t(!next ? 'h.training' : behind ? 'learn.continue' : 'coach.start')}
+      main to={to ?? '/learn'} fen={stepBoard} art={<Icon name="kitaab" size={36} />} title={next?.kind === 'lesson' ? t(`unit.${next.what!.slice(0, 6)}.title`) : next ? stepName(next) : t('h.training')} done={!!coach && !next} cta={t(!next ? 'h.training' : behind ? 'learn.continue' : 'coach.start')}
       stat={coach && next && <span className="h-num"><b className="num">{behind + 1}/{coach.done.length}</b></span>}
     />
   );
@@ -92,18 +91,19 @@ export default function Today() {
       </div>
       {due > 0 && <Link className="h-due" to="/train/review"><Icon name="eye" size={26} /><strong>{t('h.due', { count: due })}</strong><Ico name="fwd" /></Link>}
       <div className="h-grid">
+        {lessonCard}
         {prefs.homePlay && <div className="h-play">
           <h2>{t('pl.online')}</h2>
           <div className="qm" role="group" aria-label={t('live.time')}>
             {QUICK.map((i) => <button key={i} type="button" className="seg" aria-pressed={tc === i} onClick={() => setTc(i)}>{tcLabel(i)}</button>)}
           </div>
-          <Link className="btn" to={`/play/online?tc=${tc}&go=1`}>{t('pl.start')}</Link>
+          <Link className="btn secondary" to={`/play/online?tc=${tc}&go=1`}>{t('pl.start')}</Link>
           <div className="big-rows">
             <Link className="big-row" to="/play/game?bot=rohan"><Icon name="ghoda" size={28} />{t('pl.bots')}</Link>
             <Link className="big-row" to="/play/friend"><Icon name="people" size={28} />{t('pl.friend')}</Link>
           </div>
         </div>}
-        {self.level === 1 ? <>{lessonCard}{puzzleCard}</> : <>{puzzleCard}{lessonCard}</>}
+        {puzzleCard}
         <Card to="/play/game" fen="r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w" art={<img className="sheru-av" src={SHERU_IMG} alt="" width="36" height="36" style={{ width: 36, height: 36 }} />} title={t('bot.sheru')} done={gamesToday > 0} cta={t('pl.sheru')} />
       </div>
       {prefs.homeRecent && recent.length > 0 && (

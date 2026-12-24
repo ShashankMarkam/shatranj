@@ -16,7 +16,8 @@ const RANK_PIECE = ['wP', 'wN', 'wB', 'wR', 'wQ', 'wK'];
 /** Your rank and every stamp, earned or still to earn. */
 export default function Stamps() {
   const { t, i18n } = useTranslation();
-  const rank = rankOf(useStats().xp);
+  const { xp } = useStats();
+  const rank = rankOf(xp);
   const earned = useLiveQuery(() => db.badges.toArray(), []);
   const earnedMap = new Map((earned ?? []).map((b) => [b.id, b.earnedAt]));
   const [openStamp, setOpenStamp] = useState<string | null>(null);
@@ -25,6 +26,7 @@ export default function Stamps() {
       <TopBack to="/me" title={t('stamp.album')}><span className="muted small num">{t('stamp.count', { earned: STAMPS.filter((st) => earnedMap.has(st.id)).length, total: STAMPS.length })}</span></TopBack>
       <div className="card stack">
         <div className="meter" role="img" aria-label={t('me.rankProgress', { pct: rank.pct })}><i style={{ width: `${rank.pct}%` }} /></div>
+        {rank.index + 1 < RANKS.length && <p className="muted tiny num">{t('rank.from', { n: `${xp} / ${RANK_XP[rank.index + 1]}` })}</p>}
         <ul className="rank-row">
           {RANKS.map((r, i) => (
             <li key={r} className={i === rank.index ? 'here' : i < rank.index ? 'earned' : 'locked'}>

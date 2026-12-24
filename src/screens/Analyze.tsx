@@ -39,7 +39,7 @@ export default function Analyze() {
         foot={<Link className="btn btn-ico" to="/train/analysis"><Ico name="search" /><span>{t('analyze.board')}</span></Link>}
       >
         <div className="list-rows">
-          {rows.map(([to, icon, label, n]) => <Link key={to} to={to}><Icon name={icon} size={30} /><strong>{t(label)}</strong>{n ? <span className="count-chip">{n}</span> : null}</Link>)}
+          {rows.map(([to, icon, label, n]) => <Link key={to} to={to} state={to === '/play/review' ? { newest: true } : undefined}><Icon name={icon} size={30} /><strong>{t(label)}</strong>{n ? <span className="count-chip">{n}</span> : null}</Link>)}
         </div>
       </Stage>
     </section>
