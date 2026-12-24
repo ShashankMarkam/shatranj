@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { Segmented } from '../ui/Segmented';
-import { RANKS, rankOf } from '../progress/rank';
+import { stageOf } from '../progress/stages';
 import { useInstallPrompt } from '../app/install';
 import { replayIntro } from '../ui/Splash';
 import { Sheet } from '../ui/Sheet';
@@ -28,7 +28,6 @@ export default function Me() {
   const stats = useStats();
   const settings = useSettings();
   const goal = settings?.dailyGoal ?? 1;
-  const rank = rankOf(stats.xp);
   const setGoal = (g: 1 | 3 | 5) => void updateSettings({ dailyGoal: g });
   const [showInstall, setShowInstall] = useState(false);
   const install = useInstallPrompt();
@@ -49,7 +48,7 @@ export default function Me() {
           <Avatar avatar={profile.avatar} />
           <div className="grow">
             <h1 id="screen-title">{profile.name || t('me.guest')} <Flair id={profile.flair} size={26} /></h1>
-            <p className="muted">{profile.username ? `@${profile.username} · ` : ''}{self.rating} · {t(`rank.${RANKS[rank.index]}`)}</p>
+            <p className="muted">{profile.username ? `@${profile.username} · ` : ''}{self.rating} · {t(`stage.${stageOf(self.rating).key}`)}</p>
           </div>
           <Link className="btn secondary compact" to="/me/profile">{t('me.editProfile')}</Link>
         </div>
@@ -62,8 +61,8 @@ export default function Me() {
           <Link key={k} to={to}><span className="me-stat-ico"><Icon name={icon} size={30} /></span><span>{t(k)}</span><b className="num">{v}</b></Link>
         ))}
       </div>
-      <div className="big-tiles low" style={{ ['--n' as string]: 7 }}>
-        {([['/learn?tab=report', 'eye', 'sk.title'], ['/me/ratings', 'patang', 'me.c.rating'], ['/me/week', 'surya', 'me.c.week'], ['/me/path', 'up', 'me.c.path'], ['/play/history', 'board', 'play.history'], ['/me/recap', 'sparkle', 'recap.title'], ['/me/plan', 'chand', 'plan.title']] as const).map(([to, icon, k]) => (
+      <div className="big-tiles low" style={{ ['--n' as string]: 6 }}>
+        {([['/learn?tab=report', 'eye', 'sk.title'], ['/me/ratings', 'patang', 'me.c.rating'], ['/me/week', 'surya', 'me.c.week'], ['/me/path', 'up', 'me.c.path'], ['/me/recap', 'sparkle', 'recap.title'], ['/me/plan', 'chand', 'plan.title']] as const).map(([to, icon, k]) => (
           <Link key={to} to={to}><Icon name={icon} size={40} /><strong>{t(k)}</strong></Link>
         ))}
       </div>

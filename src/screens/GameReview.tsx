@@ -1,3 +1,4 @@
+import { Waiting } from '../ui/Waiting';
 import { grantEventStamp } from '../stamps/award';
 import { announceStamps } from '../stamps/events';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -18,7 +19,7 @@ import { Engine } from '../engine/engine';
 import { toWhite, type Score } from '../engine/score';
 import { winLoss } from '../engine/review';
 import { GRADES, OK_LOSS, PHASES, accuracyOf, bookLength, gradeMove, isError, isMoment, isSlip, phasesOf, playsLike, settle, swing, type Checked, type Colour, type Grade } from '../engine/grade';
-import { SAMPLE_GAME, getLastGame, type FinishedGame } from '../engine/lastGame';
+import { SAMPLE_GAME, getLastGame, setLastGame, type FinishedGame } from '../engine/lastGame';
 import { Act, Ctl, EvalBar, MoveList, OpeningRow, PlayCtls, type MoveItem } from './gameParts';
 import { CoachBubble, EvalGraph, MoveBadge, SquareMark, Verdict, type Mood } from './reviewParts';
 import { THEME_OF, reasonFor, type Reason } from '../chess/reason';
@@ -27,7 +28,7 @@ import { nameAt } from '../openings/data';
 import { useOpenings } from '../openings/useOpenings';
 import { addPositionCard } from '../review/queue';
 import { db, type SideNote } from '../progress/db';
-import { noteKey } from '../games/past';
+import { noteKey , toFinished, useGames } from '../games/past';
 
 const FULL = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
 const LOOK = { nodes: 100_000, movetime: 500, multiPv: 2 }; // a fixed amount of work, so a second review agrees with the first
@@ -116,6 +117,10 @@ export default function GameReview() {
   const { t } = useTranslation();
   const [game, setGame] = useState<FinishedGame | null>(() => getLastGame());
   useEffect(() => { if (getLastGame()) void grantEventStamp('first-review').then(announceStamps); }, []);
+  // a fresh visit has no "last game" in this tab: take the newest one from the history
+  const newest = useGames();
+  if (!game && !newest) return <Waiting />;
+  if (!game && newest?.[0]) { const found = toFinished(newest[0]); setLastGame(found); setGame(found); }
   if (!game) {
     return (
       <div className="pg fin" style={{ justifyContent: 'center', alignItems: 'center', width: '100%', maxWidth: 480, marginInline: 'auto' }}>

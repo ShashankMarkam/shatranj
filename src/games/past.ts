@@ -6,7 +6,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, type GameRow, type SideNote } from '../progress/db';
 import type { Reason, Speed } from '../live/game';
 import { playUci } from '../chess/moves';
-import { setLastGame } from '../engine/lastGame';
+import { setLastGame, type FinishedGame } from '../engine/lastGame';
 import { nameAt, type OpeningsData } from '../openings/data';
 import { ratedBots } from '../rating/history';
 import { useAccount } from '../sync/account';
@@ -56,10 +56,13 @@ export function useGames(): PastGame[] | undefined {
   return !signedIn || ready || known ? games : undefined;
 }
 
+/** A past game in the shape the review reads. */
+export const toFinished = (g: PastGame): FinishedGame => ({ moves: g.moves, you: g.you, botId: g.botId, botRating: g.botRating, result: g.result, times: g.times, ...(g.speed && { opponent: g.name || g.botId }) });
+
 export function useOpenReview(): (g: PastGame) => void {
   const navigate = useNavigate();
   return (g) => {
-    setLastGame({ moves: g.moves, you: g.you, botId: g.botId, botRating: g.botRating, result: g.result, times: g.times, ...(g.speed && { opponent: g.name || g.botId }) });
+    setLastGame(toFinished(g));
     navigate('/play/review');
   };
 }

@@ -71,12 +71,6 @@ export default function Openings() {
           placeholder={t('openings.search')}
           aria-label={t('openings.search')}
         />
-        <label className="op-sort">
-          <span className="sr-only">{t('openings.sort')}</span>
-          <select className="input" value={sort} onChange={(e) => { setSort(e.target.value as SortBy); setShown(PAGE); }} aria-label={t('openings.sort')}>
-            {SORTS.map((s) => <option key={s} value={s}>{t(`openings.sort.${s}`)}</option>)}
-          </select>
-        </label>
         <button type="button" className="chip" onClick={() => setOpen(true)} aria-haspopup="dialog">
           {t('openings.filters')}{nFilters > 0 && <span className="count-chip">{nFilters}</span>}
         </button>
@@ -149,6 +143,12 @@ export default function Openings() {
       {open && (
         <Sheet title={t('openings.filters')} onClose={() => setOpen(false)}>
           <div className="stack">
+            <h3 className="op-h">{t('openings.sort')}</h3>
+        <label className="op-sort">
+          <select className="input" value={sort} onChange={(e) => { setSort(e.target.value as SortBy); setShown(PAGE); }} aria-label={t('openings.sort')}>
+            {SORTS.map((s) => <option key={s} value={s}>{t(`openings.sort.${s}`)}</option>)}
+          </select>
+        </label>
             <h3 className="op-h">{t('openings.filters.side')}</h3>
             <Segmented<Filters['side']> label={t('openings.filters.side')} value={filters.side} onChange={(side) => update({ side })}
               options={[{ value: 'all', label: t('openings.any') }, { value: 'w', label: t('openings.white') }, { value: 'b', label: t('openings.black') }]} />

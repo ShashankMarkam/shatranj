@@ -28,7 +28,7 @@ export function RequireAccount({ why, children }: { why: 'online' | 'friend' | '
       <Empty>
         <h2>{t(`need.${why}`)}</h2>
         {accountsEnabled && <GoogleButton />}
-        <Link className="small" to="/play/game?bot=rohan">{t('need.bots')} ›</Link>
+        <Link className="btn secondary" to="/play/game?bot=rohan">{t('need.bots')}</Link>
       </Empty>
     );
   }

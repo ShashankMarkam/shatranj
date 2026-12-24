@@ -95,7 +95,6 @@ export default function YourLevel() {
         </div>
         <p className="lv-hint">
           <button type="button" aria-label={t('ob2.prev')} onClick={() => go(idx - 1)} disabled={idx === 0}>‹</button>
-          {t('ob2.swipe')}
           <button type="button" aria-label={t('ob2.next')} onClick={() => go(idx + 1)} disabled={idx === RANKS.length - 1}>›</button>
         </p>
         <p className="small" style={{ margin: 0, textAlign: 'center' }}>
