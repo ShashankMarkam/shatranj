@@ -16,7 +16,6 @@ import { loadGreatText, type GreatText } from '../content/greatsText';
 import { gamesOf, has, loadShelf, loadShelves, playersOf, type MasterGame as Game, type Shelf } from '../library/library';
 import { nameOf } from '../library/players';
 import { Face, Flag } from '../library/Person';
-import { Scribble } from '../ui/Scribble';
 import { Ico, type IcoName } from '../ui/Ico';
 import MasterGame from './MasterGame';
 
@@ -90,7 +89,7 @@ function Home() {
   return (<>
     <LastBoard fen={beside.end} flip={beside.result === 'b'} />
     <section className="stack lib lib-home">
-      <TopBack to="/analyze" title={<span>{t('classic.title')}<Scribble /></span>} />
+      <TopBack to="/analyze" title={t('classic.title')} />
       <div className="lib-bar">
         <div className="lib-find">
           <input className="input" type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(STEP); }} placeholder={t('lib.search')} aria-label={t('lib.search')} />

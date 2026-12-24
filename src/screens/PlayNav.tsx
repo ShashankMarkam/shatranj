@@ -33,8 +33,8 @@ export function PlayStage({ at, clock, foot, children }: { at: Tab; clock?: stri
     >
       {children}
     </Stage>
-    <nav className="play-more icon-tiles" aria-label={t('pl.more')}>
+    {at === 'play' && <nav className="play-more icon-tiles" aria-label={t('pl.more')}>
       {MORE.map(([to, icon, label]) => <Link key={to} to={to}><Icon name={icon} size={34} /><span>{t(label)}</span></Link>)}
-    </nav></div>
+    </nav>}</div>
   );
 }

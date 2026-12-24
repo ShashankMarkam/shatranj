@@ -107,7 +107,10 @@ a.card { text-decoration: none; color: var(--text); }
 
 /* Screens ease in; list items and nodes pop in one after another. */
 .enter section, .enter .fit-screen, .enter .game, .enter .lesson { animation: page-in 0.38s cubic-bezier(0.2, 0.7, 0.25, 1) backwards; }
-@keyframes page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+/* a page with a board only fades in: a board that slides looks like a glitch */
+.enter section:has(.miniboard, [id$='-board']), .enter .game, .enter .fit-screen, .enter .lesson { animation-name: wash-in; }
+/* from above, not below: something shifted down makes a scroll bar flash, shifted up never does */
+@keyframes page-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
 .enter .path .node { animation: node-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards; animation-delay: calc(var(--n, 0) * 80ms + 120ms); }
 @keyframes node-pop { from { opacity: 0; transform: scale(0.6) rotate(-8deg); } to { opacity: 1; transform: none; } }
 .enter .plan li, .enter .week li { animation: page-in 0.4s cubic-bezier(0.2, 0.7, 0.25, 1) both; }
@@ -117,7 +120,7 @@ a.card { text-decoration: none; color: var(--text); }
 .sheet { animation: sheet-up 0.3s cubic-bezier(0.2, 0.8, 0.25, 1) backwards; }
 @keyframes sheet-up { from { transform: translateY(100%); } }
 :is(.sheet, main:not(.still)) :is(.lv-list button, .list-rows > *, .big-tiles a, .icon-tiles > *, .big-rows > *, .tile, .h-card, .me-stats > a, .lesson-list > *, .icon-grid > *, .panel-row, .panel-card) { animation: item-in 0.32s cubic-bezier(0.2, 0.8, 0.3, 1.2) backwards; animation-delay: calc(var(--stagger, 0) * 35ms + 60ms); }
-@keyframes item-in { from { opacity: 0; transform: translateY(12px) scale(0.96); } }
+@keyframes item-in { from { opacity: 0; transform: translateY(-12px) scale(0.96); } }
 :is(.sheet, main) :first-child { --stagger: 0; } :is(.sheet, main) :nth-child(2) { --stagger: 1; } :is(.sheet, main) :nth-child(3) { --stagger: 2; } :is(.sheet, main) :nth-child(4) { --stagger: 3; } :is(.sheet, main) :nth-child(5) { --stagger: 4; } :is(.sheet, main) :nth-child(6) { --stagger: 5; } :is(.sheet, main) :nth-child(7) { --stagger: 6; } :is(.sheet, main) :nth-child(8) { --stagger: 7; } :is(.sheet, main) :nth-child(9) { --stagger: 8; } :is(.sheet, main) :nth-child(10) { --stagger: 9; } :is(.sheet, main) :nth-child(11) { --stagger: 10; } :is(.sheet, main) :nth-child(12) { --stagger: 11; }
 :is(.sheet, main) :nth-child(n + 13) { --stagger: 12; }
 .plan li:nth-child(2), .week li:nth-child(2) { animation-delay: 70ms; }

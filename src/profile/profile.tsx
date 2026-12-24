@@ -1,7 +1,8 @@
 import { updateSettings, useSettings } from '../progress/settings';
-import { Icon, type IconName } from '../app/Icon';
+import type { IconName } from '../app/Icon';
+import AnimalArt from './AnimalArt';
 
-/** Icons a player can pick as their picture. */
+/** Pictures a player can pick: the ids stay, each is drawn as an animal. */
 export const AVATAR_ICONS: IconName[] = ['kamal', 'ghoda', 'diya', 'patang', 'chai', 'kitaab', 'crown', 'rook', 'bishop', 'pawn', 'surya', 'chand', 'kalash', 'talwar'];
 
 export const NAME_MAX = 30;
@@ -28,8 +29,8 @@ export function Avatar({ avatar, size = 72 }: { avatar: string; size?: number })
   const photo = avatar.startsWith('data:image/') || avatar.startsWith('/api/avatar/');
   const icon = (AVATAR_ICONS as string[]).includes(avatar) ? (avatar as IconName) : 'kamal';
   return (
-    <span className="avatar big" style={{ width: size, height: size }} aria-hidden="true">
-      {photo ? <img src={avatar} alt="" width={size} height={size} /> : <Icon name={icon} size={Math.round(size * 0.6)} />}
+    <span className={`avatar big${photo ? '' : ' animal'}`} style={{ width: size, height: size }} aria-hidden="true">
+      {photo ? <img src={avatar} alt="" width={size} height={size} /> : <AnimalArt id={icon} size={Math.round(size * 0.92)} />}
     </span>
   );
 }

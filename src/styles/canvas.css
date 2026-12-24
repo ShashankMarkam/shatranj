@@ -911,9 +911,6 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
 .strikes { display: inline-flex; gap: 2px; font-weight: 700; color: var(--border); } .strikes i { font-style: normal; } .strikes .on { color: var(--hl-wrong); }
 .custom-themes { display: flex; flex-wrap: wrap; gap: 6px; max-height: 38vh; overflow-y: auto; }
 .g-tools.range { grid-template-columns: 1fr 1fr; } .g-tools.range label { display: grid; gap: 2px; }
-.day-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; }
-.day-grid a { display: grid; justify-items: center; align-content: center; min-height: 58px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--surface); color: var(--text); text-decoration: none; }
-.day-grid a span { font-size: var(--fs-xs); color: var(--text-2); } .day-grid a.done { border-color: var(--hl-right); }
 .h-recent strong { overflow-wrap: anywhere; } .h-recent .miniboard { flex: none; width: 40px; }
 .h-recent button, .list-rows button .grow { display: flex; align-items: center; gap: 8px; }
 .list-rows button .grow:has(> .small + .small), .card-rows button .grow:has(> .muted) { display: grid; justify-items: start; gap: 0; }
@@ -1132,8 +1129,6 @@ button.panel-row.danger { color: var(--hl-wrong); }
   .learn .lv-step .lv-name { display: flex; justify-content: center; align-items: baseline; gap: 8px; }
 }
 /* Famous games: a big underlined title, and search, sort, filter and tabs that stay while the list moves */
-.lib-home .topback h1 { font-size: var(--fs-xl); }
-.lib-home .topback h1 > span { display: inline-block; }
 .lib-bar { position: sticky; top: var(--top-h, 0px); z-index: 6; display: grid; gap: 8px; margin-block: -4px; padding-block: 4px; background: var(--bg); }
 .lib-find { display: flex; gap: 8px; } .lib-find .input { flex: 1; min-width: 0; }
 .lib-bar .input { min-height: 44px; font-size: var(--fs-s); }
@@ -1142,3 +1137,20 @@ button.panel-row.danger { color: var(--hl-wrong); }
 .lib-pick.on { border-color: var(--brand); background: var(--brand); color: #fff; }
 .lib-pick select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: var(--fs-m); color: #23242C; }
 .lib-pick:focus-within { outline: 3px solid var(--brand-2); outline-offset: 1px; }
+/* page titles: large, with the hand-drawn underline; inside a game they stay small */
+.topback h1:has(> .ttl) { font-size: var(--fs-xl); }
+.topback h1 > .ttl { display: inline-block; max-width: 100%; vertical-align: top; }
+.topback .scribble { display: block; height: 6px; margin: 0; }
+.game .topback h1:has(> .ttl) { font-size: var(--fs-m); } .game .topback .scribble { display: none; }
+/* the tiles always fit a phone taller than this, so no scroll bar can flash while they arrive */
+@media (max-width: 639px) and (min-height: 600px) { .analyze .stage .side-body { overflow: hidden; } }
+/* calendars: a run of days is one bright band; Past days opens with the streak */
+.cal-days li.on::before { background: var(--flame); } .cal-days li > :is(span, a) { position: relative; display: grid; place-items: center; width: var(--cell, 36px); height: var(--cell, 36px); border-radius: 50%; font-size: var(--fs-s); font-weight: 600; color: var(--text); text-decoration: none; }
+.cal-days li.on > a { background: var(--flame); color: #23242C; } .cal-days li.today > a { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--brand); } .cal-days li.later > span { font-weight: 400; color: var(--text-2); }
+.daily-past { display: grid; gap: 12px; align-content: start; width: 100%; max-width: 480px; margin-inline: auto; } .daily-past .cal { --cell: 40px; } .daily-past > p { margin: 0; }
+.dp-hero { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; } .dp-hero p { margin: 0; display: grid; } .dp-hero b { font-family: var(--font-display); font-size: var(--fs-3xl); line-height: 1; transform: scale(1.5); transform-origin: left bottom; margin-top: 20px; color: #C9641E; } .dp-hero span { font-weight: 700; font-size: var(--fs-l); color: #C9641E; }
+@media (max-width: 359px) { .daily-past .cal { --cell: 32px; } }
+/* profile animals sit on paper in both themes; flairs are stickers with a navy drop shadow */
+.avatar.animal { background: #FFF8EC; overflow: hidden; }
+.icon-pick { background: #FFF8EC; } .icon-pick.on { box-shadow: 0 0 0 3px var(--brand); }
+.flair { filter: drop-shadow(1px 1.5px 0 #17154B); overflow: visible; }

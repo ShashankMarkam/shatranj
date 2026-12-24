@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { TopBack } from '../ui/TopBack';
 import { Ico } from '../ui/Ico';
-import { Icon } from '../app/Icon';
+import AnimalArt from '../profile/AnimalArt';
 import { AVATAR_ICONS, Avatar, NAME_MAX, saveProfile, validUsername } from '../profile/profile';
 import { PhotoCrop } from '../profile/PhotoCrop';
 import { db } from '../progress/db';
@@ -83,7 +83,7 @@ export default function EditProfile() {
           {AVATAR_ICONS.map((ic, i) => (
             <li key={ic}>
               <button type="button" className={`icon-pick${avatar === ic ? ' on' : ''}`} aria-pressed={avatar === ic} aria-label={t('profile.iconN', { n: i + 1 })} onClick={() => setAvatar(ic)}>
-                <Icon name={ic} size={30} />
+                <AnimalArt id={ic} size={46} />
               </button>
             </li>
           ))}
