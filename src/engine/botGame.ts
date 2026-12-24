@@ -8,8 +8,10 @@ export const isControl = (v: string | null): v is Control => v !== null && v in 
 /** How you like to play bots, kept on this device. */
 export interface BotOptions { takeback: boolean; hints: boolean; repertoire: boolean }
 const KEY = 'shatranj-bot-options';
+/** Every helper starts switched off; a player's own choice is kept. */
+const OFF: BotOptions = { takeback: false, hints: false, repertoire: false };
 export function loadBotOptions(): BotOptions {
-  try { return { takeback: true, hints: true, repertoire: false, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<BotOptions>) }; } catch { return { takeback: true, hints: true, repertoire: false }; }
+  try { return { ...OFF, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<BotOptions>) }; } catch { return { ...OFF }; }
 }
 export const saveBotOptions = (o: BotOptions) => localStorage.setItem(KEY, JSON.stringify(o));
 

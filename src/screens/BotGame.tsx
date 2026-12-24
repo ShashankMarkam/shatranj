@@ -53,11 +53,11 @@ type Reason = 'checkmate' | 'resign' | 'time' | 'stalemate' | 'repetition' | 'fi
 interface Over { winner: Colour | null; reason: Reason }
 
 const FULL_STRENGTH = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
-/** The coach is a player preference kept on this device: after each of your moves it says how good it was. */
+/** The coach is a player preference kept on this device: after each of your moves it says how good it was. Off until they switch it on. */
 const COACH_KEY = 'shatranj-coach';
 const COACH_MS = 350;
 /** Sheru talks unless you switched him off. */
-const coachWanted = () => localStorage.getItem(COACH_KEY) !== '0';
+const coachWanted = () => localStorage.getItem(COACH_KEY) === '1';
 
 interface BotInfo { id: string; rating: number; level?: number }
 const nameKey = (b: BotInfo) => `bot.${b.id}`;

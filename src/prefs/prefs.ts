@@ -62,7 +62,7 @@ export const DEFAULT_PREFS: Prefs = {
   boardTheme: 'hawa', soundOn: true, soundTheme: 'soft', moveMethod: 'both',
   showLegal: true, coords: true, lastMove: true, autoQueen: false,
   pieceStyle: 'standard', anim: 'normal', confirmMove: false, confirmResign: true, premove: true, lowTime: true, hideRatings: false, focus: false, botChat: true, homePlay: true, homeRecent: true, notifyFriends: true, notifyReviews: true,
-  textSize: 'normal', calm: false, contrast: false, dataSaver: false, showEval: false, typeMoves: false, nudge: true, humanBots: true, squareColours: true, chat: true, hideNames: false, moveNames: 'letters', speakMoves: false, safeColours: false, readFont: false,
+  textSize: 'normal', calm: false, contrast: false, dataSaver: false, showEval: false, typeMoves: false, nudge: false, humanBots: true, squareColours: true, chat: true, hideNames: false, moveNames: 'letters', speakMoves: false, safeColours: false, readFont: false,
 };
 
 /** Board colour themes. 'hawa' follows the app theme; the rest set their own squares (see board.css). */

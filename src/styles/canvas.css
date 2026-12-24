@@ -269,7 +269,7 @@
 .row-btn { width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
 .qm { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .qm .seg { border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); min-height: 44px; }
-.qm .seg[aria-pressed='true'] { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+.qm .seg[aria-pressed='true'] { background: color-mix(in srgb, var(--brand) 14%, var(--surface)); color: color-mix(in srgb, var(--link) 70%, var(--text)); border-color: var(--brand); } /* soft, so Start is the one solid button beside it */
 .seek { display: grid; justify-items: center; gap: 12px; padding: 28px 16px; text-align: center; }
 .seek .spinner { width: 40px; height: 40px; border-width: 4px; }
 .card.lost { background: var(--mist); padding: 10px 12px; }
@@ -404,6 +404,10 @@ html { scrollbar-gutter: stable; }
 .h-grid { display: grid; gap: 12px; grid-auto-flow: dense; }
 .h-play, .h-card { min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--surface); }
 .h-play { display: flex; flex-direction: column; gap: 12px; } .h-play h2 { margin: 0; }
+/* the clocks, Start and the two ways to play: one height, one shape, one text size */
+.h-play .qm { gap: 8px; }
+.h-play :is(.seg, .btn, .big-row) { height: 44px; min-height: 44px; padding-block: 0; border: 1px solid var(--border); border-radius: var(--r-s); font-size: var(--fs-s); font-weight: 600; white-space: nowrap; } .h-play .btn { border-color: transparent; }
+.h-play .seg { padding-inline: 2px; } .h-play .big-row { background: var(--surface); } .h-play .big-row .hicon { width: 24px; height: 24px; }
 .h-card { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px 16px; align-items: center; text-decoration: none; }
 .h-card .miniboard { grid-row: 1 / 3; }
 .h-info { display: flex; align-items: center; gap: 10px; min-width: 0; } .h-info .grow { display: grid; gap: 2px; min-width: 0; line-height: 1.25; }
@@ -411,18 +415,17 @@ html { scrollbar-gutter: stable; }
 .h-cta { min-height: 40px; }
 .h-done { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--good); color: #fff; }
 @media (min-width: 640px) {
-  .h-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .h-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
   .h-card { grid-template-columns: minmax(0, 1fr); align-content: start; } .h-card .miniboard { grid-row: auto; } .h-info { min-height: 48px; }
-  .h-play { justify-content: center; }
+  /* a tablet: the title beside the clocks, then three equal buttons under them */
+  .h-play { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 8px; } .h-play .qm { grid-column: 2 / -1; } .h-play .big-rows { display: contents; }
 }
 @media (min-width: 900px), (min-width: 640px) and (max-height: 480px) {
-  .h-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .h-play { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(230px, 1fr) minmax(130px, .6fr) auto; align-items: center; gap: 16px; }
-  .h-play .big-row { white-space: nowrap; } .h-play .seg { padding-inline: 2px; }
   /* short windows: smaller boards keep every card's button on screen */
   .h-card .miniboard { width: 100%; max-width: max(150px, calc(var(--vh) - var(--bars, 0px) - var(--home-rest, 392px))); margin-inline: auto; }
-  .h-play .big-rows { grid-auto-flow: column; }
 }
+@media (min-width: 900px) { .h-play { grid-template-columns: auto minmax(230px, 1fr) auto auto auto; } .h-play h2 { margin-right: 8px; } .h-play .qm { grid-column: auto; } }
+@media (max-width: 639px) { .h-play, .h-card { padding: 14px; } }
 
 /* tiles */
 .tile-sec { display: grid; gap: 10px; } .tile-sec h2 { margin: 0; }
@@ -465,7 +468,7 @@ html { scrollbar-gutter: stable; }
 .wl-lang { display: flex; justify-content: center; gap: 8px; } .wl-lang button { min-height: 32px; padding: 4px 12px; border: 0; border-radius: var(--r-s); background: none; color: var(--text-2); font: inherit; font-size: var(--fs-s); cursor: pointer; } .wl-lang [aria-pressed='true'] { color: var(--text); font-weight: 700; }
 @media (min-width: 900px), (min-width: 640px) and (max-height: 480px) { .wl { max-width: 1080px; grid-template-rows: none; grid-template-columns: minmax(0, 1.2fr) minmax(320px, 1fr); gap: 56px; align-items: center; } .wl-art { height: min(calc(0.76 * var(--vh)), 620px); } .wl-main { gap: 16px; } .wl-main h1 { font-size: var(--fs-3xl); } }
 .stat4 > span { display: grid; justify-items: center; text-align: center; gap: 2px; }
-@media (max-width: 639px) { .big-tiles strong { font-size: var(--fs-s); } .h-play .big-rows { grid-template-columns: 1fr 1fr; } .h-play .big-row { padding-inline: 4px; gap: 6px; white-space: nowrap; font-size: var(--fs-s); } }
+@media (max-width: 639px) { .big-tiles strong { font-size: var(--fs-s); } .h-play .big-rows { grid-template-columns: 1fr 1fr; } .h-play .big-row { padding-inline: 4px; gap: 6px; } }
 @media (max-width: 1023px) { .h-streak { display: none !important; } }
 
 /* ---------- Game screens: board left, one framed panel right ---------- */
@@ -882,7 +885,6 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
 /* a phone on its side: every pixel of height goes to the board, so the top bar steps aside and the tabs become a slim row */
 @media (min-width: 640px) and (max-width: 1023px) and (max-height: 480px) {
   .has-tabs { --tab-h: calc(44px + env(safe-area-inset-bottom)); --top-h: 0px; --pad: 32px; }
-  .h-play { flex-wrap: wrap; }
   .has-tabs > .topbar { display: none; }
   .has-tabs > .tabbar .column { padding-block: 0; } .has-tabs > .tabbar .tab { min-height: 43px; flex-direction: row; justify-content: center; gap: 6px; padding-block: 0; }
   .has-tabs > .tabbar .tab .hicon { width: 24px; height: 24px; }
