@@ -32,7 +32,7 @@ export default function Analyze() {
     ['/analyze/classics', 'kamal', 'classic.title'],
   ];
   return (
-    <section aria-labelledby="screen-title">
+    <section className="analyze" aria-labelledby="screen-title">
       <Stage
         fen={fen} to="/train/analysis" label={t('analyze.board')}
         head={<h1 id="screen-title" className="side-title"><Icon name="board" size={28} /><span>{t('analyze.title')}<Scribble /></span></h1>}

@@ -1104,3 +1104,5 @@ button.panel-row.danger { color: var(--hl-wrong); }
   .learn .stage .side-body > .bub:first-child { position: sticky; top: 0; z-index: 3; padding-block: 12px 4px; background: var(--surface); }
   .learn .stage .side-foot { position: static; padding: 8px 12px; }
 }
+/* Analyse on a phone: the card runs to the tab bar, so its button sits just above it */
+@media (max-width: 639px) { .analyze .side { min-height: calc(var(--vh) - var(--bars, 0px) - 33px); } .analyze .side-foot { margin-top: auto; } }
