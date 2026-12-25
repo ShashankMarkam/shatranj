@@ -21,6 +21,7 @@ import { formatScore, toWhite, type Score } from '../engine/score';
 import { winLoss } from '../engine/review';
 import { GRADES, OK_LOSS, PHASES, accuracyOf, bookLength, gradeMove, isError, isMoment, isSlip, phasesOf, playsLike, settle, swing, type Checked, type Colour, type Grade } from '../engine/grade';
 import { SAMPLE_GAME, getLastGame, setLastGame, type FinishedGame } from '../engine/lastGame';
+import { OtherGames } from './OtherGames';
 import { Act, Ctl, EvalBar, MoveList, OpeningRow, OptRow, PlayCtls, type MoveItem } from './gameParts';
 import { CoachBubble, EvalGraph, LookedRight, MoveBadge, SquareMark, Verdict, type Mood } from './reviewParts';
 import { THEME_OF, momentKey, reasonFor, type Reason } from '../chess/reason';
@@ -163,6 +164,7 @@ function Review({ game }: { game: FinishedGame }) {
   const seen = useMemo(() => (state === 'running' ? raw : settle(raw, parsed.ucis, parsed.turns)), [raw, state, parsed]);
   const { data: book } = useOpenings();
   const [menu, setMenu] = useState(false);
+  const [more, setMore] = useState(false); // the same position in other games
   // in the address, so the phone's own back gesture returns to the summary
   const [params, setParams] = useSearchParams();
   const view = params.get('view') === 'coach' ? 'coach' : 'summary';
@@ -444,10 +446,12 @@ function Review({ game }: { game: FinishedGame }) {
               {options(t('rv.retry'), 'redo', () => startTry(shown - 1), !(canWhy && mover === you))}
               {options(t('rv.playOn', { n: Math.floor(here / 2) + 1 }), 'bot', playOn)}
               {slips.length > 0 && options(t('rv.fixN', { count: slips.length }), 'talwar', startDrill)}
+              {options(t('lib.masters'), 'kitaab', () => setMore(true))}
               {options(t('rv.finish'), 'tick', () => { goTo(ply); setView('summary'); })}
             </div>
           </Sheet>
         )}
+        {more && <OtherGames fen={parsed.fens[here]} from={`/play/review?${params}`} onClose={() => setMore(false)} />}
       </div>
     );
   }

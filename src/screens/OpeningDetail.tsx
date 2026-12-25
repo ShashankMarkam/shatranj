@@ -18,6 +18,8 @@ import { addLines, essentialLines, removeFamily, removeLine, setFamilySide } fro
 import { INTERVALS, type Card } from '../openings/srs';
 import { Empty } from '../ui/Empty';
 import { Loading } from '../ui/Loading';
+import { Icon } from '../app/Icon';
+import { Ico } from '../ui/Ico';
 
 const NO_CARDS: Card[] = [];
 const PAGE = 30;
@@ -136,6 +138,7 @@ export default function OpeningDetail() {
               <button type="button" className="btn secondary danger" onClick={() => void removeFamily(fam.id)}>{t('openings.remove')}</button>
             </div>
           )}
+          <Link className="h-due" to={`/analyze/classics?o=${chosen.id}`}><Icon name="trophy" size={26} /><strong>{t('lib.model')}</strong><Ico name="fwd" /></Link>
           {hasIdea && chosen.id === fam.base.id && <p className="hint"><span className="hint-tag">{t('openings.idea')}</span>{t(ideaKey(fam.id))}</p>}
         </div>
       </div>

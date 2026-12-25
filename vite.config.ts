@@ -2,7 +2,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-import { textParts } from './textParts';
+import { textParts } from './textParts.ts';
 
 export default defineConfig({
   plugins: [

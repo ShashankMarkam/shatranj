@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { textParts } from '../textParts';
+import { textParts } from '../textParts.ts';
 
 // The owner's dashboard: its own site, sharing components and styles with ../src.
 const here = fileURLToPath(new URL('.', import.meta.url));

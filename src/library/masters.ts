@@ -11,6 +11,9 @@ interface Raw {
   topGames?: { id: string; winner: 'white' | 'black' | null; year: number; white: { name: string; rating: number }; black: { name: string; rating: number } }[];
 }
 
+/** "Kasparov, Garry" the way everybody says it. */
+export const lastFirst = (s: string): string => s.split(/, ?/).reverse().join(' ').trim();
+
 export async function mastersAt(fen: string, signal?: AbortSignal): Promise<Masters> {
   const r = await fetch(`${HOST}?fen=${encodeURIComponent(fen)}&moves=5&topGames=12`, { signal });
   if (!r.ok) throw new Error(String(r.status));
@@ -18,7 +21,7 @@ export async function mastersAt(fen: string, signal?: AbortSignal): Promise<Mast
   return {
     total: d.white + d.draws + d.black,
     moves: d.moves.map(({ uci, san, white, draws, black }) => ({ uci, san, white, draws, black })),
-    games: (d.topGames ?? []).map((g) => ({ id: g.id, white: g.white.name, black: g.black.name, whiteElo: g.white.rating, blackElo: g.black.rating, winner: g.winner, year: g.year })),
+    games: (d.topGames ?? []).map((g) => ({ id: g.id, white: lastFirst(g.white.name), black: lastFirst(g.black.name), whiteElo: g.white.rating, blackElo: g.black.rating, winner: g.winner, year: g.year })),
   };
 }
 

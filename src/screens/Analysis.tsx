@@ -7,7 +7,7 @@ import { Board, type HighlightKind } from '../chess/Board';
 import { playUci } from '../chess/moves';
 import { TopBack } from '../ui/TopBack';
 import { useLines } from '../engine/useLines';
-import { MastersSheet } from './MastersSheet';
+import { OtherGames } from './OtherGames';
 import { Ctl, EvalBar, MoveList, OpeningRow, OptRow, PlayCtls } from './gameParts';
 import { START, parseInput } from '../chess/parseInput';
 import { LookFirst } from './LookFirst';
@@ -158,7 +158,7 @@ export default function Analysis() {
             </Sheet>
           )}
           {look && <LookFirst fen={fen} onClose={() => setLook(false)} />}
-          {more && <MastersSheet fen={fen} onClose={() => setMore(false)} />}
+          {more && <OtherGames fen={fen} from={`/train/analysis?fen=${encodeURIComponent(fen)}`} onClose={() => setMore(false)} />}
           <div className="side-foot">
             {pasting && (
               <>

@@ -9,6 +9,8 @@ import { START } from '../chess/parseInput';
 import { EMPTY_KINGS, cellsOf, fenOf, problemWith, type Rights } from '../chess/editor';
 import { Segmented } from '../ui/Segmented';
 import { useFitBoard } from '../ui/useFitBoard';
+import { Ctl } from './gameParts';
+import { OtherGames } from './OtherGames';
 
 const WHITE = ['K', 'Q', 'R', 'B', 'N', 'P'];
 const ALL_RIGHTS: Rights = { K: true, Q: true, k: true, q: true };
@@ -27,6 +29,8 @@ export default function BoardEditor() {
   useFitBoard(root);
   const fen = fenOf(cells, turn, rights);
   const problem = problemWith(fen);
+  const open = `/train/analysis?fen=${encodeURIComponent(fen)}`;
+  const [more, setMore] = useState(false);
 
   const place = (sq: string) => {
     const i = (8 - Number(sq[1])) * 8 + 'abcdefgh'.indexOf(sq[0]);
@@ -69,7 +73,10 @@ export default function BoardEditor() {
           <button type="button" className="btn secondary compact" onClick={() => { setCells(cellsOf(EMPTY_KINGS)); setRights(ALL_RIGHTS); }}>{t('editor.clear')}</button>
           <button type="button" className="btn secondary compact" onClick={() => setFlipped(!flipped)}>{t('editor.flip')}</button>
         </div>
-        <button type="button" className="btn why" disabled={!!problem} onClick={() => navigate(`/train/analysis?fen=${encodeURIComponent(fen)}`)}>{t(problem ? `editor.problem.${problem}` : 'editor.analyse')}</button>
+        <div className="btn-with">
+          <button type="button" className="btn why" disabled={!!problem} onClick={() => navigate(open)}>{t(problem ? `editor.problem.${problem}` : 'editor.analyse')}</button>
+          <Ctl icon="kitaab" label={t('lib.masters')} disabled={!!problem} onClick={() => setMore(true)} />
+        </div>
         <span className="visually-hidden" role="status">{problem && t(`editor.problem.${problem}`)}</span>
         <details className="more">
           <summary>{t('editor.more')}</summary>
@@ -83,6 +90,7 @@ export default function BoardEditor() {
           </div>
         </details>
       </div>
+      {more && <OtherGames fen={fen} from={open} onClose={() => setMore(false)} />}
     </div>
   );
 }
