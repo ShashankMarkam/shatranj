@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
 import { momentKey, reasonFor } from '../../src/chess/reason';
 import { playUci } from '../../src/chess/moves';
-import { filterMistakes, speedOf, type MistakeGame } from '../../src/coach/mistakes';
+import { filterMistakes, letGo, speedOf, toFix, type MistakeGame } from '../../src/coach/mistakes';
 import { pointOf, refute } from '../../src/coach/explain';
 import { ownGame, readScan } from '../../src/coach/scan';
 
@@ -55,6 +55,19 @@ describe('the mistakes list', () => {
     expect(filterMistakes([game], { speed: 'blitz', area: 'loose' })[0].slips).toHaveLength(1);
     expect(filterMistakes([game], { phase: 'middlegame' })[0].slips[0].key).toBe('fork');
     expect(filterMistakes([game], { area: 'convert' })).toEqual([]);
+  });
+  const full = (ply: number, more: object = {}) => ({ ply, key: 'hang', phase: 'middlegame' as const, fen: `f${ply}`, played: 'a2a3', line: ['a2a4'], ...more });
+  it('puts your weak spot first, then the newest, and leaves out what is fixed or has no position', () => {
+    const a: MistakeGame = { ...game, key: 'a', slips: [full(1, { key: 'generic', phase: 'endgame' }), full(3, { fixed: true }), { ply: 5, key: 'hang', phase: 'opening' }] };
+    const b: MistakeGame = { ...game, key: 'b', slips: [full(7)] };
+    expect(toFix([a, b]).map((x) => x.slip.ply)).toEqual([1, 7]);
+    expect(toFix([a, b], 'loose').map((x) => x.slip.ply)).toEqual([7, 1]);
+  });
+  it('finds the move that let a win go: the last mistake while still winning, for either colour', () => {
+    const w: MistakeGame = { ...game, key: 'w', lostWin: true, slips: [full(10, { score: { cp: 900 } }), full(20, { score: { cp: 700 } }), full(30, { score: { cp: 0 } })] };
+    const b: MistakeGame = { ...game, key: 'b', you: 'b', lostWin: true, slips: [full(11, { score: { mate: -3 }, fixed: true })] };
+    const none: MistakeGame = { ...game, key: 'n', lostWin: true, slips: [full(12, { score: { cp: 100 } })] };
+    expect(letGo([b, w, none, { ...w, key: 'x', lostWin: false }]).map((x) => [x.key, x.slip.ply])).toEqual([['w', 20], ['b', 11]]);
   });
   it('reads a time control', () => {
     expect([speedOf('60+0'), speedOf('180+2'), speedOf('10+0', true), speedOf('-')]).toEqual(['bullet', 'blitz', 'rapid', undefined]);

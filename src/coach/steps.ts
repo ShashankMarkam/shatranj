@@ -5,9 +5,10 @@ import { currentUnitId } from '../progress/unlocks';
 import { loadSkills } from '../progress/skills';
 import { ALL_UNITS, MAX_GUIDED_LEVEL } from '../content/levels';
 import { dueCount } from '../review/queue';
+import { DRILLS } from '../endgames/drills';
 import { areaOfSkills, diagnose, type Area } from './diagnose';
 import { loadScans } from './scan';
-import { loadMistakes, toFix } from './mistakes';
+import { letGo, loadMistakes, toFix } from './mistakes';
 
 export type StepKind = 'review' | 'fix' | 'lesson' | 'solve' | 'master' | 'play' | 'drill';
 export interface Step { kind: StepKind; to: string; /** How many it takes (cards or puzzles). */ need?: number; /** The theme, lesson, game or weak area it opens. */ what?: string }
@@ -70,10 +71,10 @@ export function putToUse(unitId: string): { to: string; label: string } | null {
 /** Units that teach one piece also have a mini-game with that piece. */
 export const MINI: Record<string, string> = { 'L1-U02': 'rook', 'L1-U03': 'bishop', 'L1-U04': 'queen', 'L1-U05': 'knight', 'L1-U06': 'king' };
 /** Endings to play out against the engine, from easier to harder. */
-const DRILLS = ['mateQ', 'mateR', 'sixth', 'opposition', 'corner', 'hold', 'lucena', 'philidor'];
+const ENDINGS = [...DRILLS].sort((a, b) => a.level - b.level);
 
 export interface Facts {
-  date: string; level: number; lesson: string | null; due: number; /** Mistakes from your games not fixed yet. */ fix: number; focus: Area | null; minutes: number;
+  date: string; level: number; lesson: string | null; due: number; /** Mistakes from your games not fixed yet. */ fix: number; /** Wins you let go and have not won back. */ wins: number; focus: Area | null; minutes: number;
   /** Games already guessed, and drills already done. */ guessed: Set<string>; drills: Set<string>; base: Counts;
 }
 
@@ -92,10 +93,11 @@ export function makePlan(f: Facts): Plan {
   const pool = MASTERS[area];
   const game = pool.find((g) => !f.guessed.has(g)) ?? pool[n % pool.length];
   const master: Step = { kind: 'master', to: `/analyze/classics?g=${game}&mode=guess`, what: game };
-  const drill = DRILLS.find((d) => !f.drills.has(d));
+  const drill = ENDINGS.find((d) => d.level <= f.level && !f.drills.has(d.id))?.id;
   if (f.level >= 3) steps.push(master);
   const mini = f.level === 1 && f.lesson && MINI[f.lesson.slice(0, 6)];
   if (mini) steps.push({ kind: 'drill', to: `/play/mini/${mini}`, what: mini });
+  else if (f.wins > 0 && area === 'convert') steps.push({ kind: 'drill', to: '/analyze/win', what: 'win' });
   else if (drill && f.level > 1 && (area === 'endgame' || area === 'convert')) steps.push({ kind: 'drill', to: `/train/endgames/${drill}`, what: drill });
   else if (f.level > 1 || !f.lesson || f.lesson >= 'L1-U07') steps.push({ kind: 'play', to: '/play/game' });
   // short on time: the longer parts take turns, day by day; a session is never less than two things
@@ -142,7 +144,7 @@ export async function loadCoach(): Promise<Coach> {
     } catch { /* made again below */ }
   if (!plan) {
     const { doneDrills } = await import('../endgames/done');
-    plan = makePlan({ date, level, lesson, due, fix: toFix(wrong).length, focus, minutes: Math.round(((settings?.weeklyHours ?? 4) * 60) / 7), guessed: new Set(meta.map((m) => m.key.slice(6))), drills: doneDrills(), base: now });
+    plan = makePlan({ date, level, lesson, due, fix: toFix(wrong).length, wins: letGo(wrong).filter((x) => !x.slip.fixed).length, focus, minutes: Math.round(((settings?.weeklyHours ?? 4) * 60) / 7), guessed: new Set(meta.map((m) => m.key.slice(6))), drills: doneDrills(), base: now });
   }
   const done = doneSteps(plan, now);
   return { plan, done, next: plan.steps.find((_, i) => !done[i]) ?? null, diagnosis, skill, focus, lesson };

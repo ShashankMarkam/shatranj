@@ -341,6 +341,7 @@ html { scrollbar-gutter: stable; }
 .side-tabs > :hover { color: var(--text); }
 .foot-row { display: flex; gap: 8px; } .foot-row > .btn { flex: 1; } .foot-row > .btn.sq { flex: none; width: 52px; padding: 0; display: grid; place-items: center; }
 .stage-wrap { container-type: inline-size; }
+.side-head > .topback { margin: 0; padding: 4px 8px; }
 @media (min-width: 900px), (min-width: 640px) and (max-height: 480px) {
   /* --b is the board: as tall as the page allows, leaving at least 330px for the panel; the panel is always exactly as tall */
   .stage { --tags: 0px; --b: min(var(--vh) - var(--bars, 0px) - var(--pad) - 2px - var(--below, 0px) - var(--tags), 100cqw - 354px); display: grid; grid-template-columns: var(--b) minmax(0, 1fr); gap: 24px; min-height: calc(var(--b) + var(--tags)); }
@@ -377,6 +378,7 @@ html { scrollbar-gutter: stable; }
 .h-head a { display: flex; align-items: center; gap: 10px; text-decoration: none; font-size: var(--fs-m); min-width: 0; }
 .h-me strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .h-due { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 16px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--surface); text-decoration: none; } .h-due strong { flex: 1; }
+.btn-with { display: flex; align-items: center; gap: 8px; } .btn-with > .btn { flex: 1; min-width: 0; } .btn-with > .ctl { flex: 0 0 56px; }
 .h-dues { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
 .h-grid { display: grid; gap: 12px; grid-auto-flow: dense; }
 .h-play, .h-card { min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--surface); }

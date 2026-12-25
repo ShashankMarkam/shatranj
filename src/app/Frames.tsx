@@ -8,8 +8,7 @@ const EMPTY = '8/8/8/8/8/8/8/8';
 
 /** The position beside a page: an example of what it is about, or an empty board while its own board is being set up. */
 function boardFor(path: string): string {
-  if (/^\/train\/(puzzle|calculation|missed|review|level|openings|endgames\/|[^/]+\/\d)/.test(path)) return EMPTY;
-  if (path === '/train/endgames') return '8/8/8/3k4/8/3K4/3P4/8';
+  if (path === '/analyze/win' || /^\/train\/(puzzle|calculation|missed|review|level|openings|endgames\/|[^/]+\/\d)/.test(path)) return EMPTY;
   if (/^\/train\/(studies|clock|vision|woodpecker|mode)/.test(path) || !path.startsWith('/train/')) return START_BOARD;
   return 'r2qk2r/ppN2ppp/2n2n2/3p4/8/8/PPPP1PPP/R1BQKB1R'; // a knight forks king and rook
 }

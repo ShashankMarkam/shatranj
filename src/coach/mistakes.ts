@@ -1,6 +1,7 @@
 import { db, type Scan, type Slip } from '../progress/db';
 import { noteKey, pastGames } from '../games/past';
 import { areasOf, type Area } from './diagnose';
+import { scoreToCp, winPercent } from '../engine/score';
 
 /** How fast a game was, from "600+5" (seconds) or "10+0" (minutes). */
 export function speedOf(tc: string | undefined, minutes = false): string | undefined {
@@ -33,6 +34,20 @@ export function toFix(games: MistakeGame[], area?: Area): DrillItem[] {
   const all = games.flatMap((g) => g.slips.filter((s) => !s.fixed && s.fen && s.played && s.line?.length).map((slip) => ({ key: g.key, you: g.you, slip })));
   const first = new Set(area ? filterMistakes(games, { area }).flatMap((g) => g.slips) : []);
   return [...all.filter((x) => first.has(x.slip)), ...all.filter((x) => !first.has(x.slip))];
+}
+
+const WAS_WON = 80; // percent: about three and a half pawns
+/** The wins that got away: in each such game, the last mistake you made while still winning. Those not won back yet come first. */
+export function letGo(games: MistakeGame[]): DrillItem[] {
+  const all = games.filter((g) => g.lostWin).flatMap((g) => {
+    const slip = g.slips.filter((s) => {
+      if (!s.fen || !s.played || !s.score) return false;
+      const white = winPercent(scoreToCp(s.score));
+      return (g.you === 'w' ? white : 100 - white) >= WAS_WON;
+    }).at(-1);
+    return slip ? [{ key: g.key, you: g.you, slip }] : [];
+  });
+  return [...all.filter((x) => !x.slip.fixed), ...all.filter((x) => x.slip.fixed)];
 }
 
 /** Every game Sheru has read that still has a mistake to show. Games deleted from the history are left out. */

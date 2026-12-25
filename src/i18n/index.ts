@@ -38,6 +38,7 @@ void i18n
 /** Wording only some pages need; textParts.ts keeps it out of the first load. */
 const PARTS = {
   lesson: { en: () => import('./en.json?lesson'), hi: () => import('./hi.json?lesson') },
+  endgame: { en: () => import('./en.json?endgame'), hi: () => import('./hi.json?endgame') },
 };
 export type TextPart = keyof typeof PARTS;
 const inUse = new Set<TextPart>();

@@ -15,7 +15,7 @@ import { momentKey } from '../chess/reason';
 import { useReading } from '../coach/useCoach';
 import { AREAS, type Area } from '../coach/diagnose';
 import { TRAIN } from '../coach/trainFor';
-import { SOURCES, SPEEDS, filterMistakes, loadMistakes, type DrillItem, type Filter, type MistakeGame, type Source } from '../coach/mistakes';
+import { SOURCES, SPEEDS, filterMistakes, letGo, loadMistakes, type DrillItem, type Filter, type MistakeGame, type Source } from '../coach/mistakes';
 import { PHASES } from '../engine/grade';
 import { loadMissed } from '../puzzles/missed';
 import { dueCount } from '../review/queue';
@@ -51,6 +51,7 @@ export default function Mistakes() {
   const items: DrillItem[] = shown.flatMap((g) => g.slips.map((slip) => ({ key: g.key, you: g.you, slip })));
   const unfixed = items.filter((x) => !x.slip.fixed);
   const queue = (unfixed.length ? unfixed : items).slice(0, PRACTISE);
+  const wins = letGo(shown).filter((x) => !x.slip.fixed);
   const practise = (list: DrillItem[]) => void go('/analyze/mistakes/drill', { state: { items: list } });
 
   const san = (fen: string, uci: string) => { try { new Chess(fen); return sanOf(fen, uci); } catch { return uci; } };
@@ -86,6 +87,7 @@ export default function Mistakes() {
               {filter.area && <Link className="seg" to={TRAIN[filter.area]}>{t('mk.train')}</Link>}
             </div>
           )}
+          {wins.length > 0 && <Link className="h-due" to={`/analyze/win?g=${encodeURIComponent(wins[0].key)}`}><Icon name="trophy" size={26} /><strong>{t('win.title')}</strong><span className="count-chip">{wins.length}</span><Ico name="fwd" /></Link>}
           {!games ? <Waiting rows={4} /> : !shown.length ? (
             <Empty>
               <p>{t(games.length ? 'mk.noMatch' : 'mk.empty')}</p>

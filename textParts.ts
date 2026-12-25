@@ -4,6 +4,7 @@ import type { Plugin } from 'vite';
 /** Wording that only some pages need, by the start of its key. The rest is the first load. */
 const PARTS: Record<string, RegExp> = {
   lesson: /^lesson\.[^.]+\.e\d/,
+  endgame: /^endgame\.\w+\.idea$/,
 };
 
 /** Cuts en.json and hi.json up at build time: `en.json?lesson` is one part, `en.json?app` is everything that is in no part.

@@ -9,7 +9,7 @@ import type { Scan } from '../../src/progress/db';
 
 const scan = (i: number, slips: Scan['slips'], more: Partial<Scan> = {}): Scan => ({ at: `2026-12-${String(i + 1).padStart(2, '0')}`, you: 'w', result: 'lost', slips, ...more });
 const hang = { ply: 20, key: 'hang', phase: 'middlegame' as const };
-const facts = (f: Partial<Facts> = {}): Facts => ({ date: '2026-12-24', level: 3, lesson: 'L3-U01-01', due: 0, fix: 0, focus: null, minutes: 34, guessed: new Set(), drills: new Set(), base: { lessons: 0, puzzles: 0, reviews: 0, games: 0 }, ...f });
+const facts = (f: Partial<Facts> = {}): Facts => ({ date: '2026-12-24', level: 3, lesson: 'L3-U01-01', due: 0, fix: 0, wins: 0, focus: null, minutes: 34, guessed: new Set(), drills: new Set(), base: { lessons: 0, puzzles: 0, reviews: 0, games: 0 }, ...f });
 
 describe('the coach', () => {
   it('says nothing about a player from one or two games', () => {
@@ -56,6 +56,16 @@ describe('a session', () => {
     const p = makePlan(facts({ due: 4, fix: 9, focus: 'loose' }));
     expect(p.steps[1]).toEqual({ kind: 'fix', to: '/analyze/mistakes/drill?area=loose', need: 3, what: 'loose' });
     expect(doneSteps({ ...p, ticked: ['fix'] }, p.base)[1]).toBe(true);
+  });
+  it('gives a player who lets wins go one of their own to win back', () => {
+    expect(makePlan(facts({ focus: 'convert', wins: 2, minutes: 90 })).steps.at(-1)).toEqual({ kind: 'drill', to: '/analyze/win', what: 'win' });
+    expect(makePlan(facts({ focus: 'loose', wins: 2, minutes: 90 })).steps.some((s) => s.what === 'win')).toBe(false);
+  });
+  it('asks for the endings that suit the level, the easiest not done yet first', () => {
+    const drill = (level: number, done: string[] = []) => makePlan(facts({ level, lesson: null, focus: 'endgame', minutes: 90, drills: new Set(done) })).steps.find((s) => s.kind === 'drill')?.what;
+    expect(drill(2)).toBe('mateQ');
+    expect(drill(2, DRILLS.filter((d) => d.level <= 2).map((d) => d.id))).toBeUndefined();
+    expect(drill(4, DRILLS.filter((d) => d.level <= 3).map((d) => d.id))).toBe('corner');
   });
   it('fits the time a player has, for every level, area and day', () => {
     for (const minutes of [17, 34, 51, 69]) for (const level of [2, 4, 8]) for (const focus of Object.keys(MASTERS) as (keyof typeof MASTERS)[]) for (const date of ['2026-12-24', '2026-12-25']) {

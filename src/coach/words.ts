@@ -7,7 +7,7 @@ import { dueCards } from '../review/queue';
 import { START_BOARD } from '../ui/Stage';
 import type { IconName } from '../app/Icon';
 import type { Coach, Step } from './steps';
-import { loadMistakes, toFix } from './mistakes';
+import { letGo, loadMistakes, toFix } from './mistakes';
 import type { Area } from './diagnose';
 
 const STEP_ICON: Record<Step['kind'], IconName> = { review: 'eye', fix: 'blast', lesson: 'kitaab', solve: 'goti', master: 'kamal', drill: 'crown', play: 'ghoda' };
@@ -29,6 +29,7 @@ export async function stepFen(s: Step | null): Promise<string> {
   if (s?.kind === 'lesson') return (await import('../content/loadLesson')).getLesson(s.what!)?.exercises[0]?.fen ?? START_BOARD;
   if (s?.kind === 'review') return (await dueCards(1))[0]?.fen ?? START_BOARD;
   if (s?.kind === 'fix') return toFix(await loadMistakes(), s.what as Area | undefined)[0]?.slip.fen ?? START_BOARD;
+  if (s?.what === 'win') return letGo(await loadMistakes())[0]?.slip.fen ?? START_BOARD;
   if (s?.kind === 'drill') return DRILLS.find((d) => d.id === s.what)?.fen ?? START_BOARD;
   if (s?.kind === 'master') {
     const [{ Chess }, { greatById, notesOf, plyOf }] = await Promise.all([import('chess.js'), import('../content/greats')]);
@@ -49,5 +50,5 @@ export function useStepName(): (s: Step) => string {
     : s.kind === 'review' || s.kind === 'fix' ? t(`coach.step.${s.kind}`, { count: s.need })
       : s.kind === 'solve' ? t('coach.step.solve', { n: s.need, theme: t(`ptheme.${s.what}`) })
         : s.kind === 'master' ? t('coach.step.master', { title: titles[s.what!] ?? '' })
-          : s.kind === 'drill' ? (s.to.startsWith('/play/mini') ? t('mini.unitCta') : t(`endgame.${s.what}.title`)) : t('coach.step.play'));
+          : s.kind === 'drill' ? (s.to.startsWith('/play/mini') ? t('mini.unitCta') : s.what === 'win' ? t('win.title') : t(`endgame.${s.what}.title`)) : t('coach.step.play'));
 }
