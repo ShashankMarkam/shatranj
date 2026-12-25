@@ -1,5 +1,7 @@
 import { Chess } from 'chess.js';
 import { speedOf } from '../coach/mistakes';
+import type { ImportRow } from '../progress/db';
+import { onDevice, whoIs, type Keep } from './importStore';
 
 export type Site = 'chesscom' | 'lichess' | 'pgn';
 
@@ -89,7 +91,6 @@ export function listGame(pgn: string, username: string): ImportedGame | null {
   };
 }
 
-/** Phones drop requests now and then, so each one gets three tries. */
 /** How long one request may stay silent before it counts as failed. */
 const SILENT_MS = 30_000;
 
@@ -106,7 +107,7 @@ async function get(url: string, signal?: AbortSignal, headers?: Record<string, s
     try {
       const r = await fetch(url, { signal: stop.signal, headers });
       if ((r.status !== 429 && r.status < 500) || tries === 3) return whole && r.ok ? new Response(await r.arrayBuffer(), r) : r;
-      if (r.status === 429) wait = 5000; // asked too fast
+      if (r.status === 429) wait = url.includes('lichess.org') ? 60_000 : 5000; // asked too fast; Lichess wants a full minute of quiet
     } catch (e) {
       if (tries === 3 || signal?.aborted) throw e;
     } finally {
@@ -146,23 +147,79 @@ async function readStream(r: Response, take: (pgn: string) => void, heard: () =>
   }
 }
 
+const TAGS = 'Event|Site|Link|Date|UTCDate|UTCTime|White|Black|Result|WhiteElo|BlackElo|TimeControl|Variant|FEN';
+const LESS = new RegExp(`^\\[(?!(?:${TAGS}) )\\w+ .*\\n`, 'gm');
+/** Without the clock times and the tags nobody reads: a fifth of the size. */
+const slim = (pgn: string): string => pgn.replace(/\r/g, '').replace(LESS, '').replace(/\{[^}]*\}/g, '').replace(/\d+\.\.\./g, '').replace(/ {2,}/g, ' ');
+const startOf = (pgn: string): number => {
+  const tag = (k: string) => new RegExp(`^\\[${k} "([^"]*)"`, 'm').exec(pgn)?.[1] ?? '';
+  return Date.parse(`${tag('UTCDate').replace(/\./g, '-')}T${tag('UTCTime')}Z`) || 0;
+};
+/** A month is closed once it was read well after its last day. The current one is always read again. */
+const closed = (month: string, readAt: string): boolean => /^\d{4}\/\d\d$/.test(month) && new Date(Date.parse(readAt) - 2 * 864e5).toISOString().slice(0, 7).replace('-', '/') > month;
+const BATCH = 200;
+
 /** Every one of a player's public games, newest first. Both sites are slow with a long history (Chess.com sends a month
- *  at a time, Lichess a steady stream), so `onSome` hears the list as it grows. Throws Error('notfound') for an unknown name Error('partial') when some months never loaded
- *  (the rest were already handed to `onSome`) and Error('network') for any other failure. */
-export async function fetchGames(site: Exclude<Site, 'pgn'>, username: string, onSome?: (games: ImportedGame[]) => void, signal?: AbortSignal): Promise<ImportedGame[]> {
-  const user = username.trim();
-  try {
-    const out: ImportedGame[] = [];
-    const take = (pgn: string) => { const game = listGame(pgn, user); if (game) out.push(game); };
-    if (site === 'lichess') {
-      const r = await get(`https://lichess.org/api/games/user/${encodeURIComponent(user)}?moves=true&tags=true`, signal, { Accept: 'application/x-chess-pgn' }, false);
-      if (r.status === 404) throw new Error('notfound');
-      if (!r.ok) throw new Error('network');
-      let told = 0;
-      await readStream(r, take, () => { if (out.length >= told + 20) { told = out.length; onSome?.(out.slice()); } });
-      onSome?.(out.slice());
-      return out;
+ *  at a time, Lichess a steady stream), so `onSome` hears the list as it grows, starting with what this device kept from
+ *  last time; only what is missing is downloaded, and a broken download goes on where it stopped.
+ *  Throws Error('notfound') for an unknown name, Error('partial') when some games never loaded (the rest were already
+ *  handed to `onSome`) and Error('network') when there is nothing to show. */
+export async function fetchGames(site: Exclude<Site, 'pgn'>, username: string, onSome?: (games: ImportedGame[]) => void, signal?: AbortSignal, keep: Keep = onDevice): Promise<ImportedGame[]> {
+  const user = username.trim(), who = whoIs(site, user);
+  const read = (pgns: string[]) => pgns.map((p) => listGame(p, user)).filter((g): g is ImportedGame => g !== null);
+  const put = (part: string, pgn: string) => keep.put({ key: `${who}/${part}`, who, at: new Date().toISOString(), pgn });
+  const old = await keep.parts(who);
+  let list = (): ImportedGame[] => [];
+  /** Kept games, newest part first, with a pause after each part: ten thousand games would freeze a phone for seconds. */
+  const readBack = async (rows: ImportRow[], add: (row: ImportRow) => void) => {
+    for (const [i, row] of rows.sort((x, y) => y.key.localeCompare(x.key)).entries()) {
+      add(row);
+      if (!i || i === rows.length - 1) onSome?.(list());
+      await new Promise((r) => setTimeout(r));
     }
+  };
+  try {
+    if (site === 'lichess') {
+      const stretches = old.filter((r) => r.pgn); // named after their newest and oldest game
+      let front: ImportedGame[] = [];
+      const back: ImportedGame[] = [], known = new Set<string>();
+      list = () => [...front, ...back];
+      await readBack(stretches, (r) => { for (const g of read(splitPgn(r.pgn))) { back.push(g); known.add(g.id); } });
+      const save = async (pgns: string[]) => { for (let i = 0; i < pgns.length; i += BATCH) { const some = pgns.slice(i, i + BATCH); await put(`${String(startOf(some[0])).padStart(14, '0')}/${startOf(some.at(-1)!)}`, some.map(slim).join('\n\n')); } };
+      /** One download. What comes in at the back is saved on the way; new games at the front only once there is no gap behind them. */
+      const pull = async (range: string, atFront: boolean) => {
+        const r = await get(`https://lichess.org/api/games/user/${encodeURIComponent(user)}?moves=true&tags=true${range}`, signal, { Accept: 'application/x-chess-pgn' }, false);
+        if (r.status === 404) throw new Error('notfound');
+        if (!r.ok) throw new Error('network');
+        let raw: string[] = [], told = list().length;
+        const saving: Promise<unknown>[] = [];
+        try {
+          await readStream(r, (pgn) => {
+            const game = listGame(pgn, user);
+            if (game && known.has(game.id)) return;
+            raw.push(pgn);
+            if (game) { known.add(game.id); if (atFront) front = [...front, game]; else back.push(game); }
+          }, () => {
+            if (list().length >= told + 20) { told = list().length; onSome?.(list()); }
+            if (!atFront && raw.length >= BATCH) { saving.push(save(raw)); raw = []; }
+          });
+        } catch (e) {
+          if (!atFront) await save(raw); // go on from here next time
+          throw e;
+        }
+        await Promise.all([...saving, save(raw)]);
+      };
+      if (stretches.length) await pull(`&since=${Number(stretches[0].key.split('/')[1])}`, true);
+      if (!old.some((r) => r.key === `${who}/end`)) {
+        await pull(stretches.length ? `&until=${Number(stretches.at(-1)!.key.split('/')[2]) + 999}` : '', false);
+        await put('end', '');
+      }
+      onSome?.(list());
+      return list();
+    }
+    const months = new Map<string, ImportedGame[]>();
+    list = () => [...months].sort((x, y) => y[0].localeCompare(x[0])).flatMap(([, g]) => g);
+    await readBack(old, (r) => months.set(r.key.slice(who.length + 1), read(splitPgn(r.pgn).reverse())));
     const a = await get(`https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}/games/archives`, signal);
     if (a.status === 404) throw new Error('notfound');
     if (!a.ok) throw new Error('network');
@@ -170,21 +227,28 @@ export async function fetchGames(site: Exclude<Site, 'pgn'>, username: string, o
     let lost = 0;
     let inRow = 0; // three months lost in a row means the connection is gone: stop asking
     for (const url of [...archives].reverse()) {
+      const month = url.split('/').slice(-2).join('/');
+      const had = old.find((r) => r.key === `${who}/${month}`);
+      if (had && closed(month, had.at)) continue;
       try {
         const r = await get(`${url}/pgn`, signal);
         if (!r.ok) throw new Error('network');
-        splitPgn(await r.text()).reverse().forEach(take);
+        const pgns = splitPgn(await r.text());
+        months.set(month, read([...pgns].reverse()));
+        await put(month, pgns.map(slim).join('\n\n'));
         inRow = 0;
-        onSome?.(out.slice());
+        onSome?.(list());
       } catch (e) {
         lost++;
         if (++inRow === 3 || signal?.aborted) throw e;
       }
     }
-    if (lost) throw new Error(out.length ? 'partial' : 'network');
-    return out;
+    if (lost) throw new Error('network');
+    return list();
   } catch (e) {
-    throw e instanceof Error && (e.message === 'notfound' || e.message === 'partial') ? e : new Error('network');
+    if (e instanceof Error && e.message === 'notfound') throw e;
+    if (list().length) { onSome?.(list()); throw new Error('partial', { cause: e }); }
+    throw new Error('network', { cause: e });
   }
 }
 

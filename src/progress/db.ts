@@ -245,6 +245,9 @@ export interface MetaRow {
   value: string;
 }
 
+/** One month (Chess.com) or one stretch (Lichess) of somebody's games, as they were downloaded. */
+export interface ImportRow { key: string; /** "lichess:bob" */ who: string; /** When it was downloaded. */ at: string; pgn: string }
+
 export class ShalaDB extends Dexie {
   settings!: EntityTable<SettingsRow, 'key'>;
   rating!: EntityTable<RatingRow, 'key'>;
@@ -264,6 +267,7 @@ export class ShalaDB extends Dexie {
   reviewCards!: EntityTable<ReviewCard, 'id'>;
   online!: EntityTable<OnlineRow, 'id'>;
   notes!: EntityTable<NoteRow, 'key'>;
+  imports!: EntityTable<ImportRow, 'key'>;
 
   constructor(name = 'shatranj-shala') {
     super(name);
@@ -302,6 +306,9 @@ export class ShalaDB extends Dexie {
     this.version(7).stores({
       online: 'id, at',
       notes: 'key',
+    });
+    this.version(8).stores({
+      imports: 'key, who',
     });
   }
 }

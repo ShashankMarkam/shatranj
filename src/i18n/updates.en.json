@@ -1,4 +1,8 @@
 {
+  "update.0-99-4.title": "Importing games, faster the second time",
+  "update.0-99-4.1": "Games you bring in from Chess.com or Lichess are kept on your device, so next time only the new ones are downloaded.",
+  "update.0-99-4.2": "If a download breaks, Try again carries on from where it stopped.",
+  "update.0-99-4.3": "The list shows how each game ended, its opening and the result, with the filters behind one button.",
   "update.0-99-3.title": "A real analysis board",
   "update.0-99-3.1": "Try other moves without losing the game: side lines, notes and marks are all kept",
   "update.0-99-3.2": "Paste an annotated PGN and copy yours out, with everything in it",

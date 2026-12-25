@@ -7,7 +7,7 @@ export async function buildExport(): Promise<Record<string, unknown>> {
   const tables = {
     settings: db.settings, rating: db.rating, progress: db.progress, units: db.units, daily: db.daily, streak: db.streak,
     badges: db.badges, puzzleLog: db.puzzleLog, openingRep: db.openingRep, openingCards: db.openingCards,
-    games: db.games, ratingLog: db.ratingLog, studies: db.studies, onlineGames: db.online, gameNotes: db.notes,
+    games: db.games, ratingLog: db.ratingLog, studies: db.studies, onlineGames: db.online, gameNotes: db.notes, importedGames: db.imports,
   };
   const out: Record<string, unknown> = { app: 'Shatranj', exportedAt: new Date().toISOString(), onThisDevice: {} };
   const device = out.onThisDevice as Record<string, unknown>;

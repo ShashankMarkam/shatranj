@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Keep } from '../../src/games/importStore';
+import type { ImportRow } from '../../src/progress/db';
 import { ALL_GAMES, fetchGames, parseGame, pickGames, parseGames, splitPgn, validUser } from '../../src/games/importer';
 
 const G1 = `[Event "Live Chess"]
@@ -141,5 +143,74 @@ describe('a request that never answers', () => {
     await vi.runAllTimersAsync();
     expect(await done).toBe('network');
     expect(asked).toBe(3);
+  });
+});
+
+describe('games kept from last time', () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
+  const memory = () => { const rows = new Map<string, ImportRow>(); const keep: Keep = { parts: async (who) => [...rows.values()].filter((r) => r.who === who), put: async (r) => rows.set(r.key, structuredClone(r)) }; return { rows, keep }; };
+
+  it('never asks for a closed Chess.com month again, but always for the current one', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-26T10:00:00Z'), toFake: ['Date'] });
+    const asked: string[] = [];
+    let december = 1;
+    const game = (id: string) => `[Event "Live"]\n[Link "${id}"]\n[CurrentPosition "x"]\n[White "Bob"]\n[Black "Al"]\n[Result "1-0"]\n\n1. e4 {[%clk 0:09:59]} 1... e5 {[%clk 0:09:58]} 2. Nf3 {good} 2... Nc6 1-0`;
+    vi.stubGlobal('fetch', async (url: string) => {
+      asked.push(url);
+      if (url.endsWith('archives')) return Response.json({ archives: ['g/2026/10', 'g/2026/11', 'g/2026/12'] });
+      return new Response(url.includes('/12/') ? Array.from({ length: december }, (_, i) => game(`dec${i}`)).join('\n\n') : game(url.slice(2, 9)));
+    });
+    const { rows, keep } = memory();
+    expect((await fetchGames('chesscom', 'Bob', undefined, undefined, keep)).map((g) => g.id)).toEqual(['dec0', '2026/11', '2026/10']);
+    expect(rows.get('chesscom:bob/2026/11')!.pgn).toBe('[Event "Live"]\n[Link "2026/11"]\n[White "Bob"]\n[Black "Al"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 1-0');
+    asked.length = 0;
+    december = 2;
+    const heard: number[] = [];
+    const again = await fetchGames('chesscom', 'bob ', (g) => heard.push(g.length), undefined, keep);
+    expect(asked.map((u) => u.split('/').slice(-3).join('/'))).toEqual(['bob/games/archives', '2026/12/pgn']);
+    expect(heard.slice(0, 2)).toEqual([1, 3]); // the newest month at once, then all that was kept, before anything is downloaded
+    expect(again.map((g) => g.id)).toEqual(['dec1', 'dec0', '2026/11', '2026/10']);
+    expect(again[2].moves).toHaveLength(4);
+  });
+
+  it('goes on with a broken Lichess download where it stopped, then asks only for new games', async () => {
+    const t0 = Date.parse('2026-01-01T00:00:00Z');
+    const one = (i: number) => { const d = new Date(t0 + i * 60_000).toISOString(); return `[Event "rated"]\n[Site "https://lichess.org/g${i}"]\n[UTCDate "${d.slice(0, 10).replaceAll('-', '.')}"]\n[UTCTime "${d.slice(11, 19)}"]\n[White "Me"]\n[Black "x"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 1-0\n\n\n`; };
+    let newest = 500, breakAt = 0;
+    const asked: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => {
+      const q = new URL(url).searchParams, since = Number(q.get('since') ?? 0), until = Number(q.get('until') ?? Infinity);
+      asked.push(`${q.has('since') ? 'since' : ''}${q.has('until') ? 'until' : ''}` || 'all');
+      const ids = Array.from({ length: newest }, (_, k) => newest - 1 - k).filter((i) => t0 + i * 60_000 >= since && t0 + i * 60_000 <= until);
+      const text = new TextEncoder();
+      return new Response(new ReadableStream({ async start(c) { for (const [k, i] of ids.entries()) { if (breakAt && k === breakAt) { await new Promise((r) => setTimeout(r)); c.error(new TypeError('cut')); return; } c.enqueue(text.encode(one(i))); if (k % 40 === 0) await new Promise((r) => setTimeout(r)); } c.close(); } }));
+    });
+    const { keep } = memory();
+    breakAt = 330;
+    let last: string[] = [];
+    await expect(fetchGames('lichess', 'Me', (g) => { last = g.map((x) => x.id); }, undefined, keep)).rejects.toThrow('partial');
+    expect(last.length).toBeGreaterThan(300);
+    breakAt = 0;
+    newest = 503; // three more games since then
+    const all = await fetchGames('lichess', 'Me', undefined, undefined, keep);
+    expect(asked).toEqual(['all', 'since', 'until']);
+    expect(all.map((g) => g.id)).toEqual(Array.from({ length: 503 }, (_, k) => `https://lichess.org/g${502 - k}`));
+    asked.length = 0;
+    newest = 504;
+    const more = await fetchGames('lichess', 'Me', undefined, undefined, keep);
+    expect(asked).toEqual(['since']);
+    expect(more).toHaveLength(504);
+    expect(new Set(more.map((g) => g.id)).size).toBe(504);
+  });
+
+  it('shows the kept games when the site cannot be reached', async () => {
+    vi.useFakeTimers();
+    const { keep } = memory();
+    await keep.put({ key: 'chesscom:bob/2026/11', who: 'chesscom:bob', at: '2026-12-20T00:00:00Z', pgn: '[Link "a"]\n[White "Bob"]\n[Black "Al"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 1-0' });
+    vi.stubGlobal('fetch', async () => { throw new TypeError('offline'); });
+    let seen = 0;
+    const done = fetchGames('chesscom', 'Bob', (g) => { seen = g.length; }, undefined, keep).then(() => '', (e: Error) => e.message);
+    await vi.runAllTimersAsync();
+    expect([await done, seen]).toEqual(['partial', 1]);
   });
 });

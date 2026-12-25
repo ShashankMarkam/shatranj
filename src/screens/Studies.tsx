@@ -8,6 +8,7 @@ import { fromMoves, lineOf } from '../chess/tree';
 import { fenAfter } from '../chess/moves';
 import { MiniBoard } from '../openings/MiniBoard';
 import { TopBack } from '../ui/TopBack';
+import { LastBoard } from '../ui/PuzzleSays';
 import { Confirm } from '../ui/Confirm';
 import { Ico } from '../ui/Ico';
 import { Sheet } from '../ui/Sheet';
@@ -19,12 +20,15 @@ export default function Studies() {
   const { t, i18n } = useTranslation();
   const rows = useLiveQuery(() => db.studies.orderBy('at').reverse().toArray(), []);
   const [editing, setEditing] = useState<StudyRow | null>(null);
+  const [look, setLook] = useState<number>();
   const [armed, setArmed] = useState<number | null>(null);
   const groups = new Map<string, StudyRow[]>();
   for (const r of rows ?? []) groups.set(r.collection, [...(groups.get(r.collection) ?? []), r]);
   const names = [...groups.keys()].sort((a, b) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b)));
 
-  return (
+  const beside = rows?.find((r) => r.id === look) ?? rows?.[0];
+  return (<>
+    <LastBoard fen={beside && `${lastBoard(beside)} w`} />
     <section className="stack lib">
       <TopBack to="/analyze" title={t('studies.title')} />
       {rows && rows.length === 0 ? (
@@ -39,7 +43,7 @@ export default function Studies() {
             <ul className="g-list gh">
               {(groups.get(name) ?? []).map((r) => (
                 <li key={r.id}>
-                  <Link className="g-open" to={`/train/analysis?study=${r.id}`}>
+                  <Link className="g-open" to={`/train/analysis?study=${r.id}`} onPointerEnter={() => setLook(r.id)} onFocus={() => setLook(r.id)}>
                     <MiniBoard board={lastBoard(r)} flip={false} />
                     <span className="grow"><strong>{r.title}</strong><span className="muted small">{t('studies.moves', { count: Math.ceil(r.moves.length / 2) })} · {showDate(r.at, i18n.language, { day: 'numeric', month: 'short' })}</span></span>
                   </Link>
@@ -66,5 +70,5 @@ export default function Studies() {
       {armed !== null && <Confirm title={t('studies.delQ')} body={t('studies.delBody')} yes={t('studies.delete')} icon="trash" onYes={() => { void db.studies.delete(armed); setArmed(null); }} onNo={() => setArmed(null)} />}
       {!!rows?.length && <p className="muted small center">{t('studies.note')}</p>}
     </section>
-  );
+  </>);
 }
