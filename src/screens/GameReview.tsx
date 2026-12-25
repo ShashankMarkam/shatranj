@@ -20,7 +20,7 @@ import { toWhite, type Score } from '../engine/score';
 import { winLoss } from '../engine/review';
 import { GRADES, OK_LOSS, PHASES, accuracyOf, bookLength, gradeMove, isError, isMoment, isSlip, phasesOf, playsLike, settle, swing, type Checked, type Colour, type Grade } from '../engine/grade';
 import { SAMPLE_GAME, getLastGame, setLastGame, type FinishedGame } from '../engine/lastGame';
-import { Act, Ctl, EvalBar, MoveList, OpeningRow, PlayCtls, type MoveItem } from './gameParts';
+import { PlayerBar, Act, Ctl, EvalBar, MoveList, OpeningRow, PlayCtls, type MoveItem } from './gameParts';
 import { CoachBubble, EvalGraph, MoveBadge, SquareMark, Verdict, type Mood } from './reviewParts';
 import { THEME_OF, momentKey, reasonFor, type Reason } from '../chess/reason';
 import { THEME_ICON } from '../puzzles/themes';
@@ -355,6 +355,13 @@ function Review({ game }: { game: FinishedGame }) {
     mark: rows[i] && rows[i].grade !== 'good' && rows[i].grade !== 'best' && rows[i].grade !== 'book' ? <MoveBadge grade={rows[i].grade} size={17} /> : undefined,
   }));
   const oppName = game.opponent ?? t(`bot.${game.botId}`, { defaultValue: game.botId });
+  /** Who sits on each side of the board: you below, the other player above, each with their colour. */
+  const bar = (mine: boolean) => {
+    const colour = t((mine ? you : them) === 'w' ? 'game.white' : 'game.black');
+    const otb = game.botId === 'otb';
+    return <PlayerBar icon="ghoda" img={!mine && game.botId === 'sheru' ? SHERU_IMG : undefined} avatar={mine && !game.player && !otb ? me.avatar : undefined}
+      name={otb ? colour : mine ? game.player ?? (me.name || t('game.you')) : oppName} sub={otb ? undefined : `(${colour})`} />;
+  };
   const graph = seen.length > 0 && (
     <EvalGraph
       scores={seen.map((s) => s.score)} total={n + 1} at={Math.min(ply, n)} marks={rows.flatMap((x, i) => (isSlip(x.grade) || x.grade === 'brilliant' || x.grade === 'great' ? [{ ply: i + 1, grade: x.grade }] : []))}
@@ -374,7 +381,7 @@ function Review({ game }: { game: FinishedGame }) {
       </TopBack>
       <div className="game-grid">
         <div className="game-board">
-          {view !== 'summary' && <div className="talk phone-only">{bubble}</div>}
+          {view !== 'summary' && bar(false)}
           <div className="board-eval">
             {showEval && view === 'coach' && <EvalBar score={curScore} flip={you === 'b'} />}
             <Board
@@ -382,6 +389,8 @@ function Review({ game }: { game: FinishedGame }) {
               interactive={!!tryer && (tryer.state === 'ask' || tryer.state === 'wrong')} onMove={(u) => void onTry(u)}
             />
           </div>
+          {view !== 'summary' && bar(true)}
+          {view !== 'summary' && <div className="talk phone-only">{bubble}</div>}
         </div>
         <aside className="side game-side">
           {view === 'summary' ? (
