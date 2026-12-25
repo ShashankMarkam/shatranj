@@ -2,7 +2,7 @@ import { useSettings } from '../progress/settings';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { LEVELS, MAX_GUIDED_LEVEL } from '../content/levels';
+import { LEVELS } from '../content/levels';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { THEME_ICON } from '../puzzles/themes';
 import { stepFen } from '../coach/words';
@@ -16,7 +16,6 @@ import { loadPath, type PathState } from '../progress/facts';
 import { currentUnitId } from '../progress/unlocks';
 import { canStartLesson } from '../progress/hearts';
 import type { Unit } from '../chess/exercise/types';
-import { loadSkills, nextFocus } from '../progress/skills';
 import { MINI, putToUse } from '../coach/steps';
 
 type NodeState = 'done' | 'current' | 'open' | 'locked';
@@ -47,8 +46,6 @@ export function Course({ tabs }: { tabs: ReactNode }) {
   const settings = useSettings();
   const [picked, setPicked] = useState<number | null>(null);
   const path = useLiveQuery(loadPath, []);
-  const skills = useLiveQuery(loadSkills, []);
-  const focus = skills && nextFocus(skills);
   const [open, setOpen] = useState<Unit | null>(null);
   const [menu, setMenu] = useState(false);
   const levelId = picked ?? settings?.startLevel ?? 1;
@@ -58,15 +55,7 @@ export function Course({ tabs }: { tabs: ReactNode }) {
   const nextLesson = current?.lessonIds.find((id) => !path?.completedLessons.has(id)) ?? current?.lessonIds[0];
   const firstId = shown && (shown.lessonIds.find((id) => !path?.completedLessons.has(id)) ?? shown.lessonIds[0]);
   const fen = useLiveQuery(() => (firstId ? stepFen({ kind: 'lesson', what: firstId } as Step) : undefined), [firstId]);
-  // Levels without lessons yet get a training list instead, so every level has a clear first step.
-  const atLevel: { to: string; icon: IconName; title: string }[] = [
-    { to: `/train/level/${level.id}`, icon: 'goti', title: t('lp.puzzles') },
-    ...(focus ? [{ to: focus.to, icon: 'eye' as const, title: t(`sk.${focus.id}`) }] : []),
-    { to: '/play/game', icon: 'ghoda', title: t('lp.game') },
-    { to: '/train/endgames', icon: 'crown', title: t('lp.endgames') },
-    { to: '/train/openings', icon: 'kitaab', title: t('lp.openings') },
-  ];
-  const finished = (l: (typeof LEVELS)[number]) => l.units.length > 0 && l.units.every((u) => stateOf(u, path) === 'done');
+  const finished = (l: (typeof LEVELS)[number]) => l.units.every((u) => stateOf(u, path) === 'done');
   const pick = (id: number) => { setPicked(id); setOpen(null); setMenu(false); };
   const line = level.units.map((_, i) => {
     const [x, y] = [xAt(i), ROW * i + ROW / 2];
@@ -97,33 +86,27 @@ export function Course({ tabs }: { tabs: ReactNode }) {
           </div>
         }
       >
-        <Bubble>{current ? t(`recap.${shown!.id}`) : t('lp.intro', { max: MAX_GUIDED_LEVEL })}</Bubble>
-        {level.units.length === 0 ? (
-          <div className="list-rows">
-            {atLevel.map((x) => <Link key={x.title} to={x.to}><Icon name={x.icon} size={30} /><strong>{x.title}</strong></Link>)}
-          </div>
-        ) : (
-          <div className="lp" style={{ height: ROW * level.units.length }}>
-            <svg className="lp-line" width="180" height={ROW * level.units.length} aria-hidden="true"><path d={line} /></svg>
-            <ul>
-              {level.units.map((u, i) => {
-                const st = stateOf(u, path);
-                return (
-                  <li key={u.id} style={{ top: ROW * i, height: ROW, paddingLeft: xAt(i) - 32 }}>
-                    <button type="button" className={`lp-node ${st}${u === shown ? ' on' : ''}`} aria-label={`${t(u.titleKey)}, ${t(`learn.state.${st}`)}`} onClick={() => setOpen(u)}>
-                      <span className="lp-disc">
-                        {NODE_PIECE[u.id] ? <Piece code={NODE_PIECE[u.id]} size={44} /> : <Icon name={NODE_ICON[u.id] ?? THEME_ICON[u.practiceThemes[0]] ?? 'board'} size={36} />}
-                        {st === 'done' && <span className="lp-mark ok"><Ico name="check" size={14} /></span>}
-                        {st === 'locked' && <span className="lp-mark"><Icon name="lock" size={14} width={4} /></span>}
-                      </span>
-                      <span className="lp-label">{u === current && st !== 'done' && <span className="lp-next">{t('ln.nextTag')}</span>}<strong>{t(u.titleKey)}</strong></span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
+        <Bubble>{t(`recap.${shown.id}`)}</Bubble>
+        <div className="lp" style={{ height: ROW * level.units.length }}>
+          <svg className="lp-line" width="180" height={ROW * level.units.length} aria-hidden="true"><path d={line} /></svg>
+          <ul>
+            {level.units.map((u, i) => {
+              const st = stateOf(u, path);
+              return (
+                <li key={u.id} style={{ top: ROW * i, height: ROW, paddingLeft: xAt(i) - 32 }}>
+                  <button type="button" className={`lp-node ${st}${u === shown ? ' on' : ''}`} aria-label={`${t(u.titleKey)}, ${t(`learn.state.${st}`)}`} onClick={() => setOpen(u)}>
+                    <span className="lp-disc">
+                      {NODE_PIECE[u.id] ? <Piece code={NODE_PIECE[u.id]} size={44} /> : <Icon name={NODE_ICON[u.id] ?? THEME_ICON[u.practiceThemes[0]] ?? 'board'} size={36} />}
+                      {st === 'done' && <span className="lp-mark ok"><Ico name="check" size={14} /></span>}
+                      {st === 'locked' && <span className="lp-mark"><Icon name="lock" size={14} width={4} /></span>}
+                    </span>
+                    <span className="lp-label">{u === current && st !== 'done' && <span className="lp-next">{t('ln.nextTag')}</span>}<strong>{t(u.titleKey)}</strong></span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </Stage>
       {open && <Sheet title={t(open.titleKey)} onClose={() => setOpen(null)}><UnitBody unit={open} path={path} /></Sheet>}
       {menu && (

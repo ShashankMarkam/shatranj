@@ -3,7 +3,7 @@ import { today } from '../progress/clock';
 import { loadPath } from '../progress/facts';
 import { currentUnitId } from '../progress/unlocks';
 import { loadSkills } from '../progress/skills';
-import { ALL_UNITS, MAX_GUIDED_LEVEL } from '../content/levels';
+import { ALL_UNITS } from '../content/levels';
 import { dueCount } from '../review/queue';
 import { DRILLS } from '../endgames/drills';
 import { areaOfSkills, diagnose, type Area } from './diagnose';
@@ -137,7 +137,7 @@ export async function loadCoach(): Promise<Coach> {
   const diagnosis = diagnose(scans);
   const skill = areaOfSkills(skills);
   const focus = diagnosis.found[0]?.area ?? skill?.area ?? null;
-  const unitId = level > MAX_GUIDED_LEVEL ? null : currentUnitId(ALL_UNITS, path.statuses, path.startLevel);
+  const unitId = currentUnitId(ALL_UNITS, path.statuses, path.startLevel);
   const lesson = ALL_UNITS.find((u) => u.id === unitId)?.lessonIds.find((id) => !path.completedLessons.has(id)) ?? null;
   let plan: Plan | null = null;
   try { const p = JSON.parse(kept?.value ?? 'null') as Plan | null; if (p?.date === date && p.level === level && (p.focus === focus || doneSteps(p, now).some(Boolean))) plan = p; // new games can change the focus, until you have started

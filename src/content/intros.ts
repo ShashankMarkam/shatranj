@@ -61,6 +61,25 @@ export const INTROS: Record<string, Intro> = {
   'L7-U04': { fen: '2kr4/3p4/2p5/8/5B2/8/4B3/6K1 w - - 0 1', arrows: [{ from: 'e2', to: 'a6', tone: 'right' }, { from: 'f4', to: 'b8', tone: 'muted' }] },
   'L7-U05': { fen: '7k/6pp/8/8/2Q5/8/rq4PP/4R1K1 w - - 0 1', arrows: [{ from: 'e1', to: 'e8', tone: 'right' }, { from: 'c4', to: 'g8', tone: 'muted' }] },
   'L7-U06': { fen: '7k/8/5KQ1/8/8/8/8/8 w - - 0 1', arrows: [{ from: 'g6', to: 'g7', tone: 'right' }] },
+  // from here on: positions from the puzzle data, with the first moves of their solution
+  'L8-U01': { fen: '6k1/6B1/5K1P/5R2/8/6q1/8/8 w - - 18 67', arrows: [{ from: 'h6', to: 'h7', tone: 'right' }, { from: 'f5', to: 'h5', tone: 'muted' }] },
+  'L8-U02': { fen: '8/8/5q2/7p/3RP2k/3K4/8/8 w - - 6 52', arrows: [{ from: 'e4', to: 'e5', tone: 'right' }, { from: 'd4', to: 'h4', tone: 'muted' }, { from: 'e5', to: 'f6', tone: 'muted' }] },
+  'L8-U03': { fen: '8/8/8/P7/6p1/1K3k2/8/8 w - - 1 50', arrows: [{ from: 'a5', to: 'a6', tone: 'right' }, { from: 'a6', to: 'a8', tone: 'muted' }, { from: 'g4', to: 'g1', tone: 'muted' }] },
+  'L8-U04': { fen: '8/4rk2/3K4/8/8/8/7R/8 w - - 1 55', arrows: [{ from: 'h2', to: 'h7', tone: 'right' }, { from: 'h7', to: 'e7', tone: 'muted' }] },
+  'L8-U05': { fen: '8/8/2p5/1kPK4/8/8/8/8 w - - 0 62', arrows: [{ from: 'd5', to: 'd6', tone: 'right' }, { from: 'd6', to: 'c6', tone: 'muted' }] },
+  'L8-U06': { fen: '6k1/7R/5PK1/7p/8/5r2/8/8 w - - 1 63', arrows: [{ from: 'f6', to: 'f7', tone: 'right' }, { from: 'h7', to: 'h8', tone: 'muted' }] },
+  'L9-U01': { fen: '8/1b2rpk1/3R3p/1N5P/1P2nR2/1B3K2/2P5/8 b - - 0 32', arrows: [{ from: 'e4', to: 'd6', tone: 'right' }, { from: 'd6', to: 'b5', tone: 'muted' }, { from: 'b7', to: 'f3', tone: 'muted' }], orientation: 'black' },
+  'L9-U02': { fen: '8/8/1R6/8/6p1/1b6/p2K4/k7 w - - 14 80', arrows: [{ from: 'b6', to: 'b3', tone: 'right' }, { from: 'd2', to: 'c2', tone: 'muted' }] },
+  'L9-U03': { fen: '8/8/3K2Q1/6n1/5rkp/8/8/8 b - - 1 81', arrows: [{ from: 'f4', to: 'f6', tone: 'right' }, { from: 'g5', to: 'e4', tone: 'muted' }, { from: 'e4', to: 'f6', tone: 'muted' }], orientation: 'black' },
+  'L9-U04': { fen: '8/8/1k6/1p6/1pPK4/P7/8/8 w - - 0 49', arrows: [{ from: 'c4', to: 'c5', tone: 'right' }, { from: 'a3', to: 'b4', tone: 'muted' }] },
+  'L9-U05': { fen: '3K4/8/4k3/p7/P7/8/8/8 b - - 2 56', arrows: [{ from: 'e6', to: 'd6', tone: 'right' }, { from: 'd6', to: 'c5', tone: 'muted' }, { from: 'c5', to: 'b4', tone: 'muted' }], orientation: 'black' },
+  'L9-U06': { fen: '8/8/8/4p3/5k2/3K2p1/8/5B2 b - - 3 50', arrows: [{ from: 'f4', to: 'f3', tone: 'right' }, { from: 'f3', to: 'f2', tone: 'muted' }], orientation: 'black' },
+  'L10-U01': { fen: '8/p7/8/5K2/8/1P6/Pk6/8 b - - 2 50', arrows: [{ from: 'a7', to: 'a5', tone: 'right' }, { from: 'b2', to: 'b3', tone: 'muted' }], orientation: 'black' },
+  'L10-U02': { fen: '2r2rk1/2p1Rpp1/6p1/p2p2q1/1pP2RP1/1P2QP2/P1K5/8 w - - 0 31', arrows: [{ from: 'f4', to: 'f7', tone: 'right' }, { from: 'e7', to: 'g7', tone: 'muted' }] },
+  'L10-U03': { fen: '8/8/8/3K1p2/5P1k/8/8/8 w - - 2 56', arrows: [{ from: 'd5', to: 'e6', tone: 'right' }, { from: 'e6', to: 'e5', tone: 'muted' }] },
+  'L10-U04': { fen: '1r4QQ/8/8/8/8/6PK/8/1kq5 b - - 2 56', arrows: [{ from: 'c1', to: 'h1', tone: 'right' }, { from: 'h1', to: 'h8', tone: 'muted' }], orientation: 'black' },
+  'L10-U05': { fen: '8/8/8/k2p4/1q6/3Q3P/3K4/8 w - - 3 64', arrows: [{ from: 'd3', to: 'c3', tone: 'right' }, { from: 'h3', to: 'h8', tone: 'muted' }] },
+  'L10-U06': { fen: '8/6p1/8/5k1p/5P1P/5K2/8/8 b - - 0 56', arrows: [{ from: 'g7', to: 'g6', tone: 'right' }, { from: 'f5', to: 'e4', tone: 'muted' }], orientation: 'black' },
 };
 
 /** The unit whose intro belongs before this lesson, if it is the unit's first lesson. */

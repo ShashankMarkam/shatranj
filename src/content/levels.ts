@@ -1,4 +1,4 @@
-// Levels 1 to 10 and the units of levels 1 to 7.
+// Levels 1 to 10 and their units.
 // Kept free of non-erasable TypeScript so Node scripts can import it directly.
 import type { Level, LevelId, Unit } from '../chess/exercise/types';
 
@@ -56,15 +56,21 @@ export const LEVELS: Level[] = [
     unit(7, 1, ['quietMove']), unit(7, 2, ['veryLong']), unit(7, 3, ['zugzwang']),
     unit(7, 4, ['queensideAttack']), unit(7, 5, ['queenRookEndgame']), unit(7, 6, ['crushing']),
   ]),
-  level(8, [1600, 1799], [1793, 1937], [2100, 2299], ['sacrifice', 'veryLong', 'endgame']),
-  level(9, [1800, 1999], [1938, 2099], [2300, 2499], ['veryLong', 'crushing']),
-  level(10, [2000, null], [2100, null], [2500, 3500], ['veryLong']),
+  level(8, [1600, 1799], [1793, 1937], [2100, 2299], ['sacrifice', 'veryLong', 'endgame'], [
+    unit(8, 1, ['mateIn3']), unit(8, 2, ['discoveredCheck']), unit(8, 3, ['long']),
+    unit(8, 4, ['deflection', 'attraction']), unit(8, 5, ['defensiveMove', 'quietMove']), unit(8, 6, ['rookEndgame']),
+  ]),
+  level(9, [1800, 1999], [1938, 2099], [2300, 2499], ['veryLong', 'crushing'], [
+    unit(9, 1, ['middlegame']), unit(9, 2, ['mateIn4']), unit(9, 3, ['sacrifice']),
+    unit(9, 4, ['intermezzo', 'interference']), unit(9, 5, ['pawnEndgame']), unit(9, 6, ['bishopEndgame', 'knightEndgame']),
+  ]),
+  level(10, [2000, null], [2100, null], [2500, 3500], ['veryLong'], [
+    unit(10, 1, ['veryLong']), unit(10, 2, ['kingsideAttack', 'exposedKing']), unit(10, 3, ['quietMove', 'zugzwang']),
+    unit(10, 4, ['xRayAttack', 'clearance']), unit(10, 5, ['queenEndgame', 'queenRookEndgame']), unit(10, 6, ['crushing', 'advantage']),
+  ]),
 ];
 
 export const ALL_UNITS: Unit[] = LEVELS.flatMap((l) => l.units);
-
-/** The highest level that has lessons so far. A player rated above it starts guided learning here. */
-export const MAX_GUIDED_LEVEL = Math.max(...LEVELS.filter((l) => l.units.length > 0).map((l) => l.id));
 
 export function findUnit(unitId: string): Unit | undefined {
   return ALL_UNITS.find((u) => u.id === unitId);

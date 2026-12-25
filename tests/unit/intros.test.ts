@@ -21,7 +21,7 @@ describe('unit intros', () => {
       expect(en, key).toHaveProperty([key]);
       expect(hi, key).toHaveProperty([key]);
       expect((en as unknown as Record<string, string>)[key].length, `${key} stays short`).toBeLessThanOrEqual(85);
-      const go = intro.arrows?.find((a) => a.tone === 'right' && +unit[1] > 3);
+      const go = intro.arrows?.find((a) => a.tone === 'right' && !/^L[1-3]-/.test(unit));
       if (go) expect(() => new Chess(intro.fen).move(go), `${unit} arrow is a legal move`).not.toThrow();
       for (const a of intro.arrows ?? []) expect([a.from, a.to].every((q) => SQUARE.test(q)), unit).toBe(true);
     }
@@ -32,6 +32,6 @@ describe('unit intros', () => {
     expect(introUnitFor('L1-U05-02')).toBeNull();
     expect(introUnitFor('L2-U01-01')).toBe('L2-U01');
     expect(introUnitFor('L4-U01-01')).toBe('L4-U01');
-    expect(introUnitFor('L9-U01-01')).toBeNull();
+    expect(introUnitFor('L9-U09-01')).toBeNull();
   });
 });

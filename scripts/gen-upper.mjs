@@ -1,7 +1,7 @@
-// Levels 3 to 7 from the Lichess puzzle data in public/puzzles/. Each unit climbs the same ladder: the idea (easy ones), spot it,
+// Levels 3 to 10 from the Lichess puzzle data in public/puzzles/. Each unit climbs the same ladder: the idea (easy ones), spot it,
 // look deeper (longer lines), mixed with what came before, and harder ones without a clue. Texts are shared per theme, never per exercise;
 // what is said after an answer comes from the position itself (src/chess/story.ts).
-// Usage: node scripts/gen-upper.mjs. Rewrites src/content/lessons/L3..L7 and the texts it owns.
+// Usage: node scripts/gen-upper.mjs. Rewrites src/content/lessons/L3..L10 and the texts it owns.
 import { readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { Chess } from 'chess.js';
 import { ANY, STEPS, TAPPED, TAPS, THEMES, UNITS } from './content/upper.mjs';
@@ -43,6 +43,7 @@ const TRUE_OF = {
   skewer: ({ m, after }) => pairs(after, m.color).some(([a, b]) => b.type !== 'p' && V[a.type] >= V[b.type]),
   discoveredAttack: ({ before, m, after }) => men(after).some((x) => x.color === foe(m) && after.attackers(x.square, m.color).some((s) => s !== m.to && !before.attackers(x.square, m.color).includes(s))),
   doubleCheck: ({ m, after }) => after.attackers(kingOf(after, foe(m)), m.color).length > 1,
+  discoveredCheck: ({ m, after }) => after.attackers(kingOf(after, foe(m)), m.color).some((s) => s !== m.to),
   hangingPiece: ({ m, after }) => m.captured && !after.moves({ verbose: true }).some((r) => r.to === m.to),
   capturingDefender: ({ before, m, after }) => m.captured && men(after).some((x) => x.color === foe(m) && x.type !== 'k' && before.attackers(x.square, foe(m)).includes(m.to) && after.attackers(x.square, m.color).length),
   attraction: ({ m, after, reply }) => reply?.slice(2, 4) === m.to && 'kq'.includes(after.get(reply.slice(0, 2)).type),
@@ -67,8 +68,9 @@ const TAP = {
   pin: ({ before, m }) => { const held = pairs(before, m.color).filter(([a, b]) => !'kp'.includes(a.type) && b.type === 'k').map(([a]) => a.square); return held.length === 1 ? held : []; },
   doubleCheck: ({ m, after }) => { const by = after.attackers(kingOf(after, foe(m)), m.color); return by.length === 2 ? by.map((s) => (s === m.to ? m.from : s)) : []; },
   discoveredAttack: ({ before, m, after }) => { const by = new Set(men(after).filter((x) => x.color === foe(m) && x.type !== 'p').flatMap((x) => after.attackers(x.square, m.color).filter((s) => s !== m.to && !before.attackers(x.square, m.color).includes(s)))); return by.size === 1 ? [...by] : []; },
+  discoveredCheck: ({ m, after }) => { const by = after.attackers(kingOf(after, foe(m)), m.color).filter((s) => s !== m.to); return by.length === 1 ? by : []; },
   hangingPiece: ({ before, m }) => { const loose = men(before).filter((x) => x.color === foe(m) && !'kp'.includes(x.type) && !before.attackers(x.square, foe(m)).length).map((x) => x.square); return loose.length === 1 && loose[0] === m.to ? loose : []; },
-  mateIn2: kingSteps, exposedKing: kingSteps, queenRookEndgame: kingSteps,
+  mateIn2: kingSteps, mateIn3: kingSteps, mateIn4: kingSteps, exposedKing: kingSteps, queenRookEndgame: kingSteps,
   backRankMate: ({ before, m }) => { const k = kingOf(before, foe(m)); const up = m.color === 'w' ? '7' : '2'; if (k[1] !== (m.color === 'w' ? '8' : '1')) return []; const by = men(before).filter((x) => x.type === 'p' && x.color === foe(m) && x.square[1] === up && Math.abs(x.square.charCodeAt(0) - k.charCodeAt(0)) <= 1).map((x) => x.square); return by.length > 1 ? by : []; },
   capturingDefender: (x) => (TRUE_OF.capturingDefender(x) && x.before.moves({ verbose: true }).filter((o) => o.captured && o.captured !== 'p').every((o) => o.to === x.m.to) ? [x.m.to] : []),
   deflection: answered, attraction: (x) => (TRUE_OF.attraction(x) ? answered(x) : []),
@@ -107,11 +109,12 @@ for (const [theme, [ask, hint, why]] of Object.entries(THEMES)) { say(`up.${them
 for (const [theme, tap] of Object.entries(TAPS)) say(`up.${theme}.tap`, tap);
 say('up.tapped', TAPPED); say('up.any.ask', ANY[0]); say('up.any.hint', ANY[1]);
 
-for (const f of readdirSync(DIR)) if (/^L[3-7]-/.test(f)) unlinkSync(DIR + f);
+for (const f of readdirSync(DIR)) if (/^L([3-9]|10)-/.test(f)) unlinkSync(DIR + f);
 const before = []; // themes taught so far, for the mixed lesson
 for (const [id, u] of Object.entries(UNITS)) {
-  const level = Number(id[1]);
-  const [lo, hi] = LEVELS.find((l) => l.id === level).puzzleBand;
+  const level = Number(/\d+/.exec(id)[0]);
+  const [lo, top] = LEVELS.find((l) => l.id === level).puzzleBand;
+  const hi = Math.min(top, 2800); // hardly any puzzle is rated above that
   const third = (hi - lo) / 3;
   const cycle = (n, band, len, first) => { const per = u.themes.map((_, i) => Math.floor((n + u.themes.length - 1 - i) / u.themes.length)); return u.themes.flatMap((th, i) => take(th, per[i], band, len, first)).sort((a, b) => a.rating - b.rating); };
   if (u.intro) { say(`intro.${id}`, u.intro); say(`recap.${id}`, u.recap); say(`unit.${id}.title`, u.title); }
@@ -139,7 +142,7 @@ for (const [id, u] of Object.entries(UNITS)) {
 for (const lang of ['en', 'hi']) {
   const path = `src/i18n/${lang}.json`;
   const all = JSON.parse(readFileSync(path, 'utf8'));
-  const mine = (k) => /^lesson\.L[3-7]-/.test(k) || k.startsWith('up.') || /^(intro|recap|unit)\.L[4-7]-/.test(k);
+  const mine = (k) => /^lesson\.L([3-9]|10)-/.test(k) || k.startsWith('up.') || /^(intro|recap|unit)\.L([4-9]|10)-/.test(k);
   for (const k of Object.keys(all)) if (mine(k) && !(k in text[lang])) delete all[k];
   Object.assign(all, text[lang]);
   if (all._review) all._review = [...all._review.filter((k) => !mine(k)), ...Object.keys(text.hi)];
