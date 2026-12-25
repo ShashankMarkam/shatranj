@@ -8,6 +8,7 @@ import { Empty } from '../ui/Empty';
 import { ALL_GAMES, GAME_TYPES, SORTS, fetchGames, parseGames, pickGames, typeOf, validUser, type ImportedGame, type Pick, type Site } from '../games/importer';
 import { setLastGame } from '../engine/lastGame';
 import { readImported, type Reading } from '../coach/scan';
+import { removeName, saveName, savedNames } from '../games/savedNames';
 
 const PAGE = 50;
 const SITES = { lichess: 'Lichess', chesscom: 'Chess.com', pgn: 'PGN' } as const;
@@ -17,7 +18,7 @@ let keptPick: Pick = ALL_GAMES;
  *  `games` stays null until every month is in: a half-read list is read again, never shown as the whole. */
 let kept: { site: Site; name: string; games: ImportedGame[] | null } | null = null;
 
-/** Bring in games from Chess.com, Lichess or a PGN file and review them here. Nothing is stored: games live in this tab. */
+/** Bring in games from Chess.com, Lichess or a PGN file and review them here. The games live in this tab; only usernames are remembered. */
 export default function ImportGames() {
   const { t } = useTranslation();
   const go = useNavigate();
@@ -27,6 +28,7 @@ export default function ImportGames() {
   const [games, setGames] = useState<ImportedGame[] | null>(kept?.games ?? null);
   const [shown, setShown] = useState(PAGE);
   const [pick, setPick] = useState(keptPick);
+  const [, setForgot] = useState(0); // a saved name was removed: draw the list again
   const [editing, setEditing] = useState(false); // the search form, opened again over a found list
   const choose = (p: Partial<Pick>) => { keptPick = { ...pick, ...p }; setPick(keptPick); setShown(PAGE); };
   const fetching = useRef<AbortController | null>(null);
@@ -48,7 +50,7 @@ export default function ImportGames() {
   const found = games ? pickGames(games, site, pick) : [];
   const folded = !!games?.length && !editing;
   const ready = site === 'pgn' ? pgn.trim().length > 0 : validUser(name);
-  const run = async () => {
+  const run = async (user = name) => {
     forget();
     setEditing(false);
     setBusy(true);
@@ -59,11 +61,12 @@ export default function ImportGames() {
       if (mine.signal.aborted) return;
       setGames(found);
     };
-    if (site !== 'pgn') kept = { site, name, games: null };
+    if (site !== 'pgn') kept = { site, name: user, games: null };
     try {
-      const found = site === 'pgn' ? parseGames(pgn) : await fetchGames(site, name, show, mine.signal);
+      const found = site === 'pgn' ? parseGames(pgn) : await fetchGames(site, user, show, mine.signal);
+      if (site !== 'pgn' && !mine.signal.aborted) saveName(site, user);
       show(found);
-      if (!mine.signal.aborted && site !== 'pgn') kept = { site, name, games: found };
+      if (!mine.signal.aborted && site !== 'pgn') kept = { site, name: user, games: found };
     } catch (e) {
       if (!mine.signal.aborted) setError(e instanceof Error && e.message === 'notfound' ? t('gimport.notfound') : t('gimport.network'));
     } finally {
@@ -106,6 +109,16 @@ export default function ImportGames() {
           <span className="field-label">{t('gimport.username')}</span>
           <input className="input" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && ready && !busy) void run(); }} enterKeyHint="search" autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-invalid={!!name && !validUser(name)} />
         </label>
+      )}
+      {site !== 'pgn' && savedNames(site).length > 0 && (
+        <div className="panel imp-saved">
+          {savedNames(site).map((x) => (
+            <div key={x} className="panel-row">
+              <button type="button" className="imp-name grow" disabled={busy} onClick={() => { setName(x); void run(x); }}>{x}</button>
+              <button type="button" className="ico-btn" aria-label={t('gimport.forget', { name: x })} title={t('gimport.forget', { name: x })} onClick={() => { removeName(site, x); setForgot((n) => n + 1); }}><Ico name="trash" size={20} /></button>
+            </div>
+          ))}
+        </div>
       )}
         </>
       )}
