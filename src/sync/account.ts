@@ -40,24 +40,51 @@ function normalise(x: unknown): Snapshot {
   return { ...EMPTY, ...o, progress: arr(o.progress), units: arr(o.units), daily: arr(o.daily), badges: arr(o.badges), puzzleLog: arr(o.puzzleLog), openingRep: arr(o.openingRep), openingCards: arr(o.openingCards) };
 }
 
+/** The server takes up to 900,000 characters. A long puzzle history gives way first, oldest entries first,
+ *  so that saving never stops for good. The full history stays on the device. */
+const ROOM = 850_000;
+export function fitToServer(s: Snapshot): Snapshot {
+  let out = s;
+  while (out.puzzleLog.length && JSON.stringify(out).length > ROOM) out = { ...out, puzzleLog: out.puzzleLog.slice(Math.ceil(out.puzzleLog.length / 10)) };
+  return out;
+}
+
+/** Whether this device has seen its progress saved in the cloud since it signed in. */
+const savedBefore = (): boolean => {
+  try { return (JSON.parse(localStorage.getItem(KEY) ?? '{}') as { saved?: boolean }).saved === true; } catch { return false; }
+};
+const rememberSaved = (): void => {
+  try { if (state.signedIn && !savedBefore()) localStorage.setItem(KEY, JSON.stringify({ name: state.name, saved: true })); } catch { /* storage blocked */ }
+};
+
 let running = false;
+let deleting = false;
+let current: Promise<void> = Promise.resolve();
 /** Pull the cloud copy, merge it with this device, save the result on both sides. Merging only ever adds. */
-export async function syncNow(): Promise<void> {
-  if (!state.signedIn || running) return;
+export function syncNow(): Promise<void> {
+  if (!state.signedIn || running || deleting) return Promise.resolve();
+  current = sync();
+  return current;
+}
+async function sync(): Promise<void> {
   running = true;
   set({ status: 'syncing' });
   try {
     const res = await api('/api/sync', 'GET');
     if (res.status === 401) return set({ status: 'expired' });
     if (!res.ok) return set({ status: 'error' });
-    const remote = normalise(((await res.json()) as { data: unknown }).data);
+    const { data } = (await res.json()) as { data: unknown };
+    // It was there and now it is gone: the account was deleted from another device. Uploading again would undo that.
+    if (data === null && savedBefore()) return void (await signOut());
+    const remote = normalise(data);
     const merged = merge(await readSnapshot(), remote);
     await applySnapshot(merged);
     if (stable(merged) !== stable(remote)) {
-      const put = await api('/api/sync', 'PUT', merged);
+      const put = await api('/api/sync', 'PUT', fitToServer(merged));
       if (put.status === 401) return set({ status: 'expired' });
       if (!put.ok) return set({ status: 'error' });
     }
+    rememberSaved();
     set({ status: 'ok' });
   } catch {
     set({ status: 'error' });
@@ -122,9 +149,15 @@ export async function signOut(): Promise<void> {
 
 /** Erase everything held about you on the server (public profile, cloud copy); progress on this device stays. */
 export async function deleteCloudCopy(): Promise<boolean> {
-  const res = await api('/api/me', 'DELETE').catch(() => null);
-  if (res?.ok) await signOut(); // still signed in, the next sync would upload everything again
-  return Boolean(res?.ok);
+  deleting = true; // a save running at the same moment would put the copy straight back
+  try {
+    await current;
+    const res = await api('/api/me', 'DELETE').catch(() => null);
+    if (res?.ok) await signOut(); // still signed in, the next sync would upload everything again
+    return Boolean(res?.ok);
+  } finally {
+    deleting = false;
+  }
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined;

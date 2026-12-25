@@ -16,6 +16,8 @@ interface Env {
 const KEEP_MS = 10 * 60_000; // a finished game stays in memory this long, for rematches and late reconnects
 const STRIKES_FOR_BAN = 3;
 const BAN_MS = 60 * 60_000; // an hour without rated games
+const RETRY_MS = 60_000; // first wait before trying again to save a finished game
+const s0 = (s: GameState): string => `game=${s.id}`; // what a log line may say: the game, never a player
 const ID = /^[a-z0-9]{8,24}$/;
 const randomId = (n = 12): string => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
 const idHeaders = (s: Seat) => ({ 'x-sub': s.sub, 'x-username': s.username, 'x-name': encodeURIComponent(s.displayName), 'x-avatar': s.avatar, 'x-flair': s.flair ?? '' });
@@ -49,14 +51,14 @@ export class Game {
 
   /** Save, tell everyone, and set the next alarm. */
   private async commit(state: GameState, now: number): Promise<void> {
-    const s = state.status === 'ended' ? await this.settle(state, now) : state;
+    // a database hiccup must never lose the move that ended the game: without new ratings the result is still saved
+    const s = state.status === 'ended' ? await this.settle(state, now).catch((e: unknown) => (console.error('rating update failed', s0(state), e), state)) : state;
     await this.ctx.storage.put('g', s);
     await this.track(s);
     const msg = JSON.stringify({ t: 'state', g: view(s, now) });
     for (const ws of this.ctx.getWebSockets()) ws.send(msg);
     if (s.status === 'ended') {
-      await this.archive(s);
-      await this.ctx.storage.setAlarm((s.endedAt ?? now) + KEEP_MS);
+      await this.ctx.storage.setAlarm((await this.keep(s)) ? (s.endedAt ?? now) + KEEP_MS : now + RETRY_MS);
     } else {
       const w = nextWake(s, now);
       if (w !== null) await this.ctx.storage.setAlarm(w);
@@ -110,6 +112,17 @@ export class Game {
       black: { ...s.black, rating: r(next.b.rating), prov: provisional(next.b.rd) },
       ratingChange: { w: { from: r(w.rating), to: r(next.w.rating) }, b: { from: r(b.rating), to: r(next.b.rating) } },
     };
+  }
+
+  /** Archive the game. False when the database did not take it: the game then stays here and is tried again. */
+  private async keep(s: GameState): Promise<boolean> {
+    try {
+      await this.archive(s);
+      return true;
+    } catch (e) {
+      console.error('saving a finished game failed', s0(s), e);
+      return false;
+    }
   }
 
   /** A finished game with a result is kept permanently. Aborted starts are not. */
@@ -228,6 +241,13 @@ export class Game {
     const t = tick(s, now);
     if (t !== s) return this.commit(t, now);
     if (s.status === 'ended') {
+      // never throw away a game the database has not taken yet; wait longer each time, up to an hour
+      if (!(await this.keep(s))) {
+        const failed = (await this.ctx.storage.get<number>('retries')) ?? 0;
+        await this.ctx.storage.put('retries', failed + 1);
+        await this.ctx.storage.setAlarm(now + Math.min(RETRY_MS * 2 ** failed, 60 * 60_000));
+        return;
+      }
       for (const ws of this.ctx.getWebSockets()) ws.close(1000, 'game over');
       await this.ctx.storage.deleteAll();
     }
