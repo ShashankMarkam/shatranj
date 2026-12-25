@@ -18,6 +18,7 @@ Warnings: 14 or more lessons have 3 of the 8 to 12 exercises a finished lesson s
 | High | A finished online game could be lost | A failed database write was never retried | Kept and retried with growing delays |
 | High | A move ending a rated game could be lost | A rating write failure aborted the save | Result is saved; rating change skipped and logged |
 | Medium | A half-failed deletion could leave the username in old games | Public record was removed first | Removed last |
+| Medium | Studying another player's games added their mistakes to yours | The searched name was assumed to be you | Sheru asks first (checked in a browser) |
 | Medium | Import could hang | No time limit on downloads | 30 s limit, 3 tries, random spread between tries |
 | Medium | Sync could stop for good | History could pass the server's size limit | Oldest puzzle log entries left out of the upload |
 | Low | Week leaderboard read every game | No index | `migrations/0015` |
@@ -48,7 +49,6 @@ Signed-in screens in a browser, two-player games, every button on every screen, 
 initial load speed on a real network. There is no browser end-to-end test suite (`npm run e2e` has no tests).
 
 ## Open
-- Imported games of another person still add their mistakes to your Mistakes list. Needs a product decision.
 - Signing in with a second Google account on one device merges the first person's progress into it.
 - Session cookies cannot be revoked for 30 days (sync is now handled; other actions are not).
 - No rate limit on `/api/events`, `/api/rating` or creating live games. Set limits in Cloudflare.

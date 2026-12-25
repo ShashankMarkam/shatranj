@@ -8,7 +8,7 @@ import { Empty } from '../ui/Empty';
 import { ALL_GAMES, GAME_TYPES, SORTS, fetchGames, parseGames, pickGames, typeOf, validUser, type ImportedGame, type Pick, type Site } from '../games/importer';
 import { setLastGame } from '../engine/lastGame';
 import { readImported, type Reading } from '../coach/scan';
-import { removeName, saveName, savedNames } from '../games/savedNames';
+import { isMine, removeName, saveName, savedNames, setMine } from '../games/savedNames';
 
 const PAGE = 50;
 const SITES = { lichess: 'Lichess', chesscom: 'Chess.com', pgn: 'PGN' } as const;
@@ -37,7 +37,8 @@ export default function ImportGames() {
   const [reading, setReading] = useState<Reading | 'done' | null>(null); // Sheru learning from these games
   const stop = useRef<(() => void) | null>(null);
   useEffect(() => () => { stop.current?.(); fetching.current?.abort(); }, []);
-  const study = () => { stop.current?.(); setReading({ done: 0, of: found.length }); stop.current = readImported(found, site, (r) => setReading(r ?? 'done')); };
+  const [whose, setWhose] = useState<'' | 'ask' | 'other'>(''); // before studying: is this your own account?
+  const study = () => { setWhose(''); stop.current?.(); setReading({ done: 0, of: found.length }); stop.current = readImported(found, site, (r) => setReading(r ?? 'done')); };
 
   // a pasted file does not say which player is you: offer the names in it, most frequent first
   const names = site === 'pgn' && games && !games.some((g) => g.you)
@@ -45,8 +46,11 @@ export default function ImportGames() {
     : [];
   const iAm = (who: string) => setGames(parseGames(pgn, who));
   const iPlayed = (side: 'w' | 'b') => setGames(games!.map((g) => ({ ...g, you: side })));
+  /** Another player's mistakes must never become yours. A pasted file already asks which player you are. */
+  const askThenStudy = () => { if (site === 'pgn' || isMine(site, name)) study(); else setWhose('ask'); };
+  const itsMe = () => { if (site !== 'pgn') setMine(site, name); study(); };
   /** What was being read, or had been read, belongs to the games just cleared. */
-  const forget = () => { stop.current?.(); setReading(null); fetching.current?.abort(); kept = null; setBusy(false); setShown(PAGE); };
+  const forget = () => { stop.current?.(); setWhose(''); setReading(null); fetching.current?.abort(); kept = null; setBusy(false); setShown(PAGE); };
   const found = games ? pickGames(games, site, pick) : [];
   const folded = !!games?.length && !editing;
   const ready = site === 'pgn' ? pgn.trim().length > 0 : validUser(name);
@@ -140,7 +144,14 @@ export default function ImportGames() {
             </div>
           )}
           {games.some((g) => g.you) && (reading === 'done' ? <Link className="btn btn-ico" to="/analyze/mistakes"><Ico name="bulb" /><span>{t('coach.see')}</span></Link>
-            : <button type="button" className="btn btn-ico" disabled={!!reading} onClick={study}><Ico name="bulb" /><span>{reading ? t('coach.reading', { n: reading.done + 1, of: reading.of }) : t('coach.study')}</span></button>)}
+            : whose === 'other' ? <p className="muted small" role="status">{t('coach.onlyMine')}</p>
+            : whose === 'ask' ? (
+              <div className="field" role="group" aria-label={t('coach.isMe', { name: name.trim() })}>
+                <span className="field-label">{t('coach.isMe', { name: name.trim() })}</span>
+                <div className="grid2"><button type="button" className="btn" onClick={itsMe}>{t('coach.yesMe')}</button><button type="button" className="btn secondary" onClick={() => setWhose('other')}>{t('coach.notMe')}</button></div>
+              </div>
+            )
+            : <button type="button" className="btn btn-ico" disabled={!!reading} onClick={askThenStudy}><Ico name="bulb" /><span>{reading ? t('coach.reading', { n: reading.done + 1, of: reading.of }) : t('coach.study')}</span></button>)}
           <div className="imp-pick">
             <input className="input" type="search" value={pick.q} onChange={(e) => choose({ q: e.target.value })} placeholder={t('gimport.search')} aria-label={t('gimport.search')} />
             <select className="input" value={pick.type} onChange={(e) => choose({ type: e.target.value as Pick['type'] })} aria-label={t('gimport.allTypes')}>
