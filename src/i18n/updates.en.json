@@ -4,7 +4,7 @@
   "update.0-97-2.2": "Bringing in games no longer spins forever on a poor connection.",
   "update.0-97-2.3": "A very long puzzle history no longer stops your progress from being saved.",
   "update.0-97-2.4": "Sheru now asks if an account is yours, so another player's mistakes are never added to your list.",
-  "update.0-97-2.5": "Game review shows both players' names by the board, and on phones Sheru now comments under it.",
+  "update.0-97-2.5": "Game review now looks like the famous games: both players by the board, Sheru under it, and one row of buttons.",
   "update.0-97-1.title": "Import fixes",
   "update.0-97-1.1": "A weak connection no longer stops your game import. It tries again and keeps what it has.",
   "update.0-97-1.2": "Reviewing an imported game now shows the real player names.",
