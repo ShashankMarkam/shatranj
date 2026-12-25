@@ -1197,3 +1197,8 @@ button.panel-row.danger { color: var(--hl-wrong); }
 /* under a finger the wheel follows at once; it only glides when let go */
 .lv-wheel.dragging { cursor: grabbing; } .lv-wheel.dragging .lv-item, .lv-wheel.dragging .lv-dial g { transition: none; }
 .lv-item img { pointer-events: none; }
+/* Import games: the account folds into one line, then search and four choices share its edges */
+.imp-who { display: flex; align-items: center; gap: 10px; } .imp-who > .grow { min-width: 0; overflow-wrap: anywhere; }
+.imp-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.imp-pick > input { grid-column: 1 / -1; } .imp-pick > * { width: 100%; min-width: 0; margin: 0; }
+.imp-pick > select { padding-inline: 10px; font-size: var(--fs-s); }

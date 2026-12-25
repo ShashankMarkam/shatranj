@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchGames, parseGame, parseGames, splitPgn, validUser } from '../../src/games/importer';
+import { ALL_GAMES, fetchGames, parseGame, pickGames, parseGames, splitPgn, validUser } from '../../src/games/importer';
 
 const G1 = `[Event "Live Chess"]
 [Site "Chess.com"]
@@ -56,5 +56,26 @@ describe('every Chess.com game', () => {
     expect(all[44].id).toBe('2020/01-0');
     expect(all[44]).toMatchObject({ you: 'b', turns: 3, result: '0-1' });
     expect(all[44].moves).toHaveLength(6);
+  });
+});
+
+describe('searching the list', () => {
+  const make = (black: string, tc: string, result: string, moves: string) =>
+    parseGame(`[White "Me"]\n[Black "${black}"]\n[TimeControl "${tc}"]\n[Result "${result}"]\n\n${moves} ${result}`, 'me')!;
+  const games = [
+    make('Anna', '180+2', '1-0', '1. e4 e5 2. Nf3 Nc6'),
+    make('Boris', '1/259200', '0-1', '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6'),
+    make('Carl', '1800', '1/2-1/2', '1. d4 d5 2. c4 c6'),
+  ];
+  const names = (p: Partial<typeof ALL_GAMES>) => pickGames(games, 'chesscom', { ...ALL_GAMES, ...p }).map((g) => g.black);
+  it('filters by name, type, result and colour, and sorts', () => {
+    expect(names({ q: ' bor ' })).toEqual(['Boris']);
+    expect(names({ type: 'blitz' })).toEqual(['Anna']);
+    expect(names({ type: 'daily' })).toEqual(['Boris']);
+    expect(names({ type: 'rapid' })).toEqual(['Carl']);
+    expect(names({ result: 'won' })).toEqual(['Anna']);
+    expect(names({ side: 'b' })).toEqual([]);
+    expect(names({ sort: 'oldest' })).toEqual(['Carl', 'Boris', 'Anna']);
+    expect(names({ sort: 'longest' })[0]).toBe('Boris');
   });
 });

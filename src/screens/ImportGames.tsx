@@ -5,11 +5,14 @@ import { Ico } from '../ui/Ico';
 import { TopBack } from '../ui/TopBack';
 import { Segmented } from '../ui/Segmented';
 import { Empty } from '../ui/Empty';
-import { fetchGames, parseGames, validUser, type ImportedGame, type Site } from '../games/importer';
+import { ALL_GAMES, GAME_TYPES, SORTS, fetchGames, parseGames, pickGames, typeOf, validUser, type ImportedGame, type Pick, type Site } from '../games/importer';
 import { setLastGame } from '../engine/lastGame';
 import { readImported, type Reading } from '../coach/scan';
 
 const PAGE = 50;
+const SITES = { lichess: 'Lichess', chesscom: 'Chess.com', pgn: 'PGN' } as const;
+/** What you had picked, kept with the list. */
+let keptPick: Pick = ALL_GAMES;
 /** The last search, so coming back from a review does not fetch a whole history again. In memory only.
  *  `games` stays null until every month is in: a half-read list is read again, never shown as the whole. */
 let kept: { site: Site; name: string; games: ImportedGame[] | null } | null = null;
@@ -23,13 +26,16 @@ export default function ImportGames() {
   const [pgn, setPgn] = useState('');
   const [games, setGames] = useState<ImportedGame[] | null>(kept?.games ?? null);
   const [shown, setShown] = useState(PAGE);
+  const [pick, setPick] = useState(keptPick);
+  const [editing, setEditing] = useState(false); // the search form, opened again over a found list
+  const choose = (p: Partial<Pick>) => { keptPick = { ...pick, ...p }; setPick(keptPick); setShown(PAGE); };
   const fetching = useRef<AbortController | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [reading, setReading] = useState<Reading | 'done' | null>(null); // Sheru learning from these games
   const stop = useRef<(() => void) | null>(null);
   useEffect(() => () => { stop.current?.(); fetching.current?.abort(); }, []);
-  const study = () => { stop.current?.(); setReading({ done: 0, of: games!.length }); stop.current = readImported(games!, site, (r) => setReading(r ?? 'done')); };
+  const study = () => { stop.current?.(); setReading({ done: 0, of: found.length }); stop.current = readImported(found, site, (r) => setReading(r ?? 'done')); };
 
   // a pasted file does not say which player is you: offer the names in it, most frequent first
   const names = site === 'pgn' && games && !games.some((g) => g.you)
@@ -39,9 +45,12 @@ export default function ImportGames() {
   const iPlayed = (side: 'w' | 'b') => setGames(games!.map((g) => ({ ...g, you: side })));
   /** What was being read, or had been read, belongs to the games just cleared. */
   const forget = () => { stop.current?.(); setReading(null); fetching.current?.abort(); kept = null; setBusy(false); setShown(PAGE); };
+  const found = games ? pickGames(games, site, pick) : [];
+  const folded = !!games?.length && !editing;
   const ready = site === 'pgn' ? pgn.trim().length > 0 : validUser(name);
   const run = async () => {
     forget();
+    setEditing(false);
     setBusy(true);
     setError('');
     setGames(null);
@@ -82,6 +91,13 @@ export default function ImportGames() {
   return (
     <div className="pg">
       <TopBack to="/analyze" title={t('gimport.title')} />
+      {folded ? (
+        <div className="imp-who">
+          <span className="grow"><strong>{site === 'pgn' ? 'PGN' : name.trim()}</strong>{site !== 'pgn' && <span className="muted small block">{SITES[site]}</span>}</span>
+          <button type="button" className="seg" onClick={() => setEditing(true)}>{t('gimport.change')}</button>
+        </div>
+      ) : (
+        <>
       <div className="field"><span className="field-label">{t('gimport.from')}</span><Segmented label={t('gimport.from')} value={site} onChange={(s) => { setSite(s); setGames(null); setError(''); forget(); }} options={[{ value: 'lichess', label: 'Lichess' }, { value: 'chesscom', label: 'Chess.com' }, { value: 'pgn', label: 'PGN' }]} /></div>
       {site === 'pgn' ? (
         <textarea className="input" rows={4} value={pgn} onChange={(e) => setPgn(e.target.value)} placeholder={t('gimport.pgn')} aria-label={t('gimport.pgn')} />
@@ -90,6 +106,8 @@ export default function ImportGames() {
           <span className="field-label">{t('gimport.username')}</span>
           <input className="input" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && ready && !busy) void run(); }} enterKeyHint="search" autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-invalid={!!name && !validUser(name)} />
         </label>
+      )}
+        </>
       )}
       {error && <p className="status bad" role="alert">{error}</p>}
       {games && games.length === 0 && <Empty pose="thoughtful"><p>{t('gimport.none')}</p></Empty>}
@@ -107,23 +125,44 @@ export default function ImportGames() {
           )}
           {games.some((g) => g.you) && (reading === 'done' ? <Link className="btn btn-ico" to="/analyze/mistakes"><Ico name="bulb" /><span>{t('coach.see')}</span></Link>
             : <button type="button" className="btn btn-ico" disabled={!!reading} onClick={study}><Ico name="bulb" /><span>{reading ? t('coach.reading', { n: reading.done + 1, of: reading.of }) : t('coach.study')}</span></button>)}
-          <p className="eyebrow" role="status">{t('gimport.found', { count: games.length })}</p>
+          <div className="imp-pick">
+            <input className="input" type="search" value={pick.q} onChange={(e) => choose({ q: e.target.value })} placeholder={t('gimport.search')} aria-label={t('gimport.search')} />
+            <select className="input" value={pick.type} onChange={(e) => choose({ type: e.target.value as Pick['type'] })} aria-label={t('gimport.allTypes')}>
+              <option value="">{t('gimport.allTypes')}</option>
+              {GAME_TYPES.filter((x) => games.some((g) => typeOf(g, site) === x)).map((x) => <option key={x} value={x}>{t(`mk.speed.${x}`)}</option>)}
+            </select>
+            <select className="input" value={pick.result} onChange={(e) => choose({ result: e.target.value as Pick['result'] })} aria-label={t('gimport.allResults')}>
+              <option value="">{t('gimport.allResults')}</option>
+              {(['won', 'lost', 'drew'] as const).map((x) => <option key={x} value={x}>{t(`gimport.${x}`)}</option>)}
+            </select>
+            <select className="input" value={pick.side} onChange={(e) => choose({ side: e.target.value as Pick['side'] })} aria-label={t('gimport.allColours')}>
+              <option value="">{t('gimport.allColours')}</option>
+              <option value="w">{t('gimport.asWhite')}</option>
+              <option value="b">{t('gimport.asBlack')}</option>
+            </select>
+            <select className="input" value={pick.sort} onChange={(e) => choose({ sort: e.target.value as Pick['sort'] })} aria-label={t('gimport.newest')}>
+              {SORTS.map((x) => <option key={x} value={x}>{t(`gimport.${x}`)}</option>)}
+            </select>
+          </div>
+          <p className="eyebrow" role="status">{t('gimport.found', { count: found.length })}{busy ? ` · ${t('gimport.loading')}` : ''}</p>
+          {!found.length && <p className="muted">{t('gimport.nomatch')}</p>}
           <div className="panel">
-            {games.slice(0, shown).map((g) => {
+            {found.slice(0, shown).map((g) => {
               const { opp, res } = label(g);
+              const type = typeOf(g, site);
               return (
                 <button key={g.id} type="button" className="panel-row row-btn" onClick={() => open(g)}>
-                  <span className="grow"><strong>{t('gimport.vs', { name: opp })}</strong><span className="muted small block">{res} · {t('gimport.moves', { count: g.turns })}{g.date ? ` · ${g.date}` : ''}</span></span>
+                  <span className="grow"><strong>{t('gimport.vs', { name: opp })}</strong><span className="muted small block">{res}{type ? ` · ${t(`mk.speed.${type}`)}` : ''} · {t('gimport.moves', { count: g.turns })}{g.date ? ` · ${g.date}` : ''}</span></span>
                   <span aria-hidden="true">›</span>
                 </button>
               );
             })}
           </div>
-          {games.length > shown && <button type="button" className="btn secondary" onClick={() => setShown(shown + PAGE)}>{t('gimport.more')}</button>}
+          {found.length > shown && <button type="button" className="btn secondary" onClick={() => setShown(shown + PAGE)}>{t('gimport.more')}</button>}
         </>
       )}
       <p className="muted small">{t('gimport.privacy')}</p>
-      <div className="pg-foot"><button type="button" className={`btn btn-ico${games?.length ? ' secondary' : ''}`} disabled={!ready || busy} onClick={() => void run()}><Ico name="download" /><span>{busy ? t('gimport.loading') : t('gimport.go')}</span></button></div>
+      {!folded && <div className="pg-foot"><button type="button" className={`btn btn-ico${games?.length ? ' secondary' : ''}`} disabled={!ready || busy} onClick={() => void run()}><Ico name="download" /><span>{busy ? t('gimport.loading') : t('gimport.go')}</span></button></div>}
     </div>
   );
 }

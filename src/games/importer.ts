@@ -1,4 +1,5 @@
 import { Chess } from 'chess.js';
+import { speedOf } from '../coach/mistakes';
 
 export type Site = 'chesscom' | 'lichess' | 'pgn';
 
@@ -126,4 +127,31 @@ export async function fetchGames(site: Exclude<Site, 'pgn'>, username: string, o
   } catch (e) {
     throw e instanceof Error && e.message === 'notfound' ? e : new Error('network');
   }
+}
+
+export const GAME_TYPES = ['bullet', 'blitz', 'rapid', 'classical', 'daily'] as const;
+export const SORTS = ['newest', 'oldest', 'longest', 'shortest', 'strongest'] as const;
+export interface Pick { q: string; type: '' | (typeof GAME_TYPES)[number]; result: '' | 'won' | 'lost' | 'drew'; side: '' | 'w' | 'b'; sort: (typeof SORTS)[number] }
+export const ALL_GAMES: Pick = { q: '', type: '', result: '', side: '', sort: 'newest' };
+
+/** Daily games are written "1/604800". Chess.com has no classical: its long games are rapid. */
+export function typeOf(g: ImportedGame, site: Site): (typeof GAME_TYPES)[number] | undefined {
+  if (g.tc?.includes('/')) return 'daily';
+  const speed = speedOf(g.tc) as (typeof GAME_TYPES)[number] | undefined;
+  return site === 'chesscom' && speed === 'classical' ? 'rapid' : speed;
+}
+
+const resultOf = (g: ImportedGame) => (g.result === '*' ? '' : g.result === '1/2-1/2' ? 'drew' : (g.result === '1-0') === ((g.you ?? 'w') === 'w') ? 'won' : 'lost');
+const theirs = (g: ImportedGame) => ((g.you ?? 'w') === 'w' ? g.blackElo : g.whiteElo) ?? 0;
+
+/** The games that match, in the order asked for. `games` arrive newest first. */
+export function pickGames(games: ImportedGame[], site: Site, p: Pick): ImportedGame[] {
+  const q = p.q.trim().toLowerCase();
+  const out = games.filter((g) => (!q || ((g.you ?? 'w') === 'w' ? g.black : g.white).toLowerCase().includes(q))
+    && (!p.type || typeOf(g, site) === p.type) && (!p.result || resultOf(g) === p.result) && (!p.side || (g.you ?? 'w') === p.side));
+  if (p.sort === 'oldest') out.reverse();
+  if (p.sort === 'longest') out.sort((a, b) => b.turns - a.turns);
+  if (p.sort === 'shortest') out.sort((a, b) => a.turns - b.turns);
+  if (p.sort === 'strongest') out.sort((a, b) => theirs(b) - theirs(a));
+  return out;
 }
