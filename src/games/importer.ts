@@ -90,17 +90,43 @@ export function listGame(pgn: string, username: string): ImportedGame | null {
 }
 
 /** Phones drop requests now and then, so each one gets three tries. */
-async function get(url: string, signal?: AbortSignal, headers?: Record<string, string>): Promise<Response> {
+/** How long one request may stay silent before it counts as failed. */
+const SILENT_MS = 30_000;
+
+/** Up to three tries, waiting longer each time (with some randomness, so many players do not all ask again at once).
+ *  A request that hangs is cut off. With `whole`, the body is downloaded inside the same try and time limit. */
+async function get(url: string, signal?: AbortSignal, headers?: Record<string, string>, whole = true): Promise<Response> {
   for (let tries = 1; ; tries++) {
     let wait = 1000 * tries;
+    const stop = new AbortController();
+    const cancel = () => stop.abort();
+    if (signal?.aborted) cancel();
+    signal?.addEventListener('abort', cancel);
+    const timer = setTimeout(cancel, SILENT_MS);
     try {
-      const r = await fetch(url, { signal, headers });
-      if ((r.status !== 429 && r.status < 500) || tries === 3) return r;
+      const r = await fetch(url, { signal: stop.signal, headers });
+      if ((r.status !== 429 && r.status < 500) || tries === 3) return whole && r.ok ? new Response(await r.arrayBuffer(), r) : r;
       if (r.status === 429) wait = 5000; // asked too fast
     } catch (e) {
       if (tries === 3 || signal?.aborted) throw e;
+    } finally {
+      clearTimeout(timer);
+      if (whole) signal?.removeEventListener('abort', cancel); // a stream keeps it, so leaving the screen still stops the download
     }
-    await new Promise((done) => setTimeout(done, wait));
+    await new Promise((done) => setTimeout(done, wait * (0.75 + Math.random() / 2)));
+  }
+}
+
+/** The next piece of a long download, or an error when nothing arrives for too long. */
+async function nextPiece(reader: ReadableStreamDefaultReader<Uint8Array>): Promise<ReadableStreamReadResult<Uint8Array>> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      reader.read(),
+      new Promise<never>((_, fail) => { timer = setTimeout(() => { void reader.cancel(); fail(new Error('network')); }, SILENT_MS); }),
+    ]);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -110,7 +136,7 @@ async function readStream(r: Response, take: (pgn: string) => void, heard: () =>
   const text = new TextDecoder();
   let rest = '';
   for (;;) {
-    const { done, value } = await reader.read();
+    const { done, value } = await nextPiece(reader);
     rest += text.decode(value, { stream: !done });
     const parts = splitPgn(done ? rest : `${rest}|`); // the mark keeps a trailing blank line from being trimmed away
     rest = done ? '' : parts.pop()!.slice(0, -1);
@@ -129,7 +155,7 @@ export async function fetchGames(site: Exclude<Site, 'pgn'>, username: string, o
     const out: ImportedGame[] = [];
     const take = (pgn: string) => { const game = listGame(pgn, user); if (game) out.push(game); };
     if (site === 'lichess') {
-      const r = await get(`https://lichess.org/api/games/user/${encodeURIComponent(user)}?moves=true&tags=true`, signal, { Accept: 'application/x-chess-pgn' });
+      const r = await get(`https://lichess.org/api/games/user/${encodeURIComponent(user)}?moves=true&tags=true`, signal, { Accept: 'application/x-chess-pgn' }, false);
       if (r.status === 404) throw new Error('notfound');
       if (!r.ok) throw new Error('network');
       let told = 0;

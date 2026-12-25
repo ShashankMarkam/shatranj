@@ -46,8 +46,8 @@ describe('every Chess.com game', () => {
     const months = ['2020/01', '2023/06', '2026/12'];
     const month = (m: string) => Array.from({ length: 15 }, (_, i) => G1.replace('[Result', `[Link "${m}-${i}"]\n[Result`)).join('\n\n');
     vi.stubGlobal('fetch', async (url: string) => (url.endsWith('archives')
-      ? { ok: true, status: 200, json: async () => ({ archives: months.map((m) => `x/${m}`) }) }
-      : { ok: true, status: 200, text: async () => month(url.slice(2, 9)) }));
+      ? Response.json({ archives: months.map((m) => `x/${m}`) })
+      : new Response(month(url.slice(2, 9)))));
     const sizes: number[] = [];
     const all = await fetchGames('chesscom', 'Bob', (some) => sizes.push(some.length));
     expect(all).toHaveLength(45);
@@ -128,5 +128,18 @@ describe('a shaky connection', () => {
   it('reports a network error when nothing loads', async () => {
     stub(() => true);
     expect(await run()).toEqual({ error: 'network', last: [] });
+  });
+});
+
+describe('a request that never answers', () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
+  it('is cut off and reported, not left spinning', async () => {
+    vi.useFakeTimers();
+    let asked = 0;
+    vi.stubGlobal('fetch', (_: string, o: { signal: AbortSignal }) => new Promise((_done, fail) => { asked++; o.signal.addEventListener('abort', () => fail(new Error('aborted'))); }));
+    const done = fetchGames('chesscom', 'Bob').then(() => '', (e: Error) => e.message);
+    await vi.runAllTimersAsync();
+    expect(await done).toBe('network');
+    expect(asked).toBe(3);
   });
 });

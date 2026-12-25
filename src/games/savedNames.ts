@@ -28,3 +28,20 @@ const others = (site: Online, name: string) => savedNames(site).filter((x) => x.
 
 export const saveName = (site: Online, name: string): string[] => put(site, [name.trim(), ...others(site, name.trim())].slice(0, MOST));
 export const removeName = (site: Online, name: string): string[] => put(site, others(site, name));
+
+/** Usernames you have said are your own. Only their games may count as your mistakes. */
+const MINE = 'shatranj-import-mine';
+const tag = (site: Online, name: string) => `${site}:${name.trim().toLowerCase()}`;
+function mine(): string[] {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(MINE) ?? '[]');
+    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+export const isMine = (site: Online, name: string): boolean => mine().includes(tag(site, name));
+export function setMine(site: Online, name: string): void {
+  if (isMine(site, name)) return;
+  try { localStorage.setItem(MINE, JSON.stringify([...mine(), tag(site, name)])); } catch { /* storage blocked: it asks again next time */ }
+}

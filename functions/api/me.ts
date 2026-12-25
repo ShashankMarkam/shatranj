@@ -71,7 +71,6 @@ export async function onRequestDelete({ request, env }: Ctx): Promise<Response> 
   const sub = await readSession(request, env.SESSION_SECRET);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   const me = await env.DB.prepare('SELECT username, display_name, avatar, flair FROM players WHERE sub = ?').bind(sub).first<Row>();
-  await env.DB.prepare('DELETE FROM players WHERE sub = ?').bind(sub).run();
   await env.DB.prepare('DELETE FROM sync WHERE sub = ?').bind(sub).run();
   await env.DB.prepare('DELETE FROM friendships WHERE low = ? OR high = ?').bind(sub, sub).run();
   await env.DB.prepare('DELETE FROM challenges WHERE from_sub = ? OR to_sub = ?').bind(sub, sub).run();
@@ -89,5 +88,7 @@ export async function onRequestDelete({ request, env }: Ctx): Promise<Response> 
     await env.DB.prepare("UPDATE games SET pgn = REPLACE(pgn, '[White \"' || ? || '\"]', '[White \"deleted\"]') WHERE white_username = 'deleted'").bind(me.username).run();
     await env.DB.prepare("UPDATE games SET pgn = REPLACE(pgn, '[Black \"' || ? || '\"]', '[Black \"deleted\"]') WHERE black_username = 'deleted'").bind(me.username).run();
   }
+  // Last, on purpose: if anything above fails, the username is still known and trying again finishes the job.
+  await env.DB.prepare('DELETE FROM players WHERE sub = ?').bind(sub).run();
   return reply({ ok: true });
 }

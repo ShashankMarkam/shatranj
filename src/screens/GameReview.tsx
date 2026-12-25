@@ -10,17 +10,18 @@ import { fenAfter, playUci, sanOf } from '../chess/moves';
 import { seeMove } from '../chess/comment';
 import { TopBack } from '../ui/TopBack';
 import { Ico } from '../ui/Ico';
-import { Icon } from '../app/Icon';
+import { Icon, type IconName } from '../app/Icon';
+import { Sheet } from '../ui/Sheet';
 import { SHERU_IMG } from '../ui/Stage';
 import { Avatar, useProfile } from '../profile/profile';
 import { useFitBoard } from '../ui/useFitBoard';
 import { sheruLevel } from '../engine/bots';
 import { Engine } from '../engine/engine';
-import { toWhite, type Score } from '../engine/score';
+import { formatScore, toWhite, type Score } from '../engine/score';
 import { winLoss } from '../engine/review';
 import { GRADES, OK_LOSS, PHASES, accuracyOf, bookLength, gradeMove, isError, isMoment, isSlip, phasesOf, playsLike, settle, swing, type Checked, type Colour, type Grade } from '../engine/grade';
 import { SAMPLE_GAME, getLastGame, setLastGame, type FinishedGame } from '../engine/lastGame';
-import { Act, Ctl, EvalBar, MoveList, OpeningRow, PlayCtls, type MoveItem } from './gameParts';
+import { Act, Ctl, MoveList, OpeningRow, OptRow, PlayCtls, type MoveItem } from './gameParts';
 import { CoachBubble, EvalGraph, MoveBadge, SquareMark, Verdict, type Mood } from './reviewParts';
 import { THEME_OF, momentKey, reasonFor, type Reason } from '../chess/reason';
 import { THEME_ICON } from '../puzzles/themes';
@@ -161,7 +162,7 @@ function Review({ game }: { game: FinishedGame }) {
   const { seen: raw, state, stop, cost } = useChecked(parsed);
   const seen = useMemo(() => (state === 'running' ? raw : settle(raw, parsed.ucis, parsed.turns)), [raw, state, parsed]);
   const { data: book } = useOpenings();
-  const [showEval, setShowEval] = useState(true);
+  const [menu, setMenu] = useState(false);
   // in the address, so the phone's own back gesture returns to the summary
   const [params, setParams] = useSearchParams();
   const view = params.get('view') === 'coach' ? 'coach' : 'summary';
@@ -302,10 +303,9 @@ function Review({ game }: { game: FinishedGame }) {
   const at = lastMove?.slice(2, 4) ?? 'a1';
   const [f, r] = ['abcdefgh'.indexOf(at[0]), Number(at[1]) - 1];
   const mark = onSquare ? { square: at, el: <SquareMark key={`${shown}-${onSquare}`} grade={onSquare} file={you === 'w' ? f : 7 - f} rank={you === 'w' ? r : 7 - r} /> } : undefined;
-  // a line of best moves is worth what its first position is worth
-  const curScore = why ? seen[why.head === 'better' || why.head === 'theirs' ? shown - 1 : shown]?.score : tryer ? seen[tryer.i]?.score : seen[shown]?.score;
 
   // ---------- Sheru ----------
+  const canWhy = !!row && isSlip(row.grade) && !!row.best;
   const big = ranked[0];
   const plyNo = why ? why.from.split(' ') : [];
   const lineSans = why ? why.line.map((u, i) => sanOf(whyFens[i], u)) : [];
@@ -325,18 +325,13 @@ function Review({ game }: { game: FinishedGame }) {
     </CoachBubble>
   ) : row ? (
     <CoachBubble mood={row.mover === you ? MOOD[row.grade] : isSlip(row.grade) ? 'proud' : 'calm'} head={<Verdict grade={row.grade} before={seen[shown - 1].score} after={seen[shown].score} />}>
-      <p>{words(shown - 1).join(' ')}{row.mover === you && row.reason && THEME_OF[row.reason.key] && <> <Link className="rv-tag" to={`/train/${THEME_OF[row.reason.key]}`}><Icon name={THEME_ICON[THEME_OF[row.reason.key]!]} size={18} />{t(`ptheme.${THEME_OF[row.reason.key]}`)}</Link></>}</p>
+      <p>{words(shown - 1).join(' ')}{row.mover === you && row.reason && THEME_OF[row.reason.key] && <> <Link className="rv-tag" to={`/train/${THEME_OF[row.reason.key]}`}><Icon name={THEME_ICON[THEME_OF[row.reason.key]!]} size={18} />{t(`ptheme.${THEME_OF[row.reason.key]}`)}</Link></>}{row.mover === you && canWhy && <> <button type="button" className="link-btn small rv-again" onClick={() => startTry(shown - 1)}>{t('rv.retry')} ›</button></>}</p>
     </CoachBubble>
   ) : (
     <CoachBubble mood="calm"><p>{state === 'failed' ? t('review.fail') : state === 'stopped' && shown ? t('rv.stopped') : shown ? moveName(shown - 1) : t('rv.begin')}</p></CoachBubble>
   );
 
-  const canWhy = !!row && isSlip(row.grade) && !!row.best;
-  const actions = why ? (
-    <>
-      <Act icon="tick" label={t('rv.done')} onClick={() => setMode(null)} />
-    </>
-  ) : tryer && tryer.state !== 'right' && tryer.state !== 'shown' ? (
+  const actions = tryer && tryer.state !== 'right' && tryer.state !== 'shown' ? (
     <>
       <Act icon="eye" label={t('review.tryShow')} onClick={() => setMode({ ...tryer, state: 'shown', uci: undefined })} />
       <Act icon="bulb" label={t('game.hint')} disabled={tryer.hint} onClick={() => setMode({ ...tryer, hint: true })} />
@@ -363,29 +358,103 @@ function Review({ game }: { game: FinishedGame }) {
   );
   const here = tryer ? tryer.i : shown;
 
+  const board = (
+    <Board
+      fen={fen} orientation={orientation} highlights={highlights} arrows={arrows} mark={mark}
+      interactive={!!tryer && (tryer.state === 'ask' || tryer.state === 'wrong')} onMove={(u) => void onTry(u)}
+    />
+  );
+  const back = view === 'summary' ? undefined : () => { goTo(ply); setView('summary'); };
+  const playOn = () => void navigate(`/play/game?level=${sheruLevel(game.botRating || 1000)}&fen=${encodeURIComponent(parsed.fens[here])}`);
+
+  if (view === 'coach') {
+    // the same screen as the famous games: players at their sides of the board, Sheru below, the choices, the graph, one row of buttons
+    const from = shown - 1;
+    const mover = row?.mover;
+    /** A player at their own side of the board; the one who just moved has the move written at the end of their row. */
+    const who = (c: Colour) => {
+      const mine = c === you, otb = game.botId === 'otb';
+      const colour = t(c === 'w' ? 'game.white' : 'game.black');
+      const name = otb ? colour : mine ? game.player ?? (me.name || t('game.you')) : oppName;
+      const moved = !why && !tryer && mover === c;
+      return (
+        <div className={`mg-who ${c}${moved ? ' on' : ''}`}>
+          <span className="face">{!mine && game.botId === 'sheru' ? <img className="sheru-av" src={SHERU_IMG} alt="" width="32" height="32" /> : mine && !game.player && !otb ? <Avatar avatar={me.avatar} size={31} /> : <span className="avatar"><Icon name="ghoda" size={22} width={2.8} /></span>}</span>
+          <strong>{name}</strong>{!otb && <span className="muted small">{colour}</span>}
+          {moved && row && <span className="mg-move" aria-hidden="true"><MoveBadge grade={row.grade} size={18} />{moveName(from)}<span className="muted num">{formatScore(seen[shown].score)}</span></span>}
+        </div>
+      );
+    };
+    // the two best moves of the position, and the one that was played
+    const lines = row ? seen[from].lines : [];
+    const played = row ? parsed.ucis[from] : '';
+    const choices = row ? [...lines, ...(lines.some((l) => l.uci === played) ? [] : [{ uci: played, pv: [played], score: seen[shown].score }])] : [];
+    const pickChoice = (c: (typeof choices)[number]) => {
+      if (c.uci === played) return why ? setMode(null) : showWhy(from);
+      setMode({ kind: 'why', at: 0, auto: true, from: parsed.fens[from], line: c.pv.slice(0, 5), head: mover === you ? 'better' : 'theirs', first: mover! });
+    };
+    const options = (label: string, icon: IconName, run: () => void, disabled?: boolean) => <OptRow key={label} icon={icon} label={label} disabled={disabled} onClick={() => { setMenu(false); run(); }} />;
+    return (
+      <div className="game an mg rv-coach" style={{ ['--chrome' as string]: '392px' }} ref={root}>
+        <TopBack to="/play/history" gesture onBack={back} title={t('review.title')} />
+        <div className="game-grid">
+          <div className="game-board">{who(them)}{board}{who(you)}</div>
+          <aside className="side game-side">
+            <div className="side-body">
+              <div className="mg-talk">
+                {bubble}
+                {!tryer && choices.length > 0 && (
+                  <ol className="mg-alts" aria-label={t('lib.choices')}>
+                    {choices.map((c) => {
+                      const was = c.uci === played, first = c.uci === lines[0]?.uci;
+                      return (
+                        <li key={c.uci}>
+                          <button type="button" className={was ? 'was' : ''} aria-pressed={!!why && why.line[0] === c.uci && why.from === parsed.fens[from]} title={[first && t('lib.bestMove'), was && t('lib.playedMove')].filter(Boolean).join(', ') || undefined} onClick={() => pickChoice(c)}>
+                            {first && <MoveBadge grade="best" size={16} />}<strong>{sanOf(parsed.fens[from], c.uci)}</strong><b className="num">{formatScore(c.score)}</b><span>{was ? t('lib.playedMove') : ''}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+              </div>
+              {!tryer && graph}
+              {!game.start && <div className="wide-only"><OpeningRow moves={parsed.ucis.slice(0, shown)} /></div>}
+              <MoveList moves={items} current={shown > 0 ? shown - 1 : undefined} onPick={(i) => goTo(i + 1)} followEnd={false} label={t('game.moves')} empty={t('game.noMoves')} />
+            </div>
+            <div className="side-foot">
+              {tryer
+                ? <div className="acts">{actions}</div>
+                : why
+                  // the same buttons drive the line while it is shown; it plays by itself until you take over
+                  ? <PlayCtls key={`why${why.auto}`} auto={why.auto} n={why.line.length} at={why.at} onAt={(at) => setMode({ ...why, at })} end={<Ctl icon="back" label={t('rv.done')} onClick={() => setMode(null)} />} onMenu={() => setMenu(true)} />
+                  : <PlayCtls key="game" n={n} at={ply} onAt={goTo} end={<Ctl icon="sparkle" label={t('rv.next')} disabled={!nextMoment} onClick={() => nextMoment && goTo(nextMoment)} />} onMenu={() => setMenu(true)} />}
+            </div>
+          </aside>
+        </div>
+        {menu && (
+          <Sheet title={t('gm.options')} onClose={() => setMenu(false)}>
+            <div className="list-rows">
+              {options(t('rv.showWhy'), 'bulb', () => showWhy(shown - 1), !canWhy)}
+              {options(t('rv.retry'), 'redo', () => startTry(shown - 1), !(canWhy && mover === you))}
+              {options(t('rv.playOn', { n: Math.floor(here / 2) + 1 }), 'bot', playOn)}
+              {slips.length > 0 && options(t('rv.fixN', { count: slips.length }), 'talwar', startDrill)}
+              {options(t('rv.finish'), 'tick', () => { goTo(ply); setView('summary'); })}
+            </div>
+          </Sheet>
+        )}
+      </div>
+    );
+  }
+
   return (
-    <div className={`game rv rv-${view}`} style={{ ['--chrome' as string]: '326px' }} ref={root}>
-      <TopBack
-        to="/play/history" gesture onBack={view === 'summary' ? undefined : () => { goTo(ply); setView('summary'); }}
-        title={t('review.title')}
-      >
-        {view !== 'summary' && <Ctl icon="bot" label={t('rv.playOn', { n: Math.floor(here / 2) + 1 })} onClick={() => navigate(`/play/game?level=${sheruLevel(game.botRating || 1000)}&fen=${encodeURIComponent(parsed.fens[here])}`)} />}
-        {view === 'coach' && <Ctl icon="evalbar" className="phone-only" label={t(showEval ? 'eval.hide' : 'eval.show')} on={showEval} onClick={() => setShowEval(!showEval)} />}
-      </TopBack>
+    <div className="game rv rv-summary" style={{ ['--chrome' as string]: '326px' }} ref={root}>
+      <TopBack to="/play/history" gesture title={t('review.title')} />
       <div className="game-grid">
         <div className="game-board">
-          {view !== 'summary' && <div className="talk phone-only">{bubble}</div>}
-          <div className="board-eval">
-            {showEval && view === 'coach' && <EvalBar score={curScore} flip={you === 'b'} />}
-            <Board
-              fen={fen} orientation={orientation} highlights={highlights} arrows={arrows} mark={mark}
-              interactive={!!tryer && (tryer.state === 'ask' || tryer.state === 'wrong')} onMove={(u) => void onTry(u)}
-            />
-          </div>
+          <div className="board-eval">{board}</div>
         </div>
         <aside className="side game-side">
-          {view === 'summary' ? (
-            <>
               <div className="side-body">
                 {state === 'running' ? (
                   <div className="rv-run" role="status">
@@ -425,29 +494,6 @@ function Review({ game }: { game: FinishedGame }) {
                     </div>
                   )}
               </div>
-            </>
-          ) : (
-            <>
-              <div className="side-body">
-                {bubble}
-                <div className="acts wide-only">{actions}</div>
-                {view === 'coach' && (
-                  <>
-                    <div className="wide-only">{graph}</div>
-                    {!game.start && <div className="wide-only"><OpeningRow moves={parsed.ucis.slice(0, shown)} /></div>}
-                    <MoveList moves={items} current={shown > 0 ? shown - 1 : undefined} onPick={(i) => goTo(i + 1)} followEnd={false} label={t('game.moves')} empty={t('game.noMoves')} />
-                  </>
-                )}
-              </div>
-              <div className="side-foot">
-                {view === 'coach' && (why
-                  // the same buttons drive the line while it is shown; it plays by itself until you take over
-                  ? <PlayCtls key={`why${why.auto}`} auto={why.auto} n={why.line.length} at={why.at} onAt={(at) => setMode({ ...why, at })} />
-                  : <PlayCtls key="game" n={n} at={ply} onAt={goTo} />)}
-                <div className="acts phone-only">{actions}</div>
-              </div>
-            </>
-          )}
         </aside>
       </div>
     </div>

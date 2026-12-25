@@ -18,5 +18,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "tests", "admin/src"]
+  "include": ["src", "tests", "admin/src", "worker/env.d.ts"]
 }

@@ -5760,5 +5760,9 @@
   "bad.allowsFork": "That let them play {{reply}}, hitting two things at once.",
   "rule.allowsFork": "before you move, see what one of their pieces could attack twice.",
   "md.fine": "On a closer look, {{san}} was fine.",
-  "pt.sacrifice": "It gives up material for something bigger."
+  "pt.sacrifice": "It gives up material for something bigger.",
+  "coach.isMe": "Is {{name}} you?",
+  "coach.yesMe": "Yes",
+  "coach.notMe": "No",
+  "coach.onlyMine": "Sheru studies only your own games."
 }
