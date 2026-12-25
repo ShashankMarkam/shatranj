@@ -325,8 +325,7 @@ function Review({ game }: { game: FinishedGame }) {
     </CoachBubble>
   ) : row ? (
     <CoachBubble mood={row.mover === you ? MOOD[row.grade] : isSlip(row.grade) ? 'proud' : 'calm'} head={<Verdict grade={row.grade} before={seen[shown - 1].score} after={seen[shown].score} />}>
-      <p>{words(shown - 1).join(' ')}{row.mover === you && row.reason && THEME_OF[row.reason.key] && <> <Link className="rv-tag" to={`/train/${THEME_OF[row.reason.key]}`}><Icon name={THEME_ICON[THEME_OF[row.reason.key]!]} size={18} />{t(`ptheme.${THEME_OF[row.reason.key]}`)}</Link></>}</p>
-      {row.mover === you && canWhy && <button type="button" className="link-btn small" onClick={() => startTry(shown - 1)}>{t('rv.retry')} ›</button>}
+      <p>{words(shown - 1).join(' ')}{row.mover === you && row.reason && THEME_OF[row.reason.key] && <> <Link className="rv-tag" to={`/train/${THEME_OF[row.reason.key]}`}><Icon name={THEME_ICON[THEME_OF[row.reason.key]!]} size={18} />{t(`ptheme.${THEME_OF[row.reason.key]}`)}</Link></>}{row.mover === you && canWhy && <> <button type="button" className="link-btn small rv-again" onClick={() => startTry(shown - 1)}>{t('rv.retry')} ›</button></>}</p>
     </CoachBubble>
   ) : (
     <CoachBubble mood="calm"><p>{state === 'failed' ? t('review.fail') : state === 'stopped' && shown ? t('rv.stopped') : shown ? moveName(shown - 1) : t('rv.begin')}</p></CoachBubble>
