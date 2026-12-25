@@ -40,6 +40,33 @@ function pins(c: Chess, to: Square): PieceSymbol | null {
   return null;
 }
 
+export interface Lure {
+  /** i18n key under `lure.` */
+  key: 'takes' | 'promote' | 'check' | 'attacks' | 'castle' | 'saves' | 'develops' | 'centre';
+  piece?: PieceSymbol;
+}
+
+/** What made a move inviting: something it visibly does. Board facts only; nothing when there is none. */
+export function lureOf(fen: string, played: string): Lure | null {
+  const before = new Chess(fen);
+  const c = new Chess(fen);
+  const m = playUci(c, played);
+  if (!m) return null;
+  if (m.captured) return { key: 'takes', piece: m.captured };
+  if (m.promotion) return { key: 'promote', piece: m.promotion };
+  if (c.inCheck()) return { key: 'check' };
+  const hit = attacked(c, m.to)
+    .filter((p) => p.type !== 'k' && (VALUE[p.type] > VALUE[m.piece] || !c.isAttacked(p.square, p.color)))
+    .sort((a, b) => VALUE[b.type] - VALUE[a.type])[0];
+  if (hit) return { key: 'attacks', piece: hit.type };
+  if (m.san.startsWith('O-O')) return { key: 'castle' };
+  const them = m.color === 'w' ? 'b' : 'w';
+  if (m.piece !== 'p' && before.isAttacked(m.from, them) && !c.isAttacked(m.to, them)) return { key: 'saves', piece: m.piece };
+  if ((m.piece === 'n' || m.piece === 'b') && m.from[1] === (m.color === 'w' ? '1' : '8')) return { key: 'develops', piece: m.piece };
+  if (m.piece === 'p' && /^[de][45]$/.test(m.to)) return { key: 'centre' };
+  return null;
+}
+
 /** The puzzle theme that trains what was missed here, when the reason is one we can prove. */
 export const THEME_OF: Partial<Record<Reason['key'], string>> = { mate: 'mateIn1', mateLine: 'mateIn2', hang: 'hangingPiece', winPiece: 'hangingPiece', allowsFork: 'fork', fork: 'fork', pin: 'pin' };
 

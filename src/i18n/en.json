@@ -5764,5 +5764,20 @@
   "coach.isMe": "Is {{name}} you?",
   "coach.yesMe": "Yes",
   "coach.notMe": "No",
-  "coach.onlyMine": "Sheru studies only your own games."
+  "coach.onlyMine": "Sheru studies only your own games.",
+  "signin.inApp": "Sign-in not working inside this app? Open this address in Chrome or Safari:",
+  "signin.copy": "Copy address",
+  "signin.copied": "Copied",
+  "signin.blocked": "Google sign-in could not load. Check your internet or turn off your ad blocker.",
+  "signin.again": "Try again",
+  "signin.failed": "Sign-in did not work. Please tap the Google button again.",
+  "rv.looked": "Looked right:",
+  "lure.takes": "it takes their {{piece}}.",
+  "lure.promote": "it makes a new {{piece}}.",
+  "lure.check": "it gives check.",
+  "lure.attacks": "it attacks their {{piece}}.",
+  "lure.castle": "it tucks your king away.",
+  "lure.saves": "it moves your {{piece}} out of danger.",
+  "lure.develops": "it brings your {{piece}} into the game.",
+  "lure.centre": "it takes space in the centre."
 }

@@ -145,7 +145,7 @@ async function onCredential(r: { credential?: string }): Promise<void> {
   const res = await api('/api/session', 'POST', { credential: r.credential }).catch(() => null);
   if (!res?.ok) return set({ status: 'error' });
   const name = nameFrom(r.credential);
-  await clearOnline(); // it may be a different account this time
+  await clearOnline().catch(() => undefined); // it may be a different account this time; blocked storage must not stop sign-in
   try { localStorage.setItem(KEY, JSON.stringify({ name })); } catch { /* storage blocked: signed in for this visit only */ }
   set({ signedIn: true, name, status: 'idle' });
   await syncNow();

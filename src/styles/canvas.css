@@ -579,7 +579,7 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
 }
 
 /* ---------- Phones: one voice, the board, one line of moves, a few named buttons ---------- */
-@media (min-width: 900px), (min-width: 640px) and (max-height: 480px) { .phone-only, .rv-coach .evalbar /* the graph beside the board says it */ { display: none !important; } .strip { display: contents; } }
+@media (min-width: 900px), (min-width: 640px) and (max-height: 480px) { .phone-only { display: none !important; } .strip { display: contents; } }
 @media (max-width: 639px), (max-width: 899px) and (min-height: 481px) {
   .wide-only { display: none !important; }
   .talk { display: flex; align-items: center; gap: 10px; } .talk .bub { flex: 1; min-width: 0; align-items: center; }
@@ -1212,3 +1212,11 @@ button.panel-row.danger { color: var(--hl-wrong); }
 /* a short phone: Sheru's words matter more than the graph's height and the topic's name */
 .rv-again { display: inline; min-height: 0; padding: 0; vertical-align: baseline; }
 @media (max-width: 639px) and (max-height: 759px) { .mg.rv-coach .rv-tag { display: none; } .mg.rv-coach .rv-graph.rv-graph { height: 28px; } .mg.rv-coach .side-body { padding-top: 0; } .mg.rv-coach .side-body .bub-text .rv-head { margin-bottom: 0; } }
+
+/* sign-in: the button, and what to do when it cannot work */
+.gis { gap: 8px; } .gis-note { display: grid; justify-items: center; gap: 6px; margin: 0; max-width: 320px; font-size: var(--fs-s); text-align: center; } .gis-note p { margin: 0; overflow-wrap: anywhere; }
+.rv-lure { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 4px; } .rv-lure svg { flex: none; }
+/* the players, the bar and the board share one width, so their edges line up at every size */
+.mg .board-eval, .mg .mg-who { width: 100%; max-width: calc(max(240px, var(--board-cap)) + 26px); }
+/* short phones: the bar already says who is ahead, so the graph gives its room to the explanation */
+@media (max-width: 639px) and (max-height: 699px) { .mg.rv-coach .rv-graph.rv-graph { display: none; } .mg.rv-coach .rv-lure { display: inline; margin-right: 4px; } .mg.rv-coach .rv-lure svg { display: none; } .mg.rv-coach .rv-lure + p { display: inline; } }

@@ -21,9 +21,9 @@ import { formatScore, toWhite, type Score } from '../engine/score';
 import { winLoss } from '../engine/review';
 import { GRADES, OK_LOSS, PHASES, accuracyOf, bookLength, gradeMove, isError, isMoment, isSlip, phasesOf, playsLike, settle, swing, type Checked, type Colour, type Grade } from '../engine/grade';
 import { SAMPLE_GAME, getLastGame, setLastGame, type FinishedGame } from '../engine/lastGame';
-import { Act, Ctl, MoveList, OpeningRow, OptRow, PlayCtls, type MoveItem } from './gameParts';
+import { Act, Ctl, EvalBar, MoveList, OpeningRow, OptRow, PlayCtls, type MoveItem } from './gameParts';
 import { CoachBubble, EvalGraph, MoveBadge, SquareMark, Verdict, type Mood } from './reviewParts';
-import { THEME_OF, momentKey, reasonFor, type Reason } from '../chess/reason';
+import { THEME_OF, lureOf, momentKey, reasonFor, type Reason } from '../chess/reason';
 import { THEME_ICON } from '../puzzles/themes';
 import { nameAt } from '../openings/data';
 import { useOpenings } from '../openings/useOpenings';
@@ -242,13 +242,20 @@ function Review({ game }: { game: FinishedGame }) {
     if (r.reason) {
       const k = r.reason.key;
       if (!mine) return [t(k === 'hang' ? 'rv.them.hang' : k === 'mate' ? 'rv.them.mate' : 'rv.them.other', { san: r.bestSan, piece: piece(r.reason.params.piece ?? 'p'), square: r.reason.params.square })];
-      return [reasonText(r.reason), ...(k === 'hang' ? [t('rv.better', { san: r.bestSan })] : []), ...(r.rushed ? [t('rv.rushed', { s: game.times![i].toFixed(1) })] : [])];
+      return [reasonText(r.reason), ...(r.rushed ? [t('rv.rushed', { s: game.times![i].toFixed(1) })] : [])];
     }
     const name = r.grade === 'book' && book ? nameAt(book, parsed.ucis.slice(0, i + 1)) : null;
     if (name) return [t('cm.book', { name })];
     const did = s ? t(`cm.${who}.${s.did}`, { piece: piece(s.piece), square: s.square, taken: s.taken ? piece(s.taken) : '' }) : '';
     if (r.grade === 'brilliant' || r.grade === 'great') return [t(`rv.say.${r.grade}.${who}`)];
     return [did];
+  }
+
+  /** Why your slip looked like a good idea: what it visibly did. */
+  function lureText(i: number): string | null {
+    const r = rows[i];
+    const l = r.mover === you && r.reason ? lureOf(parsed.fens[i], parsed.ucis[i]) : null;
+    return l && t(`lure.${l.key}`, { piece: l.piece ? piece(l.piece) : '' });
   }
 
   function showWhy(i: number) {
@@ -325,6 +332,7 @@ function Review({ game }: { game: FinishedGame }) {
     </CoachBubble>
   ) : row ? (
     <CoachBubble mood={row.mover === you ? MOOD[row.grade] : isSlip(row.grade) ? 'proud' : 'calm'} head={<Verdict grade={row.grade} before={seen[shown - 1].score} after={seen[shown].score} />}>
+      {lureText(shown - 1) && <p className="rv-lure"><Icon name="eye" size={18} /><span><strong>{t('rv.looked')}</strong> {lureText(shown - 1)}</span></p>}
       <p>{words(shown - 1).join(' ')}{row.mover === you && row.reason && THEME_OF[row.reason.key] && <> <Link className="rv-tag" to={`/train/${THEME_OF[row.reason.key]}`}><Icon name={THEME_ICON[THEME_OF[row.reason.key]!]} size={18} />{t(`ptheme.${THEME_OF[row.reason.key]}`)}</Link></>}{row.mover === you && canWhy && <> <button type="button" className="link-btn small rv-again" onClick={() => startTry(shown - 1)}>{t('rv.retry')} ›</button></>}</p>
     </CoachBubble>
   ) : (
@@ -358,11 +366,16 @@ function Review({ game }: { game: FinishedGame }) {
   );
   const here = tryer ? tryer.i : shown;
 
+  // a line being shown, or a move being tried, is measured from the position it starts at
+  const barScoreAt = why ? parsed.fens.indexOf(why.from) : tryer ? tryer.i : shown;
   const board = (
-    <Board
-      fen={fen} orientation={orientation} highlights={highlights} arrows={arrows} mark={mark}
-      interactive={!!tryer && (tryer.state === 'ask' || tryer.state === 'wrong')} onMove={(u) => void onTry(u)}
-    />
+    <div className="board-eval">
+      <EvalBar score={seen[barScoreAt]?.score} flip={you === 'b'} />
+      <Board
+        fen={fen} orientation={orientation} highlights={highlights} arrows={arrows} mark={mark}
+        interactive={!!tryer && (tryer.state === 'ask' || tryer.state === 'wrong')} onMove={(u) => void onTry(u)}
+      />
+    </div>
   );
   const back = view === 'summary' ? undefined : () => { goTo(ply); setView('summary'); };
   const playOn = () => void navigate(`/play/game?level=${sheruLevel(game.botRating || 1000)}&fen=${encodeURIComponent(parsed.fens[here])}`);
@@ -452,7 +465,7 @@ function Review({ game }: { game: FinishedGame }) {
       <TopBack to="/play/history" gesture title={t('review.title')} />
       <div className="game-grid">
         <div className="game-board">
-          <div className="board-eval">{board}</div>
+          {board}
         </div>
         <aside className="side game-side">
               <div className="side-body">

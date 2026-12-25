@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { setLanguage } from '../app/language';
 import { SUPPORTED_LANGUAGES, currentLanguage } from '../i18n';
 import { db } from '../progress/db';
-import { accountsEnabled, showSignIn, useAccount } from '../sync/account';
+import { accountsEnabled, useAccount } from '../sync/account';
+import { GoogleButton } from './GoogleButton';
 
 export const INTRO_KEY = 'shatranj-intro';
 
@@ -14,16 +15,12 @@ export default function Welcome() {
   const navigate = useNavigate();
   const { signedIn, status } = useAccount();
   const [fresh] = useState(!signedIn);
-  const button = useRef<HTMLDivElement>(null);
 
   const leave = async (to = '/start') => {
     try { localStorage.setItem(INTRO_KEY, '1'); } catch { /* storage blocked: the intro may show again */ }
     navigate((await db.settings.get('main'))?.onboarded ? '/' : to, { replace: true });
   };
 
-  useEffect(() => {
-    if (accountsEnabled && !signedIn && button.current) void showSignIn(button.current).catch(() => undefined);
-  }, [signedIn]);
   // signing in here also pulls your saved level, so someone who already finished setup goes straight home
   useEffect(() => {
     if (fresh && signedIn && (status === 'ok' || status === 'error')) void leave();
@@ -43,7 +40,7 @@ export default function Welcome() {
         <h1 id="screen-title" className="display">{t('wl.title')}</h1>
         <button type="button" className="btn" onClick={() => void leave('/start')}>{signedIn ? t('screen.welcome.continue') : t('ob1.start')}</button>
         <button type="button" className="btn secondary" onClick={() => void leave('/start/check?mode=ten')}>{t('ob1.play')}</button>
-        {!signedIn && accountsEnabled && <div className="signin-slot" ref={button} />}
+        {!signedIn && accountsEnabled && <div className="signin-slot"><GoogleButton /></div>}
         <div className="wl-lang" role="group" aria-label={t('screen.profile.language')}>
         {SUPPORTED_LANGUAGES.map((lang) => (
           <button key={lang} type="button" lang={lang} aria-pressed={active === lang} onClick={() => void setLanguage(lang)}>{t(`lang.${lang}`)}</button>

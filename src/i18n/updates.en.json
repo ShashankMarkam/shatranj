@@ -1,4 +1,8 @@
 {
+  "update.0-98-0.title": "See why a move looked right",
+  "update.0-98-0.1": "Game review now says why a wrong move looked tempting, then what it missed.",
+  "update.0-98-0.2": "Game review has an evaluation bar beside the board.",
+  "update.0-98-0.3": "If signing in fails, you are now told why and what to do.",
   "update.0-97-3.title": "Separate progress for each account",
   "update.0-97-3.1": "Signing in with another account on the same device now keeps each person’s progress separate.",
   "update.0-97-2.title": "Safer and steadier",
