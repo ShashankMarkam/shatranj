@@ -1,24 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router';
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Chess } from 'chess.js';
 import { Board, type Arrow, type HighlightKind } from '../chess/Board';
 import { fenAfter, sanOf } from '../chess/moves';
 import { momentKey, reasonFor } from '../chess/reason';
 import { danger, pointOf, refute, type Point, type Refuted } from '../coach/explain';
-import { markFixed } from '../coach/mistakes';
+import { loadMistakes, markFixed, toFix, type DrillItem } from '../coach/mistakes';
+import { AREAS } from '../coach/diagnose';
+import { FIX_A_DAY, finishStep } from '../coach/steps';
 import { Engine } from '../engine/engine';
 import { sheruLevel } from '../engine/bots';
 import { OK_LOSS } from '../engine/grade';
 import { winLoss } from '../engine/review';
 import { formatScore, toWhite, type Score } from '../engine/score';
 import { addPositionCard } from '../review/queue';
-import type { Slip } from '../progress/db';
 import { TopBack } from '../ui/TopBack';
+import { Loading } from '../ui/Loading';
 import { Act, Ctl, PlayCtls } from './gameParts';
 import { CoachBubble, LookedRight } from './reviewParts';
-
-export interface DrillItem { key: string; you: 'w' | 'b'; slip: Slip }
 
 // deeper than the quick read that found the mistake, so the move taught is one to trust
 const DEEP = { nodes: 700_000, movetime: 1800, multiPv: 3, options: { UCI_LimitStrength: false, 'Skill Level': 20 } };
@@ -33,8 +33,19 @@ type State =
 
 /** You meet your own mistakes again: Sheru says what went wrong, helps in steps, and says why the good move works. */
 export default function MistakeDrill() {
-  const items = (useLocation().state as { items?: DrillItem[] } | null)?.items;
-  return items?.length ? <Drill items={items.filter((x) => x.slip.fen && x.slip.played && x.slip.line?.length)} /> : <Navigate to="/analyze/mistakes" replace />;
+  const { t } = useTranslation();
+  const given = (useLocation().state as { items?: DrillItem[] } | null)?.items;
+  const [params] = useSearchParams();
+  const area = AREAS.find((a) => a === params.get('area'));
+  const [items, setItems] = useState(given?.filter((x) => x.slip.fen && x.slip.played && x.slip.line?.length));
+  // opened as today's step, not from a list: the next few to fix
+  useEffect(() => {
+    let live = !items;
+    if (live) void loadMistakes().then((g) => live && setItems(toFix(g, area).slice(0, FIX_A_DAY)));
+    return () => { live = false; };
+  }, [items, area]);
+  if (!items) return <Loading to="/analyze/mistakes" title={t('mk.title')} />;
+  return items.length ? <Drill items={items} /> : <Navigate to="/analyze/mistakes" replace />;
 }
 
 function Drill({ items }: { items: DrillItem[] }) {
@@ -55,6 +66,7 @@ function Drill({ items }: { items: DrillItem[] }) {
   useEffect(() => () => { engine.current?.destroy(); engine.current = null; }, []);
 
   const over = at >= items.length;
+  useEffect(() => { if (over) void finishStep('fix'); }, [over]);
   const item = items[Math.min(at, items.length - 1)];
   const slip = item.slip;
   const fen = slip.fen!;

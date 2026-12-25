@@ -4,7 +4,6 @@ import { lookFirst } from '../chess/look';
 import { readImbalances } from '../chess/imbalances';
 import { Board, type Arrow, type HighlightKind } from '../chess/Board';
 import { Sheet } from '../ui/Sheet';
-import { Sheru } from '../ui/Sheru';
 
 const SHOWN = 6;
 type Square = Arrow['from'];
@@ -63,7 +62,7 @@ export function LookFirst({ fen, onClose }: { fen: string; onClose: () => void }
         <p className="lf-cap small" aria-live="polite">{caption}</p>
       </div>
       <div className="lf-scroll" ref={scroller}>
-      <div className="lf-intro"><Sheru pose="thoughtful" size={40} /><p className="small">{t('look.intro')}</p></div>
+      <div className="lf-intro"><p className="small">{t('look.intro')}</p></div>
       <div className="lf-q">
         <h3><span className="td-no">1</span>{t('look.q1').replace(/^\d+\.\s*/, '')}</h3>
         {look.inCheck && <p><strong>{t('look.inCheck')}</strong></p>}

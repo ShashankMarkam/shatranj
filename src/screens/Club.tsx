@@ -154,7 +154,7 @@ function ClubBody({ id }: { id: number }) {
   }
 
   if (d === undefined) return <><TopBack to="/play/clubs" title={t('club.title')} /><Waiting /></>;
-  if (d === null) return <><TopBack to="/play/clubs" title={t('club.title')} /><Empty pose="worried"><p>{t('club.gone')}</p></Empty></>;
+  if (d === null) return <><TopBack to="/play/clubs" title={t('club.title')} /><Empty><p>{t('club.gone')}</p></Empty></>;
   const { club, role } = d;
   const open = role !== '' || !club.private;
   const at: View = view ?? (role ? 'chat' : open ? 'events' : 'members');

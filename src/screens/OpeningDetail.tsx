@@ -55,7 +55,7 @@ export default function OpeningDetail() {
     return (
       <div className="fit-screen">
         <TopBack to="/train/openings" title={t('train.openings')} />
-        <Empty pose="worried"><p>{t('openings.notFound')}</p><Link className="btn" to="/train/openings">{t('openings.title')}</Link></Empty>
+        <Empty><p>{t('openings.notFound')}</p><Link className="btn" to="/train/openings">{t('openings.title')}</Link></Empty>
       </div>
     );
   }

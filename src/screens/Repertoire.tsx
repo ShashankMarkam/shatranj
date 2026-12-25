@@ -25,7 +25,7 @@ export default function Repertoire() {
       <TopBack to="/train/openings" title={t('openings.rep.title')}>{all.due > 0 && <span className="badge brand">{t('rp.due', { count: all.due })}</span>}</TopBack>
       {failed && <div className="card stack"><p>{t('train.loadError')}</p><button type="button" className="btn secondary btn-ico" onClick={retry}><Ico name="retry" /><span>{t('train.retry')}</span></button></div>}
       {!failed && (!data || !cards) && <Wait />}
-      {data && cards && fams.length === 0 && <Empty pose="thoughtful"><p>{t('openings.rep.empty')}</p></Empty>}
+      {data && cards && fams.length === 0 && <Empty><p>{t('openings.rep.empty')}</p></Empty>}
       <div className="two-up">
         {data && (['w', 'b'] as const).map((side) => {
           const list = group(side);

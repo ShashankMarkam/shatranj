@@ -5,11 +5,10 @@ import { Icon } from '../app/Icon';
 import { Ico } from '../ui/Ico';
 import { Bubble, START_BOARD, Stage } from '../ui/Stage';
 import { Waiting } from '../ui/Waiting';
-import { THEME_ICON } from '../puzzles/themes';
 import { minutesOf, type Coach } from '../coach/steps';
 import { MIN_GAMES } from '../coach/diagnose';
 import type { Reading } from '../coach/scan';
-import { STEP_ICON, stepFen, useCoachSays, useStepName } from '../coach/words';
+import { stepFen, stepIcon, useCoachSays, useStepName } from '../coach/words';
 
 /** Today's session, one step after another, chosen from how you really play. */
 export function CoachToday({ tabs, coach, reading, onCourse }: { tabs: ReactNode; coach: Coach | undefined; reading: Reading | null; onCourse: () => void }) {
@@ -35,7 +34,7 @@ export function CoachToday({ tabs, coach, reading, onCourse }: { tabs: ReactNode
             {coach.plan.steps.map((s, i) => (
               <li key={s.kind} className={coach.done[i] ? 'done' : s === next ? 'now' : ''}>
                 <Link to={s.to} aria-current={s === next ? 'step' : undefined}>
-                  <Icon name={s.kind === 'solve' ? THEME_ICON[s.what!] ?? 'goti' : STEP_ICON[s.kind]} size={30} />
+                  <Icon name={stepIcon(s)} size={30} />
                   <strong>{name(s)}</strong>
                   {coach.done[i] ? <span className="h-done" role="img" aria-label={t('td.done')}><Ico name="check" size={16} /></span> : <span className="muted small num">{t('plan.min', { n: minutesOf([s]) })}</span>}
                 </Link>

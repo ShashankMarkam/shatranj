@@ -67,7 +67,7 @@ function PlayerBody({ name }: { name: string }) {
 
   if (got === undefined) return <Waiting />;
   if (got === 'failed') return <p className="status bad" role="status">{t('friends.errGeneric')}</p>;
-  if (!p) return <Empty pose="worried"><p>{t('player.gone')}</p></Empty>;
+  if (!p) return <Empty><p>{t('player.gone')}</p></Empty>;
   const shown = p.displayName || p.username;
   return (
     <>

@@ -2,9 +2,11 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { textParts } from './textParts';
 
 export default defineConfig({
   plugins: [
+    textParts(),
     react(),
     VitePWA({
       // A new version takes over at once but never reloads the page by itself, so a game or lesson in progress is not lost; a toast offers the reload.

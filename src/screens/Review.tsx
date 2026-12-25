@@ -35,7 +35,7 @@ export default function Review() {
     return (
       <div className="fit-screen">
         <TopBack to="/train" title={title} />
-        <Empty pose="happy"><h2>{t('review.none')}</h2><p className="muted">{t('review.noneSub')}</p></Empty>
+        <Empty><h2>{t('review.none')}</h2><p className="muted">{t('review.noneSub')}</p></Empty>
         <div className="lesson-foot"><Link className="btn btn-ico" to="/learn"><Ico name="book" /><span>{t('review.toLearn')}</span></Link></div>
       </div>
     );

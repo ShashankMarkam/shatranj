@@ -555,8 +555,6 @@ textarea.input { resize: none; font: inherit; }
 .lb-you { background: color-mix(in srgb, var(--brand) 14%, var(--surface)); }
 .chip-tag { padding: 4px 10px; background: var(--brand); color: var(--on-brand, #fff); font-weight: 600; font-size: var(--fs-s); white-space: nowrap; }
 .puzzle-note { min-height: 1.5em; margin: 0; }
-.sheru-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space); }
-.sheru-cell { margin: 0; display: grid; justify-items: center; gap: 4px; padding: var(--space); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
 .intro-say { display: flex; align-items: flex-start; gap: var(--space); }
 .intro-say > svg { flex: none; }
 

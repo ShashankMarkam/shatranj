@@ -27,6 +27,14 @@ export function filterMistakes(games: MistakeGame[], f: Filter): MistakeGame[] {
     .filter((g) => g.slips.length > 0);
 }
 
+export interface DrillItem { key: string; you: 'w' | 'b'; slip: Slip }
+/** What to practise next: the mistakes not fixed yet, those in your weak area first, then the newest games first. */
+export function toFix(games: MistakeGame[], area?: Area): DrillItem[] {
+  const all = games.flatMap((g) => g.slips.filter((s) => !s.fixed && s.fen && s.played && s.line?.length).map((slip) => ({ key: g.key, you: g.you, slip })));
+  const first = new Set(area ? filterMistakes(games, { area }).flatMap((g) => g.slips) : []);
+  return [...all.filter((x) => first.has(x.slip)), ...all.filter((x) => !first.has(x.slip))];
+}
+
 /** Every game Sheru has read that still has a mistake to show. Games deleted from the history are left out. */
 export async function loadMistakes(): Promise<MistakeGame[]> {
   const [notes, games] = await Promise.all([db.notes.toArray(), pastGames()]);

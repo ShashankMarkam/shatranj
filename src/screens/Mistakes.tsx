@@ -15,11 +15,10 @@ import { momentKey } from '../chess/reason';
 import { useReading } from '../coach/useCoach';
 import { AREAS, type Area } from '../coach/diagnose';
 import { TRAIN } from '../coach/trainFor';
-import { SOURCES, SPEEDS, filterMistakes, loadMistakes, type Filter, type MistakeGame, type Source } from '../coach/mistakes';
+import { SOURCES, SPEEDS, filterMistakes, loadMistakes, type DrillItem, type Filter, type MistakeGame, type Source } from '../coach/mistakes';
 import { PHASES } from '../engine/grade';
 import { loadMissed } from '../puzzles/missed';
 import { dueCount } from '../review/queue';
-import type { DrillItem } from './MistakeDrill';
 
 const PRACTISE = 10;
 
@@ -88,7 +87,7 @@ export default function Mistakes() {
             </div>
           )}
           {!games ? <Waiting rows={4} /> : !shown.length ? (
-            <Empty pose={games.length ? 'thoughtful' : 'happy'}>
+            <Empty>
               <p>{t(games.length ? 'mk.noMatch' : 'mk.empty')}</p>
             </Empty>
           ) : shown.map((g) => (

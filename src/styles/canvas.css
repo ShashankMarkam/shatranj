@@ -377,6 +377,7 @@ html { scrollbar-gutter: stable; }
 .h-head a { display: flex; align-items: center; gap: 10px; text-decoration: none; font-size: var(--fs-m); min-width: 0; }
 .h-me strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .h-due { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 16px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--surface); text-decoration: none; } .h-due strong { flex: 1; }
+.h-dues { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
 .h-grid { display: grid; gap: 12px; grid-auto-flow: dense; }
 .h-play, .h-card { min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--surface); }
 .h-play { display: flex; flex-direction: column; gap: 12px; } .h-play h2 { margin: 0; }

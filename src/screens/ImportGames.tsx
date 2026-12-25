@@ -130,7 +130,7 @@ export default function ImportGames() {
         </>
       )}
       {error && <p className="status bad" role="alert">{error}</p>}
-      {games && games.length === 0 && !busy && !error && <Empty pose="thoughtful"><p>{t('gimport.none')}</p></Empty>}
+      {games && games.length === 0 && !busy && !error && <Empty><p>{t('gimport.none')}</p></Empty>}
       {games && games.length > 0 && (
         <>
           {!games.some((g) => g.you) && (

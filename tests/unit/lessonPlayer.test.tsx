@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import i18n from '../../src/i18n';
+import i18n, { loadPart } from '../../src/i18n';
 import Lesson from '../../src/screens/Lesson';
 
 function renderLesson(id: string) {
@@ -32,6 +32,7 @@ async function pressContinue() {
 
 beforeAll(async () => {
   await act(() => i18n.changeLanguage('en'));
+  await loadPart('lesson');
 });
 
 describe('lesson player', () => {

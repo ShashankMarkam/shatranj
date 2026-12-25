@@ -7,19 +7,20 @@ import { finalBoard, outcomeOf } from '../games/store';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { useCoach } from '../coach/useCoach';
-import { stepFen, useStepName } from '../coach/words';
+import { stepFen, stepIcon, useStepName } from '../coach/words';
 import { today as todayDate } from '../progress/clock';
 import { useStats } from '../progress/useStats';
 import { usePuzzleStats } from '../puzzles/rating';
 import { loadPlacement, type PuzzleItem } from '../puzzles/store';
 import { pickDaily } from '../puzzles/daily';
 import { dueCount } from '../review/queue';
+import { loadMistakes, toFix } from '../coach/mistakes';
 import { useSelfRating } from '../rating/self';
 import { Avatar, useProfile } from '../profile/profile';
 import { Flair } from '../profile/Flair';
 import { MiniBoard } from '../openings/MiniBoard';
 import { SHERU_IMG, START_BOARD } from '../ui/Stage';
-import { Icon } from '../app/Icon';
+import { Icon, type IconName } from '../app/Icon';
 import { Ico } from '../ui/Ico';
 import { QUICK, tcLabel } from './quick';
 
@@ -50,6 +51,7 @@ export default function Today() {
   const [stepBoard, setStepBoard] = useState(START_BOARD);
   const day = useLiveQuery(() => db.daily.get(todayDate()), []);
   const due = useLiveQuery(dueCount, []) ?? 0;
+  const wrong = useLiveQuery(async () => toFix(await loadMistakes()).length, []) ?? 0;
   const gamesToday = useLiveQuery(() => db.games.where('at').aboveOrEqual(new Date(`${todayDate()}T00:00:00`).toISOString()).count(), []) ?? 0;
   const recent = useGames()?.slice(0, 3) ?? [];
   const [pool, setPool] = useState<PuzzleItem[]>([]);
@@ -75,9 +77,11 @@ export default function Today() {
     />
   );
   const behind = coach?.done.filter(Boolean).length ?? 0;
+  // what waits for you, unless the training card below already starts with it
+  const waiting = ([['fix', wrong, 'blast', '/analyze/mistakes'], ['review', due, 'eye', '/train/review']] as [string, number, IconName, string][]).filter(([kind, n]) => n > 0 && !!coach && next?.kind !== kind);
   const lessonCard = (
     <Card
-      main to={to ?? '/learn'} fen={stepBoard} art={<Icon name="kitaab" size={36} />} title={next?.kind === 'lesson' ? t(`unit.${next.what!.slice(0, 6)}.title`) : next ? stepName(next) : t('h.training')} done={!!coach && !next} cta={t(!next ? 'h.training' : behind ? 'learn.continue' : 'coach.start')}
+      main to={to ?? '/learn'} fen={stepBoard} art={<Icon name={next ? stepIcon(next) : 'kitaab'} size={36} />} title={next?.kind === 'lesson' ? t(`unit.${next.what!.slice(0, 6)}.title`) : next ? stepName(next) : t('h.training')} done={!!coach && !next} cta={t(!next ? 'h.training' : behind ? 'learn.continue' : 'coach.start')}
       stat={coach && next && <span className="h-num"><b className="num">{behind + 1}/{coach.done.length}</b></span>}
     />
   );
@@ -89,7 +93,9 @@ export default function Today() {
         <Link className="h-me" to="/me"><Avatar avatar={profile.avatar} size={44} /><span className="h-who"><strong>{profile.name || t('me.guest')} <Flair id={profile.flair} size={18} /></strong>{(day?.goalMet || stats.streak > 0) && <span className="muted small">{day?.goalMet ? t('h.met') : t('h.keep', { count: stats.streak })}</span>}</span></Link>
         <Link className="h-streak" to="/me/streak"><Icon name="diya" size={34} /><strong>{t('today.streak', { count: stats.streak })}</strong></Link>
       </div>
-      {due > 0 && <Link className="h-due" to="/train/review"><Icon name="eye" size={26} /><strong>{t('h.due', { count: due })}</strong><Ico name="fwd" /></Link>}
+      {waiting.length > 0 && <div className="h-dues">
+        {waiting.map(([kind, n, icon, to]) => <Link key={kind} className="h-due" to={to}><Icon name={icon} size={26} /><strong>{t(`h.${kind}`, { count: n })}</strong><Ico name="fwd" /></Link>)}
+      </div>}
       <div className="h-grid">
         {prefs.homePlay && <div className="h-play">
           <h2>{t('pl.online')}</h2>

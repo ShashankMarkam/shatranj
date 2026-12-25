@@ -68,7 +68,7 @@ function Round({ kind, round, onAgain }: { kind: Kind; round: number; onAgain: (
       <div className="lesson-foot">
         {done ? (
           <>
-            <Empty pose={verdict === 'perfect' ? 'cheer' : 'happy'}>
+            <Empty>
               <h2>{t(`mini.${verdict}`)}</h2>
               <p>{t('mini.result', { moves, par: level.par })}</p>
             </Empty>

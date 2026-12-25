@@ -9,7 +9,7 @@ import type { Scan } from '../../src/progress/db';
 
 const scan = (i: number, slips: Scan['slips'], more: Partial<Scan> = {}): Scan => ({ at: `2026-12-${String(i + 1).padStart(2, '0')}`, you: 'w', result: 'lost', slips, ...more });
 const hang = { ply: 20, key: 'hang', phase: 'middlegame' as const };
-const facts = (f: Partial<Facts> = {}): Facts => ({ date: '2026-12-24', level: 3, lesson: 'L3-U01-01', due: 0, focus: null, minutes: 34, guessed: new Set(), drills: new Set(), base: { lessons: 0, puzzles: 0, reviews: 0, games: 0 }, ...f });
+const facts = (f: Partial<Facts> = {}): Facts => ({ date: '2026-12-24', level: 3, lesson: 'L3-U01-01', due: 0, fix: 0, focus: null, minutes: 34, guessed: new Set(), drills: new Set(), base: { lessons: 0, puzzles: 0, reviews: 0, games: 0 }, ...f });
 
 describe('the coach', () => {
   it('says nothing about a player from one or two games', () => {
@@ -52,9 +52,14 @@ describe('a session', () => {
     expect(p.steps[0]).toMatchObject({ kind: 'review', need: 8 });
     expect(['play', 'drill']).toContain(p.steps.at(-1)!.kind);
   });
+  it('puts your own mistakes early in the day, a few at a time, ticked when the round is done', () => {
+    const p = makePlan(facts({ due: 4, fix: 9, focus: 'loose' }));
+    expect(p.steps[1]).toEqual({ kind: 'fix', to: '/analyze/mistakes/drill?area=loose', need: 3, what: 'loose' });
+    expect(doneSteps({ ...p, ticked: ['fix'] }, p.base)[1]).toBe(true);
+  });
   it('fits the time a player has, for every level, area and day', () => {
     for (const minutes of [17, 34, 51, 69]) for (const level of [2, 4, 8]) for (const focus of Object.keys(MASTERS) as (keyof typeof MASTERS)[]) for (const date of ['2026-12-24', '2026-12-25']) {
-      const p = makePlan(facts({ minutes, level, focus, date, due: 9, lesson: level > 3 ? null : 'L2-U01-01' }));
+      const p = makePlan(facts({ minutes, level, focus, date, due: 9, fix: 9, lesson: level > 3 ? null : 'L2-U01-01' }));
       expect(p.steps.length).toBeGreaterThanOrEqual(2);
       expect(minutesOf(p.steps) <= minutes || p.steps.length <= 3).toBe(true);
     }

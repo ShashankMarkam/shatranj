@@ -18,7 +18,7 @@ export default function Notifications({ inbox, due, signedIn, onClose }: { inbox
   };
   const races = inbox?.races ?? 0;
   const games = (inbox?.turns ?? 0) - races;
-  const waiting: [number, string, IconName, string][] = [[games, '/play/games', 'surya', 'nt.games'], [races, '/play/races', 'blast', 'nt.races'], [due, '/train/review', 'eye', 'h.due']];
+  const waiting: [number, string, IconName, string][] = [[games, '/play/games', 'surya', 'nt.games'], [races, '/play/races', 'blast', 'nt.races'], [due, '/train/review', 'eye', 'h.review']];
   return (
     <Sheet title={t('nt.title')} onClose={onClose}>
       {inboxCount(inbox) + due === 0 && <p className="muted">{t('topbar.bellNone')}</p>}
