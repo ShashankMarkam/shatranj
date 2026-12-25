@@ -3781,7 +3781,7 @@
   "acc.type": "Type moves and read the board",
   "acc.type.sub": "A box for moves like Nf3, and every piece read aloud",
   "acc.eval": "Show the evaluation bar",
-  "acc.eval.sub": "Who the engine thinks is better",
+  "acc.eval.sub": "On the Analysis board. Game review always shows it",
   "acc.saver": "Data saver",
   "acc.saver.sub": "No animations, and a lighter engine",
   "acc.mine": "Your data",
@@ -4690,7 +4690,6 @@
   "rv.tryQ": "You played {{san}}. Find something better.",
   "rv.tryAlso": "Good! {{san}} works too.",
   "rv.answer": "The move was {{san}}.",
-  "rv.better": "Better: {{san}}.",
   "rv.line.them": "What they can do now",
   "rv.line.you": "What you can do now",
   "rv.line.better": "What you could have played",
@@ -5772,12 +5771,7 @@
   "signin.again": "Try again",
   "signin.failed": "Sign-in did not work. Please tap the Google button again.",
   "rv.looked": "Looked right:",
-  "lure.takes": "it takes their {{piece}}.",
-  "lure.promote": "it makes a new {{piece}}.",
-  "lure.check": "it gives check.",
-  "lure.attacks": "it attacks their {{piece}}.",
-  "lure.castle": "it tucks your king away.",
-  "lure.saves": "it moves your {{piece}} out of danger.",
-  "lure.develops": "it brings your {{piece}} into the game.",
-  "lure.centre": "it takes space in the centre."
+  "pt.takes": "It takes their {{piece}}.",
+  "pt.evades": "It gets you out of check.",
+  "pt.safe": "Nothing of yours could be taken at once."
 }

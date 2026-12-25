@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SHERU_IMG } from '../ui/Stage';
 import type { Grade } from '../engine/grade';
 import { formatScore, scoreToCp, winPercent, type Score } from '../engine/score';
+import { lureOf } from '../coach/explain';
+import { Icon } from '../app/Icon';
 
 const DOT = (x: number) => `M${x} 22.6v.1`;
 const BANG = (x: number) => `M${x} 9.5v8.6${DOT(x)}`;
@@ -33,6 +35,13 @@ export function MoveBadge({ grade, size = 22 }: { grade: Grade; size?: number | 
   );
 }
 
+/** Why a wrong move of yours looked right, said before what it missed, in the same paragraph. */
+export function LookedRight({ fen, uci }: { fen: string; uci: string }) {
+  const { t } = useTranslation();
+  const p = useMemo(() => lureOf(fen, uci), [fen, uci]);
+  return p && <><span className="rv-lure"><Icon name="eye" size={18} /><span><strong>{t('rv.looked')}</strong> {t(`pt.${p.key}`, { piece: p.piece ? t(`piece.${p.piece}`) : '', square: p.square ?? '' })}</span></span>{' '}</>;
+}
+
 /** The badge pinned to a square's corner, and a short flash behind the piece for a blunder or a find. `file` and `rank` are as seen on screen, 0 to 7. */
 export function SquareMark({ grade, file, rank }: { grade: Grade; file: number; rank: number }) {
   const flash = grade === 'blunder' || grade === 'miss' ? 'bad' : grade === 'brilliant' || grade === 'great' ? 'gold' : '';
@@ -54,13 +63,20 @@ const EMOTE: Partial<Record<Mood, ReactNode>> = {
 
 /** Sheru coaching: his portrait with a small sign of how he feels, and what he says. */
 export function CoachBubble({ mood, head, children }: { mood: Mood; head?: ReactNode; children: ReactNode }) {
+  const text = useRef<HTMLDivElement>(null);
+  // a long explanation on a short phone: smaller words before any scrolling
+  useLayoutEffect(() => {
+    const e = text.current!;
+    e.classList.remove('tight');
+    if (e.scrollHeight > e.clientHeight + 1) e.classList.add('tight');
+  });
   return (
     <div className="bub rv-bub">
       <span className={`rv-face ${mood}`} key={mood}>
         <img className="sheru-av" src={SHERU_IMG} alt="" width="52" height="52" />
         {EMOTE[mood] && <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{EMOTE[mood]}</svg>}
       </span>
-      <div className="bub-text" aria-live="polite">{head && <div className="rv-head">{head}</div>}{children}</div>
+      <div ref={text} className="bub-text" aria-live="polite">{head && <div className="rv-head">{head}</div>}{children}</div>
     </div>
   );
 }

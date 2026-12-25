@@ -700,7 +700,8 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
 .rv-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .rv-pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 3px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--g) 22%, var(--surface)); font-size: var(--fs-s); line-height: 1.2; white-space: nowrap; }
 .rv-swing { padding: 3px 8px; border-radius: var(--r-pill); background: var(--surface); font-size: var(--fs-s); font-weight: 600; white-space: nowrap; }
-.rv-tag, .rv-tag:visited { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px 1px 4px; border-radius: var(--r-pill); background: var(--surface); color: var(--text); font-size: var(--fs-s); font-weight: 600; text-decoration: none; white-space: nowrap; vertical-align: middle; }
+.rv-tag, .rv-tag:visited { display: inline-block; margin-block: -2px; padding: 1px 8px 1px 4px; border-radius: var(--r-pill); background: var(--surface); color: var(--text); font-size: var(--fs-s); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.rv-tag svg { display: inline-block; margin-right: 4px; vertical-align: -4px; }
 .rv-pv { display: flex; flex-wrap: wrap; gap: 2px; } .rv-pv button { padding: 3px 6px; border: 0; border-radius: var(--r-xs); background: none; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; } .rv-pv [aria-current='true'] { background: var(--brand); color: var(--on-brand); }
 
 /* who stood better, move by move */
@@ -851,7 +852,7 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
   }
 }
 .gis { width: 100%; min-width: 0; display: grid; justify-items: center; }
-.panel-row > .gis { justify-items: start; }
+.panel-row > .gis, .panel-row .gis-note { justify-items: start; text-align: left; }
 /* a short window: a little less air between blocks, so a page that almost fits does fit */
 @media (max-height: 760px) {
   main > :is(.pg, .stack), .set > .stack { gap: 10px; }
@@ -1062,7 +1063,7 @@ button.panel-row.danger { color: var(--hl-wrong); }
 
 @media (max-width: 639px) {
   /* a phone has its own back gesture; arrows that step back inside one screen are buttons and stay */
-  .icon-btn.back { display: none; }
+  .icon-btn.back { display: none; } .topback > .back + h1 { padding-left: 8px; } /* without the arrow the title starts where the cards do */
   /* the button ends where the little board ends */
   .h-card { grid-template-rows: 1fr auto; row-gap: 8px; } .h-card .h-cta { min-height: 44px; padding: 8px 4px; font-size: var(--fs-s); }
   @media (max-width: 340px) { .h-info > :is(svg, img) { display: none; } }
@@ -1210,13 +1211,17 @@ button.panel-row.danger { color: var(--hl-wrong); }
 .rv-coach .mg-who > .small { flex: none; }
 @media (max-width: 639px) { .rv-coach > .topback { display: none; } .rv-coach .bub .rv-face, .rv-coach .bub .rv-face .sheru-av { width: 34px; height: 34px; } .rv-coach .mg-who .face { width: 32px; height: 32px; } }
 /* a short phone: Sheru's words matter more than the graph's height and the topic's name */
-.rv-again { display: inline; min-height: 0; padding: 0; vertical-align: baseline; }
+/* a word in a sentence: the finger room above and below it must not push the line apart */
+.mg .bub-text .rv-again, .rv-again { min-height: 0; padding: 3px 0; margin-block: -3px; }
 @media (max-width: 639px) and (max-height: 759px) { .mg.rv-coach .rv-tag { display: none; } .mg.rv-coach .rv-graph.rv-graph { height: 28px; } .mg.rv-coach .side-body { padding-top: 0; } .mg.rv-coach .side-body .bub-text .rv-head { margin-bottom: 0; } }
 
 /* sign-in: the button, and what to do when it cannot work */
 .gis { gap: 8px; } .gis-note { display: grid; justify-items: center; gap: 6px; margin: 0; max-width: 320px; font-size: var(--fs-s); text-align: center; } .gis-note p { margin: 0; overflow-wrap: anywhere; }
-.rv-lure { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 4px; } .rv-lure svg { flex: none; }
+.rv-lure { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 4px; } .rv-lure svg { flex: none; }
 /* the players, the bar and the board share one width, so their edges line up at every size */
-.mg .board-eval, .mg .mg-who { width: 100%; max-width: calc(max(240px, var(--board-cap)) + 26px); }
-/* short phones: the bar already says who is ahead, so the graph gives its room to the explanation */
-@media (max-width: 639px) and (max-height: 699px) { .mg.rv-coach .rv-graph.rv-graph { display: none; } .mg.rv-coach .rv-lure { display: inline; margin-right: 4px; } .mg.rv-coach .rv-lure svg { display: none; } .mg.rv-coach .rv-lure + p { display: inline; } }
+.mg .mg-who { max-width: max(240px, var(--board-cap)); }
+.rv-coach .board-eval, .mg.rv-coach .mg-who { width: 100%; max-width: calc(max(240px, var(--board-cap)) + 26px); }
+/* short phones: the bar already says who is ahead, so the graph gives its room to the explanation, which runs on as one paragraph */
+@media (max-width: 639px) and (max-height: 759px) { .mg.rv-coach .rv-graph.rv-graph { display: none; } .rv-lure { display: inline; } .rv-lure svg { display: none; } }
+@media (max-width: 639px) { .rv .bub-text.tight, .rv-coach .bub-text.tight { font-size: var(--fs-xs); line-height: 1.25; padding-block: 2px; } }
+@media (max-width: 639px) and (max-height: 699px) { .has-tabs .game.rv-drill { --board-cap: calc(var(--vh) - var(--bars, 0px) - 262px); } }

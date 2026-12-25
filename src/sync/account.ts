@@ -11,7 +11,7 @@ import { clearOnline } from '../games/online';
 export const accountsEnabled = GOOGLE_CLIENT_ID !== '';
 
 export type SyncStatus = 'idle' | 'syncing' | 'ok' | 'error' | 'expired';
-interface State { name: string | null; signedIn: boolean; status: SyncStatus }
+interface State { name: string | null; signedIn: boolean; status: SyncStatus; /** The last try at signing in was refused. */ failed?: boolean }
 
 const KEY = 'shatranj-account';
 let state: State = load();
@@ -122,10 +122,17 @@ let gisLoad: Promise<Gis> | null = null;
 function loadGis(): Promise<Gis> {
   gisLoad ??= new Promise((resolve, reject) => {
     const s = document.createElement('script');
+    const late = setTimeout(() => fail(), 10_000); // some networks never answer
+    const fail = () => { clearTimeout(late); gisLoad = null; reject(new Error('gis')); };
     s.src = 'https://accounts.google.com/gsi/client';
     s.async = true;
-    s.onload = () => resolve((window as unknown as { google: Gis }).google);
-    s.onerror = () => { gisLoad = null; reject(new Error('gis')); };
+    s.onerror = fail;
+    s.onload = () => {
+      clearTimeout(late);
+      const { google } = window as unknown as { google?: Gis };
+      if (google) resolve(google);
+      else fail(); // a blocker may answer with an empty script
+    };
     document.head.append(s);
   });
   return gisLoad;
@@ -143,11 +150,11 @@ function nameFrom(credential: string): string | null {
 async function onCredential(r: { credential?: string }): Promise<void> {
   if (!r.credential) return;
   const res = await api('/api/session', 'POST', { credential: r.credential }).catch(() => null);
-  if (!res?.ok) return set({ status: 'error' });
+  if (!res?.ok) return set({ failed: true });
   const name = nameFrom(r.credential);
   await clearOnline().catch(() => undefined); // it may be a different account this time; blocked storage must not stop sign-in
   try { localStorage.setItem(KEY, JSON.stringify({ name })); } catch { /* storage blocked: signed in for this visit only */ }
-  set({ signedIn: true, name, status: 'idle' });
+  set({ signedIn: true, name, status: 'idle', failed: false });
   await syncNow();
 }
 
@@ -156,7 +163,7 @@ export async function showSignIn(el: HTMLElement): Promise<void> {
   const g = await loadGis();
   if (!started) g.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onCredential, ux_mode: 'popup' });
   started = true;
-  g.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: Math.min(260, Math.max(200, el.clientWidth || 260)) });
+  g.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: Math.min(260, Math.max(200, el.parentElement?.clientWidth || 260)) }); // its box's width: the spot itself is still empty
 }
 
 export async function signOut(): Promise<void> {

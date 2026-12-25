@@ -1,4 +1,7 @@
 {
+  "update.0-98-1.title": "Why it looked right, in practice too",
+  "update.0-98-1.1": "“Fix your mistakes” also says why your move looked right, and gives the reason it failed straight away.",
+  "update.0-98-1.2": "The Google sign-in button fits small phones, and you can try again if it does not load.",
   "update.0-98-0.title": "See why a move looked right",
   "update.0-98-0.1": "Game review now says why a wrong move looked tempting, then what it missed.",
   "update.0-98-0.2": "Game review has an evaluation bar beside the board.",

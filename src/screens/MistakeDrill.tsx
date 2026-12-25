@@ -16,7 +16,7 @@ import { addPositionCard } from '../review/queue';
 import type { Slip } from '../progress/db';
 import { TopBack } from '../ui/TopBack';
 import { Act, Ctl, PlayCtls } from './gameParts';
-import { CoachBubble } from './reviewParts';
+import { CoachBubble, LookedRight } from './reviewParts';
 
 export interface DrillItem { key: string; you: 'w' | 'b'; slip: Slip }
 
@@ -95,7 +95,7 @@ function Drill({ items }: { items: DrillItem[] }) {
   const say = (p: Point) => t(`pt.${p.key}`, { piece: p.piece ? piece(p.piece) : '', square: p.square ?? '' });
   const points = useMemo(() => pointOf(fen, best.uci), [fen, best.uci]);
   // one reading of the mistake, for what went wrong and for what to remember
-  const reason = reasonFor(fen, played, best.uci, ready?.reply[0], (best.score.mate ?? 0) * (you === 'w' ? 1 : -1) > 0);
+  const reason = reasonFor(fen, played, best.uci, ready?.reply[0] ?? slip.reply, (best.score.mate ?? 0) * (you === 'w' ? 1 : -1) > 0);
   const kind = momentKey(reason.key, reason.params.piece);
   const why = t(`bad.${kind}`, { ...reason.params, ...(reason.params.piece && { piece: piece(reason.params.piece) }), ...(reason.params.attacker && { attacker: piece(reason.params.attacker) }) });
   // the deeper look can clear the move you played
@@ -177,7 +177,7 @@ function Drill({ items }: { items: DrillItem[] }) {
       ) : (
         <>
           <p><strong>{t('rv.tryQ', { san: `${moveNo} ${sanOf(fen, played)}` })}</strong></p>
-          <p>{state.kind === 'checking' ? t('md.checking') : hintText || why}</p>
+          <p>{state.kind === 'ask' && !hintText && <LookedRight fen={fen} uci={played} />}{state.kind === 'checking' ? t('md.checking') : hintText || why}</p>
         </>
       )}
     </CoachBubble>

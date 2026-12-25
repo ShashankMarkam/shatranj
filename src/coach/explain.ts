@@ -5,7 +5,7 @@ import { seeMove } from '../chess/comment';
 import { netGain } from '../chess/reason';
 
 export interface Point {
-  key: 'mate' | 'wins' | 'trade' | 'sacrifice' | 'escapes' | 'guards' | 'check' | 'threat' | 'castle' | 'develop' | 'centre' | 'quiet';
+  key: 'mate' | 'wins' | 'trade' | 'sacrifice' | 'escapes' | 'guards' | 'check' | 'threat' | 'castle' | 'develop' | 'centre' | 'quiet' | 'takes' | 'evades' | 'safe';
   piece?: string;
   square?: string;
 }
@@ -42,6 +42,19 @@ export function pointOf(fen: string, uci: string): Point[] {
   if (seen.threat) out.push({ key: 'threat', piece: seen.threat.target, square: seen.threat.square });
   if (seen.did === 'castle' || seen.did === 'develop' || seen.did === 'centre') out.push({ key: seen.did });
   return out.length ? out.slice(0, 2) : [{ key: 'quiet' }];
+}
+
+/** What made a wrong move look right, as a fact read off the board: what it does, else that it got you out of check or
+ *  left nothing to take at once. Null when there is no such fact; it never guesses at what you were thinking. */
+export function lureOf(fen: string, uci: string): Point | null {
+  const point = pointOf(fen, uci)[0];
+  if (!point) return null;
+  if (point.key === 'wins' || point.key === 'trade' || point.key === 'sacrifice') return { key: 'takes', piece: point.piece }; // on a wrong move, no word on how well it went
+  if (point.key !== 'quiet') return point;
+  const c = new Chess(fen);
+  if (c.inCheck()) return { key: 'evades' };
+  playUci(c, uci);
+  return worstCapture(c) ? null : { key: 'safe' };
 }
 
 export interface Refuted { key: 'mate' | 'takes' | 'check' | 'reply'; reply: string; piece?: string }

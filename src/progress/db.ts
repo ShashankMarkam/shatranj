@@ -185,6 +185,8 @@ export interface Slip {
   /** The position you had to move in, what you played, the engine's line and its score there (White's side). */
   fen?: string;
   played?: string;
+  /** Their best answer to it, which is what made it wrong. */
+  reply?: string;
   line?: string[];
   score?: { cp?: number; mate?: number };
   /** The piece at stake, when one was left to be taken. */

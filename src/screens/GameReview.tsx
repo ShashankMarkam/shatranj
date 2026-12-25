@@ -22,8 +22,8 @@ import { winLoss } from '../engine/review';
 import { GRADES, OK_LOSS, PHASES, accuracyOf, bookLength, gradeMove, isError, isMoment, isSlip, phasesOf, playsLike, settle, swing, type Checked, type Colour, type Grade } from '../engine/grade';
 import { SAMPLE_GAME, getLastGame, setLastGame, type FinishedGame } from '../engine/lastGame';
 import { Act, Ctl, EvalBar, MoveList, OpeningRow, OptRow, PlayCtls, type MoveItem } from './gameParts';
-import { CoachBubble, EvalGraph, MoveBadge, SquareMark, Verdict, type Mood } from './reviewParts';
-import { THEME_OF, lureOf, momentKey, reasonFor, type Reason } from '../chess/reason';
+import { CoachBubble, EvalGraph, LookedRight, MoveBadge, SquareMark, Verdict, type Mood } from './reviewParts';
+import { THEME_OF, momentKey, reasonFor, type Reason } from '../chess/reason';
 import { THEME_ICON } from '../puzzles/themes';
 import { nameAt } from '../openings/data';
 import { useOpenings } from '../openings/useOpenings';
@@ -251,13 +251,6 @@ function Review({ game }: { game: FinishedGame }) {
     return [did];
   }
 
-  /** Why your slip looked like a good idea: what it visibly did. */
-  function lureText(i: number): string | null {
-    const r = rows[i];
-    const l = r.mover === you && r.reason ? lureOf(parsed.fens[i], parsed.ucis[i]) : null;
-    return l && t(`lure.${l.key}`, { piece: l.piece ? piece(l.piece) : '' });
-  }
-
   function showWhy(i: number) {
     const r = rows[i];
     const reply = seen[i + 1].lines[0]?.pv ?? [];
@@ -332,8 +325,7 @@ function Review({ game }: { game: FinishedGame }) {
     </CoachBubble>
   ) : row ? (
     <CoachBubble mood={row.mover === you ? MOOD[row.grade] : isSlip(row.grade) ? 'proud' : 'calm'} head={<Verdict grade={row.grade} before={seen[shown - 1].score} after={seen[shown].score} />}>
-      {lureText(shown - 1) && <p className="rv-lure"><Icon name="eye" size={18} /><span><strong>{t('rv.looked')}</strong> {lureText(shown - 1)}</span></p>}
-      <p>{words(shown - 1).join(' ')}{row.mover === you && row.reason && THEME_OF[row.reason.key] && <> <Link className="rv-tag" to={`/train/${THEME_OF[row.reason.key]}`}><Icon name={THEME_ICON[THEME_OF[row.reason.key]!]} size={18} />{t(`ptheme.${THEME_OF[row.reason.key]}`)}</Link></>}{row.mover === you && canWhy && <> <button type="button" className="link-btn small rv-again" onClick={() => startTry(shown - 1)}>{t('rv.retry')} ›</button></>}</p>
+      <p>{row.mover === you && row.reason && <LookedRight fen={parsed.fens[shown - 1]} uci={parsed.ucis[shown - 1]} />}{words(shown - 1).join(' ')}{row.mover === you && row.reason && THEME_OF[row.reason.key] && <> <Link className="rv-tag" to={`/train/${THEME_OF[row.reason.key]}`}><Icon name={THEME_ICON[THEME_OF[row.reason.key]!]} size={18} />{t(`ptheme.${THEME_OF[row.reason.key]}`)}</Link></>}{row.mover === you && canWhy && <> <button type="button" className="link-btn small rv-again" onClick={() => startTry(shown - 1)}>{t('rv.retry')} ›</button></>}</p>
     </CoachBubble>
   ) : (
     <CoachBubble mood="calm"><p>{state === 'failed' ? t('review.fail') : state === 'stopped' && shown ? t('rv.stopped') : shown ? moveName(shown - 1) : t('rv.begin')}</p></CoachBubble>
@@ -394,7 +386,7 @@ function Review({ game }: { game: FinishedGame }) {
         <div className={`mg-who ${c}${moved ? ' on' : ''}`}>
           <span className="face">{!mine && game.botId === 'sheru' ? <img className="sheru-av" src={SHERU_IMG} alt="" width="32" height="32" /> : mine && !game.player && !otb ? <Avatar avatar={me.avatar} size={31} /> : <span className="avatar"><Icon name="ghoda" size={22} width={2.8} /></span>}</span>
           <strong>{name}</strong>{!otb && <span className="muted small">{colour}</span>}
-          {moved && row && <span className="mg-move" aria-hidden="true"><MoveBadge grade={row.grade} size={18} />{moveName(from)}<span className="muted num">{formatScore(seen[shown].score)}</span></span>}
+          {moved && row && <span className="mg-move" aria-hidden="true"><MoveBadge grade={row.grade} size={18} />{moveName(from)}</span>}
         </div>
       );
     };

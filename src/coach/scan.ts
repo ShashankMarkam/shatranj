@@ -36,9 +36,10 @@ export function readScan(moves: string[], you: Colour, raw: Checked[], times?: n
     const line = seen[i].lines[0];
     if (turns[i] !== you || !isError(grade) || !line) continue;
     const forced = (seen[i].score.mate ?? 0) * (you === 'w' ? 1 : -1) > 0;
-    const r = reasonFor(fens[i], moves[i], line.uci, seen[i + 1].lines[0]?.uci, forced);
+    const reply = seen[i + 1].lines[0]?.uci;
+    const r = reasonFor(fens[i], moves[i], line.uci, reply, forced);
     slips.push({
-      ply: i, key: r.key, phase: phases[i], fen: fens[i], played: moves[i], line: (line.pv.length ? line.pv : [line.uci]).slice(0, 5), score: seen[i].score,
+      ply: i, key: r.key, phase: phases[i], fen: fens[i], played: moves[i], line: (line.pv.length ? line.pv : [line.uci]).slice(0, 5), score: seen[i].score, ...(reply && { reply }),
       ...(r.params.piece && { piece: r.params.piece }), ...(times?.[i] !== undefined && times[i] < RUSHED_S && { rushed: true }),
     });
   }
