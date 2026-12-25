@@ -77,7 +77,7 @@ export default function Admin() {
       <main>
         <div className="ad-title">
           <h1>{tab === 'overview' ? <>{tx('welcome')} <span>{d?.owner.name}</span></> : tx(`tab.${tab}`)}</h1>
-          <Segmented label={tx('range')} value={days} options={[7, 30, 90, 365].map((n) => ({ value: n, label: tx(`range.${n}`), name: tx(`range.${n}.long`) }))} onChange={setDays} />
+          <Segmented label={tx('range')} value={days} options={[1, 7, 30, 90, 365].map((n) => ({ value: n, label: tx(`range.${n}`), name: tx(`range.${n}.long`) }))} onChange={setDays} />
         </div>
         {fail === 'error' && <p className="ad-fail" role="alert">{tx('failed')} <button type="button" onClick={again}>{tx('retry')}</button></p>}
         {d ? <Page d={d} open={setWho} go={go} /> : !fail && <p className="ad-none flat" role="status">{tx('loading')}</p>}

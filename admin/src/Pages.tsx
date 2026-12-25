@@ -40,12 +40,16 @@ export function OverviewPage({ d, open, go }: P) {
       </Card>
       <Card title={tx('activePlayers')} className="d">
         <div className="ad-mid"><strong>{nice(d.active)}</strong><Change now={d.active} before={d.previous.active} days={d.days} /></div>
-        <Area points={d.series.map((x) => ({ title: day(x.day), n: x.active }))} label={tx('activePerDay')} />
-        <div className="ad-ends"><span>{day(d.series[0].day)}</span><span>{day(d.series[d.series.length - 1].day)}</span></div>
+        {d.days > 1 && (
+          <>
+            <Area points={d.series.map((x) => ({ title: day(x.day), n: x.active }))} label={tx('activePerDay')} />
+            <div className="ad-ends"><span>{day(d.series[0].day)}</span><span>{day(d.series[d.series.length - 1].day)}</span></div>
+          </>
+        )}
       </Card>
       <Card title={tx('latest')} className="e" go={{ label: tx('go.players'), onClick: () => go('players') }}><PeopleTable people={d.players.slice(0, 5)} open={open} /></Card>
       <Card title={tx('cameBack')} icon="repeat" className="f">
-        <div className="ad-big"><strong>{nice(d.kept)}</strong><span>{d.previous.active ? tx('cameBackOf', { n: nice(d.previous.active), days: d.days }) : tx('cameBackNone', { days: d.days })}</span></div>
+        <div className="ad-big"><strong>{nice(d.kept)}</strong><span>{d.previous.active ? tx(d.days === 1 ? 'cameBackOf.1' : 'cameBackOf', { n: nice(d.previous.active), days: d.days }) : tx(d.days === 1 ? 'cameBackNone.1' : 'cameBackNone', { days: d.days })}</span></div>
         {d.previous.active > 0 && <div className="ad-meter" aria-hidden="true"><i style={{ width: `${(100 * d.kept) / d.previous.active}%` }} /></div>}
         <div className="ad-inset">
           <ul className="ad-three"><li>{tx('seen.day')}<b>{nice(d.totals.day)}</b></li><li>{tx('seen.week')}<b>{nice(d.totals.week)}</b></li><li>{tx('seen.month')}<b>{nice(d.totals.month)}</b></li></ul>

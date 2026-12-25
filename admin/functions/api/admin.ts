@@ -1,4 +1,4 @@
-// GET /api/admin?days=7|30|90|365&tz=330  -> everything the owner's dashboard shows for that period
+// GET /api/admin?days=1|7|30|90|365&tz=330  -> everything the owner's dashboard shows for that period
 // GET /api/admin?player=<username or ~number> -> one player in detail
 // Read-only, and only for the accounts listed in the ADMIN_SUBS secret (Google user ids, separated by commas).
 // It must never answer with a Google user id. Saved progress comes from the players' own devices, so every date and number in it is checked here.
@@ -7,7 +7,7 @@ import { speedOf } from '../../../src/live/game';
 
 type Env = AuthEnv & { ADMIN_SUBS?: string };
 const DAY = 86_400_000;
-const RANGES = [7, 30, 90, 365];
+const RANGES = [1, 7, 30, 90, 365]; // 1: today so far, compared with yesterday
 const ONLINE_MS = 10 * 60_000; // last_seen is written at most every five minutes
 const AVATAR = "CASE WHEN substr(p.avatar, 1, 5) = 'data:' THEN '/api/avatar/' || p.username ELSE COALESCE(p.avatar, '') END";
 const NAME = "COALESCE(NULLIF(p.display_name, ''), p.username, '')";
