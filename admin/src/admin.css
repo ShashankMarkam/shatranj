@@ -57,6 +57,7 @@ body:has(.ad) { background: #E8F1F9; } :root[data-theme='dark'] body:has(.ad) { 
 .ad-pill { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--r-pill); background: var(--sky); color: #FFF; font: 700 var(--fs-xs)/1 var(--font-label); white-space: nowrap; }
 .ad-pill.same { background: var(--mist); color: var(--text-2); } .ad-pill.down { background: color-mix(in srgb, var(--warm) 18%, var(--surface)); color: var(--text); }
 .ad-mid { display: flex; justify-content: center; align-items: center; gap: 10px; } .ad-mid strong { font: 600 var(--fs-3xl)/1 var(--font-display); }
+.ad-mid:last-child { margin-block: auto; } /* the 1 day view has no graph under it: sit in the middle, not at the top */
 .ad-top-mark { position: absolute; right: 20px; top: 8%; translate: 0 -100%; } .ad-meter { height: 8px; border-radius: var(--r-pill); background: var(--sky-wash); overflow: hidden; } .ad-meter i { display: block; height: 100%; border-radius: inherit; background: var(--sky-mark); }
 .ad-ends { display: flex; justify-content: space-between; font-size: var(--fs-xs); color: var(--text-2); }
 .ad-big { display: flex; align-items: center; gap: 12px; color: var(--text-2); font-size: var(--fs-s); } .ad-big strong { font: 600 var(--fs-3xl)/1 var(--font-display); color: var(--text); }
