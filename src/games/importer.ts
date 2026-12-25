@@ -75,7 +75,7 @@ export function listGame(pgn: string, username: string): ImportedGame | null {
   const me = username.trim().toLowerCase();
   let moves: string[] | undefined;
   return {
-    id: h.Link ?? `${h.White}-${h.Black}-${h.UTCDate ?? h.Date ?? ''}-${h.UTCTime ?? ''}`,
+    id: h.Link ?? (h.Site?.startsWith('http') ? h.Site : `${h.White}-${h.Black}-${h.UTCDate ?? h.Date ?? ''}-${h.UTCTime ?? ''}`),
     white: h.White,
     black: h.Black,
     whiteElo: elo(h.WhiteElo),
@@ -89,38 +89,53 @@ export function listGame(pgn: string, username: string): ImportedGame | null {
   };
 }
 
-const LICHESS_LIMIT = 20;
-
-async function get(url: string, signal?: AbortSignal): Promise<Response> {
-  const r = await fetch(url, { signal });
+async function get(url: string, signal?: AbortSignal, headers?: Record<string, string>): Promise<Response> {
+  const r = await fetch(url, { signal, headers });
   if (r.status !== 429) return r; // asked too fast: wait once and try again
   await new Promise((done) => setTimeout(done, 5000));
-  return fetch(url, { signal });
+  return fetch(url, { signal, headers });
 }
 
-/** A player's public games, newest first: every one from Chess.com, the latest from Lichess. Chess.com sends one month
- *  at a time, so `onSome` hears the list as it grows. Throws Error('notfound') for an unknown name and Error('network') for any other failure. */
+/** Lichess sends a whole history as one long download: read the games out of it as they arrive. */
+async function readStream(r: Response, take: (pgn: string) => void, heard: () => void): Promise<void> {
+  const reader = r.body!.getReader();
+  const text = new TextDecoder();
+  let rest = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    rest += text.decode(value, { stream: !done });
+    const parts = splitPgn(done ? rest : `${rest}|`); // the mark keeps a trailing blank line from being trimmed away
+    rest = done ? '' : parts.pop()!.slice(0, -1);
+    parts.forEach(take);
+    if (done) return;
+    heard();
+  }
+}
+
+/** Every one of a player's public games, newest first. Both sites are slow with a long history (Chess.com sends a month
+ *  at a time, Lichess a steady stream), so `onSome` hears the list as it grows. Throws Error('notfound') for an unknown name and Error('network') for any other failure. */
 export async function fetchGames(site: Exclude<Site, 'pgn'>, username: string, onSome?: (games: ImportedGame[]) => void, signal?: AbortSignal): Promise<ImportedGame[]> {
   const user = username.trim();
   try {
+    const out: ImportedGame[] = [];
+    const take = (pgn: string) => { const game = listGame(pgn, user); if (game) out.push(game); };
     if (site === 'lichess') {
-      const r = await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(user)}?max=${LICHESS_LIMIT}&moves=true&tags=true`, { headers: { Accept: 'application/x-chess-pgn' }, signal });
+      const r = await get(`https://lichess.org/api/games/user/${encodeURIComponent(user)}?moves=true&tags=true`, signal, { Accept: 'application/x-chess-pgn' });
       if (r.status === 404) throw new Error('notfound');
       if (!r.ok) throw new Error('network');
-      return parseGames(await r.text(), user);
+      let told = 0;
+      await readStream(r, take, () => { if (out.length >= told + 20) { told = out.length; onSome?.(out.slice()); } });
+      onSome?.(out.slice());
+      return out;
     }
     const a = await get(`https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}/games/archives`, signal);
     if (a.status === 404) throw new Error('notfound');
     if (!a.ok) throw new Error('network');
     const archives: string[] = ((await a.json()) as { archives?: string[] }).archives ?? [];
-    const out: ImportedGame[] = [];
     for (const url of [...archives].reverse()) {
       const r = await get(`${url}/pgn`, signal);
       if (!r.ok) throw new Error('network');
-      for (const g of splitPgn(await r.text()).reverse()) {
-        const game = listGame(g, user);
-        if (game) out.push(game);
-      }
+      splitPgn(await r.text()).reverse().forEach(take);
       onSome?.(out.slice());
     }
     return out;
@@ -134,9 +149,12 @@ export const SORTS = ['newest', 'oldest', 'longest', 'shortest', 'strongest'] as
 export interface Pick { q: string; type: '' | (typeof GAME_TYPES)[number]; result: '' | 'won' | 'lost' | 'drew'; side: '' | 'w' | 'b'; sort: (typeof SORTS)[number] }
 export const ALL_GAMES: Pick = { q: '', type: '', result: '', side: '', sort: 'newest' };
 
-/** Daily games are written "1/604800". Chess.com has no classical: its long games are rapid. */
+/** The type each site would call it. Daily is "1/604800" on Chess.com and "-" on Lichess. Chess.com has no classical,
+ *  and Lichess draws its lines at 8 and 25 minutes. */
 export function typeOf(g: ImportedGame, site: Site): (typeof GAME_TYPES)[number] | undefined {
-  if (g.tc?.includes('/')) return 'daily';
+  if (/\/|days? per move/.test(g.tc ?? '') || (site === 'lichess' && g.tc === '-')) return 'daily';
+  const m = site === 'lichess' && /^(\d+)\+(\d+)$/.exec(g.tc ?? '');
+  if (m) { const s = Number(m[1]) + 40 * Number(m[2]); return s < 180 ? 'bullet' : s < 480 ? 'blitz' : s < 1500 ? 'rapid' : 'classical'; }
   const speed = speedOf(g.tc) as (typeof GAME_TYPES)[number] | undefined;
   return site === 'chesscom' && speed === 'classical' ? 'rapid' : speed;
 }
