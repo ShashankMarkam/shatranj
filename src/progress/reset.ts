@@ -1,4 +1,6 @@
+import Dexie from 'dexie';
 import { db } from './db';
+import { allDbs } from './owner';
 
 export const RESET_WORD = 'RESET';
 
@@ -17,6 +19,8 @@ export async function resetAll(): Promise<void> {
   await db.transaction('rw', db.tables, async () => {
     for (const table of db.tables) await table.clear();
   });
+  // other accounts that signed in on this device have databases of their own
+  for (const name of allDbs()) if (name !== db.name) await Dexie.delete(name);
   try {
     for (const key of Object.keys(localStorage)) if (isAppKey(key)) localStorage.removeItem(key);
   } catch {

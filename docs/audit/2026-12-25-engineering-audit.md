@@ -49,7 +49,6 @@ Signed-in screens in a browser, two-player games, every button on every screen, 
 initial load speed on a real network. There is no browser end-to-end test suite (`npm run e2e` has no tests).
 
 ## Open
-- Signing in with a second Google account on one device merges the first person's progress into it.
 - Session cookies cannot be revoked for 30 days (sync is now handled; other actions are not).
 - No rate limit on `/api/events`, `/api/rating` or creating live games. Set limits in Cloudflare.
 - No Content-Security-Policy.

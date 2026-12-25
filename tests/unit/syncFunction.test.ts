@@ -94,13 +94,16 @@ describe('/api/session and /api/sync', () => {
     expect(set).toMatch(/HttpOnly; Secure; SameSite=Lax; Path=\/api/);
     const cookie = set.split(';')[0];
 
-    expect(await (await syncGet({ request: post('/api/sync', 'GET', undefined, { Cookie: cookie }), env })).json()).toEqual({ data: null });
+    expect(await (await syncGet({ request: post('/api/sync', 'GET', undefined, { Cookie: cookie }), env })).json()).toMatchObject({ data: null });
     const snap = { v: 1, progress: [{ lessonId: 'a' }] };
     expect((await syncPut({ request: post('/api/sync', 'PUT', snap, { Cookie: cookie }), env })).status).toBe(200);
     expect(await (await syncGet({ request: post('/api/sync', 'GET', undefined, { Cookie: cookie }), env })).json()).toMatchObject({ data: snap });
 
     const bobCookie = `sh_session=${await makeSession(SECRET, 'bob')}`;
-    expect(await (await syncGet({ request: post('/api/sync', 'GET', undefined, { Cookie: bobCookie }), env })).json()).toEqual({ data: null });
+    // a tab that read user-1's copy must not save it under another sign-in
+    const { owner } = (await (await syncGet({ request: post('/api/sync', 'GET', undefined, { Cookie: cookie }), env })).json()) as { owner: string };
+    expect((await syncPut({ request: post('/api/sync', 'PUT', snap, { Cookie: bobCookie, 'X-Owner': owner }), env })).status).toBe(409);
+    expect(await (await syncGet({ request: post('/api/sync', 'GET', undefined, { Cookie: bobCookie }), env })).json()).toMatchObject({ data: null });
 
     expect((await syncDelete({ request: post('/api/sync', 'DELETE', undefined, { Cookie: cookie }), env })).status).toBe(200);
     expect(DB.rows.size).toBe(0);

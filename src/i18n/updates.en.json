@@ -1,4 +1,6 @@
 {
+  "update.0-97-3.title": "Separate progress for each account",
+  "update.0-97-3.1": "Signing in with another account on the same device now keeps each person’s progress separate.",
   "update.0-97-2.title": "Safer and steadier",
   "update.0-97-2.1": "Deleting your account on one device now stays deleted, even if you are still signed in on another.",
   "update.0-97-2.2": "Bringing in games no longer spins forever on a poor connection.",
