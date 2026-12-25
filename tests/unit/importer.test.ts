@@ -98,3 +98,35 @@ describe('every Lichess game', () => {
     expect(all[44].moves).toHaveLength(4);
   });
 });
+
+describe('a shaky connection', () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
+  const pgn = (id: string) => `[Link "${id}"]\n[White "Bob"]\n[Black "Al"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 1-0`;
+  const stub = (bad: (url: string, tries: number) => boolean) => {
+    const seen: Record<string, number> = {};
+    vi.stubGlobal('fetch', async (url: string) => {
+      seen[url] = (seen[url] ?? 0) + 1;
+      if (bad(url, seen[url])) throw new TypeError('Failed to fetch');
+      return url.endsWith('archives') ? Response.json({ archives: ['m/1', 'm/2', 'm/3'] }) : new Response(pgn(url));
+    });
+  };
+  const run = async () => {
+    vi.useFakeTimers();
+    let last: string[] = [];
+    const done = fetchGames('chesscom', 'Bob', (some) => { last = some.map((g) => g.id); }).then(() => '', (e: Error) => e.message);
+    await vi.runAllTimersAsync();
+    return { error: await done, last };
+  };
+  it('tries a failed download again', async () => {
+    stub((url, tries) => url === 'm/2/pgn' && tries < 3);
+    expect(await run()).toEqual({ error: '', last: ['m/3/pgn', 'm/2/pgn', 'm/1/pgn'] });
+  });
+  it('keeps the other months when one never loads, and says so', async () => {
+    stub((url) => url === 'm/2/pgn');
+    expect(await run()).toEqual({ error: 'partial', last: ['m/3/pgn', 'm/1/pgn'] });
+  });
+  it('reports a network error when nothing loads', async () => {
+    stub(() => true);
+    expect(await run()).toEqual({ error: 'network', last: [] });
+  });
+});

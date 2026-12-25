@@ -89,11 +89,19 @@ export function listGame(pgn: string, username: string): ImportedGame | null {
   };
 }
 
+/** Phones drop requests now and then, so each one gets three tries. */
 async function get(url: string, signal?: AbortSignal, headers?: Record<string, string>): Promise<Response> {
-  const r = await fetch(url, { signal, headers });
-  if (r.status !== 429) return r; // asked too fast: wait once and try again
-  await new Promise((done) => setTimeout(done, 5000));
-  return fetch(url, { signal, headers });
+  for (let tries = 1; ; tries++) {
+    let wait = 1000 * tries;
+    try {
+      const r = await fetch(url, { signal, headers });
+      if ((r.status !== 429 && r.status < 500) || tries === 3) return r;
+      if (r.status === 429) wait = 5000; // asked too fast
+    } catch (e) {
+      if (tries === 3 || signal?.aborted) throw e;
+    }
+    await new Promise((done) => setTimeout(done, wait));
+  }
 }
 
 /** Lichess sends a whole history as one long download: read the games out of it as they arrive. */
@@ -113,7 +121,8 @@ async function readStream(r: Response, take: (pgn: string) => void, heard: () =>
 }
 
 /** Every one of a player's public games, newest first. Both sites are slow with a long history (Chess.com sends a month
- *  at a time, Lichess a steady stream), so `onSome` hears the list as it grows. Throws Error('notfound') for an unknown name and Error('network') for any other failure. */
+ *  at a time, Lichess a steady stream), so `onSome` hears the list as it grows. Throws Error('notfound') for an unknown name Error('partial') when some months never loaded
+ *  (the rest were already handed to `onSome`) and Error('network') for any other failure. */
 export async function fetchGames(site: Exclude<Site, 'pgn'>, username: string, onSome?: (games: ImportedGame[]) => void, signal?: AbortSignal): Promise<ImportedGame[]> {
   const user = username.trim();
   try {
@@ -132,15 +141,24 @@ export async function fetchGames(site: Exclude<Site, 'pgn'>, username: string, o
     if (a.status === 404) throw new Error('notfound');
     if (!a.ok) throw new Error('network');
     const archives: string[] = ((await a.json()) as { archives?: string[] }).archives ?? [];
+    let lost = 0;
+    let inRow = 0; // three months lost in a row means the connection is gone: stop asking
     for (const url of [...archives].reverse()) {
-      const r = await get(`${url}/pgn`, signal);
-      if (!r.ok) throw new Error('network');
-      splitPgn(await r.text()).reverse().forEach(take);
-      onSome?.(out.slice());
+      try {
+        const r = await get(`${url}/pgn`, signal);
+        if (!r.ok) throw new Error('network');
+        splitPgn(await r.text()).reverse().forEach(take);
+        inRow = 0;
+        onSome?.(out.slice());
+      } catch (e) {
+        lost++;
+        if (++inRow === 3 || signal?.aborted) throw e;
+      }
     }
+    if (lost) throw new Error(out.length ? 'partial' : 'network');
     return out;
   } catch (e) {
-    throw e instanceof Error && e.message === 'notfound' ? e : new Error('network');
+    throw e instanceof Error && (e.message === 'notfound' || e.message === 'partial') ? e : new Error('network');
   }
 }
 

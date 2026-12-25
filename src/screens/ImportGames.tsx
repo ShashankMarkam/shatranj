@@ -68,7 +68,10 @@ export default function ImportGames() {
       show(found);
       if (!mine.signal.aborted && site !== 'pgn') kept = { site, name: user, games: found };
     } catch (e) {
-      if (!mine.signal.aborted) setError(e instanceof Error && e.message === 'notfound' ? t('gimport.notfound') : t('gimport.network'));
+      if (mine.signal.aborted) return;
+      const why = e instanceof Error ? e.message : '';
+      if (why === 'partial' && site !== 'pgn') saveName(site, user);
+      setError(t(why === 'notfound' ? 'gimport.notfound' : why === 'partial' ? 'gimport.partial' : 'gimport.network'));
     } finally {
       if (!mine.signal.aborted) setBusy(false);
     }
@@ -82,7 +85,7 @@ export default function ImportGames() {
   const open = (g: ImportedGame) => {
     const you = g.you ?? 'w';
     const opp = you === 'w' ? g.blackElo : g.whiteElo;
-    setLastGame({ moves: g.moves, you, botId: 'import', botRating: opp ?? 0, result: g.result, opponent: you === 'w' ? g.black : g.white });
+    setLastGame({ moves: g.moves, you, botId: 'import', botRating: opp ?? 0, result: g.result, opponent: you === 'w' ? g.black : g.white, player: you === 'w' ? g.white : g.black });
     go('/play/review');
   };
   const label = (g: ImportedGame) => {
@@ -123,7 +126,7 @@ export default function ImportGames() {
         </>
       )}
       {error && <p className="status bad" role="alert">{error}</p>}
-      {games && games.length === 0 && <Empty pose="thoughtful"><p>{t('gimport.none')}</p></Empty>}
+      {games && games.length === 0 && !busy && !error && <Empty pose="thoughtful"><p>{t('gimport.none')}</p></Empty>}
       {games && games.length > 0 && (
         <>
           {!games.some((g) => g.you) && (

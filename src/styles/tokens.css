@@ -32,8 +32,13 @@
 
 /* Dark palette (Chess.com-style): one flat blue-dark surface, bright text, blue accent, icons in their original colours.
    Green and red stay for right and wrong answers. Follows the device unless the user picked a theme (data-theme on <html>). */
+/* Tell the browser which of the two it is looking at. Without this a phone's "force dark" setting recolours the page
+   itself and turns the black pieces white. */
+:root, :root[data-theme='light'] { color-scheme: only light; }
+:root[data-theme='dark'] { color-scheme: only dark; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
+    color-scheme: only dark;
     --sq-light: #E6ECF5;
     --sq-dark: #4A76AB; --note: #FFFFFF; --breeze-l: #E6ECF5; --breeze-d: #4A76AB;
     --hl-selected: rgba(255, 220, 90, 0.55);

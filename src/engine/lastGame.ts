@@ -14,6 +14,8 @@ export interface FinishedGame {
   start?: string;
   /** The other player's name, when it is not a bot of ours. */
   opponent?: string;
+  /** Your side's name in an imported game, which need not be the person signed in. */
+  player?: string;
 }
 
 const KEY = 'shatranj-last-game';

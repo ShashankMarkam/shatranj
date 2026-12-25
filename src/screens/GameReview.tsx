@@ -399,7 +399,7 @@ function Review({ game }: { game: FinishedGame }) {
                 {graph}
                 <Scoreboard
                   rows={rows} done={state === 'done'} you={you} them={them} phases={phases} game={game}
-                  names={game.botId === 'otb' ? [t('game.white'), t('game.black')] : [me.name || t('game.you'), oppName]} faces={[<Avatar key="y" avatar={me.avatar} size={32} />, game.botId === 'sheru' ? <img key="s" className="sheru-av" src={SHERU_IMG} alt="" width="32" height="32" /> : <span key="t" className="avatar"><Icon name="ghoda" size={24} width={2.8} /></span>]}
+                  names={game.botId === 'otb' ? [t('game.white'), t('game.black')] : [game.player ?? (me.name || t('game.you')), oppName]} faces={[game.player ? <span key="y" className="avatar"><Icon name="ghoda" size={24} width={2.8} /></span> : <Avatar key="y" avatar={me.avatar} size={32} />, game.botId === 'sheru' ? <img key="s" className="sheru-av" src={SHERU_IMG} alt="" width="32" height="32" /> : <span key="t" className="avatar"><Icon name="ghoda" size={24} width={2.8} /></span>]}
                 >
                   {ranked.length > 0 && (
                     <div className="panel rv-moments">

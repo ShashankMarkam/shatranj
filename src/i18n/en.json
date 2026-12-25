@@ -4149,6 +4149,7 @@
   "gimport.loading": "Looking…",
   "gimport.notfound": "We could not find that name. Check the spelling.",
   "gimport.network": "Could not reach the site. Check your connection and try again.",
+  "gimport.partial": "Some games could not load. Tap Change, then Find my games to try again.",
   "gimport.none": "No games we can read were found. Games with fewer than two moves each, and variants, are skipped.",
   "gimport.found_one": "{{count}} game found",
   "gimport.found_other": "{{count}} games found",
