@@ -60,7 +60,7 @@ export function ticks(max: number): number[] {
 export interface Bucket { from: string; to: string; n: number }
 /** Daily numbers joined into a few equal bars. */
 export function buckets(days: Day[], pick: (d: Day) => number): Bucket[] {
-  const count = { 7: 7, 30: 6, 90: 9 }[days.length] ?? 12;
+  const count = { 1: 1, 7: 7, 30: 6, 90: 9 }[days.length] ?? 12;
   const out: Bucket[] = [];
   days.forEach((d, i) => {
     const b = Math.floor((i * count) / days.length);

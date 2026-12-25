@@ -25,7 +25,7 @@ export function Card({ title, icon, go, tools, className = '', children }: { tit
 export function Change({ now, before, days }: { now: number; before: number; days: number }) {
   const tx = useTx();
   const d = now - before;
-  const label = tx('change', { n: days });
+  const label = tx(days === 1 ? 'change.1' : 'change', { n: days });
   return <span className={`ad-pill${d < 0 ? ' down' : d ? '' : ' same'}`} title={label}>{d > 0 ? '+' : d < 0 ? '−' : ''}{nice(Math.abs(d))}<span className="visually-hidden"> {label}</span></span>;
 }
 

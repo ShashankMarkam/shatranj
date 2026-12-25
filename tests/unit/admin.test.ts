@@ -72,6 +72,13 @@ describe('admin dashboard data', () => {
     expect(body.players.some((p: { username: null | string; id: string }) => p.username === null && p.id.startsWith('~'))).toBe(true);
   });
 
+  it('can show today alone, compared with yesterday', async () => {
+    const { status, body } = await world().get(OWNER, 'days=1');
+    expect(status).toBe(200);
+    expect(body.series).toEqual([expect.objectContaining({ day: today, active: 2, games: 1, joined: 2 })]);
+    expect(body.previous).toMatchObject({ active: 0, games: 0, joined: 0 });
+  });
+
   it('opens one player, with or without a public profile', async () => {
     const w = world();
     expect((await w.get(OWNER, 'player=alice')).body).toMatchObject({ name: 'ALICE', best: 9, stamps: 1, puzzles: 2, solved: 1, record: { games: 1, won: 1, drawn: 0 } });
