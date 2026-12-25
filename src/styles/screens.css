@@ -92,8 +92,8 @@ a.card { text-decoration: none; color: var(--text); }
 .coach p { margin: 0; font-size: var(--fs-s); }
 
 /* ---------- Motion: hand-drawn but smooth ---------- */
-:root[data-theme='dark'] { color-scheme: dark; }
-:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: only dark; }
+:root[data-theme='light'] { color-scheme: only light; }
 
 /* Icons: ink draws itself in like a pen stroke, then the colour wash fades up. */
 .hicon.draw .ink path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ink-draw 0.9s cubic-bezier(0.55, 0.05, 0.25, 1) forwards; animation-delay: calc(var(--i, 0) * 110ms + 60ms); }
