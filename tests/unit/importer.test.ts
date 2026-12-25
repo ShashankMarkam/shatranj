@@ -79,3 +79,22 @@ describe('searching the list', () => {
     expect(names({ sort: 'longest' })[0]).toBe('Boris');
   });
 });
+
+describe('every Lichess game', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it('reads the whole download as it arrives, even when it is cut anywhere', async () => {
+    const one = (i: number) => `[Event "rated blitz game"]\n[Site "https://lichess.org/g${i}"]\n[White "Me"]\n[Black "x${i}"]\n[Result "1-0"]\n[TimeControl "300+3"]\n\n1. e4 e5 2. Nf3 Nc6 1-0\n\n\n`;
+    const bytes = new TextEncoder().encode(Array.from({ length: 45 }, (_, i) => one(i)).join(''));
+    vi.stubGlobal('fetch', async (url: string) => {
+      expect(url).not.toContain('max=');
+      return new Response(new ReadableStream({ start(c) { for (let i = 0; i < bytes.length; i += 97) c.enqueue(bytes.slice(i, i + 97)); c.close(); } }));
+    });
+    const sizes: number[] = [];
+    const all = await fetchGames('lichess', 'me', (some) => sizes.push(some.length));
+    expect(all.map((g) => g.id)).toEqual(Array.from({ length: 45 }, (_, i) => `https://lichess.org/g${i}`));
+    expect(sizes.at(-1)).toBe(45);
+    expect(sizes.length).toBeGreaterThan(1);
+    expect(pickGames(all, 'lichess', { ...ALL_GAMES, type: 'blitz' })).toHaveLength(45); // 300+3 is seven minutes
+    expect(all[44].moves).toHaveLength(4);
+  });
+});
