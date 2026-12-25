@@ -32,7 +32,7 @@ export default defineConfig({
         // The app, the engine, the openings and the fonts work offline from the first visit. The 22 MB of puzzles do not:
         // each theme is saved the first time you open it (below).
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,wasm,json}'],
-        globIgnores: ['puzzles/!(index).json', 'library/**'],
+        globIgnores: ['puzzles/!(index).json', 'library/**', 'og.png'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
