@@ -1,4 +1,9 @@
 {
+  "update.0-99-3.title": "A real analysis board",
+  "update.0-99-3.1": "Try other moves without losing the game: side lines, notes and marks are all kept",
+  "update.0-99-3.2": "Paste an annotated PGN and copy yours out, with everything in it",
+  "update.0-99-3.3": "Open a famous game or your own review on the board, and go back to it with one tap",
+  "update.0-99-3.4": "Think longer: ask Stockfish to look deeper at a position",
   "update.0-99-2.title": "Search the famous games by position",
   "update.0-99-2.1": "Take any position, also from your own game, and see every library game that had it, or had the same pawns",
   "update.0-99-2.2": "Every great player has a Style page. Put Tal beside Petrosian, or anyone beside everyone",

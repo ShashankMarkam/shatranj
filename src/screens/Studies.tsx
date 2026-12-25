@@ -1,26 +1,31 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, type StudyRow } from '../progress/db';
 import { showDate } from '../progress/dates';
+import { fromMoves, lineOf } from '../chess/tree';
+import { fenAfter } from '../chess/moves';
+import { MiniBoard } from '../openings/MiniBoard';
 import { TopBack } from '../ui/TopBack';
 import { Confirm } from '../ui/Confirm';
+import { Ico } from '../ui/Ico';
+import { Sheet } from '../ui/Sheet';
+
+const lastBoard = (r: StudyRow) => lineOf(fromMoves(r.start, r.moves), []).twigs.reduce((fen, x) => fenAfter(fen, x.uci) ?? fen, r.start).split(' ')[0];
 
 /** Analysis you saved from the analysis board, grouped by the collection name you give each one. Stays on this device. */
 export default function Studies() {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
   const rows = useLiveQuery(() => db.studies.orderBy('at').reverse().toArray(), []);
-  const [editing, setEditing] = useState<number | null>(null);
+  const [editing, setEditing] = useState<StudyRow | null>(null);
   const [armed, setArmed] = useState<number | null>(null);
   const groups = new Map<string, StudyRow[]>();
   for (const r of rows ?? []) groups.set(r.collection, [...(groups.get(r.collection) ?? []), r]);
   const names = [...groups.keys()].sort((a, b) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b)));
-  const patch = (id: number | undefined, change: Partial<StudyRow>) => id != null && void db.studies.update(id, change);
 
   return (
-    <section className="stack">
+    <section className="stack lib">
       <TopBack to="/analyze" title={t('studies.title')} />
       {rows && rows.length === 0 ? (
         <div className="card stack center">
@@ -29,40 +34,37 @@ export default function Studies() {
         </div>
       ) : (
         names.map((name) => (
-          <div key={name || '-'} className="stack">
-            <h2>{name || t('studies.none')}</h2>
-            <div className="panel">
+          <div key={name || '-'}>
+            {names.length > 1 && <h2 className="coach-h">{name || t('studies.none')}</h2>}
+            <ul className="g-list gh">
               {(groups.get(name) ?? []).map((r) => (
-                <div key={r.id} className="stack panel-row study-row">
-                  {editing === r.id ? (
-                    <>
-                      <label className="field">{t('studies.name')}
-                        <input className="input" value={r.title} maxLength={60} onChange={(e) => patch(r.id, { title: e.target.value })} />
-                      </label>
-                      <label className="field">{t('studies.collection')}
-                        <input className="input" value={r.collection} maxLength={30} onChange={(e) => patch(r.id, { collection: e.target.value.trim() === '' ? '' : e.target.value })} />
-                      </label>
-                      <span className="muted small">{t('studies.collectionHint')}</span>
-                      <button type="button" className="btn compact" onClick={() => setEditing(null)}>{t('studies.done')}</button>
-                    </>
-                  ) : (
-                    <>
-                      <span className="grow"><strong>{r.title}</strong> <span className="muted small block">{t('studies.moves', { count: r.moves.length })} · {showDate(r.at, i18n.language)}</span></span>
-                      <span className="row-actions">
-                        <button type="button" className="btn compact" onClick={() => navigate(`/train/analysis?study=${r.id}`)}>{t('studies.open')}</button>
-                        <button type="button" className="btn secondary compact" onClick={() => setEditing(r.id ?? null)}>{t('studies.edit')}</button>
-                        <button type="button" className="btn secondary compact danger" onClick={() => setArmed(r.id ?? null)}>{t('studies.delete')}</button>
-                      </span>
-                    </>
-                  )}
-                </div>
+                <li key={r.id}>
+                  <Link className="g-open" to={`/train/analysis?study=${r.id}`}>
+                    <MiniBoard board={lastBoard(r)} flip={false} />
+                    <span className="grow"><strong>{r.title}</strong><span className="muted small">{t('studies.moves', { count: Math.ceil(r.moves.length / 2) })} · {showDate(r.at, i18n.language, { day: 'numeric', month: 'short' })}</span></span>
+                  </Link>
+                  <button type="button" className="ico-btn" aria-label={t('studies.edit')} title={t('studies.edit')} onClick={() => setEditing(r)}><Ico name="edit" /></button>
+                  <button type="button" className="ico-btn" aria-label={t('studies.delete')} title={t('studies.delete')} onClick={() => setArmed(r.id ?? null)}><Ico name="trash" /></button>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         ))
       )}
+      {editing && (
+        <Sheet title={t('studies.edit')} onClose={() => setEditing(null)}>
+          <label className="field">{t('studies.name')}
+            <input className="input" value={editing.title} maxLength={60} onChange={(e) => setEditing({ ...editing, title: e.target.value })} />
+          </label>
+          <label className="field">{t('studies.collection')}
+            <input className="input" list="collections" value={editing.collection} maxLength={30} onChange={(e) => setEditing({ ...editing, collection: e.target.value })} />
+          </label>
+          <datalist id="collections">{names.filter(Boolean).map((n) => <option key={n} value={n} />)}</datalist>
+          <button type="button" className="btn" onClick={() => { void db.studies.update(editing.id!, { title: editing.title.trim() || t('studies.position'), collection: editing.collection.trim() }); setEditing(null); }}>{t('studies.save')}</button>
+        </Sheet>
+      )}
       {armed !== null && <Confirm title={t('studies.delQ')} body={t('studies.delBody')} yes={t('studies.delete')} icon="trash" onYes={() => { void db.studies.delete(armed); setArmed(null); }} onNo={() => setArmed(null)} />}
-      <p className="muted small center">{t('studies.note')}</p>
+      {!!rows?.length && <p className="muted small center">{t('studies.note')}</p>}
     </section>
   );
 }

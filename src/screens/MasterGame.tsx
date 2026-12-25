@@ -12,6 +12,7 @@ import { Ico } from '../ui/Ico';
 import { EvalGraph, MoveBadge, SquareMark } from './reviewParts';
 import { Ctl, MoveList, OptRow, PlayCtls, lastMarks } from './gameParts';
 import { OtherGames } from './OtherGames';
+import type { Brought } from './Analysis';
 import { GameIntro } from './GameIntro';
 import { useLines } from '../engine/useLines';
 import { formatScore, scoreToCp, toWhite, winPercent, type Score } from '../engine/score';
@@ -245,7 +246,7 @@ function Viewer({ game, home }: { game: Game; home: string }) {
           <div className="list-rows">
             <OptRow icon="chai" label={t('lib.guess')} onClick={() => { setMenu(false); setIntro(false); setParams({ g: game.id, mode: 'guess' }, { state: { pushed: true } }); }} />
             {!great && <OptRow icon="evalbar" label={t(on ? 'eval.hide' : 'eval.show')} onClick={() => { setMenu(false); setAlt(null); setOn(!on); }} />}
-            <OptRow icon="board" label={t('lib.board')} onClick={() => navigate(`/train/analysis?fen=${encodeURIComponent(fen)}`)} />
+            <OptRow icon="board" label={t('lib.board')} onClick={() => navigate('/train/analysis', { state: { start: fens[0], moves: game.moves, at, from: `/analyze/classics?g=${game.id}&at=${at}`, tags: { White: nameOf(game.white), Black: nameOf(game.black), Date: `${game.year}.??.??`, Result: game.result === 'w' ? '1-0' : game.result === 'b' ? '0-1' : '1/2-1/2' } } satisfies Brought })} />
             <OptRow icon="kitaab" label={t('lib.masters')} onClick={() => { setMenu(false); setMore(true); }} />
             <OptRow icon="talwar" label={t('lib.play')} disabled={at === n} onClick={() => navigate(`/play/game?fen=${encodeURIComponent(fen)}`)} />
             <OptRow icon="flip" label={t('gm.flip')} onClick={() => { setMenu(false); setSide(side === 'w' ? 'b' : 'w'); }} />

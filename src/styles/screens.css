@@ -545,8 +545,6 @@ textarea.input { resize: none; font: inherit; }
 .seg-scroll { overflow-x: auto; }
 .tiles.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space); }
 .tiles.three .tile b { font-size: var(--step-1); }
-.study-row { flex-direction: column; align-items: stretch; }
-.study-row .row-actions { display: flex; flex-wrap: wrap; gap: var(--space); }
 
 /* Coach tip under the status line */
 .lb-list { list-style: none; margin: 0; padding: 0; }

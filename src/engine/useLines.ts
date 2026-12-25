@@ -7,8 +7,9 @@ import { formatScore, scoreToCp, toWhite, type Score } from './score';
 export const FULL = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
 export interface LineRow { uci: string; score: string; ahead: boolean; san: string[]; /** The same line as squares, and its score in centipawns. */ line: string[]; cp: number }
 
-/** Stockfish's best lines for one position while `on`, the score from White's side, and the engine itself for other questions. */
-export function useLines(fen: string, on: boolean, multiPv: number, movetime = 700) {
+/** Stockfish's best lines for one position while `on`, the score from White's side, and the engine itself for other questions.
+ *  `longer`: after the first answer it looks on for this many milliseconds and improves it. */
+export function useLines(fen: string, on: boolean, multiPv: number, movetime = 700, longer = 0) {
   const engine = useRef<Engine | null>(null);
   /** How often a running search was cut short, so that another user of the engine can ask again. */
   const stops = useRef(0);
@@ -36,10 +37,11 @@ export function useLines(fen: string, on: boolean, multiPv: number, movetime = 7
       const e = get();
       stops.current++;
       e.stop();
-      e.search(fen, { movetime, multiPv, options: FULL }).then((lines) => !stale && setFound({ fen, lines }), () => !stale && setFailed(true));
+      const ask = (ms: number) => e.search(fen, { movetime: ms, multiPv, options: FULL }).then((lines) => { if (!stale) setFound({ fen, lines }); });
+      ask(movetime).then(() => { if (!stale && longer) return ask(longer); }).catch(() => !stale && setFailed(true));
     }, 120);
     return () => { stale = true; clearTimeout(id); };
-  }, [fen, on, over, multiPv, movetime]);
+  }, [fen, on, over, multiPv, movetime, longer]);
 
   const lines = useMemo(() => (on && found?.fen === fen ? found.lines : []), [on, found, fen]);
   const rows = useMemo<LineRow[]>(() => lines.map((l) => {
@@ -50,5 +52,5 @@ export function useLines(fen: string, on: boolean, multiPv: number, movetime = 7
     return { uci: l.uci, score: formatScore(white), ahead: scoreToCp(white) >= 0, san, line: l.pv.slice(0, 5), cp: scoreToCp(white) };
   }), [lines, fen, turn]);
   const ends: Score | null = board.isCheckmate() ? { cp: turn === 'w' ? -10000 : 10000 } : over ? { cp: 0 } : null;
-  return { rows, score: ends ?? (lines[0] ? toWhite(lines[0].score, turn) : null), over, mate: board.isCheckmate(), failed, get, stops };
+  return { rows, score: ends ?? (lines[0] ? toWhite(lines[0].score, turn) : null), over, mate: board.isCheckmate(), failed, get, stops, depth: lines[0]?.depth ?? 0 };
 }

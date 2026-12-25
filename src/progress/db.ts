@@ -228,7 +228,10 @@ export interface StudyRow {
   /** Optional label the list is grouped by. */
   collection: string;
   start: string;
+  /** The main line. */
   moves: string[];
+  /** All of it, with side lines and notes. Older ones have only their moves. */
+  pgn?: string;
 }
 
 export interface OpeningRepRow {
