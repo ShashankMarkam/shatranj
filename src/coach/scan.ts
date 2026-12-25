@@ -127,8 +127,12 @@ export const readMyGames = (onStep: (r: Reading | null) => void): (() => void) =
 /** Games from Chess.com, Lichess or a file: read once, and only what was found is kept. */
 export const readImported = (games: ImportedGame[], from: NonNullable<Scan['from']>, onStep: (r: Reading | null) => void): (() => void) => read(async () => {
   const known = new Set((await db.notes.toArray()).filter((n) => n.scan?.v === 2).map((n) => n.key));
-  return games.filter((g) => g.you && g.result !== '*' && g.moves.length >= 16 && !known.has(`x:${g.id}`))
-    .map((g) => ({ key: `x:${g.id}`, at: g.date || '2000-01-01', moves: g.moves, you: g.you!, result: g.result === '1/2-1/2' ? 'drew' : (g.result === '1-0') === (g.you === 'w') ? 'won' : 'lost',
+  const todo: ImportedGame[] = []; // the latest MOST: a whole history would take days, and replaying it all would freeze the screen
+  for (const g of games) {
+    if (todo.length === MOST) break;
+    if (g.you && g.result !== '*' && !known.has(`x:${g.id}`) && g.moves.length >= 16) todo.push(g);
+  }
+  return todo.map((g) => ({ key: `x:${g.id}`, at: g.date || '2000-01-01', moves: g.moves, you: g.you!, result: g.result === '1/2-1/2' ? 'drew' : (g.result === '1-0') === (g.you === 'w') ? 'won' : 'lost',
       extra: { from, opp: g.you === 'w' ? g.black : g.white, speed: speedOf(g.tc) } }));
 }, onStep);
 

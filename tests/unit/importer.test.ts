@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { parseGame, parseGames, splitPgn, validUser } from '../../src/games/importer';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fetchGames, parseGame, parseGames, splitPgn, validUser } from '../../src/games/importer';
 
 const G1 = `[Event "Live Chess"]
 [Site "Chess.com"]
@@ -37,5 +37,24 @@ describe('importer', () => {
     expect(validUser('a')).toBe(false);
     expect(validUser('bad name!')).toBe(false);
     expect(validUser('../x')).toBe(false);
+  });
+});
+
+describe('every Chess.com game', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it('reads all months, not only the latest, and replays a game only when asked', async () => {
+    const months = ['2020/01', '2023/06', '2026/12'];
+    const month = (m: string) => Array.from({ length: 15 }, (_, i) => G1.replace('[Result', `[Link "${m}-${i}"]\n[Result`)).join('\n\n');
+    vi.stubGlobal('fetch', async (url: string) => (url.endsWith('archives')
+      ? { ok: true, status: 200, json: async () => ({ archives: months.map((m) => `x/${m}`) }) }
+      : { ok: true, status: 200, text: async () => month(url.slice(2, 9)) }));
+    const sizes: number[] = [];
+    const all = await fetchGames('chesscom', 'Bob', (some) => sizes.push(some.length));
+    expect(all).toHaveLength(45);
+    expect(sizes).toEqual([15, 30, 45]);
+    expect(all[0].id).toBe('2026/12-14');
+    expect(all[44].id).toBe('2020/01-0');
+    expect(all[44]).toMatchObject({ you: 'b', turns: 3, result: '0-1' });
+    expect(all[44].moves).toHaveLength(6);
   });
 });

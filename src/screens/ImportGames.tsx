@@ -9,19 +9,26 @@ import { fetchGames, parseGames, validUser, type ImportedGame, type Site } from 
 import { setLastGame } from '../engine/lastGame';
 import { readImported, type Reading } from '../coach/scan';
 
+const PAGE = 50;
+/** The last search, so coming back from a review does not fetch a whole history again. In memory only.
+ *  `games` stays null until every month is in: a half-read list is read again, never shown as the whole. */
+let kept: { site: Site; name: string; games: ImportedGame[] | null } | null = null;
+
 /** Bring in games from Chess.com, Lichess or a PGN file and review them here. Nothing is stored: games live in this tab. */
 export default function ImportGames() {
   const { t } = useTranslation();
   const go = useNavigate();
-  const [site, setSite] = useState<Site>('lichess');
-  const [name, setName] = useState('');
+  const [site, setSite] = useState<Site>(kept?.site ?? 'lichess');
+  const [name, setName] = useState(kept?.name ?? '');
   const [pgn, setPgn] = useState('');
-  const [games, setGames] = useState<ImportedGame[] | null>(null);
+  const [games, setGames] = useState<ImportedGame[] | null>(kept?.games ?? null);
+  const [shown, setShown] = useState(PAGE);
+  const fetching = useRef<AbortController | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [reading, setReading] = useState<Reading | 'done' | null>(null); // Sheru learning from these games
   const stop = useRef<(() => void) | null>(null);
-  useEffect(() => () => stop.current?.(), []);
+  useEffect(() => () => { stop.current?.(); fetching.current?.abort(); }, []);
   const study = () => { stop.current?.(); setReading({ done: 0, of: games!.length }); stop.current = readImported(games!, site, (r) => setReading(r ?? 'done')); };
 
   // a pasted file does not say which player is you: offer the names in it, most frequent first
@@ -31,22 +38,35 @@ export default function ImportGames() {
   const iAm = (who: string) => setGames(parseGames(pgn, who));
   const iPlayed = (side: 'w' | 'b') => setGames(games!.map((g) => ({ ...g, you: side })));
   /** What was being read, or had been read, belongs to the games just cleared. */
-  const forget = () => { stop.current?.(); setReading(null); };
+  const forget = () => { stop.current?.(); setReading(null); fetching.current?.abort(); kept = null; setBusy(false); setShown(PAGE); };
   const ready = site === 'pgn' ? pgn.trim().length > 0 : validUser(name);
   const run = async () => {
+    forget();
     setBusy(true);
     setError('');
     setGames(null);
-    forget();
-    try {
-      const found = site === 'pgn' ? parseGames(pgn) : await fetchGames(site, name);
+    const mine = (fetching.current = new AbortController());
+    const show = (found: ImportedGame[]) => {
+      if (mine.signal.aborted) return;
       setGames(found);
+    };
+    if (site !== 'pgn') kept = { site, name, games: null };
+    try {
+      const found = site === 'pgn' ? parseGames(pgn) : await fetchGames(site, name, show, mine.signal);
+      show(found);
+      if (!mine.signal.aborted && site !== 'pgn') kept = { site, name, games: found };
     } catch (e) {
-      setError(e instanceof Error && e.message === 'notfound' ? t('gimport.notfound') : t('gimport.network'));
+      if (!mine.signal.aborted) setError(e instanceof Error && e.message === 'notfound' ? t('gimport.notfound') : t('gimport.network'));
     } finally {
-      setBusy(false);
+      if (!mine.signal.aborted) setBusy(false);
     }
   };
+  // left while games were still coming in: carry on looking
+  useEffect(() => {
+    if (!kept || kept.games) return;
+    const id = setTimeout(() => void run());
+    return () => clearTimeout(id);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const open = (g: ImportedGame) => {
     const you = g.you ?? 'w';
     const opp = you === 'w' ? g.blackElo : g.whiteElo;
@@ -89,16 +109,17 @@ export default function ImportGames() {
             : <button type="button" className="btn btn-ico" disabled={!!reading} onClick={study}><Ico name="bulb" /><span>{reading ? t('coach.reading', { n: reading.done + 1, of: reading.of }) : t('coach.study')}</span></button>)}
           <p className="eyebrow" role="status">{t('gimport.found', { count: games.length })}</p>
           <div className="panel">
-            {games.map((g) => {
+            {games.slice(0, shown).map((g) => {
               const { opp, res } = label(g);
               return (
                 <button key={g.id} type="button" className="panel-row row-btn" onClick={() => open(g)}>
-                  <span className="grow"><strong>{t('gimport.vs', { name: opp })}</strong><span className="muted small block">{res} · {t('gimport.moves', { count: Math.ceil(g.moves.length / 2) })}{g.date ? ` · ${g.date}` : ''}</span></span>
+                  <span className="grow"><strong>{t('gimport.vs', { name: opp })}</strong><span className="muted small block">{res} · {t('gimport.moves', { count: g.turns })}{g.date ? ` · ${g.date}` : ''}</span></span>
                   <span aria-hidden="true">›</span>
                 </button>
               );
             })}
           </div>
+          {games.length > shown && <button type="button" className="btn secondary" onClick={() => setShown(shown + PAGE)}>{t('gimport.more')}</button>}
         </>
       )}
       <p className="muted small">{t('gimport.privacy')}</p>

@@ -15,6 +15,8 @@ export interface ImportedGame {
   tc?: string;
   /** UCI moves from the standard start. */
   moves: string[];
+  /** Full moves played, known without replaying the game. */
+  turns: number;
   /** The side the player had, or null when the name did not match either player. */
   you: 'w' | 'b' | null;
 }
@@ -48,6 +50,7 @@ export function parseGame(pgn: string, username = ''): ImportedGame | null {
       result: ['1-0', '0-1', '1/2-1/2'].includes(h.Result ?? '') ? (h.Result as string) : '*',
       date: (h.UTCDate ?? h.Date ?? '').replace(/\./g, '-'),
       moves,
+      turns: Math.ceil(moves.length / 2),
       tc: h.TimeControl,
       you: me && white.toLowerCase() === me ? 'w' : me && black.toLowerCase() === me ? 'b' : null,
     };
@@ -59,31 +62,67 @@ export function parseGame(pgn: string, username = ''): ImportedGame | null {
 export const parseGames = (text: string, username = ''): ImportedGame[] =>
   splitPgn(text).map((g) => parseGame(g, username)).filter((g): g is ImportedGame => g !== null);
 
-const LIMIT = 20;
+/** One game read from its tags alone. Replaying thousands of games would freeze a phone, so `moves` is worked out
+ *  the first time someone asks for it. */
+export function listGame(pgn: string, username: string): ImportedGame | null {
+  const h: Record<string, string> = {};
+  for (const [, k, v] of pgn.matchAll(/^\[(\w+) "([^"]*)"\]/gm)) h[k] = v;
+  if (h.FEN || (h.Variant && h.Variant !== 'Standard')) return null;
+  const text = pgn.replace(/^\[.*$/gm, '').replace(/\{[^}]*\}/g, '');
+  const turns = Number([...text.matchAll(/(\d+)\./g)].pop()?.[1] ?? 0);
+  if (turns < 2 || !h.White || !h.Black || (turns === 2 && !parseGame(pgn))) return null; // under four half-moves
+  const me = username.trim().toLowerCase();
+  let moves: string[] | undefined;
+  return {
+    id: h.Link ?? `${h.White}-${h.Black}-${h.UTCDate ?? h.Date ?? ''}-${h.UTCTime ?? ''}`,
+    white: h.White,
+    black: h.Black,
+    whiteElo: elo(h.WhiteElo),
+    blackElo: elo(h.BlackElo),
+    result: ['1-0', '0-1', '1/2-1/2'].includes(h.Result ?? '') ? h.Result : '*',
+    date: (h.UTCDate ?? h.Date ?? '').replace(/\./g, '-'),
+    tc: h.TimeControl,
+    turns,
+    you: me && h.White.toLowerCase() === me ? 'w' : me && h.Black.toLowerCase() === me ? 'b' : null,
+    get moves() { return (moves ??= parseGame(pgn)?.moves ?? []); },
+  };
+}
 
-/** The player's latest public games. Throws Error('notfound') for an unknown name and Error('network') for any other failure. */
-export async function fetchGames(site: Exclude<Site, 'pgn'>, username: string): Promise<ImportedGame[]> {
+const LICHESS_LIMIT = 20;
+
+async function get(url: string, signal?: AbortSignal): Promise<Response> {
+  const r = await fetch(url, { signal });
+  if (r.status !== 429) return r; // asked too fast: wait once and try again
+  await new Promise((done) => setTimeout(done, 5000));
+  return fetch(url, { signal });
+}
+
+/** A player's public games, newest first: every one from Chess.com, the latest from Lichess. Chess.com sends one month
+ *  at a time, so `onSome` hears the list as it grows. Throws Error('notfound') for an unknown name and Error('network') for any other failure. */
+export async function fetchGames(site: Exclude<Site, 'pgn'>, username: string, onSome?: (games: ImportedGame[]) => void, signal?: AbortSignal): Promise<ImportedGame[]> {
   const user = username.trim();
   try {
     if (site === 'lichess') {
-      const r = await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(user)}?max=${LIMIT}&moves=true&tags=true`, { headers: { Accept: 'application/x-chess-pgn' } });
+      const r = await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(user)}?max=${LICHESS_LIMIT}&moves=true&tags=true`, { headers: { Accept: 'application/x-chess-pgn' }, signal });
       if (r.status === 404) throw new Error('notfound');
       if (!r.ok) throw new Error('network');
       return parseGames(await r.text(), user);
     }
-    const a = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}/games/archives`);
+    const a = await get(`https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}/games/archives`, signal);
     if (a.status === 404) throw new Error('notfound');
     if (!a.ok) throw new Error('network');
     const archives: string[] = ((await a.json()) as { archives?: string[] }).archives ?? [];
     const out: ImportedGame[] = [];
-    // Newest month first, two months at most; a month can hold hundreds of games.
-    for (const url of archives.slice(-2).reverse()) {
-      const r = await fetch(`${url}/pgn`);
+    for (const url of [...archives].reverse()) {
+      const r = await get(`${url}/pgn`, signal);
       if (!r.ok) throw new Error('network');
-      out.push(...parseGames(await r.text(), user).reverse());
-      if (out.length >= LIMIT) break;
+      for (const g of splitPgn(await r.text()).reverse()) {
+        const game = listGame(g, user);
+        if (game) out.push(game);
+      }
+      onSome?.(out.slice());
     }
-    return out.slice(0, LIMIT);
+    return out;
   } catch (e) {
     throw e instanceof Error && e.message === 'notfound' ? e : new Error('network');
   }
