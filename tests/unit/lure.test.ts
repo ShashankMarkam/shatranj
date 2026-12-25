@@ -18,6 +18,9 @@ describe('why a wrong move looked right', () => {
     expect(lureOf(after('e4', 'Nf6', 'e5'), 'f6g8')).toMatchObject({ key: 'escapes', piece: 'n' });
     expect(lureOf(after('e4', 'e5', 'Nf3', 'd6', 'Bb5+'), 'e8e7')).toEqual({ key: 'evades' });
   });
+  it('does not call a piece safe that gives check where it can be taken', () => {
+    expect(lureOf('3rq3/p5kp/bp3pp1/3np3/2R5/PP2P1N1/4BPPP/2Q3K1 w - - 2 24', 'c4c7')).toEqual({ key: 'check' });
+  });
   it('says a quiet move looked safe only when nothing could be taken', () => {
     expect(lureOf(after(), 'a2a3')).toEqual({ key: 'safe' });
     expect(lureOf(after('e4', 'e5', 'Nf3', 'Nf6'), 'a2a3')).toBeNull(); // the pawn on e4 is left to their knight

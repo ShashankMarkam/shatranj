@@ -1,4 +1,7 @@
 {
+  "update.0-98-2.title": "Names shown right",
+  "update.0-98-2.1": "Names in Hindi and other scripts now show correctly when you sign up with Google.",
+  "update.0-98-2.2": "Sheru no longer calls a piece safe when it gives check but can simply be taken.",
   "update.0-98-1.title": "Why it looked right, in practice too",
   "update.0-98-1.1": "“Fix your mistakes” also says why your move looked right, and gives the reason it failed straight away.",
   "update.0-98-1.2": "The Google sign-in button fits small phones, and you can try again if it does not load.",

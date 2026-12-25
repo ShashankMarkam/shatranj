@@ -34,7 +34,7 @@ export function pointOf(fen: string, uci: string): Point[] {
   }
   const before = danger(fen);
   if (before) {
-    const left = c.isGameOver() || c.inCheck() ? null : worstCapture(c);
+    const left = worstCapture(c); // a move that gives check may still be answered by taking the piece
     if (before.square === m.from && left?.square !== m.to) out.push({ key: 'escapes', piece: before.piece });
     else if (before.square !== m.from && left?.square !== before.square) out.push({ key: 'guards', piece: before.piece, square: before.square });
   }
