@@ -1,5 +1,6 @@
 import type { Reason, Speed } from '../live/game';
 import Dexie, { type EntityTable } from 'dexie';
+import { deviceDb } from './owner';
 import type { Card as OpeningCard } from '../openings/srs';
 import type { ReviewCard } from '../review/queue';
 
@@ -300,4 +301,4 @@ export class ShalaDB extends Dexie {
   }
 }
 
-export const db = new ShalaDB();
+export const db = new ShalaDB(deviceDb());

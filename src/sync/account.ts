@@ -3,7 +3,8 @@ import { useSyncExternalStore } from 'react';
 import { GOOGLE_CLIENT_ID } from '../app/about';
 import { EMPTY, merge, stable, type Snapshot } from './merge';
 import { applySnapshot, readSnapshot } from './snapshot';
-import { db } from '../progress/db';
+import { db, ShalaDB, type SettingsRow } from '../progress/db';
+import { claim, deviceDb } from '../progress/owner';
 import { saveProfile } from '../profile/profile';
 import { clearOnline } from '../games/online';
 
@@ -29,8 +30,19 @@ function set(next: Partial<State>): void {
 }
 export const useAccount = (): State => useSyncExternalStore((l) => (listeners.add(l), () => listeners.delete(l)), () => state);
 
-const api = async (path: string, method: string, body?: unknown): Promise<Response> =>
-  fetch(path, { method, headers: body === undefined ? undefined : { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+const api = async (path: string, method: string, body?: unknown, owner?: string): Promise<Response> =>
+  fetch(path, { method, headers: body === undefined ? undefined : { 'Content-Type': 'application/json', ...(owner && { 'X-Owner': owner }) }, body: body === undefined ? undefined : JSON.stringify(body) });
+
+/** This device's language, board and sound choices go along to another account's database; nothing personal does. */
+async function openFor(name: string): Promise<void> {
+  const here = await db.settings.get('main');
+  if (!here) return;
+  const keep: SettingsRow = { ...here, onboarded: false, startLevel: null, dailyGoal: 1 };
+  for (const k of ['selfRating', 'selfSite', 'displayName', 'username', 'avatar', 'flair', 'profileAt', 'weeklyHours', 'goal', 'stagePassed'] as const) delete keep[k];
+  const next = new ShalaDB(name);
+  if (!(await next.settings.get('main'))) await next.settings.put(keep);
+  next.close();
+}
 
 /** The cloud copy, made safe to merge: anything that is not a snapshot becomes empty. */
 function normalise(x: unknown): Snapshot {
@@ -73,19 +85,28 @@ async function sync(): Promise<void> {
     const res = await api('/api/sync', 'GET');
     if (res.status === 401) return set({ status: 'expired' });
     if (!res.ok) return set({ status: 'error' });
-    const { data } = (await res.json()) as { data: unknown };
+    const { data, owner } = (await res.json()) as { data: unknown; owner?: string };
+    // Someone else's account: open their own progress before anything is read from, or written to, this one.
+    if (owner && claim(owner, db.name)) {
+      await openFor(deviceDb()).catch(() => undefined);
+      return window.location.reload();
+    }
     // It was there and now it is gone: the account was deleted from another device. Uploading again would undo that.
     if (data === null && savedBefore()) return void (await signOut());
     const remote = normalise(data);
     const merged = merge(await readSnapshot(), remote);
     await applySnapshot(merged);
-    if (stable(merged) !== stable(remote)) {
-      const put = await api('/api/sync', 'PUT', fitToServer(merged));
+    const changed = stable(merged) !== stable(remote);
+    if (changed) {
+      const put = await api('/api/sync', 'PUT', fitToServer(merged), owner);
       if (put.status === 401) return set({ status: 'expired' });
       if (!put.ok) return set({ status: 'error' });
     }
-    rememberSaved();
+    // only once the cloud really holds a copy: a new account with nothing to save must not look deleted next time
+    if (data !== null || changed) rememberSaved();
     set({ status: 'ok' });
+    // the name starts as Google's first name (kept on this device and in your synced profile), and is editable
+    if (state.name && (await db.settings.get('main'))?.displayName === undefined) await saveProfile({ name: state.name });
   } catch {
     set({ status: 'error' });
   } finally {
@@ -128,8 +149,6 @@ async function onCredential(r: { credential?: string }): Promise<void> {
   try { localStorage.setItem(KEY, JSON.stringify({ name })); } catch { /* storage blocked: signed in for this visit only */ }
   set({ signedIn: true, name, status: 'idle' });
   await syncNow();
-  // the name starts as Google's first name (kept on this device and in your synced profile), and is editable
-  if (name && !(await db.settings.get('main'))?.displayName) await saveProfile({ name });
 }
 
 let started = false; // Google wants its set-up called once per page load, however many buttons are drawn
