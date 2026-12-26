@@ -21,6 +21,10 @@
                 <data android:scheme="https" android:host="shatranj-app.pages.dev" />
             </intent-filter>
         </activity>
+        <!-- the library opens this for the "Site settings" shortcut, and crashes on launch without it -->
+        <activity android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity">
+            <meta-data android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL" android:value="https://shatranj-app.pages.dev/" />
+        </activity>
         <provider android:name="androidx.core.content.FileProvider" android:authorities="dev.pages.shatranj_app.files" android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/filepaths" />
         </provider>
