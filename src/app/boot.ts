@@ -1,5 +1,5 @@
 /**
- * The logo from index.html stays over the app until the page has stopped filling itself in. Without it a refresh shows the
+ * A plain screen from index.html stays over the app until the page has stopped filling itself in. Without it a refresh shows the
  * app with nothing loaded (level 1, no points, no photo) for a moment before the saved progress arrives.
  * It waits for `ready` (the database and fonts), then for a short quiet spell in the page; `max` is the longest it waits.
  */

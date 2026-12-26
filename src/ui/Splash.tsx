@@ -8,10 +8,10 @@ const SHOW_MS = 950;
 const FADE_MS = 250;
 
 function seen(): boolean {
-  try { return localStorage.getItem(KEY) === '1' || saverOn(); } catch { return false; }
+  try { return sessionStorage.getItem(KEY) === '1' || saverOn(); } catch { return false; }
 }
 function markSeen() {
-  try { localStorage.setItem(KEY, '1'); } catch { /* private mode */ }
+  try { sessionStorage.setItem(KEY, '1'); } catch { /* private mode */ }
 }
 
 /** Ask the app to play the opening animation again (used by the "Replay intro" button). */
@@ -19,7 +19,7 @@ export function replayIntro() {
   window.dispatchEvent(new Event(REPLAY_EVENT));
 }
 
-/** Opening animation on the very first visit: the logo builds itself (the knight hops onto its board), then the name is underlined. */
+/** Opening animation each time the app is opened (not on a reload of the same tab): the logo builds itself (the knight hops onto its board), then the name is underlined. */
 export function Splash() {
   const { t } = useTranslation();
   const [phase, setPhase] = useState<'off' | 'on' | 'out'>(() => (seen() ? 'off' : 'on'));
