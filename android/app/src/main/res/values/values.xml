@@ -2,5 +2,6 @@
 <resources>
     <string name="app_name">Shatranj</string>
     <color name="paper">#F8F6F1</color>
+    <color name="screen">#F5F6F8</color>
     <string name="asset_statements">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://shatranj-app.pages.dev\"}}]</string>
 </resources>
