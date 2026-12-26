@@ -4574,6 +4574,7 @@
   "grade.mistake": "Mistake",
   "grade.miss": "Miss",
   "grade.blunder": "Blunder",
+  "rv.title": "Review",
   "rv.start": "Start review",
   "rv.fix": "Fix mistakes",
   "rv.fixN_one": "Fix {{count}} mistake",

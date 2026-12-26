@@ -1,7 +1,10 @@
 {
-  "update.0-99-11.title": "Clearer Hindi, one filter button",
-  "update.0-99-11.1": "Hindi: each piece and chess term now has one name everywhere, in lessons, puzzles and famous games.",
-  "update.0-99-11.2": "The filter button looks and works the same on Game history, Famous games, Openings and Import games.",
+  "update.0-99-11.title": "Clearer Hindi, one filter button, a roomier explorer",
+  "update.0-99-11.1": "Hindi: each piece and chess term has one name everywhere, and Sheru always speaks politely.",
+  "update.0-99-11.2": "The search box and filter button look the same on Game history, Famous games, Openings and Import games.",
+  "update.0-99-11.3": "Opening explorer: the board stays still, and more moves fit on phones and tablets.",
+  "update.0-99-11.4": "Import games: always newest first.",
+  "update.0-99-11.5": "Larger text sizes: nothing slips off the edge or covers Sheru's words any more.",
   "update.0-99-10.title": "Ratings on one screen",
   "update.0-99-10.1": "Rating opens in three tabs: your graph, your results and your openings.",
   "update.0-99-10.2": "Opening explorer: on a phone the board stays still while you scroll the moves.",

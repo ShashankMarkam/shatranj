@@ -416,7 +416,7 @@ function Review({ game }: { game: FinishedGame }) {
     const options = (label: string, icon: IconName, run: () => void, disabled?: boolean) => <OptRow key={label} icon={icon} label={label} disabled={disabled} onClick={() => { setMenu(false); run(); }} />;
     return (
       <div className="game an mg rv-coach" style={{ ['--chrome' as string]: '392px' }} ref={root}>
-        <TopBack to="/play/history" gesture onBack={back} title={t('review.title')} />
+        <TopBack to="/play/history" gesture onBack={back} title={t('rv.title')} />
         <div className="game-grid">
           <div className="game-board">{who(them)}{board}{who(you)}</div>
           <aside className="side game-side">
@@ -474,7 +474,7 @@ function Review({ game }: { game: FinishedGame }) {
 
   return (
     <div className="game rv rv-summary" style={{ ['--chrome' as string]: '326px' }} ref={root}>
-      <TopBack to="/play/history" gesture title={t('review.title')} />
+      <TopBack to="/play/history" gesture title={t('rv.title')} />
       <div className="game-grid">
         <div className="game-board">
           {board}

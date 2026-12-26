@@ -155,6 +155,8 @@ const startOf = (pgn: string): number => {
   const tag = (k: string) => new RegExp(`^\\[${k} "([^"]*)"`, 'm').exec(pgn)?.[1] ?? '';
   return Date.parse(`${tag('UTCDate').replace(/\./g, '-')}T${tag('UTCTime')}Z`) || 0;
 };
+/** A month's games, newest first by their own clocks: Chess.com does not promise an order inside the file. */
+const newestFirst = (pgns: string[]): string[] => pgns.map((p) => ({ p, at: startOf(p) })).reverse().sort((a, b) => b.at - a.at).map(({ p }) => p);
 /** A month is closed once it was read well after its last day. The current one is always read again. */
 const closed = (month: string, readAt: string): boolean => /^\d{4}\/\d\d$/.test(month) && new Date(Date.parse(readAt) - 2 * 864e5).toISOString().slice(0, 7).replace('-', '/') > month;
 const BATCH = 200;
@@ -219,7 +221,7 @@ export async function fetchGames(site: Exclude<Site, 'pgn'>, username: string, o
     }
     const months = new Map<string, ImportedGame[]>();
     list = () => [...months].sort((x, y) => y[0].localeCompare(x[0])).flatMap(([, g]) => g);
-    await readBack(old, (r) => months.set(r.key.slice(who.length + 1), read(splitPgn(r.pgn).reverse())));
+    await readBack(old, (r) => months.set(r.key.slice(who.length + 1), read(newestFirst(splitPgn(r.pgn)))));
     const a = await get(`https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}/games/archives`, signal);
     if (a.status === 404) throw new Error('notfound');
     if (!a.ok) throw new Error('network');
@@ -234,7 +236,7 @@ export async function fetchGames(site: Exclude<Site, 'pgn'>, username: string, o
         const r = await get(`${url}/pgn`, signal);
         if (!r.ok) throw new Error('network');
         const pgns = splitPgn(await r.text());
-        months.set(month, read([...pgns].reverse()));
+        months.set(month, read(newestFirst(pgns)));
         await put(month, pgns.map(slim).join('\n\n'));
         inRow = 0;
         onSome?.(list());

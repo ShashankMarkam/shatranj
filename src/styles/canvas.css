@@ -873,7 +873,13 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
 :root:is([data-text='large'], [data-text='xlarge']) {
   .btn.btn-ico { white-space: normal; height: auto; padding-block: 6px; }
   .lp-label { min-width: 0; overflow-wrap: anywhere; }
-  @media (max-width: 480px) { .seg { min-width: 0; padding-inline: 2px; font-size: var(--fs-s); } .lesson-foot { position: static; } }
+  @media (max-width: 480px) {
+    .seg { min-width: 0; padding-inline: 2px; font-size: var(--fs-s); } .lesson-foot, .cv-foot { position: static; }
+    .daily-past .cal.cal { --cell: 32px; } .daily-past .cal header h2 { white-space: normal; } .daily-past .cal header .ctl { flex: 0 0 36px; } .card-rows > a { gap: 8px; padding-inline: 8px; }
+    /* famous games: Sheru's words get the graph's place and a little of the board's, and names are surnames */
+    .mg.mg:not(.rv-coach) { --board-cap: calc(var(--vh) - var(--bars, 0px) - 255px); } .mg:not(.rv-coach) > .game-grid { max-width: max(200px, var(--board-cap)); } .mg:not(.rv-coach) .rv-graph { display: none; }
+    .mg-who > strong[data-s] { font-size: 0; } .mg-who > strong[data-s]::after { content: attr(data-s); content: attr(data-s) / ''; font-size: var(--fs-s); } .mg-alts .num { display: none; }
+  }
   @media (min-width: 900px) and (max-height: 780px) { .stage:not(:has(.lp-node)) :is(.side, .side-body) { max-height: none; overflow: visible; } }
 }
 :root[data-text='xlarge'] {
@@ -1116,7 +1122,7 @@ button.panel-row.danger { color: var(--hl-wrong); }
   /* a short phone: the story needs the room more than the graph does; one board size for the whole game, so it never jumps */
   @media (min-width: 640px) { .has-tabs .mg.mg { --board-cap: calc(var(--vh) - var(--bars, 0px) - 420px); } }
   /* phones: the board fills the width; only on a short screen it gives way, and then everything keeps to its edges */
-  @media (max-width: 639px) { .has-tabs .mg.mg { --board-cap: calc(var(--vh) - var(--bars, 0px) - 296px); } .mg > .topback { min-height: 36px; } .mg > .game-grid { width: 100%; max-width: max(300px, var(--board-cap)); margin-inline: auto; }
+  @media (max-width: 639px) { .has-tabs .mg.mg { --board-cap: calc(var(--vh) - var(--bars, 0px) - 296px); } .mg > .topback { min-height: 36px; } .mg > .game-grid { width: 100%; max-width: max(260px, var(--board-cap)); margin-inline: auto; }
     .mg-who { height: 34px; } .mg-who .face { zoom: .94; } .mg .bub { gap: 10px; } .mg .bub .sheru-av { width: 34px; height: 34px; }  .mg-alts button { min-height: 34px; } .mg .bub-text { padding-block: 4px; } }
   @media (max-height: 760px) { .mg-who { font-size: var(--fs-s); } .mg .game-board { gap: 3px; } }
   @media (max-width: 639px) {
@@ -1212,8 +1218,9 @@ button.panel-row.danger { color: var(--hl-wrong); }
 
 /* famous games: a title or a pair of names takes a second line rather than being cut */
 .lib .gh .grow > strong, .lib .gh .grow > .small:not(.muted) { white-space: normal; }
+.ox-name { display: flex; align-items: center; gap: 12px; min-height: 48px; } .ox-name > div { flex: 1; min-width: 0; } .ox-name p { margin: 0; }
 .ox-rows .wdl { margin-top: 4px; }
-.ox-rows .panel-row { min-height: 48px; }
+.ox-rows .panel-row { min-height: 48px; flex: none; }
 @media (min-width: 900px) { :is(.desk, .split, .stage, .game:not(.mg)) .topback h1:has(> .ttl) { font-size: var(--fs-l); } .ox > .topback .icon-btn { margin: 0 -6px; } } /* side panels share one title size */
 
 /* your mistakes in a list, on wide screens; on a phone the title counts them */
@@ -1337,20 +1344,24 @@ button.panel-row.danger { color: var(--hl-wrong); }
   .stage .side-tabs { border-bottom: 1px solid var(--border); }
   .stage .side > .side-body > .list-rows:not(.coach-steps, .an-tiles) { margin-inline: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-s); }
   .learn .stage .side > .side-body > .bub:first-child { background: var(--bg); } .learn .side-head > .learn-tabs { padding: 0; }
-  /* the opening explorer: the board stays, only the moves scroll */
-  .ox.fit-screen { --chrome: 410px !important; height: calc(var(--vh) - var(--bars, 0px) - 16px); } .ox > .lesson-foot { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; } .ox > .lesson-foot > * { flex: none; } .ox > .lesson-foot > .ox-rows { flex: 0 1 auto; min-height: 0; overflow-y: auto; } .ox-rows .panel-row { min-height: 42px; padding-block: 4px; }
 }
+/* the opening explorer: the board stays, only the moves scroll; a very short phone scrolls the page before it loses the moves */
+@media (max-width: 639px), (max-width: 899px) and (min-height: 481px) {
+  .ox.fit-screen { height: max(var(--vh) - var(--bars, 0px) - 16px, 520px); } .ox > .lesson-foot { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; } .ox > .lesson-foot > * { flex: none; } .ox > .lesson-foot > .ox-rows { flex: 0 1 auto; min-height: 0; overflow-y: auto; } .ox-rows .panel-row { min-height: 42px; padding-block: 4px; }
+}
+@media (max-width: 639px) { .ox.fit-screen { --chrome: 410px !important; } }
 /* computers: the last games side by side under the cards, and the explorer's moves scroll inside their panel */
 @media (min-width: 900px) {
   .h-recent { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 0; border: 0; background: none; }
   .h-recent > button { min-height: 60px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--surface); } .h-recent strong.grow { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .h-recent strong > .muted { display: block; }
-  .ox .ox-rows { max-height: calc(var(--board-cap) - 230px); overflow-y: auto; scrollbar-width: thin; } .ox:has(.ox-rows + .btn) .ox-rows { max-height: calc(var(--board-cap) - 302px); } .ox-rows .panel-row { min-height: 42px; padding-block: 4px; }
+  .ox .ox-rows { max-height: calc(var(--board-cap) - 230px); overflow-y: auto; scrollbar-width: thin; } .ox-rows .panel-row { min-height: 42px; padding-block: 4px; }
 }
 /* a phone on its side: more in a row, the tab bar already names the page, surnames by the small board */
 @media (min-width: 640px) and (max-height: 480px) {
   .parts.flow > section.on { grid-template-columns: repeat(6, minmax(0, 1fr)); } .parts.concepts > section.on { grid-template-columns: repeat(4, minmax(0, 1fr)); } .big-tiles a { padding-inline: 2px; }
   .stage .side-title:not(:has(> .topback)), .stage:has(.bot-row) .side-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .pg-foot { padding-block: 8px 10px; } .side-head > .learn-tabs { padding-top: 10px; }
+  .split:has(> .topback + .px-board + .lesson-foot) > .lesson-foot.flow { margin-top: -44px !important; } .ox .ox-rows { max-height: calc(var(--board-cap) - 190px); overflow-y: auto; } .ox-rows .panel-row { min-height: 42px; padding-block: 4px; }
   .mg-who > strong[data-s] { font-size: 0; } .mg-who > strong[data-s]::after { content: attr(data-s); content: attr(data-s) / ''; font-size: var(--fs-s); }
 }
 /* easy to tap: the whole row turns its switch, and small links reach past their own edges */
@@ -1359,6 +1370,7 @@ button.panel-row.danger { color: var(--hl-wrong); }
 :is(.link-btn, main a.small, .pz-rate, .wl-lang button, .sk-goal > *, .mg-alts button)::after { content: ''; position: absolute; inset: -8px -2px; }
 .bub-text .link-btn::after { bottom: 0; } /* inside a bubble a larger tap area must not make it scroll */
 .mg-alts button::after { inset: -3px 0; }
+@media (max-width: 639px) and (max-height: 700px) { .mg-alts .num { display: none; } } /* a short phone has a smaller board: the star already marks the best move */
 /* tablets: every theme and every concept in view */
 @media (min-width: 640px) and (max-width: 899px) and (min-height: 481px) { .big-tiles.many { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; } .concepts.flow { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 8px; } }
 /* computers: every side panel's title stands in the same place, so it does not jump from page to page */

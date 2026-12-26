@@ -59,6 +59,13 @@ describe('every Chess.com game', () => {
     expect(all[44]).toMatchObject({ you: 'b', turns: 3, result: '0-1' });
     expect(all[44].moves).toHaveLength(6);
   });
+  it('puts the newest game first, in whatever order the file has them', async () => {
+    const at = (day: string, time: string) => `[Event "E"]\n[White "Bob"]\n[Black "Al"]\n[Result "1-0"]\n[UTCDate "2026.12.${day}"]\n[UTCTime "${time}"]\n[Link "${day} ${time}"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 1-0`;
+    vi.stubGlobal('fetch', async (url: string) => (url.endsWith('archives')
+      ? Response.json({ archives: ['x/2026/12'] })
+      : new Response([at('03', '10:00:00'), at('21', '09:00:00'), at('21', '18:30:00'), at('01', '10:00:00')].join('\n\n'))));
+    expect((await fetchGames('chesscom', 'Bob')).map((g) => g.id)).toEqual(['21 18:30:00', '21 09:00:00', '03 10:00:00', '01 10:00:00']);
+  });
 });
 
 describe('searching the list', () => {

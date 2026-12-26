@@ -9,7 +9,7 @@ import { Segmented } from '../ui/Segmented';
 import { useOpenings } from '../openings/useOpenings';
 import { nameAt } from '../openings/data';
 import { bookMoves, buildTree, nodeAt } from '../openings/tree';
-import { sanAt, tallyNext } from '../openings/explore';
+import { newPart, sanAt, tallyNext } from '../openings/explore';
 import { moveText, replay } from '../openings/replay';
 import { pastGames } from '../games/past';
 import { LoadFailed, Wait } from '../ui/Loading';
@@ -43,9 +43,12 @@ export default function OpeningExplorer() {
       </TopBack>
       <div className="px-board"><Board fen={fen} orientation={flip ? 'black' : 'white'} interactive onMove={play} highlights={path.length ? { [path.at(-1)!.slice(0, 2)]: ['last'], [path.at(-1)!.slice(2, 4)]: ['last'] } : {}} /></div>
       <div className="lesson-foot flow">
-        <div>
-          <strong>{name ?? t(path.length ? 'ox.off' : 'openings.startPos')}</strong>
-          <p className="muted small" style={{ margin: 0 }}>{moveText(rp.sans) || t('ox.help')}</p>
+        <div className="ox-name">
+          <div>
+            <strong>{name ?? t(path.length ? 'ox.off' : 'openings.startPos')}</strong>
+            <p className="muted small">{moveText(rp.sans) || t('ox.help')}</p>
+          </div>
+          {fam && <Link className="btn compact icon-only" aria-label={t('ox.open', { name: fam.name })} title={t('ox.open', { name: fam.name })} to={`/train/openings/${fam.id}`}><Ico name="book" /></Link>}
         </div>
         <Segmented label={t('ox.view')} value={view} onChange={setView} options={[{ value: 'book', label: t('ox.book') }, { value: 'mine', label: t('ox.mine') }]} />
         {failed && <LoadFailed />}
@@ -60,7 +63,7 @@ export default function OpeningExplorer() {
                 <button key={r.uci} type="button" className="panel-row slim" onClick={() => play(r.uci)}>
                   <span className="num" style={{ width: 64, flex: 'none' }}>{no}{r.san}</span>
                   <span className="grow">
-                    {view === 'book' && <span className="small">{r.label ?? t('ox.book')}</span>}
+                    {view === 'book' && <span className="small">{r.label ? newPart(r.label, name) : t('ox.book')}</span>}
                     {tally && <span className="wdl" role="img" aria-label={t('ox.wdl', { w: tally.white, d: tally.draw, b: tally.black })} title={t('ox.wdl', { w: tally.white, d: tally.draw, b: tally.black })}><i style={{ width: `${(tally.white / n) * 100}%` }} /><i style={{ width: `${(tally.draw / n) * 100}%` }} /><i style={{ width: `${(tally.black / n) * 100}%` }} /></span>}
                   </span>
                   {view === 'mine' && <span className="muted tiny num">{t('ox.games', { count: n })}</span>}
@@ -69,7 +72,6 @@ export default function OpeningExplorer() {
             })}
           </div>
         )}
-        {fam && <Link className="btn btn-ico" style={{ whiteSpace: 'normal' }} to={`/train/openings/${fam.id}`}><Ico name="book" /><span>{t('ox.open', { name: fam.name })}</span></Link>}
       </div>
     </div>
   );

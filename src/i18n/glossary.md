@@ -7,6 +7,7 @@ Every Hindi lesson string written by the generator is also listed in `_review` i
 - Piece names in running Hindi text: राजा, रानी, हाथी, ऊँट, घोड़ा, प्यादा. A queen is feminine (रानी); the others are masculine.
 - Colours: सफ़ेद (white), काला / काले / काली (black; काले before a masculine noun in the plural or oblique case, काली before रानी).
 - In move lists and notation, keep English letters (Nf3, Bxe5). Indian players meet them online. In a sentence, name the piece in Hindi.
+- Speak to the player as आप: करें, देखें, लाएँ. Never करो, देखो, लाओ, not even in Sheru's short hints.
 - Squares are written as in English (e4, d5), in Latin letters.
 - Prefer a plain Hindi word when one is in common use; use the English loanword when players say it that way (check, stalemate, fork, pin).
 
@@ -59,3 +60,6 @@ Every Hindi lesson string written by the generator is also listed in `_review` i
 | Streak | स्ट्रीक | |
 | Stamp | मुहर | the collectable badge |
 | Game | खेल | not गेम or बाज़ी |
+| Repertoire | रेपर्टोयर | the openings a player keeps |
+| Review (a game) | समीक्षा | |
+| Review (lessons and puzzles again) | दोहराना | |
