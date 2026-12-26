@@ -24,6 +24,21 @@ const NO_CARDS: Card[] = [];
 const PAGE = 12;
 const SORTS: SortBy[] = ['featured', 'name', 'eco', 'shortest', 'longest', 'variations'];
 
+/** One opening or variation: its position, name, a line of facts and which side it is for. */
+function Row({ to, board, side, name, detail, mine }: { to: string; board: string; side: 'w' | 'b'; name: string; detail: string; mine: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <li>
+      <Link className="op-item" to={to}>
+        <span className="op-thumb"><MiniBoard board={board} flip={side === 'b'} /></span>
+        <span className="op-text"><strong>{name}</strong><span className="op-sub">{detail}</span></span>
+        <SideMark side={side} />
+        {mine && <span className="op-badge" role="img" aria-label={t('openings.card.inRep')}>✓</span>}
+      </Link>
+    </li>
+  );
+}
+
 /** The opening library: thumbnails, search, sort and filters. Tap one to see it and add it to your repertoire. */
 export default function Openings() {
   const { t } = useTranslation();
@@ -57,8 +72,8 @@ export default function Openings() {
       <TopBack to="/train" title={t('train.openings')} />
       <h2 id="screen-title" className="sr-only">{t('openings.title')}</h2>
       <div className="op-links">
-        {canTrain && <Link className="btn" to="/train/openings/drill">{t('openings.train')}</Link>}
-        <Link className="h-due" to="/train/openings/mine"><Icon name="kitaab" size={26} /><strong>{t('op.mine')}</strong>{canTrain && <span className="badge brand num" role="img" aria-label={t('rp.due', { count: counts.due + counts.fresh })}>{counts.due + counts.fresh}</span>}<Ico name="fwd" /></Link>
+        {canTrain && <Link className="btn" to="/train/openings/drill">{t('openings.train')}<span className="op-count num" role="img" aria-label={t('rp.due', { count: counts.due + counts.fresh })}>{counts.due + counts.fresh}</span></Link>}
+        <Link className="h-due" to="/train/openings/mine"><Icon name="kitaab" size={26} /><strong>{t('op.mine')}</strong><Ico name="fwd" /></Link>
         <Link className="h-due" to="/train/openings/explore"><Icon name="compass" size={26} /><strong>{t('ox.short')}</strong><Ico name="fwd" /></Link>
       </div>
 
@@ -96,35 +111,15 @@ export default function Openings() {
               {(nFilters > 0 || filters.query) && <button type="button" className="btn secondary" onClick={() => setFilters(DEFAULT_FILTERS)}>{t('openings.filters.reset')}</button>}
             </div>
           )}
-          <ul className="op-grid">
+          <ul className="op-list">
             {view === 'openings' && list.fams.slice(0, shown).map((f) => (
-              <li key={f.id}>
-                <Link className={`op-card eco-${f.eco[0]}`} to={`/train/openings/${f.id}`}>
-                  <span className="op-thumb"><MiniBoard board={f.base.board} flip={f.side === 'b'} /></span>
-                  <strong className="op-name">{f.name}</strong>
-                  <span className="op-meta">
-                    <span className="count-chip">{f.eco}</span>
-                    <SideMark side={f.side} />
-                    <span className="muted small">{t('openings.card.lines', { count: f.lines.length })}</span>
-                    {f.featured > 0 && <span className="op-star" title={t('openings.card.featured')} aria-hidden="true">★</span>}
-                    {mineFam.has(f.id) && <span className="op-badge" title={t('openings.card.inRep')}>✓</span>}
-                  </span>
-                </Link>
-              </li>
+              <Row key={f.id} to={`/train/openings/${f.id}`} board={f.base.board} side={f.side} name={f.name}
+                detail={`${f.eco} · ${t('openings.card.lines', { count: f.lines.length })}`} mine={mineFam.has(f.id)} />
             ))}
             {view === 'variations' && list.lines.slice(0, shown).map(({ line, fam }) => (
-              <li key={line.id}>
-                <Link className={`op-card eco-${line.eco[0]}`} to={`/train/openings/${fam.id}?line=${line.id}`}>
-                  <span className="op-thumb"><MiniBoard board={line.board} flip={fam.side === 'b'} /></span>
-                  <strong className="op-name">{line.name}</strong>
-                  <span className="op-meta">
-                    <span className="count-chip">{line.eco}</span>
-                    <SideMark side={fam.side} />
-                    <span className="muted small">{t('openings.card.moves', { count: Math.ceil(line.plies / 2) })}</span>
-                    {mineLines.has(line.id) && <span className="op-badge" title={t('openings.card.inRep')}>✓</span>}
-                  </span>
-                </Link>
-              </li>
+              // "Italian Game: Paris Defense" reads as "Paris Defense", with the family underneath
+              <Row key={line.id} to={`/train/openings/${fam.id}?line=${line.id}`} board={line.board} side={fam.side} name={line.variation || line.name}
+                detail={`${line.variation ? `${fam.name} · ` : ''}${line.eco} · ${t('openings.card.moves', { count: Math.ceil(line.plies / 2) })}`} mine={mineLines.has(line.id)} />
             ))}
           </ul>
           {total > shown && (
