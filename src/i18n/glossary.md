@@ -53,8 +53,9 @@ Every Hindi lesson string written by the generator is also listed in `_review` i
 | Pin | पिन | |
 | Skewer | स्क्यूअर | |
 | Back-rank mate | पिछली पंक्ति की मात | |
-| Opening / Middlegame / Endgame | शुरुआत / मध्य खेल / अंत खेल | |
+| Opening / Middlegame / Endgame | शुरुआत / मध्य खेल / एंडगेम | the study of openings is ओपनिंग |
 | Puzzle | पहेली | |
 | Unit test | इकाई परीक्षा | |
-| Streak | लगातार दिन | |
-| Stamp | टिकट (स्टैम्प) | the collectable badge |
+| Streak | स्ट्रीक | |
+| Stamp | मुहर | the collectable badge |
+| Game | खेल | not गेम or बाज़ी |

@@ -98,7 +98,7 @@ function Home() {
     <section className="stack lib lib-home">
       <TopBack to="/analyze" title={t('classic.title')}><Link className="icon-btn" to="/train/editor" aria-label={t('lib.position')} title={t('lib.position')}><Ico name="grid" /></Link></TopBack>
       <div className="lib-bar">
-        <div className="lib-find">
+        <div className="find">
           <input className="input" type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(STEP); }} placeholder={t('lib.search')} aria-label={t('lib.search')} />
           <Pick icon="flip" label={t('lib.sort')} value={orders.some(([v]) => v === sort) ? sort : ''} onChange={(v) => { setSort(v); setLimit(STEP); }} options={orders} />
           {!onPlayers && <Pick icon="filter" label={t('lib.era')} value={era} onChange={(v) => { setEra(v); setLimit(STEP); }} options={ERAS.map((_, i) => [String(i), t(`lib.era${i}`)])} />}
@@ -205,7 +205,7 @@ function GameList({ shelf, player, opening, fen: asked }: Which) {
           <div className="lib-bar">
             {(player || opening) && <Segmented label={title} value={second ? 'more' : 'games'} onChange={(v) => set({ tab: v === 'more' ? v : undefined })} options={[{ value: 'games', label: t('lib.tab.games') }, { value: 'more', label: t(player ? 'lib.tab.style' : 'lib.tab.years') }]} />}
             {!second && (
-              <div className="lib-find">
+              <div className="find">
                 <input className="input" type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(STEP); }} placeholder={t('hist.search')} aria-label={t('hist.search')} />
                 {!shelf && <Pick icon="flip" label={t('lib.sort')} value={sort} onChange={setSort} options={[['', t(player ? 'lib.sortNew' : pawns ? 'lib.sortLong' : 'lib.sortBest')], ...(player ? [] : [['new', t('lib.sortNew')] as [string, string]]), ['old', t('lib.sortOld')]]} />}
                 <Pick icon="filter" label={t('lib.filter')} value={filters.some(([v]) => v === f) ? f : ''} onChange={(v) => set({ f: v })} options={filters} />

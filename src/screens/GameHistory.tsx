@@ -92,9 +92,9 @@ export default function GameHistory() {
         <>
           <Segmented<Kind> label={t('hist.filter')} value={kind} onChange={(k) => { setKind(k); setF({ ...f, speed: '', opening: '' }); setLimit(STEP); }}
             options={[{ value: 'all', label: t('hist.all') }, { value: 'online', label: t('hist.online') }, { value: 'bots', label: t('ratings.m.bots') }, { value: 'fav', label: t('hist.starred') }]} />
-          <div className="gh-find">
+          <div className="find">
             <input className="input" type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(STEP); }} placeholder={t('hist.search')} aria-label={t('hist.search')} />
-            <button type="button" className={`btn secondary icon-only${on ? ' on' : ''}`} aria-label={t('hist.filter')} title={t('hist.filter')} onClick={() => setFilters(true)}><Ico name="gear" size={22} />{on > 0 && <span className="count-chip">{on}</span>}</button>
+            <button type="button" className={`icon-btn${on ? ' on' : ''}`} aria-label={t('hist.filter')} title={t('hist.filter')} onClick={() => setFilters(true)}><Ico name="filter" size={22} />{on > 0 && <span className="count-chip">{on}</span>}</button>
           </div>
           {shown.length > 0 ? <ResultBar tally={tally} counts /> : <p className="muted center">{t('hist.noMatch')}</p>}
           <ul className="g-list gh">

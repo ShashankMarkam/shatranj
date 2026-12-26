@@ -62,9 +62,9 @@ export default function Openings() {
         <Link className="h-due" to="/train/openings/explore"><Icon name="compass" size={26} /><strong>{t('ox.short')}</strong><Ico name="fwd" /></Link>
       </div>
 
-      <div className="op-tools">
+      <div className="find">
         <input
-          className="input op-search"
+          className="input"
           type="search"
           value={filters.query}
           onChange={(e) => update({ query: e.target.value })}

@@ -163,9 +163,9 @@ export default function ImportGames() {
               </div>
             </div>
           )}
-          <div className="gh-find">
+          <div className="find">
             <input className="input" type="search" value={pick.q} onChange={(e) => choose({ q: e.target.value })} placeholder={t('gimport.search')} aria-label={t('gimport.search')} />
-            <button type="button" className={`btn secondary icon-only${on ? ' on' : ''}`} aria-label={t('hist.filter')} title={t('hist.filter')} onClick={() => setFilters(true)}><Ico name="gear" size={22} />{on > 0 && <span className="count-chip">{on}</span>}</button>
+            <button type="button" className={`icon-btn${on ? ' on' : ''}`} aria-label={t('hist.filter')} title={t('hist.filter')} onClick={() => setFilters(true)}><Ico name="filter" size={22} />{on > 0 && <span className="count-chip">{on}</span>}</button>
           </div>
           {found.length > 0 ? <ResultBar tally={tally} counts /> : <p className="muted center">{t('gimport.nomatch')}</p>}
           {busy && <p className="muted small" role="status">{t('gimport.found', { count: games.length })} · {t('gimport.loading')}</p>}

@@ -188,7 +188,7 @@ export function cap(fen, to, opts = {}) {
       hint: opts.hint ?? ['Find the piece of yours that can reach it.', 'देखें आपका कौन-सा मोहरा वहाँ पहुँच सकता है।'],
       explain: opts.explain ?? [
         `${san} takes the ${COLOR_EN[color]} ${vp.en}.${many ? ' Several pieces can take it; any of them is fine.' : ''}${opts.extra ? ` ${opts.extra[0]}` : ''}`,
-        `चाल ${san} से ${COLOR_EN[color] === 'white' ? 'सफ़ेद' : 'काला'} ${vp.hi} ${hiPassive(vp.g)}।${many ? ' कई मोहरे इसे मार सकते हैं; कोई भी चलेगा।' : ''}${opts.extra ? ` ${opts.extra[1]}` : ''}`,
+        `चाल ${san} से ${COLOR_EN[color] === 'white' ? 'सफ़ेद' : vp.g === 'f' ? 'काली' : 'काला'} ${vp.hi} ${hiPassive(vp.g)}।${many ? ' कई मोहरे इसे मार सकते हैं; कोई भी चलेगा।' : ''}${opts.extra ? ` ${opts.extra[1]}` : ''}`,
       ],
     },
   };
