@@ -9,13 +9,13 @@ import { loadOpenings, type OpeningsData } from '../openings/data';
 
 /** Every page someone might look for, by the title it already has. */
 export const PAGES: [string, IconName, string][] = [
-  ['/train/puzzle', 'surya', 'train.daily.title'], ['/train/daily', 'chand', 'daily.past'], ['/train/custom', 'magnet', 'custom.title'], ['/train/mode/storm', 'cloud', 'tr.quick'],
+  ['/train/puzzle', 'surya', 'train.daily.title'], ['/train/daily', 'chand', 'daily.past'], ['/train/custom', 'magnet', 'custom.title'], ['/train/mode/storm', 'bolt', 'tr.quick'],
   ['/train/review', 'eye', 'train.review'], ['/train/woodpecker', 'patang', 'train.woodpecker'], ['/train/missed', 'blast', 'tr.mistakes'], ['/train/openings', 'kitaab', 'train.openings'],
   ['/train/endgames', 'ghoda', 'lp.endgames'], ['/train/calculation', 'hourglass', 'train.calculation'], ['/train/vision', 'board', 'train.vision'], ['/play/mini', 'pawn', 'mini.title'],
   ['/train/solo', 'rook', 'solo.title'], ['/train/clock', 'clock', 'clock.title'], ['/play/game', 'ghoda', 'pl.bots'], ['/play/friend', 'people', 'pl.friend'], ['/play/friends', 'chai', 'nav.friends'],
-  ['/play/leaderboard', 'crown', 'lb.title'], ['/play/history', 'clock', 'play.history'], ['/train/analysis', 'board', 'analyze.board'], ['/play/review', 'eye', 'analyze.review'],
-  ['/play/import', 'cloud', 'analyze.import'], ['/train/editor', 'pawn', 'analyze.editor'], ['/train/openings/explore', 'kitaab', 'analyze.explorer'], ['/analyze/classics', 'kamal', 'classic.title'],
-  ['/learn', 'kitaab', 'tab.learn'], ['/me/stamps', 'sparkle', 'stamp.album'], ['/me/ratings', 'patang', 'ratings.title'], ['/me/recap', 'surya', 'recap.title'], ['/me/streak', 'diya', 'me.streak'],
+  ['/play/leaderboard', 'crown', 'lb.title'], ['/play/history', 'history', 'play.history'], ['/train/analysis', 'board', 'analyze.board'], ['/play/review', 'lupa', 'analyze.review'],
+  ['/play/import', 'tray', 'analyze.import'], ['/train/editor', 'pencil', 'analyze.editor'], ['/train/openings/explore', 'compass', 'analyze.explorer'], ['/analyze/classics', 'trophy', 'classic.title'],
+  ['/learn', 'kitaab', 'tab.learn'], ['/me/stamps', 'stamp', 'stamp.album'], ['/me/ratings', 'patang', 'ratings.title'], ['/me/recap', 'sparkle', 'recap.title'], ['/me/streak', 'diya', 'me.streak'],
   ['/me/profile', 'person', 'me.editProfile'], ['/me/account', 'person', 'account.h'], ['/me/privacy', 'lock', 'me.privacy'], ['/me/board', 'board', 'bset.title'], ['/me/display', 'palette', 'me.row.display'],
   ['/me/play', 'goti', 'gp.page'], ['/donate', 'chai', 'donate.title'], ['/me/language', 'globe', 'me.row.language'], ['/me/data', 'cloud', 'me.row.data'], ['/me/access', 'keys', 'acc.title'],
 ];
@@ -48,8 +48,8 @@ export default function Search() {
       <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('search.ph')} aria-label={t('search.title')} autoFocus />
       {none && <p role="status">{t('search.none')}</p>}
       {groups.filter(([, hits]) => hits.length).map(([head, hits]) => (
-        <section key={head} className="stack">
-          <h2>{t(head)}</h2>
+        <section key={head} className="stack" aria-label={t(head)}>
+          {needle && <h2>{t(head)}</h2>}
           <div className="list-rows card-rows">
             {hits.slice(0, 8).map((x) => <Link key={x.to + x.label} to={x.to}><Icon name={x.icon} size={28} /><strong>{x.label}</strong></Link>)}
           </div>

@@ -35,8 +35,7 @@ export default function Review() {
     return (
       <div className="fit-screen">
         <TopBack to="/train" title={title} />
-        <Empty pose="happy"><h2>{t('review.none')}</h2><p className="muted">{t('review.noneSub')}</p></Empty>
-        <div className="lesson-foot"><Link className="btn btn-ico" to="/learn"><Ico name="book" /><span>{t('review.toLearn')}</span></Link></div>
+        <Empty><h2>{t('review.none')}</h2><p className="muted">{t('review.noneSub')}</p><Link className="btn btn-ico" to="/learn"><Ico name="book" /><span>{t('review.toLearn')}</span></Link></Empty>
       </div>
     );
   }
@@ -50,6 +49,7 @@ function Cards({ set, onMore }: { set: ReviewCard[]; onMore: () => void }) {
   const [tries, setTries] = useState(0);
   const [status, setStatus] = useState<ExerciseStatus>('active');
   const [feedback, setFeedback] = useState<PuzzleFeedback>('none');
+  const [said, setSaid] = useState(''); // the hint, or the other side's reply
   const [shake, setShake] = useState(0);
   const [why, setWhy] = useState<Why | null>();
   const [canContinue, setCanContinue] = useState(false);
@@ -115,7 +115,7 @@ function Cards({ set, onMore }: { set: ReviewCard[]; onMore: () => void }) {
   }
 
   return (
-    <div ref={root} className="fit-screen split pz" style={{ ['--chrome' as string]: '345px' }}>
+    <div ref={root} className="fit-screen split pz" style={{ ['--chrome' as string]: '300px' }}>
       <header className="lesson-top">
         <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate('/train')}><Icon name="close" size={20} /></button>
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={set.length} aria-valuenow={index} aria-label={t('puzzle.progress', { n: index + 1, total: set.length })}>
@@ -127,9 +127,10 @@ function Cards({ set, onMore }: { set: ReviewCard[]; onMore: () => void }) {
         <span className="eyebrow">{isSource(card.unitId) ? t(`review.from.${card.unitId}`) : t('review.from', { unit: t(`unit.${card.unitId}.title`) })}</span>
         <span className="muted small">{card.lapses > 0 ? t('review.again', { count: card.lapses }) : t('review.first')}</span>
       </div>
-      <PuzzleSays white={whiteToMove} feedback={feedback} why={why} fen={card.fen} line={card.line} />
+      <PuzzleSays white={whiteToMove} feedback={feedback} said={said} why={why} fen={card.fen} line={card.line} />
       <Puzzle key={card.id} exercise={ex} status={status} shake={shake} onRight={onRight} onWrong={onWrong} onIllegal={() => setFeedback('illegal')}
-        onHint={() => setTries((n) => Math.max(1, n))}
+        onHint={(hint) => { setTries((n) => Math.max(1, n)); setSaid(hint); setFeedback('hint'); }}
+        onStep={(reply) => { setSaid(reply); setFeedback('step'); }}
         tools={<Ctl icon="last" label={t('puzzle.showAnswer')} onClick={reveal} />}
         look={false}
         foot={status === 'active' ? (

@@ -1,6 +1,6 @@
 import Dexie from 'dexie';
 import { useSyncExternalStore } from 'react';
-import { GOOGLE_CLIENT_ID } from '../app/about';
+import { GOOGLE_CLIENT_ID, GOOGLE_REDIRECT } from '../app/about';
 import { EMPTY, merge, stable, type Snapshot } from './merge';
 import { applySnapshot, readSnapshot } from './snapshot';
 import { db, ShalaDB, type SettingsRow } from '../progress/db';
@@ -11,7 +11,7 @@ import { clearOnline } from '../games/online';
 export const accountsEnabled = GOOGLE_CLIENT_ID !== '';
 
 export type SyncStatus = 'idle' | 'syncing' | 'ok' | 'error' | 'expired';
-interface State { name: string | null; signedIn: boolean; status: SyncStatus }
+interface State { name: string | null; signedIn: boolean; status: SyncStatus; /** The last try at signing in was refused. */ failed?: boolean }
 
 const KEY = 'shatranj-account';
 let state: State = load();
@@ -122,10 +122,17 @@ let gisLoad: Promise<Gis> | null = null;
 function loadGis(): Promise<Gis> {
   gisLoad ??= new Promise((resolve, reject) => {
     const s = document.createElement('script');
+    const late = setTimeout(() => fail(), 10_000); // some networks never answer
+    const fail = () => { clearTimeout(late); gisLoad = null; reject(new Error('gis')); };
     s.src = 'https://accounts.google.com/gsi/client';
     s.async = true;
-    s.onload = () => resolve((window as unknown as { google: Gis }).google);
-    s.onerror = () => { gisLoad = null; reject(new Error('gis')); };
+    s.onerror = fail;
+    s.onload = () => {
+      clearTimeout(late);
+      const { google } = window as unknown as { google?: Gis };
+      if (google) resolve(google);
+      else fail(); // a blocker may answer with an empty script
+    };
     document.head.append(s);
   });
   return gisLoad;
@@ -133,7 +140,8 @@ function loadGis(): Promise<Gis> {
 
 function nameFrom(credential: string): string | null {
   try {
-    const p = JSON.parse(atob(credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))) as { given_name?: string; name?: string };
+    const bytes = Uint8Array.from(atob(credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+    const p = JSON.parse(new TextDecoder().decode(bytes)) as { given_name?: string; name?: string }; // names are not only A to Z
     return p.given_name ?? p.name ?? null;
   } catch {
     return null;
@@ -143,20 +151,26 @@ function nameFrom(credential: string): string | null {
 async function onCredential(r: { credential?: string }): Promise<void> {
   if (!r.credential) return;
   const res = await api('/api/session', 'POST', { credential: r.credential }).catch(() => null);
-  if (!res?.ok) return set({ status: 'error' });
-  const name = nameFrom(r.credential);
-  await clearOnline(); // it may be a different account this time
+  if (!res?.ok) return set({ failed: true });
+  await signedInAs(nameFrom(r.credential));
+}
+
+async function signedInAs(name: string | null): Promise<void> {
+  await clearOnline().catch(() => undefined); // it may be a different account this time; blocked storage must not stop sign-in
   try { localStorage.setItem(KEY, JSON.stringify({ name })); } catch { /* storage blocked: signed in for this visit only */ }
-  set({ signedIn: true, name, status: 'idle' });
+  set({ signedIn: true, name, status: 'idle', failed: false });
   await syncNow();
 }
+
+/** iPhones and iPads, where Google does not support its pop-up. An iPad calls itself a Mac with a touch screen. */
+const leaves = (): boolean => GOOGLE_REDIRECT && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
 let started = false; // Google wants its set-up called once per page load, however many buttons are drawn
 export async function showSignIn(el: HTMLElement): Promise<void> {
   const g = await loadGis();
-  if (!started) g.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onCredential, ux_mode: 'popup' });
+  if (!started) g.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, ...(leaves() ? { ux_mode: 'redirect', login_uri: `${window.location.origin}/api/google` } : { ux_mode: 'popup', callback: onCredential }) });
   started = true;
-  g.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: Math.min(260, Math.max(200, el.clientWidth || 260)) });
+  g.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', state: window.location.pathname, width: Math.min(260, Math.max(200, el.parentElement?.clientWidth || 260)) }); // its box's width: the spot itself is still empty
 }
 
 export async function signOut(): Promise<void> {
@@ -183,7 +197,11 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 /** Sync at start, a few seconds after any local change, and when the tab is hidden. */
 export function startAutoSync(): void {
   if (!accountsEnabled) return;
-  void syncNow();
+  // back from Google on an iPhone: /api/google has signed them in, and left their name (or a refusal) for the app to read once
+  const note = /(?:^|; )sh_back=([^;]*)/.exec(document.cookie)?.[1];
+  if (note !== undefined) document.cookie = 'sh_back=; Path=/; Max-Age=0';
+  if (note === '!') set({ failed: true });
+  void (note === undefined || note === '!' ? syncNow() : signedInAs(decodeURIComponent(note) || null));
   Dexie.on('storagemutated', () => {
     clearTimeout(timer);
     timer = setTimeout(() => void syncNow(), 4000);

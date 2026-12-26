@@ -74,8 +74,7 @@ export default function Leaderboard() {
   return (
     <section className="stack">
       <TopBack to="/play" title={t('lb.title')} />
-      <RequireAccount why="top"><Board /></RequireAccount>
-      <p className="muted small">{t('lb.shown')} <Link to="/me/privacy">{t('me.privacy')}</Link></p>
+      <RequireAccount why="top"><Board /><p className="muted small">{t('lb.shown')} <Link to="/me/privacy">{t('me.privacy')}</Link></p></RequireAccount>
     </section>
   );
 }

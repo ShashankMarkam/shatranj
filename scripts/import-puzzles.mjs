@@ -4,13 +4,9 @@
 // checks every move with chess.js, and writes one file per theme. Re-running gives the same files.
 import fs from 'node:fs';
 import path from 'node:path';
-import zlib from 'node:zlib';
 import crypto from 'node:crypto';
-import { Chess } from 'chess.js';
+import { rows, toPuzzle } from './puzzle-rows.mjs';
 
-const args = process.argv.slice(2);
-const inIdx = args.indexOf('--in');
-const IN = inIdx >= 0 ? args[inIdx + 1] : 'D:/shatranj-shala-data/lichess_db_puzzle.csv.zst';
 const OUT = path.resolve('public/puzzles');
 const PER_CELL = 150; // per theme and level
 const MIN_THEME_TOTAL = 1000; // a theme needs this many picks to become a category
@@ -31,64 +27,21 @@ function hash(s) { // FNV-1a, stable across runs
   return h >>> 0;
 }
 
-if (!fs.existsSync(IN)) { console.error(`Input not found: ${IN}`); process.exit(1); }
-if (typeof zlib.createZstdDecompress !== 'function') { console.error('This Node has no zstd support. Use Node 22.15+ or 24.'); process.exit(1); }
-
-// The file is a chain of zstd frames, each preceded by a small "skippable" frame holding that frame's
-// compressed size (pzstd layout). Node's stream decoder stops at the first skippable frame, so read
-// the chain by hand and decompress one frame at a time.
-function* csvLines(file) {
-  const fd = fs.openSync(file, 'r');
-  const size = fs.fstatSync(fd).size;
-  const head = Buffer.alloc(12);
-  let pos = 0, rest = '';
-  while (pos < size) {
-    fs.readSync(fd, head, 0, 8, pos);
-    const magic = head.readUInt32LE(0);
-    let frameLen;
-    if ((magic & 0xfffffff0) === 0x184d2a50) {
-      const skipLen = head.readUInt32LE(4);
-      if (skipLen === 4) { // pzstd: next frame's compressed size
-        fs.readSync(fd, head, 8, 4, pos + 8);
-        frameLen = head.readUInt32LE(8);
-        pos += 12;
-      } else { pos += 8 + skipLen; continue; }
-    } else {
-      frameLen = size - pos; // plain zstd: everything left
-    }
-    const buf = Buffer.alloc(frameLen);
-    fs.readSync(fd, buf, 0, frameLen, pos);
-    pos += frameLen;
-    const text = rest + zlib.zstdDecompressSync(buf).toString('utf8');
-    const lines = text.split('\n');
-    rest = lines.pop();
-    for (const l of lines) yield l.endsWith('\r') ? l.slice(0, -1) : l;
-  }
-  fs.closeSync(fd);
-  if (rest) yield rest;
-}
-let header = null, col = {};
 const stats = { rows: 0, lowPopularity: 0, fewPlays: 0, highDeviation: 0, kept: 0, badRating: 0 };
 const themeSeen = new Map(); // every tag with counts (kept rows only)
 const cells = new Map(); // "theme|level" -> [{h, row}]
 
-for (const line of csvLines(IN)) {
-  if (!header) { header = line.split(','); header.forEach((n, i) => (col[n] = i)); continue; }
-  if (!line) continue;
+for (const row of rows()) {
   stats.rows++;
-  const f = line.split(','); // Lichess puzzle CSV has no quoted fields
-  const pop = +f[col.Popularity], plays = +f[col.NbPlays], rd = +f[col.RatingDeviation], rating = +f[col.Rating];
+  const pop = +row.Popularity, plays = +row.NbPlays, rd = +row.RatingDeviation, rating = +row.Rating;
   if (!(pop > MIN_POPULARITY)) { stats.lowPopularity++; continue; }
   if (!(plays >= MIN_PLAYS)) { stats.fewPlays++; continue; }
   if (!(rd <= MAX_RD)) { stats.highDeviation++; continue; }
   const level = levelOf(rating);
   if (!level) { stats.badRating++; continue; }
   stats.kept++;
-  const id = f[col.PuzzleId];
-  const h = hash(id);
-  const themes = f[col.Themes].split(' ').filter(Boolean);
-  const rec = { h, id, fen: f[col.FEN], moves: f[col.Moves], rating, themes, pop, plays, game: f[col.GameUrl] };
-  for (const th of themes) {
+  const rec = { h: hash(row.PuzzleId), row };
+  for (const th of row.Themes.split(' ').filter(Boolean)) {
     themeSeen.set(th, (themeSeen.get(th) ?? 0) + 1);
     if (SKIP_THEMES.has(th)) continue;
     const key = `${th}|${level}`;
@@ -115,22 +68,8 @@ for (const [key, arr] of cells) {
   const picked = [];
   for (const r of arr) {
     if (picked.length >= PER_CELL) break;
-    const mv = r.moves.split(' ');
-    const game = new Chess();
-    let ok = true;
-    try {
-      game.load(r.fen);
-      game.move({ from: mv[0].slice(0, 2), to: mv[0].slice(2, 4), promotion: mv[0][4] });
-    } catch { ok = false; }
-    let solution = mv.slice(1);
-    if (ok) {
-      try {
-        for (const m of solution) game.move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] });
-      } catch { ok = false; }
-    }
-    if (!ok || solution.length % 2 === 0) { illegal++; continue; } // the line must end on the player's move
-    const g = new Chess(r.fen); g.move({ from: mv[0].slice(0, 2), to: mv[0].slice(2, 4), promotion: mv[0][4] });
-    picked.push({ id: r.id, fen: g.fen(), solution, rating: r.rating, themes: r.themes, popularity: r.pop, nbPlays: r.plays, gameUrl: r.game });
+    const p = toPuzzle(r.row);
+    if (p) picked.push(p); else illegal++;
   }
   if (!byTheme.has(theme)) byTheme.set(theme, {});
   byTheme.get(theme)[lv] = picked;

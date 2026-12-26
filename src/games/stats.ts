@@ -62,7 +62,7 @@ export function statsOf(games: PastGame[], opening: (g: PastGame) => string | nu
     avgOpponent: mean(games.flatMap((g) => (g.botRating ? [g.botRating] : []))),
     form: games.slice(0, 10).map(outcomeOf).reverse(),
     ends: top(ends, 5).map(([reason, t]) => ({ reason, ...t })),
-    openings: top(openings, 6).map(([name, t]) => ({ name, ...t })),
+    openings: top(openings, 8).map(([name, t]) => ({ name, ...t })),
     accuracy: seen.length ? { n: seen.length, all: avg('all'), opening: avg('opening'), middlegame: avg('middlegame'), endgame: avg('endgame') } : null,
   };
 }

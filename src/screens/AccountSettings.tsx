@@ -36,8 +36,8 @@ export default function AccountSettings() {
         </div>
       )}
       <div className="panel">
-        <button type="button" className="panel-row row-btn" onClick={() => { setTyped(''); setResetting(true); }}><span className="grow"><strong>{t('me.reset')}</strong><span className="muted small">{t('ac.reset.sub')}</span></span><span className="chev" aria-hidden="true">›</span></button>
-        {signedIn && <button type="button" className="panel-row row-btn" onClick={() => { setWord(''); setDeleting(true); }}><span className="grow"><strong>{t('account.deleteCloud')}</strong><span className="muted small">{t('ac.delete.short')}</span></span><span className="chev" aria-hidden="true">›</span></button>}
+        <button type="button" className="panel-row row-btn" onClick={() => { setTyped(''); setResetting(true); }}><span className="grow"><strong>{t('me.reset')}</strong><span className="muted small">{t('ac.reset.sub')}</span></span><span className="chev"><Ico name="fwd" size={18} /></span></button>
+        {signedIn && <button type="button" className="panel-row row-btn" onClick={() => { setWord(''); setDeleting(true); }}><span className="grow"><strong>{t('account.deleteCloud')}</strong><span className="muted small">{t('ac.delete.short')}</span></span><span className="chev"><Ico name="fwd" size={18} /></span></button>}
       </div>
       {deleted !== null && <p className={deleted ? 'muted small' : 'error'} role="status">{t(deleted ? 'account.deleted' : 'profile.errNetwork')}</p>}
       {resetting && (

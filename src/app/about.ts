@@ -7,3 +7,6 @@ export const ENGINE_NAME = 'Stockfish 19 Lite';
 export const ENGINE_SOURCE_URL = 'https://github.com/nmrugg/stockfish.js';
 /** The public Google OAuth client id for "Sign in with Google" (not a secret). Empty hides the account section. */
 export const GOOGLE_CLIENT_ID = '356203717891-t5e3qjv3fq1dnpmgv297g53tepoc726i.apps.googleusercontent.com' as string;
+/** Whether iPhones and iPads sign in by leaving the page, the only way Google supports there. True once /api/google on this site
+ *  is an authorised redirect address of the client id above; before that Google refuses it with redirect_uri_mismatch. */
+export const GOOGLE_REDIRECT = false as boolean;

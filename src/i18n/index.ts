@@ -1,7 +1,7 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
-import en from './en.json';
+import en from './en.json?app';
 
 export const SUPPORTED_LANGUAGES = ['en', 'hi'] as const;
 export type Language = (typeof SUPPORTED_LANGUAGES)[number];
@@ -35,11 +35,28 @@ void i18n
     },
   });
 
+/** Wording only some pages need; textParts.ts keeps it out of the first load. */
+const PARTS = {
+  lesson: { en: () => import('./en.json?lesson'), hi: () => import('./hi.json?lesson') },
+  endgame: { en: () => import('./en.json?endgame'), hi: () => import('./hi.json?endgame') },
+};
+export type TextPart = keyof typeof PARTS;
+const inUse = new Set<TextPart>();
+const langOf = (lng = 'en'): Language => (lng.startsWith('hi') ? 'hi' : 'en');
+
+/** Fetch one part before the page that needs it is shown (see `worded` in src/app/router.tsx). */
+export async function loadPart(part: TextPart, lng: Language = langOf(i18n.language)): Promise<void> {
+  inUse.add(part);
+  i18n.addResourceBundle(lng, 'translation', strings((await PARTS[part][lng]()).default));
+}
+
 /** Fetch a language's strings if they are not in memory yet. Call it before switching to Hindi. */
 export async function loadLanguage(lng: string): Promise<void> {
-  if (lng.startsWith('hi') && !i18n.hasResourceBundle('hi', 'translation')) {
-    i18n.addResourceBundle('hi', 'translation', strings((await import('./hi.json')).default));
+  const lang = langOf(lng);
+  if (lang === 'hi' && !i18n.hasResourceBundle('hi', 'translation')) {
+    i18n.addResourceBundle('hi', 'translation', strings((await import('./hi.json?app')).default));
   }
+  await Promise.all([...inUse].map((p) => loadPart(p, lang)));
 }
 
 /** Resolves once the detected language is ready, so the first screen never flashes in the wrong language. */

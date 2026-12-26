@@ -7,6 +7,7 @@ import { Icon, type IconName } from '../app/Icon';
 import { Ico } from '../ui/Ico';
 import { TopBack } from '../ui/TopBack';
 import { Segmented } from '../ui/Segmented';
+import { Pick } from '../ui/bits';
 import { Sheet } from '../ui/Sheet';
 import { Empty } from '../ui/Empty';
 import { Waiting } from '../ui/Waiting';
@@ -15,11 +16,10 @@ import { momentKey } from '../chess/reason';
 import { useReading } from '../coach/useCoach';
 import { AREAS, type Area } from '../coach/diagnose';
 import { TRAIN } from '../coach/trainFor';
-import { SOURCES, SPEEDS, filterMistakes, loadMistakes, type Filter, type MistakeGame, type Source } from '../coach/mistakes';
+import { SOURCES, SPEEDS, filterMistakes, letGo, loadMistakes, type DrillItem, type Filter, type MistakeGame, type Source } from '../coach/mistakes';
 import { PHASES } from '../engine/grade';
 import { loadMissed } from '../puzzles/missed';
 import { dueCount } from '../review/queue';
-import type { DrillItem } from './MistakeDrill';
 
 const PRACTISE = 10;
 
@@ -52,18 +52,14 @@ export default function Mistakes() {
   const items: DrillItem[] = shown.flatMap((g) => g.slips.map((slip) => ({ key: g.key, you: g.you, slip })));
   const unfixed = items.filter((x) => !x.slip.fixed);
   const queue = (unfixed.length ? unfixed : items).slice(0, PRACTISE);
+  const wins = letGo(shown).filter((x) => !x.slip.fixed);
   const practise = (list: DrillItem[]) => void go('/analyze/mistakes/drill', { state: { items: list } });
 
   const san = (fen: string, uci: string) => { try { new Chess(fen); return sanOf(fen, uci); } catch { return uci; } };
   const day = (at: string) => { const d = new Date(at); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' }); };
 
-  const group = <K extends string>(key: string, values: readonly K[], now?: K) => (
-    <div className="mk-group">
-      <span className="field-label">{t(`mk.by.${key}`)}</span>
-      <div className="mk-chips">
-        {values.map((v) => <button key={v} type="button" className="seg" aria-pressed={now === v} onClick={() => set(key, now === v ? undefined : v)}>{label(key, v)}</button>)}
-      </div>
-    </div>
+  const choice = <K extends string>(key: string, values: readonly K[], now?: K) => (
+    <Pick label={t(`mk.by.${key}`)} value={now ?? ''} onChange={(v) => set(key, v)} options={[['', t('hist.all')], ...values.map((v): [K, string] => [v, label(key, v)])]} />
   );
 
   return (
@@ -87,9 +83,11 @@ export default function Mistakes() {
               {filter.area && <Link className="seg" to={TRAIN[filter.area]}>{t('mk.train')}</Link>}
             </div>
           )}
+          {wins.length > 0 && <Link className="h-due" to={`/analyze/win?g=${encodeURIComponent(wins[0].key)}`}><Icon name="trophy" size={26} /><strong>{t('win.title')}</strong><span className="count-chip">{wins.length}</span><Ico name="fwd" /></Link>}
           {!games ? <Waiting rows={4} /> : !shown.length ? (
-            <Empty pose={games.length ? 'thoughtful' : 'happy'}>
+            <Empty>
               <p>{t(games.length ? 'mk.noMatch' : 'mk.empty')}</p>
+              {!games.length && <Link className="btn btn-ico" to="/play/import"><Ico name="download" /><span>{t('coach.import')}</span></Link>}
             </Empty>
           ) : shown.map((g) => (
             <section key={g.key} className="mk-game">
@@ -114,18 +112,18 @@ export default function Mistakes() {
             {queue.length > 0
               ? <button type="button" className="btn btn-ico" onClick={() => practise(queue)}><Ico name="target" /><span>{t('mk.practise', { count: queue.length })}</span></button>
               : games?.length && chosen.length ? <button type="button" className="btn btn-ico" onClick={() => setParams({}, { replace: true })}><Ico name="x" /><span>{t('mk.clearAll')}</span></button>
-              : <Link className="btn btn-ico" to="/play/import"><Ico name="download" /><span>{t('coach.import')}</span></Link>}
+              : games?.length ? <Link className="btn btn-ico" to="/play/import"><Ico name="download" /><span>{t('coach.import')}</span></Link> : null}
           </div>
         </>
       )}
 
       {sheet && (
-        <Sheet title={t('mk.filter')} onClose={() => setSheet(false)} tall>
-          <div className="lf-scroll">
-          {group('source', SOURCES, filter.source)}
-          {group('speed', SPEEDS, filter.speed)}
-          {group('area', AREAS, filter.area)}
-          {group('phase', PHASES, filter.phase)}
+        <Sheet title={t('mk.filter')} onClose={() => setSheet(false)}>
+          <div className="gh-filters">
+            {choice('source', SOURCES, filter.source)}
+            {choice('speed', SPEEDS, filter.speed)}
+            {choice('area', AREAS, filter.area)}
+            {choice('phase', PHASES, filter.phase)}
           </div>
           <button type="button" className="btn" onClick={() => setSheet(false)}>{t('mk.show', { count: items.length })}</button>
         </Sheet>

@@ -4,8 +4,6 @@ import { TopBack } from '../ui/TopBack';
 import { Ico } from '../ui/Ico';
 import { Icon } from '../app/Icon';
 import { GoalStat } from '../app/Stats';
-import { MAX_GUIDED_LEVEL } from '../content/levels';
-import { useSelfRating } from '../rating/self';
 import { useStats } from '../progress/useStats';
 import { StreakCalendar } from './StreakCalendar';
 import { MAX_FREEZES } from '../progress/streak';
@@ -14,7 +12,6 @@ import { MAX_FREEZES } from '../progress/streak';
 export default function StreakSheet() {
   const { t } = useTranslation();
   const stats = useStats();
-  const self = useSelfRating();
   return (
     <div className="pg streak-pg">
       <TopBack to="/" title={t('streak.title')} />
@@ -31,7 +28,7 @@ export default function StreakSheet() {
         <div className="panel-row"><span className="grow"><strong>{t('streak.freeze', { n: stats.freezes, max: MAX_FREEZES })}</strong><span className="muted small">{t('streak.freezeInfo')}</span></span></div>
         <div className="panel-row"><span className="small">{t('streak.counts')}</span></div>
       </div>
-      <Link className="btn btn-ico" to={self.level > MAX_GUIDED_LEVEL ? `/train/level/${self.level}` : '/learn'}><Ico name="next" /><span>{t('streak.go')}</span></Link>
+      <Link className="btn btn-ico" to="/learn"><Ico name="next" /><span>{t('streak.go')}</span></Link>
     </div>
   );
 }

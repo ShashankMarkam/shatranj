@@ -5,13 +5,16 @@ import { db } from '../progress/db';
 import { showDate } from '../progress/dates';
 import { RANKS, RANK_XP, rankOf } from '../progress/rank';
 import { useStats } from '../progress/useStats';
-import { STAMPS, STAMP_SETS } from '../stamps/catalog';
+import { STAMPS, STAMP_SETS, type StampSet } from '../stamps/catalog';
 import { StampArt } from '../stamps/StampArt';
 import { Piece } from '../ui/Piece';
 import { Sheet } from '../ui/Sheet';
 import { TopBack } from '../ui/TopBack';
+import { Parts } from '../ui/Parts';
+import { Icon, type IconName } from '../app/Icon';
 
 const RANK_PIECE = ['wP', 'wN', 'wB', 'wR', 'wQ', 'wK'];
+const SET_ICON: Record<StampSet, IconName> = { learn: 'kitaab', streak: 'diya', puzzle: 'goti', game: 'ghoda', app: 'palette' };
 
 /** Your rank and every stamp, earned or still to earn. */
 export default function Stamps() {
@@ -24,7 +27,9 @@ export default function Stamps() {
   return (
     <section className="stack">
       <TopBack to="/me" title={t('stamp.album')}><span className="muted small num">{t('stamp.count', { earned: STAMPS.filter((st) => earnedMap.has(st.id)).length, total: STAMPS.length })}</span></TopBack>
+      <Parts className="album-parts always" label={t('stamp.album')} parts={[{ id: 'rank', tab: <Icon name="crown" size={28} />, name: t('stamp.ranks'), body: (
       <div className="card stack">
+        <h3 className="album-h">{t('stamp.ranks')}</h3>
         <div className="meter" role="img" aria-label={t('me.rankProgress', { pct: rank.pct })}><i style={{ width: `${rank.pct}%` }} /></div>
         {rank.index + 1 < RANKS.length && <p className="muted tiny num">{t('rank.from', { n: `${xp} / ${RANK_XP[rank.index + 1]}` })}</p>}
         <ul className="rank-row">
@@ -37,9 +42,8 @@ export default function Stamps() {
           ))}
         </ul>
       </div>
-      <div className="card stack">
-        {STAMP_SETS.map((set) => (
-          <section key={set} className="stack" aria-label={t(`stamp.set.${set}`)}>
+      ) }, ...STAMP_SETS.map((set) => ({ id: set, tab: <Icon name={SET_ICON[set]} size={28} />, name: t(`stamp.set.${set}`), body: (
+          <div className="card stack">
             <h3 className="album-h">{t(`stamp.set.${set}`)}</h3>
             <ul className="album">
               {STAMPS.filter((st) => st.set === set).map((st) => {
@@ -54,9 +58,8 @@ export default function Stamps() {
                 );
               })}
             </ul>
-          </section>
-        ))}
-      </div>
+          </div>
+      ) }))]} />
 
       {openStamp && (
         <Sheet title={t(`stamp.${openStamp}.name`)} onClose={() => setOpenStamp(null)}>

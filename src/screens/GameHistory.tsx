@@ -5,6 +5,7 @@ import { db } from '../progress/db';
 import { showDate } from '../progress/dates';
 import { TopBack } from '../ui/TopBack';
 import { Segmented } from '../ui/Segmented';
+import { Pick } from '../ui/bits';
 import { Confirm } from '../ui/Confirm';
 import { Sheet } from '../ui/Sheet';
 import { Waiting } from '../ui/Waiting';
@@ -71,9 +72,7 @@ export default function GameHistory() {
     setOpenId(null);
   };
   const pick = (k: keyof typeof OPEN, label: string, options: [string, string][]) => (
-    <label key={k} className="field"><span className="field-label">{label}</span>
-      <select className="input" value={f[k]} onChange={(e) => { setF({ ...f, [k]: e.target.value }); setLimit(STEP); }}>{options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}</select>
-    </label>
+    <Pick label={label} value={f[k]} onChange={(v) => { setF({ ...f, [k]: v }); setLimit(STEP); }} options={options} />
   );
 
   return (<>
@@ -93,9 +92,9 @@ export default function GameHistory() {
         <>
           <Segmented<Kind> label={t('hist.filter')} value={kind} onChange={(k) => { setKind(k); setF({ ...f, speed: '', opening: '' }); setLimit(STEP); }}
             options={[{ value: 'all', label: t('hist.all') }, { value: 'online', label: t('hist.online') }, { value: 'bots', label: t('ratings.m.bots') }, { value: 'fav', label: t('hist.starred') }]} />
-          <div className="gh-find">
+          <div className="find">
             <input className="input" type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(STEP); }} placeholder={t('hist.search')} aria-label={t('hist.search')} />
-            <button type="button" className={`btn secondary icon-only${on ? ' on' : ''}`} aria-label={t('hist.filter')} title={t('hist.filter')} onClick={() => setFilters(true)}><Ico name="gear" size={22} />{on > 0 && <span className="count-chip">{on}</span>}</button>
+            <button type="button" className={`icon-btn${on ? ' on' : ''}`} aria-label={t('hist.filter')} title={t('hist.filter')} onClick={() => setFilters(true)}><Ico name="filter" size={22} />{on > 0 && <span className="count-chip">{on}</span>}</button>
           </div>
           {shown.length > 0 ? <ResultBar tally={tally} counts /> : <p className="muted center">{t('hist.noMatch')}</p>}
           <ul className="g-list gh">
@@ -111,13 +110,11 @@ export default function GameHistory() {
                       <MiniBoard board={finalBoard(g.moves)} flip={g.you === 'b'} />
                       <span className="grow">
                         <strong>{g.fav && <span className="gh-star" role="img" aria-label={t('hist.starred')}>★ </span>}{nameOf(g, t)} {g.botRating > 0 && <span className="muted small num">{g.botRating}</span>}</strong>
-                        <span className="small">{names.get(g.id) ?? ' '}</span>
-                        <span className="muted small">{[g.tc !== 'none' && tcOf(g, t), why && t(`end.${why}`)].filter(Boolean).join(' · ')}<span className="gh-moves"> · {t('studies.moves', { count: Math.ceil(g.moves.length / 2) })}</span></span>
+                        <span className="muted small">{[g.tc !== 'none' && tcOf(g, t), names.get(g.id) ?? (why && t(`end.${why}`))].filter(Boolean).join(' · ')}</span>
                       </span>
                       <span className="g-end">
                         <span className={`result-chip ${o}`}>{t(`hist.r.${o}`)}</span>
-                        <span className="small num">{by !== null && <b className={by >= 0 ? 'up' : 'down'}>{by >= 0 ? '+' : '−'}{Math.abs(by)}</b>}{g.acc?.all != null && <span title={t('review.accuracy')}> {g.acc.all}%</span>}</span>
-                        <span className="muted small">{showDate(g.at, i18n.language, { day: 'numeric', month: 'short' })}</span>
+                        <span className="muted small num">{by !== null && <b className={by >= 0 ? 'up' : 'down'}>{by >= 0 ? '+' : '−'}{Math.abs(by)}</b>}{g.acc?.all != null && <span title={t('review.accuracy')}> {g.acc.all}%</span>} {showDate(g.at, i18n.language, { day: 'numeric', month: 'short' })}</span>
                       </span>
                     </button>
                   </li>

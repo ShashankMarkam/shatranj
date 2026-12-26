@@ -53,6 +53,12 @@ export async function verifyGoogleIdToken(token: string, clientId: string, nowSe
   }
 }
 
+/** The first name inside a token that has already been verified. */
+export function firstName(token: string): string {
+  const p = json<{ given_name?: string; name?: string }>(token.split('.')[1]);
+  return p.given_name ?? p.name ?? '';
+}
+
 async function hmac(secret: string, data: string): Promise<string> {
   const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return b64u(await crypto.subtle.sign('HMAC', key, enc.encode(data)));

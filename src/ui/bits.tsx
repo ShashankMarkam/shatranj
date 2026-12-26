@@ -1,6 +1,15 @@
-import { Icon } from '../app/Icon';
+import { Icon, type IconName } from '../app/Icon';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+
+/** One labelled choice in a filter sheet (`.gh-filters` lays them out). */
+export function Pick<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (value: T) => void; options: [T, string][] }) {
+  return (
+    <label className="field"><span className="field-label">{label}</span>
+      <select className="input" value={value} onChange={(e) => onChange(e.target.value as T)}>{options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}</select>
+    </label>
+  );
+}
 
 /** Sheru's face beside a small card: how he talks on every canvas screen. */
 export function SheruSays({ children, live = false }: { children: ReactNode; live?: boolean }) {
@@ -10,6 +19,12 @@ export function SheruSays({ children, live = false }: { children: ReactNode; liv
       <div className="card says-card" aria-live={live ? 'polite' : undefined}>{children}</div>
     </div>
   );
+}
+
+/** The record to beat, in the middle of a start screen. Only the picture until there is one. */
+export function ToBeat({ n, icon }: { n: number; icon: IconName }) {
+  const { t } = useTranslation();
+  return <div className="to-beat"><Icon name={icon} size={72} />{n > 0 && <><span className="muted small">{t('md.best')}</span><b className="rating-big">{n}</b></>}</div>;
 }
 
 /** The bulb: each tap shows a little more help. */

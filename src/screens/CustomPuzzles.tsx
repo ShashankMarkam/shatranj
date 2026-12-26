@@ -3,15 +3,17 @@ import { useTranslation } from 'react-i18next';
 import { TopBack } from '../ui/TopBack';
 import { Toggle } from '../ui/Toggle';
 import { Ico } from '../ui/Ico';
+import { Sheet } from '../ui/Sheet';
+import { Icon } from '../app/Icon';
 import { Loading } from '../ui/Loading';
 import { db } from '../progress/db';
 import { missedIds } from '../puzzles/missed';
 import { solvedIds, type PuzzleItem } from '../puzzles/store';
 import { RATINGS, loadCustom, loadPool, pickCustom, saveCustom, type CustomSet } from '../puzzles/custom';
-import { THEME_CATEGORIES } from '../puzzles/themes';
+import { CATEGORY_ICON, THEME_CATEGORIES } from '../puzzles/themes';
 import { Session } from './PuzzlePlay';
 
-const THEMES = THEME_CATEGORIES.filter((c) => c.id === 'tactics' || c.id === 'mates' || c.id === 'endgames').flatMap((c) => c.themes);
+const GROUPS = THEME_CATEGORIES.filter((c) => c.id === 'tactics' || c.id === 'mates' || c.id === 'endgames');
 
 /** Build your own set: which ideas, how hard, or only the ones you missed. */
 export default function CustomPuzzles() {
@@ -19,6 +21,7 @@ export default function CustomPuzzles() {
   const [choice, setChoice] = useState(loadCustom);
   const [run, setRun] = useState<{ set: PuzzleItem[]; round: number } | null>(null);
   const [state, setState] = useState<'idle' | 'busy' | 'none' | 'failed'>('idle');
+  const [open, setOpen] = useState<(typeof GROUPS)[number] | null>(null);
   const title = t('custom.title');
   const change = (patch: Partial<CustomSet>) => {
     const next = { ...choice, ...patch };
@@ -45,9 +48,22 @@ export default function CustomPuzzles() {
   return (
     <div className="pg">
       <TopBack to="/train" title={title} />
-      <div className="custom-themes" role="group" aria-label={t('tr.themes')}>
-        {THEMES.map((th) => <button key={th} type="button" className="chip" aria-pressed={choice.themes.includes(th)} onClick={() => toggle(th)}>{t(`ptheme.${th}`)}</button>)}
+      <div className="panel" role="group" aria-label={t('tr.themes')}>
+        {GROUPS.map((g) => (
+          <button key={g.id} type="button" className="panel-row" aria-haspopup="dialog" onClick={() => setOpen(g)}>
+            <Icon name={CATEGORY_ICON[g.id]} size={30} />
+            <span className="grow"><strong>{t(`pcat.${g.id}`)}</strong><span className="muted small custom-picks">{g.themes.filter((th) => choice.themes.includes(th)).map((th) => t(`ptheme.${th}`)).join(', ') || t('train.noneShort')}</span></span>
+            <span className="chev"><Ico name="fwd" size={18} /></span>
+          </button>
+        ))}
       </div>
+      {open && (
+        <Sheet title={t(`pcat.${open.id}`)} onClose={() => setOpen(null)}>
+          <div className="chip-wrap">
+            {open.themes.map((th) => <button key={th} type="button" className="chip" aria-pressed={choice.themes.includes(th)} onClick={() => toggle(th)}>{t(`ptheme.${th}`)}</button>)}
+          </div>
+        </Sheet>
+      )}
       <div className="g-tools range">
         {(['from', 'to'] as const).map((k) => (
           <label key={k}><span className="muted small">{t(`custom.${k}`)}</span>

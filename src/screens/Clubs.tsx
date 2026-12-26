@@ -87,7 +87,7 @@ function ClubsBody() {
                 <strong>{c.name}</strong>
                 <span className="muted small block">{[t('club.members', { count: c.members }), c.friends ? t('club.friendsIn', { count: c.friends }) : '', c.private ? t('club.private') : '', c.joined ? t('club.joined') : ''].filter(Boolean).join(' · ')}</span>
               </span>
-              <span className="go" aria-hidden="true">›</span>
+              <span className="chev"><Ico name="fwd" size={18} /></span>
             </Link>
           ))}
         </div>

@@ -6,6 +6,7 @@ import { loadMissed } from '../puzzles/missed';
 import type { PuzzleItem } from '../puzzles/store';
 import { Session } from './PuzzlePlay';
 import { LastBoard } from '../ui/PuzzleSays';
+import { Empty } from '../ui/Empty';
 import { Loading } from '../ui/Loading';
 
 /** Replay the puzzles you got wrong (newest first, up to 30). One solved first try drops off the list. */
@@ -25,8 +26,7 @@ export default function MissedPuzzles() {
       <LastBoard />
       <div className="fit-screen">
         <TopBack to="/train" title={title} />
-        <div className="card stack center"><h2>{t('train.missed.none')}</h2><p className="muted">{t('train.missed.noneSub')}</p></div>
-        <div className="lesson-foot"><Link className="btn" to="/train">{t('puzzle.backTrain')}</Link></div>
+        <Empty><h2>{t('train.missed.none')}</h2><p className="muted">{t('train.missed.noneSub')}</p><Link className="btn" to="/train">{t('puzzle.backTrain')}</Link></Empty>
       </div>
     </>);
   }

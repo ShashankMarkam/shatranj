@@ -1,4 +1,5 @@
 import { TopBack } from '../ui/TopBack';
+import { Ico } from '../ui/Ico';
 import { Icon } from '../app/Icon';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -9,6 +10,8 @@ import { START } from '../chess/parseInput';
 import { EMPTY_KINGS, cellsOf, fenOf, problemWith, type Rights } from '../chess/editor';
 import { Segmented } from '../ui/Segmented';
 import { useFitBoard } from '../ui/useFitBoard';
+import { Ctl } from './gameParts';
+import { OtherGames } from './OtherGames';
 
 const WHITE = ['K', 'Q', 'R', 'B', 'N', 'P'];
 const ALL_RIGHTS: Rights = { K: true, Q: true, k: true, q: true };
@@ -27,6 +30,8 @@ export default function BoardEditor() {
   useFitBoard(root);
   const fen = fenOf(cells, turn, rights);
   const problem = problemWith(fen);
+  const open = `/train/analysis?fen=${encodeURIComponent(fen)}`;
+  const [more, setMore] = useState(false);
 
   const place = (sq: string) => {
     const i = (8 - Number(sq[1])) * 8 + 'abcdefgh'.indexOf(sq[0]);
@@ -53,8 +58,12 @@ export default function BoardEditor() {
   );
 
   return (
-    <div ref={root} className="fit-screen split" style={{ ['--chrome' as string]: '400px' }}>
-      <TopBack to="/analyze" title={t('editor.title')} />
+    <div ref={root} className="fit-screen split" style={{ ['--chrome' as string]: '354px' }}>
+      <TopBack to="/analyze" title={t('editor.title')}>
+        <button type="button" className="icon-btn" aria-label={t('editor.startTitle')} title={t('editor.startTitle')} onClick={() => { setCells(cellsOf(START)); setRights(ALL_RIGHTS); setTurn('w'); }}><Ico name="refresh" /></button>
+        <button type="button" className="icon-btn" aria-label={t('editor.clear')} title={t('editor.clear')} onClick={() => { setCells(cellsOf(EMPTY_KINGS)); setRights(ALL_RIGHTS); }}><Ico name="trash" /></button>
+        <button type="button" className="icon-btn" aria-label={t('editor.flip')} title={t('editor.flip')} onClick={() => setFlipped(!flipped)}><Ico name="flip" /></button>
+      </TopBack>
       <Board fen={fen} free orientation={flipped ? 'black' : 'white'} onTapSquare={place} />
       <div className="lesson-foot stack">
         <div className="tools" role="group" aria-label={t('editor.palette')}>
@@ -64,12 +73,10 @@ export default function BoardEditor() {
         </div>
         <Segmented label={t('editor.turn')} value={turn} onChange={setTurn}
           options={[{ value: 'w', label: t('editor.whiteMoves') }, { value: 'b', label: t('editor.blackMoves') }]} />
-        <div className="trio">
-          <button type="button" className="btn secondary compact" title={t('editor.startTitle')} onClick={() => { setCells(cellsOf(START)); setRights(ALL_RIGHTS); setTurn('w'); }}>{t('editor.start')}</button>
-          <button type="button" className="btn secondary compact" onClick={() => { setCells(cellsOf(EMPTY_KINGS)); setRights(ALL_RIGHTS); }}>{t('editor.clear')}</button>
-          <button type="button" className="btn secondary compact" onClick={() => setFlipped(!flipped)}>{t('editor.flip')}</button>
+        <div className="btn-with">
+          <button type="button" className="btn why" disabled={!!problem} onClick={() => navigate(open)}>{t(problem ? `editor.problem.${problem}` : 'editor.analyse')}</button>
+          <Ctl icon="kitaab" label={t('lib.masters')} disabled={!!problem} onClick={() => setMore(true)} />
         </div>
-        <button type="button" className="btn why" disabled={!!problem} onClick={() => navigate(`/train/analysis?fen=${encodeURIComponent(fen)}`)}>{t(problem ? `editor.problem.${problem}` : 'editor.analyse')}</button>
         <span className="visually-hidden" role="status">{problem && t(`editor.problem.${problem}`)}</span>
         <details className="more">
           <summary>{t('editor.more')}</summary>
@@ -83,6 +90,7 @@ export default function BoardEditor() {
           </div>
         </details>
       </div>
+      {more && <OtherGames fen={fen} from={open} onClose={() => setMore(false)} />}
     </div>
   );
 }

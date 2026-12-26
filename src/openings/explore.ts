@@ -16,6 +16,13 @@ export function tallyNext(games: Pick<GameRow, 'moves' | 'result'>[], path: stri
   return out;
 }
 
+/** An opening's name without the start that the heading above the list already says. */
+export function newPart(label: string, heading: string | null): string {
+  const family = `${heading?.split(':')[0]}:`;
+  const said = heading && label.startsWith(heading) ? heading : label.startsWith(family) ? family : '';
+  return label.slice(said.length).replace(/^[:,]?\s+/, '');
+}
+
 /** SAN of a UCI move in this position, or null when it is not legal. */
 export function sanAt(fen: string, uci: string): string | null {
   try { return new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] ?? 'q' }).san; } catch { return null; }

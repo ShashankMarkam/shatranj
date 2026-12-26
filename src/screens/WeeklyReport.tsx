@@ -56,7 +56,7 @@ export default function WeeklyReport() {
       </div>
       </div>
       </div>
-      <div className="pg-foot">
+      <div className="pg-foot duo">
         <a className="btn btn-ico" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer"><Ico name="share" /><span>{t('week.share')}</span></a>
         {'share' in navigator && <button type="button" className="btn secondary btn-ico" onClick={() => void navigator.share({ text }).catch(() => undefined)}><Ico name="send" /><span>{t('week.coach')}</span></button>}
       </div>

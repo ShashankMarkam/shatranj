@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Board } from '../chess/Board';
 import type { Square } from '../chess/exercise/types';
 import { Ico } from '../ui/Ico';
-import { SheruSays } from '../ui/bits';
+import { SheruSays, ToBeat } from '../ui/bits';
 import { useFitBoard } from '../ui/useFitBoard';
 import { TopBack } from '../ui/TopBack';
 import { Segmented } from '../ui/Segmented';
@@ -90,9 +90,10 @@ export default function BoardVision() {
         ) : (
           <>
             <SheruSays><p>{drill === 'find' ? t('vision.find.rule') : t('vision.colour.rule')}</p></SheruSays>
+            <ToBeat n={loadBest(bestKey)} icon="board" />
           </>
         )}
-        <p className="muted small">{t('vision.best', { n: loadBest(bestKey) })}</p>
+        {over && <p className="muted small">{t('vision.best', { n: loadBest(bestKey) })}</p>}
         <div className="pg-foot"><button type="button" className="btn btn-ico" onClick={start}><Ico name={over ? 'retry' : 'play'} /><span>{over ? t('vision.again') : t('vision.start')}</span></button></div>
       </div>
     );

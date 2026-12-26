@@ -93,6 +93,8 @@ body:has(.ad) { background: #E8F1F9; } :root[data-theme='dark'] body:has(.ad) { 
 .ad-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--fs-s); }
 .ad-table th { padding: 4px 12px 8px; text-align: left; font-size: var(--fs-xs); font-weight: 600; color: var(--text-2); white-space: nowrap; } .ad-table th button { padding: 4px 0; } .ad-table th[aria-sort] button { color: var(--link); font-weight: 700; }
 .ad-table td { padding: 8px 12px; height: 56px; white-space: nowrap; } .ad-table td small { display: block; } .ad-table .r { text-align: right; } .ad-table td:first-child { width: 34%; max-width: 0; }
+/* the overview keeps room for whole names; every column is on the Players page */
+.ad-over .ad-table.tap :is(th, td):is(:nth-child(2), :nth-child(5), :nth-child(6)) { display: none; }
 .ad-table.tap tbody tr { cursor: pointer; } .ad-table.tap tbody tr:hover td { background: var(--mist); } .ad-table td:first-child { border-radius: var(--r-l) 0 0 var(--r-l); } .ad-table td:last-child { border-radius: 0 var(--r-l) var(--r-l) 0; }
 :is(.ad-card, .ad-detail section) > .ad-table { width: calc(100% + 24px); margin-inline: -12px; }
 .ad .ad-open { width: 100%; padding: 0; text-align: left; } .ad-who { display: flex; align-items: center; gap: 12px; min-width: 0; } .ad-who > span:last-child { min-width: 0; } .ad-who :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ad-who b { font-weight: 700; }

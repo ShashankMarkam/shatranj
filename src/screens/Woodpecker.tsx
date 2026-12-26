@@ -14,7 +14,7 @@ import { loadMissed } from '../puzzles/missed';
 import { usePuzzleStats } from '../puzzles/rating';
 import { CYCLES, buildSet, fmtMs, loadWood, saveWood, targetMs, type WoodSet } from '../train/woodpecker';
 import { playSound } from '../sound/sound';
-import { Loading } from '../ui/Loading';
+import { LoadFailed, Loading } from '../ui/Loading';
 
 /** Woodpecker: one fixed set of puzzles, solved again and again. Each cycle should take less time. */
 export default function Woodpecker() {
@@ -97,7 +97,7 @@ export default function Woodpecker() {
     later(advance, 1300);
   }
 
-  if (failed) return <div className="fit-screen"><TopBack to="/train" title={t('wood.title')} /><p>{t('train.loadError')}</p></div>;
+  if (failed) return <LoadFailed to="/train" title={t('wood.title')} />;
   if (!set) return <Loading to="/train" title={t('wood.title')} />;
 
   if (running) {

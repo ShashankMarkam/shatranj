@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { TopBack } from '../ui/TopBack';
+import { Icon } from '../app/Icon';
 import { Ico } from '../ui/Ico';
+import { Parts } from '../ui/Parts';
 import AnimalArt from '../profile/AnimalArt';
 import { AVATAR_ICONS, Avatar, NAME_MAX, saveProfile, validUsername } from '../profile/profile';
 import { PhotoCrop } from '../profile/PhotoCrop';
@@ -57,53 +59,54 @@ export default function EditProfile() {
   return (
     <section className="pg edit-profile">
       <TopBack to="/me" title={t('profile.title')} />
-      <div className="two-up">
-      <div className="stack">
       <div className="ep-me">
-        <Avatar avatar={avatar} size={88} />
-        <strong className="ep-name">{name.trim() || t('me.guest')} <Flair id={flair} size={24} /></strong>
-        {username && <span className="muted small">@{username.trim().toLowerCase().replace(/^@/, '')}</span>}
+        <Avatar avatar={avatar} size={64} />
+        <span className="grow"><strong className="ep-name">{name.trim() || t('me.guest')} <Flair id={flair} size={24} /></strong>
+          {username && <span className="muted small">@{username.trim().toLowerCase().replace(/^@/, '')}</span>}</span>
+        {avatar.startsWith('data:') && <button type="button" className="btn secondary compact" onClick={() => setAvatar('')}>{t('profile.removePhoto')}</button>}
       </div>
-      <label className="field">
-        <span className="field-label">{t('profile.name')}</span>
-        <input className="input" value={name} maxLength={NAME_MAX} autoComplete="nickname" onChange={(e) => setName(e.target.value)} />
-        <span className="muted small">{t('profile.nameHint')}</span>
-      </label>
-      <label className="field">
-        <span className="field-label">{t('profile.username')}</span>
-        <input className="input" value={username} maxLength={21} autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(e) => setUsername(e.target.value)} />
-        <span className="muted small">{t('profile.usernameHint')}</span>
-        <span className="muted small">{t('profile.publicNote')}</span>
-      </label>
-      </div>
-      <div className="stack">
-      <div className="field">
-        <span className="field-label">{t('profile.chooseIcon')}</span>
-        <ul className="icon-grid">
-          {AVATAR_ICONS.map((ic, i) => (
-            <li key={ic}>
-              <button type="button" className={`icon-pick${avatar === ic ? ' on' : ''}`} aria-pressed={avatar === ic} aria-label={t('profile.iconN', { n: i + 1 })} onClick={() => setAvatar(ic)}>
-                <AnimalArt id={ic} size={46} />
-              </button>
-            </li>
-          ))}
-        </ul>
-        <div className="row-gap">
-          <button type="button" className="btn secondary compact" onClick={() => file.current?.click()}>{t('profile.upload')}</button>
-          {avatar.startsWith('data:') && <button type="button" className="btn secondary compact" onClick={() => setAvatar('')}>{t('profile.removePhoto')}</button>}
-          <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { setCropping(e.target.files?.[0] ?? null); e.target.value = ''; }} />
-        </div>
-      </div>
-      <div className="field">
-        <span className="field-label" id="flair-label">{t('profile.flair')}</span>
-        <span className="muted small">{t('profile.flairHint')}</span>
-        <div className="flair-grid" role="group" aria-labelledby="flair-label">
-          <button type="button" className="flair-pick" aria-pressed={flair === ''} onClick={() => setFlair('')}>{t('profile.flairNone')}</button>
-          {FLAIRS.map((f) => <button key={f} type="button" className="flair-pick" aria-label={t(`flair.${f}`)} aria-pressed={flair === f} onClick={() => setFlair(f)}><Flair id={f} size={28} /></button>)}
-        </div>
-      </div>
-      </div>
-      </div>
+      <Parts className="ep-parts" label={t('profile.title')} parts={[
+        { id: 'name', tab: t('profile.tab.name'), body: (
+          <>
+            <h2>{t('profile.tab.name')}</h2>
+            <label className="field">
+              <span className="field-label">{t('profile.name')}</span>
+              <input className="input" value={name} maxLength={NAME_MAX} autoComplete="nickname" placeholder={t('me.guest')} onChange={(e) => setName(e.target.value)} />
+            </label>
+            <label className="field">
+              <span className="field-label">{t('profile.username')}</span>
+              <input className="input" value={username} maxLength={21} autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(e) => setUsername(e.target.value)} />
+              <span className="muted small">{t('profile.usernameHint')}</span>
+            </label>
+            <p className="muted small">{t('profile.publicNote')}</p>
+          </>
+        ) },
+        { id: 'picture', tab: t('profile.tab.picture'), body: (
+          <>
+            <h2>{t('profile.tab.picture')}</h2>
+            <ul className="icon-grid">
+              {AVATAR_ICONS.map((ic, i) => (
+                <li key={ic}>
+                  <button type="button" className={`icon-pick${avatar === ic ? ' on' : ''}`} aria-pressed={avatar === ic} aria-label={t('profile.iconN', { n: i + 1 })} onClick={() => setAvatar(ic)}>
+                    <AnimalArt id={ic} size={46} />
+                  </button>
+                </li>
+              ))}
+              <li><button type="button" className={`icon-pick${avatar.startsWith('data:') ? ' on' : ''}`} aria-label={t('profile.upload')} title={t('profile.upload')} onClick={() => file.current?.click()}><Icon name="camera" size={30} /></button></li>
+            </ul>
+            <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { setCropping(e.target.files?.[0] ?? null); e.target.value = ''; }} />
+          </>
+        ) },
+        { id: 'flair', tab: t('profile.flair'), body: (
+          <>
+            <h2>{t('profile.flair')}</h2>
+            <div className="flair-grid" role="group" aria-label={t('profile.flair')}>
+              <button type="button" className="flair-pick" aria-pressed={flair === ''} onClick={() => setFlair('')}>{t('profile.flairNone')}</button>
+              {FLAIRS.map((f) => <button key={f} type="button" className="flair-pick" aria-label={t(`flair.${f}`)} aria-pressed={flair === f} onClick={() => setFlair(f)}><Flair id={f} size={28} /></button>)}
+            </div>
+          </>
+        ) },
+      ]} />
       {cropping && <PhotoCrop file={cropping} onCancel={() => setCropping(null)} onDone={(url) => { setAvatar(url); setCropping(null); setError(''); }} />}
       {error && <p role="alert" className="error">{error}</p>}
       <div className="pg-foot"><button type="button" className="btn btn-ico" onClick={() => void save()}><Ico name="save" /><span>{t('profile.save')}</span></button></div>

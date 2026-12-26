@@ -11,7 +11,6 @@ import { AREAS, MIN_GAMES, type Area } from '../coach/diagnose';
 import type { Coach } from '../coach/steps';
 import type { Reading } from '../coach/scan';
 import { useCoachSays } from '../coach/words';
-import { TRAIN } from '../coach/trainFor';
 import { loadSkills } from '../progress/skills';
 
 const ICON: Record<Area, IconName> = { loose: 'goti', missed: 'fork', opening: 'kitaab', convert: 'crown', middlegame: 'board', endgame: 'chand', rush: 'clock' };
@@ -20,33 +19,30 @@ const ICON: Record<Area, IconName> = { loose: 'goti', missed: 'fork', opening: '
 export function CoachReport({ tabs, coach, reading }: { tabs: ReactNode; coach: Coach | undefined; reading: Reading | null }) {
   const { t } = useTranslation();
   const says = useCoachSays();
-  const skills = useLiveQuery(loadSkills, []);
+  const measured = (useLiveQuery(loadSkills, []) ?? []).filter((s) => s.pct !== null);
   const d = coach?.diagnosis;
-  const rows = d ? AREAS.map((area) => ({ area, games: d.found.find((f) => f.area === area)?.games ?? 0 })).sort((a, b) => b.games - a.games) : [];
+  const rows = d ? AREAS.map((area) => ({ area, games: d.found.find((f) => f.area === area)?.games ?? 0 })).filter((r) => r.games > 0).sort((a, b) => b.games - a.games).slice(0, 5) : [];
   return (
     <Stage label={t('coach.tab.report')} head={tabs} foot={<Link className="btn secondary btn-ico" to="/play/import"><Ico name="download" /><span>{t('coach.import')}</span></Link>}>
       {!coach || !d ? <Waiting rows={5} /> : (
         <>
           <Bubble>{d.games < MIN_GAMES ? t('coach.few', { count: MIN_GAMES - d.games }) : !d.found.length && !coach.skill ? t('coach.none', { count: d.games }) : says(coach)}{d.good && d.good !== coach.focus ? ` ${t(`coach.good.${d.good}`)}` : ''}</Bubble>
-          {d.games >= MIN_GAMES && (
+          {d.games >= MIN_GAMES && rows.length > 0 && (
             <section>
               <h2 className="coach-h">{t('coach.games', { count: d.games })}</h2>
               <div className="list-rows">
                 {rows.map(({ area, games }) => (
-                  <Link key={area} to={games ? `/analyze/mistakes?area=${area}` : TRAIN[area]}><Icon name={ICON[area]} size={28} /><span className="grow coach-area"><strong>{t(`coach.area.${area}`)}</strong><span className="bar"><i style={{ width: `${(games / d.games) * 100}%`, background: games / d.games >= 0.5 ? 'var(--hl-wrong)' : undefined }} /></span></span><span className="num small">{games}/{d.games}</span></Link>
+                  <Link key={area} to={`/analyze/mistakes?area=${area}`}><Icon name={ICON[area]} size={28} /><span className="grow coach-area"><strong>{t(`coach.area.${area}`)}</strong><span className="bar"><i style={{ width: `${(games / d.games) * 100}%`, background: games / d.games >= 0.5 ? 'var(--hl-wrong)' : undefined }} /></span></span><span className="num small">{games}/{d.games}</span></Link>
                 ))}
               </div>
             </section>
           )}
-          <section>
-            <h2 className="coach-h">{t('sk.title')}</h2>
-            <div className="coach-skills">
-              {skills?.map((s) => <Link key={s.id} to={s.to}>{s.pct === null ? <span className="row-between small"><span>{t(`sk.${s.id}`)}</span><span className="muted">{t('coach.unknown')}</span></span> : <SkillBar label={t(`sk.${s.id}`)} pct={s.pct} low={50} />}</Link>)}
-            </div>
-          </section>
-          <div className="list-rows">
-            {([['/me/plan', 'chand', 'plan.title'], ['/me/week', 'surya', 'week.title'], ['/me/ratings', 'patang', 'me.c.rating']] as const).map(([to, icon, k]) => <Link key={to} to={to}><Icon name={icon} size={28} /><strong>{t(k)}</strong></Link>)}
-          </div>
+          {measured.length > 0 && (
+            <section>
+              <h2 className="coach-h">{t('sk.title')}</h2>
+              <div className="coach-skills">{measured.map((s) => <Link key={s.id} to={s.to}><SkillBar label={t(`sk.${s.id}`)} pct={s.pct!} low={50} /></Link>)}</div>
+            </section>
+          )}
             {reading && <p className="muted small coach-reading" role="status">{t('coach.reading', { n: reading.done + 1, of: reading.of })}</p>}
         </>
       )}

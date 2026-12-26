@@ -11,7 +11,8 @@ import { Waiting } from '../ui/Waiting';
 import { Ico } from '../ui/Ico';
 import { EvalGraph, MoveBadge, SquareMark } from './reviewParts';
 import { Ctl, MoveList, OptRow, PlayCtls, lastMarks } from './gameParts';
-import { MastersSheet } from './MastersSheet';
+import { OtherGames } from './OtherGames';
+import type { Brought } from './Analysis';
 import { GameIntro } from './GameIntro';
 import { useLines } from '../engine/useLines';
 import { formatScore, scoreToCp, toWhite, winPercent, type Score } from '../engine/score';
@@ -29,7 +30,12 @@ import { finishStep } from '../coach/steps';
 import { CoachNext } from '../coach/CoachNext';
 import { db } from '../progress/db';
 
-const HOME = '/analyze/classics';
+/** Back to the list the game was opened from. */
+function useHome(): string {
+  const state = useLocation().state as { from?: string } | null;
+  const [home] = useState(() => state?.from ?? '/analyze/classics'); // guessing and stepping replace the address, and its state with it
+  return home;
+}
 const onPhone = () => typeof matchMedia === 'function' && matchMedia('(max-width: 639px)').matches;
 const cpScore = (cp: number): Score => (Math.abs(cp) > 9000 ? { mate: Math.sign(cp) * (10000 - Math.abs(cp)) || Math.sign(cp) } : { cp });
 /** A move that could have been played, how it goes on, and White's score after it. */
@@ -39,22 +45,23 @@ const moveNo = (ply: number) => `${Math.ceil(ply / 2)}${ply % 2 ? '.' : '…'}`;
 /** One master game: the story of a famous one, the engine's view of any other, or a turn at guessing the moves yourself. */
 export default function MasterGame({ id }: { id: string }) {
   const { t } = useTranslation();
+  const home = useHome();
   const [game, setGame] = useState<Game | null | undefined>(undefined);
   useEffect(() => {
     let gone = false;
     findGame(id).then((g) => !gone && setGame(g), () => !gone && setGame(null));
     return () => { gone = true; };
   }, [id]);
-  if (game) return <Viewer key={id} game={game} />;
+  if (game) return <Viewer key={id} game={game} home={home} />;
   return (
     <section className="page">
-      <TopBack to={HOME} title={t('classic.title')} />
+      <TopBack to={home} title={t('classic.title')} />
       {game === undefined ? <Waiting rows={5} /> : <p className="muted center" role="status">{t(navigator.onLine ? 'lib.gone' : 'lib.offline')}</p>}
     </section>
   );
 }
 
-function Viewer({ game }: { game: Game }) {
+function Viewer({ game, home }: { game: Game; home: string }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const pushed = !!(useLocation().state as { pushed?: boolean } | null)?.pushed; // guessing was entered from this screen
@@ -206,7 +213,7 @@ function Viewer({ game }: { game: Game }) {
     // one thought on a phone: what went wrong if something did, otherwise what the move was for
     const rest = (phone ? [missed ?? idea[0]] : [...idea, ...(missed ? [missed] : [])]).join(' ');
     spoken = (told ?? rest) + (own && !phone ? text?.words?.[own.at] ?? '' : '');
-    move = <>{grade && <MoveBadge grade={grade} size={18} />}{label(at)}{cp?.[at] !== undefined && <span className="muted num">{formatScore(cpScore(cp[at]))}</span>}</>;
+    move = <>{grade && grade !== 'best' && <MoveBadge grade={grade} size={18} />}{label(at)}{cp?.[at] !== undefined && <span className="muted num">{formatScore(cpScore(cp[at]))}</span>}</>;
     says = (
       <>
         <span className="visually-hidden">{label(at)}</span>
@@ -221,7 +228,7 @@ function Viewer({ game }: { game: Game }) {
   const shownLine = line?.slice(0, alt!.step);
   const fen = shownLine ? shownLine.reduce((f, u) => fenAfter(f, u) ?? f, fens[from]) : fens[at];
   return (
-    <Frame title={title} game={game} side={side} moved={at ? (white ? 'w' : 'b') : undefined} over={at === n} move={move}
+    <Frame home={home} title={title} game={game} side={side} moved={at ? (white ? 'w' : 'b') : undefined} over={at === n} move={move}
       board={{ fen, arrows: slipped ? [{ from: slipped.slice(0, 2) as Square, to: slipped.slice(2, 4) as Square, tone: 'right' }] : [], highlights: lastMarks(shownLine?.at(-1) ?? played), interactive: false, mark: !line && mark ? badge(played, mark.grade, side) : undefined }}
       foot={line && alt
         ? <PlayCtls key="alt" n={line.length} at={alt.step} onAt={(x) => (x ? setAlt({ ...alt, step: x }) : setAlt(null))} end={<Ctl icon="back" label={t('lib.backToGame')} onClick={() => setAlt(null)} />} onMenu={() => setMenu(true)} />
@@ -239,7 +246,7 @@ function Viewer({ game }: { game: Game }) {
           <div className="list-rows">
             <OptRow icon="chai" label={t('lib.guess')} onClick={() => { setMenu(false); setIntro(false); setParams({ g: game.id, mode: 'guess' }, { state: { pushed: true } }); }} />
             {!great && <OptRow icon="evalbar" label={t(on ? 'eval.hide' : 'eval.show')} onClick={() => { setMenu(false); setAlt(null); setOn(!on); }} />}
-            <OptRow icon="board" label={t('lib.board')} onClick={() => navigate(`/train/analysis?fen=${encodeURIComponent(fen)}`)} />
+            <OptRow icon="board" label={t('lib.board')} onClick={() => navigate('/train/analysis', { state: { start: fens[0], moves: game.moves, at, from: `/analyze/classics?g=${game.id}&at=${at}`, tags: { White: nameOf(game.white), Black: nameOf(game.black), Date: `${game.year}.??.??`, Result: game.result === 'w' ? '1-0' : game.result === 'b' ? '0-1' : '1/2-1/2' } } satisfies Brought })} />
             <OptRow icon="kitaab" label={t('lib.masters')} onClick={() => { setMenu(false); setMore(true); }} />
             <OptRow icon="talwar" label={t('lib.play')} disabled={at === n} onClick={() => navigate(`/play/game?fen=${encodeURIComponent(fen)}`)} />
             <OptRow icon="flip" label={t('gm.flip')} onClick={() => { setMenu(false); setSide(side === 'w' ? 'b' : 'w'); }} />
@@ -248,7 +255,7 @@ function Viewer({ game }: { game: Game }) {
       )}
       {intro && at === 0 && <GameIntro white={game.white} black={game.black} year={Number(game.year) || undefined} title={(great ? text : event !== null) ? title : ''} onDone={skip} />}
       {quote && own && <Sheet title={shortName(own.by)} onClose={() => setQuote(false)}>{words}</Sheet>}
-      {more && <MastersSheet fen={fen} onClose={() => setMore(false)} />}
+      {more && <OtherGames fen={fen} from={`/analyze/classics?g=${game.id}&at=${at}`} onClose={() => setMore(false)} />}
     </Frame>
   );
 }
@@ -281,7 +288,7 @@ function badge(uci: string, grade: Grade, side: 'w' | 'b') {
 }
 
 /** The board with everything said about it beside it, the same in both ways of using a game. */
-function Frame({ title, game, side, moved, move, over, board, onBack, children, foot }: { title: string; game: Game; side: 'w' | 'b'; /** Who made the move being shown. */ moved?: 'w' | 'b'; /** That move, written at the end of their row. */ move?: ReactNode; over: boolean; board: BoardProps; onBack?: () => void; children: ReactNode; foot: ReactNode }) {
+function Frame({ home, title, game, side, moved, move, over, board, onBack, children, foot }: { home?: string; title: string; game: Game; side: 'w' | 'b'; /** Who made the move being shown. */ moved?: 'w' | 'b'; /** That move, written at the end of their row. */ move?: ReactNode; over: boolean; board: BoardProps; onBack?: () => void; children: ReactNode; foot: ReactNode }) {
   const { t } = useTranslation();
   /** A player at their own side of the board. The ring round the photo is the colour they play; the score waits for the end. */
   const who = (c: 'w' | 'b') => {
@@ -290,7 +297,7 @@ function Frame({ title, game, side, moved, move, over, board, onBack, children, 
       <div className={`mg-who ${c}${moved === c ? ' on' : ''}`}>
         <Face name={name} size={36} />
         <span className="visually-hidden">{t(c === 'w' ? 'game.white' : 'game.black')}</span>
-        <strong>{nameOf(name)}</strong><Flag name={name} year={Number(game.year) || undefined} />
+        <strong data-s={shortName(name)} data-long={nameOf(name).length > 17 || undefined}>{nameOf(name)}</strong><Flag name={name} year={Number(game.year) || undefined} />
         {moved === c && move && <span className="mg-move" aria-hidden="true">{move}</span>}
         {over && <b className="num">{game.result === 'd' ? '½' : game.result === c ? '1' : '0'}</b>}
       </div>
@@ -298,7 +305,7 @@ function Frame({ title, game, side, moved, move, over, board, onBack, children, 
   };
   return (
     <div className="game an mg" style={{ ['--chrome' as string]: '392px' }}>
-      <TopBack to={HOME} title={title} onBack={onBack} />
+      <TopBack to={home} title={title} onBack={onBack} />
       <div className="game-grid">
         <div className="game-board">{who(side === 'w' ? 'b' : 'w')}<Board orientation={side === 'w' ? 'white' : 'black'} {...board} />{who(side)}</div>
         <aside className="side game-side">
@@ -389,13 +396,13 @@ function Guess({ game, fens, took, side, title, text, cp, best, get, choicesAt, 
       foot={done || !plies.length ? (
         <div className="foot-row">
           <button type="button" className="btn btn-ico" title={t('lib.watch')} aria-label={t('lib.watch')} onClick={() => onBack(0)}><Ico name="play" /></button>
-          <Link className="btn secondary btn-ico" to={HOME} title={t('lib.another')} aria-label={t('lib.another')}><Ico name="next" /></Link>
+          <Link className="btn secondary btn-ico" to="/analyze/classics" title={t('lib.another')} aria-label={t('lib.another')}><Ico name="next" /></Link>
         </div>
       ) : asking ? (
         <div className="mg-ideas">{ideaChoices(moment.idea!, ply).map((x) => <button key={x} type="button" className="btn secondary" onClick={() => setIdea(x)}>{t(`idea.${x}`)}</button>)}</div>
       ) : (
         tried ? <button type="button" className="btn btn-ico" title={t('common.continue')} aria-label={t('common.continue')} disabled={!answered} onClick={go}><Ico name="next" /></button>
-          : <button type="button" className="btn secondary btn-ico" title={t('lib.show')} aria-label={t('lib.show')} onClick={() => { setTried({ uci: real, points: 0 }); onAsk(ply); }}><Ico name="eye" /></button>
+          : <div className="ctls"><Ctl icon="eye" label={t('lib.show')} onClick={() => { setTried({ uci: real, points: 0 }); onAsk(ply); }} /></div>
       )}
     >
       <div className="mg-talk">

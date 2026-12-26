@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Icon, type IconName } from '../app/Icon';
 import { Ico } from '../ui/Ico';
+import { Parts } from '../ui/Parts';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { type PuzzleItem } from '../puzzles/store';
@@ -32,7 +33,7 @@ export default function Train() {
       { to: `/train/level/${self.level}`, icon: 'goti', label: t('tr.rated') },
       { to: '/train/puzzle', icon: 'surya', label: t('train.daily.title'), done: dailySolved },
       { to: '/train/review', icon: 'eye', label: t('train.review'), n: due },
-      { to: '/train/mode/storm', icon: 'cloud', label: t('tr.quick') },
+      { to: '/train/mode/storm', icon: 'bolt', label: t('tr.quick') },
       { to: '/train/woodpecker', icon: 'patang', label: t('train.woodpecker') },
       { to: '/train/missed', icon: 'blast', label: t('tr.mistakes') },
       { to: '/train/custom', icon: 'magnet', label: t('custom.title') },
@@ -55,8 +56,8 @@ export default function Train() {
         <h1 id="screen-title" className="display">{t('train.title')}<Scribble /></h1>
         {puzzles && <Link className="pz-rate" to="/me/ratings?m=puzzle" title={t('puzzle.yourRating', { n: puzzles.rating })}><Icon name="goti" size={28} /><b className="num">{puzzles.rating}</b></Link>}
       </header>
-      {sections.map((s) => (
-        <section key={s.h} className="tile-sec">
+      <Parts label={t('train.title')} parts={sections.map((s) => ({ id: s.h, tab: t(s.h), body: (
+        <>
           <h2>{t(s.h)}</h2>
           <div className="big-tiles low" style={{ ['--n' as string]: s.tiles.length }}>
             {s.tiles.map((x) => (
@@ -67,8 +68,8 @@ export default function Train() {
               </Link>
             ))}
           </div>
-        </section>
-      ))}
+        </>
+      ) }))} />
     </section>
   );
 }

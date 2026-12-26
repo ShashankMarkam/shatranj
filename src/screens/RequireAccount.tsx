@@ -34,7 +34,7 @@ export function RequireAccount({ why, children }: { why: 'online' | 'friend' | '
   }
   if (hasName === false) {
     return (
-      <Empty pose="thoughtful">
+      <Empty>
         <p>{t('live.needUsername')}</p>
         <Link className="btn" to="/me/profile" state={{ back: pathname + search }}>{t('live.setUsername')}</Link>
       </Empty>

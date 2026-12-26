@@ -11,7 +11,7 @@ import { useSelfRating } from '../rating/self';
 import { lineIsRight, lineSan, pickCalc, readLine } from '../train/calc';
 import { loadBest, saveBest } from '../train/best';
 import { playSound } from '../sound/sound';
-import { Loading } from '../ui/Loading';
+import { LoadFailed, Loading } from '../ui/Loading';
 
 const LOOK_SECONDS = 20;
 const PEEK_SECONDS = 5;
@@ -74,7 +74,7 @@ export default function Calculation() {
     setPhase('result');
   }
 
-  if (failed) return <div className="fit-screen"><TopBack to="/train" title={t('calc.title')} /><p>{t('train.loadError')}</p></div>;
+  if (failed) return <LoadFailed to="/train" title={t('calc.title')} />;
   if (!p) return <Loading to="/train" title={t('calc.title')} />;
 
   const white = p.fen.split(' ')[1] === 'w';

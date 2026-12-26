@@ -127,7 +127,7 @@ export default function LiveGame() {
     return (
       <section className="stack">
         <TopBack to="/play" title={t('live.title')} />
-        <Empty pose="thoughtful">
+        <Empty>
           <p>{t(`live.link.${link}`)}</p>
           {link === 'unauthorized' && <GoogleButton />}
           {link === 'noUsername' && <Link className="btn" to="/me/profile">{t('live.setUsername')}</Link>}

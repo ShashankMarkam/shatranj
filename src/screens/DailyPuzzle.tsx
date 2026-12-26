@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TopBack } from '../ui/TopBack';
 import { db } from '../progress/db';
 import { today } from '../progress/clock';
 import { showDate } from '../progress/dates';
@@ -8,7 +7,7 @@ import { useSearchParams } from 'react-router';
 import { loadPlacement, type PuzzleItem } from '../puzzles/store';
 import { pickDaily } from '../puzzles/daily';
 import { Session } from './PuzzlePlay';
-import { Loading } from '../ui/Loading';
+import { LoadFailed, Loading } from '../ui/Loading';
 
 /** Level to draw today's puzzle from: the player's start level, or 1. */
 export async function loadDaily(date: string = today()): Promise<PuzzleItem | null> {
@@ -32,6 +31,6 @@ export default function DailyPuzzle() {
   const past = date !== today();
   const title = past ? showDate(date, i18n.language) : t('train.daily.title');
   if (state === 'loading') return <Loading to="/train" title={title} />;
-  if (state === 'failed') return <div className="fit-screen"><TopBack to="/train" title={title} /><p>{t('train.loadError')}</p></div>;
+  if (state === 'failed') return <LoadFailed to="/train" title={title} />;
   return <Session key={date} backTo={past ? '/train/daily' : '/train'} backLabel={t(past ? 'daily.past' : 'puzzle.backTrain')} title={title} set={[state]} />;
 }

@@ -1,5 +1,5 @@
 import { db } from './db';
-import { ALL_UNITS, MAX_GUIDED_LEVEL } from '../content/levels';
+import { ALL_UNITS } from '../content/levels';
 import { earnedLevels, unitStatuses, type UnitStatus } from './unlocks';
 
 export interface PathState {
@@ -12,8 +12,7 @@ export interface PathState {
 export async function loadPath(): Promise<PathState> {
   const [progress, rows, settings] = await Promise.all([db.progress.toArray(), db.units.toArray(), db.settings.get('main')]);
   const completedLessons = new Set(progress.map((p) => p.lessonId));
-  // Guided lessons exist up to MAX_GUIDED_LEVEL; a player rated above that starts at the last guided level.
-  const startLevel = Math.min(settings?.startLevel ?? 1, MAX_GUIDED_LEVEL);
+  const startLevel = settings?.startLevel ?? 1;
   const statuses = unitStatuses(
     ALL_UNITS,
     {

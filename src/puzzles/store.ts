@@ -49,10 +49,11 @@ export function loadIndex(): Promise<PuzzleIndex> {
   return indexPromise;
 }
 
+/** A theme's puzzles, or an opening's when the id is `opening-<family>`. */
 export function loadTheme(id: string): Promise<PuzzleItem[]> {
   let p = themeCache.get(id);
   if (!p) {
-    p = getJson<PuzzleItem[]>(`theme-${id}.json`).catch((e) => {
+    p = getJson<PuzzleItem[]>(id.startsWith('opening-') ? `${id}.json` : `theme-${id}.json`).catch((e) => {
       themeCache.delete(id);
       throw e;
     });
@@ -73,6 +74,12 @@ export function pickSession(items: PuzzleItem[], solved: Set<string>, size = 10)
   const fresh = sorted.filter((p) => !solved.has(p.id));
   const seen = sorted.filter((p) => solved.has(p.id));
   return [...fresh, ...seen].slice(0, size);
+}
+
+/** The puzzles closest to a rating, ones not solved yet first, served easiest first. */
+export function nearest(items: PuzzleItem[], solved: Set<string>, rating: number, size = 10): PuzzleItem[] {
+  const far = (p: PuzzleItem) => (solved.has(p.id) ? 1e5 : 0) + Math.abs(p.rating - rating);
+  return [...items].sort((a, b) => far(a) - far(b)).slice(0, size).sort((a, b) => a.rating - b.rating);
 }
 
 /** Ids of puzzles the player has solved on the first try. */

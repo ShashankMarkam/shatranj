@@ -5,7 +5,7 @@ import { orientationFor } from '../moves';
 import { Board, type HighlightKind } from '../Board';
 import { fenAfter, parseUci, sanOf } from '../moves';
 import { whyWrong } from '../why';
-import { HintBtn, SheruSays } from '../../ui/bits';
+import { HintBtn } from '../../ui/bits';
 import { LookFirstButton } from '../../ui/LookFirstButton';
 import { checkPuzzleMove, puzzleDone } from './checkAnswer';
 import type { ExerciseProps } from './shared';
@@ -21,7 +21,7 @@ interface PuzzleState {
   reply: string | null; // SAN of the site's last reply
 }
 
-export function Puzzle({ exercise: ex, status, shake, onRight, onWrong, onIllegal, look = true, foot, onHint, tools }: ExerciseProps<PuzzleExercise> & { look?: boolean; foot?: ReactNode; onHint?: () => void; tools?: ReactNode }) {
+export function Puzzle({ exercise: ex, status, shake, onRight, onWrong, onIllegal, look = true, foot, onHint, onStep, tools }: ExerciseProps<PuzzleExercise> & { look?: boolean; foot?: ReactNode; /** Called with the hint in words; the page says it where Sheru already speaks. */ onHint?: (say: string) => void; /** A right move with more to come: called with the other side's reply. */ onStep?: (reply: string) => void; tools?: ReactNode }) {
   const orientation = orientationFor(ex.fen);
   const { t } = useTranslation();
   const [s, setS] = useState<PuzzleState>({ ply: 0, fen: ex.fen, last: null, reply: null });
@@ -69,7 +69,9 @@ export function Puzzle({ exercise: ex, status, shake, onRight, onWrong, onIllega
     setS({ ...s, fen: after, last: { uci, ok: true } });
     setBusy(true);
     later(() => {
-      setS({ ply: s.ply + 2, fen: fenAfter(after, reply) ?? after, last: { uci: reply, ok: true }, reply: sanOf(after, reply) });
+      const san = sanOf(after, reply);
+      setS({ ply: s.ply + 2, fen: fenAfter(after, reply) ?? after, last: { uci: reply, ok: true }, reply: onStep ? null : san });
+      onStep?.(san);
       setBusy(false);
     }, REPLY_DELAY_MS);
   }
@@ -116,12 +118,15 @@ export function Puzzle({ exercise: ex, status, shake, onRight, onWrong, onIllega
       <>
         <div className="px-board">{board}</div>
         <div className="lesson-foot">
-          {hintN > 0 && goal && <SheruSays live><p>{hintN === 1 ? t('hint.piece', { piece: t(`piece.${new Chess(s.fen).get(goal.from as never)?.type ?? 'p'}`), from: goal.from }) : t('hint.square', { to: goal.to })}</p></SheruSays>}
           {note && <p className="muted small" style={{ margin: 0 }} aria-live="polite">{note}</p>}
           {foot}
           {status === 'active' && (onHint || look || tools) && (
             <div className="btn-row px-tools">
-              {onHint && <HintBtn disabled={busy || hintN >= 2} label={hintN ? t('hint.more') : undefined} onClick={() => { setHint({ ply: s.ply, n: hintN + 1 }); onHint(); }} />}
+              {onHint && <HintBtn disabled={busy || hintN >= 2} label={hintN ? t('hint.more') : undefined} onClick={() => {
+                if (!goal) return;
+                setHint({ ply: s.ply, n: hintN + 1 });
+                onHint(hintN ? t('hint.square', { to: goal.to }) : t('hint.piece', { piece: t(`piece.${new Chess(s.fen).get(goal.from as never)?.type ?? 'p'}`), from: goal.from }));
+              }} />}
               {look && <LookFirstButton fen={s.fen} disabled={busy} className="ctl" />}
               {tools}
             </div>

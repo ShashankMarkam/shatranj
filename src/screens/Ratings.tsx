@@ -6,7 +6,7 @@ import { db, type PuzzleLogRow } from '../progress/db';
 import { Icon, type IconName } from '../app/Icon';
 import { Ico } from '../ui/Ico';
 import { TopBack } from '../ui/TopBack';
-import { Segmented } from '../ui/Segmented';
+import { Parts } from '../ui/Parts';
 import { Empty } from '../ui/Empty';
 import { Waiting } from '../ui/Waiting';
 import { LineChart } from '../ui/LineChart';
@@ -30,9 +30,9 @@ const Change = ({ by }: { by: number }) => (by ? <span className={`num ${by > 0 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return <section className="rt-panel"><h2>{title}</h2><div className="card rt-rows">{children}</div></section>;
 }
-/** A name, how many games, the result bar and the score. */
+/** A name and its score, then the result bar and how many games. */
 function Line({ label, tally }: { label: string; tally: Tally }) {
-  return <div className="rt-line"><span className="grow">{label} <span className="muted small num">{tally.n}</span></span><b className="num">{scoreOf(tally)}%</b><ResultBar tally={tally} /></div>;
+  return <div className="rt-line"><span>{label}</span><b className="num">{scoreOf(tally)}%</b><ResultBar tally={tally} /><span className="muted tiny num">{tally.n}</span></div>;
 }
 
 /** Your ratings: every kind at a glance, and behind each one its graph and what your games say about you. */
@@ -91,74 +91,101 @@ function Detail({ mode, games, pts, log, period, onPeriod }: { mode: RatingMode;
   const from = pts.findIndex((p) => p.at >= since);
   const shown = from < 0 ? [] : pts.slice(Math.max(0, period ? from - 1 : 0)).map((p) => (p.at < since ? { ...p, at: since } : p));
   const inside = useMemo(() => games.filter((g) => g.at >= since), [games, since]);
+  const best = pts.length ? Math.max(...pts.map((p) => p.rating)) : null;
+  const graph = (
+    <>
+      {shown.length > 1 && <LineChart points={shown} label={t('ratings.chart', { mode: t(`ratings.m.${mode}`) })} max={400} axis />}
+      {mode === 'bots' && <p className="muted tiny">{t('ratings.noteBots')}</p>}
+    </>
+  );
   return (
     <>
       <div className="rt-head">
         {pts.length > 0 && <span className="num rv-acc">{pts[pts.length - 1].rating}</span>}<Change by={change(shown)} />
         <select className="input" value={period} onChange={(e) => onPeriod(Number(e.target.value) as Period)} aria-label={t('rt.period')}>{PERIODS.map((p) => <option key={p} value={p}>{t(`rt.p.${p}`)}</option>)}</select>
       </div>
-      {shown.length > 1 && <LineChart points={shown} label={t('ratings.chart', { mode: t(`ratings.m.${mode}`) })} max={400} axis />}
-      {mode === 'bots' && <p className="muted tiny">{t('ratings.noteBots')}</p>}
-      {mode === 'puzzle' ? <PuzzlePart log={log.filter((r) => r.at >= since)} best={Math.max(...pts.map((p) => p.rating))} /> : <GamePart mode={mode} games={inside} best={pts.length ? Math.max(...pts.map((p) => p.rating)) : null} />}
+      {mode === 'puzzle' ? <PuzzlePart log={log.filter((r) => r.at >= since)} best={best} graph={graph} /> : <GamePart mode={mode} games={inside} best={best} graph={graph} />}
     </>
   );
 }
 
-function PuzzlePart({ log, best }: { log: PuzzleLogRow[]; best: number }) {
+function PuzzlePart({ log, best, graph }: { log: PuzzleLogRow[]; best: number | null; graph: ReactNode }) {
   const { t } = useTranslation();
   const s = useMemo(() => puzzleStats(log, THEMES), [log]);
   return (
-    <>
-      <div className="grid3 rt-cards">
-        <StatCard label={t('ratings.peak')} value={best > 0 ? best : '–'} />
-        <StatCard label={t('rt.solved')} value={`${s.right}/${s.n}`} />
-        <StatCard label={t('rt.run')} value={s.bestRun} />
-      </div>
-      {s.n > 0 && <div className="card rt-rows"><ResultBar tally={{ n: s.n, won: s.right, drew: 0, lost: s.n - s.right }} /><div className="row-between small"><span className="muted">{t('rt.form')}</span><Form form={s.form} /></div></div>}
-      {s.themes.length > 0 && <Panel title={t('rt.themes')}>{s.themes.map((x) => <Line key={x.theme} label={t(`ptheme.${x.theme}`)} tally={x} />)}</Panel>}
-    </>
+    <Parts className="always" label={t('ratings.title')} parts={[
+      { id: 'rating', tab: t('ratings.title'), body: (
+        <>
+          {graph}
+          <div className="grid3 rt-cards">
+            <StatCard label={t('ratings.peak')} value={best ?? '–'} />
+            <StatCard label={t('rt.solved')} value={`${s.right}/${s.n}`} />
+            <StatCard label={t('rt.run')} value={s.bestRun} />
+          </div>
+          {s.n > 0 && <div className="card rt-rows"><ResultBar tally={{ n: s.n, won: s.right, drew: 0, lost: s.n - s.right }} /><div className="row-between small"><span className="muted">{t('rt.form')}</span><Form form={s.form} /></div></div>}
+        </>
+      ) },
+      ...(s.themes.length ? [{ id: 'themes', tab: t('rt.themes'), body: <div className="card rt-rows two">{s.themes.map((x) => <Line key={x.theme} label={t(`ptheme.${x.theme}`)} tally={x} />)}</div> }] : []),
+    ]} />
   );
 }
 
-function GamePart({ mode, games, best }: { mode: RatingMode; games: PastGame[]; best: number | null }) {
+function GamePart({ mode, games, best, graph }: { mode: RatingMode; games: PastGame[]; best: number | null; graph: ReactNode }) {
   const { t } = useTranslation();
   const [side, setSide] = useState<'both' | 'w' | 'b'>('both');
   const { data } = useOpenings();
   const open = useOpenReview();
   const place = usePlace(mode);
-  const s = useMemo(() => statsOf(side === 'both' ? games : games.filter((g) => g.you === side), (g) => (data ? openingOf(data, g.moves) : null), endOf), [games, side, data]);
+  const [all, s] = useMemo(() => {
+    const of = (list: PastGame[]) => statsOf(list, (g) => (data ? openingOf(data, g.moves) : null), endOf);
+    const both = of(games);
+    return [both, side === 'both' ? both : of(games.filter((g) => g.you === side))];
+  }, [games, side, data]);
   const versus = (['stronger', 'even', 'weaker'] as const).filter((k) => s.versus[k].n > 0);
+  const sides = (
+    <div className="presets" role="group" aria-label={t('hist.side')}>
+      {([['both', 'hist.all'], ['w', 'hist.white'], ['b', 'hist.black']] as const).map(([v, k]) => <button key={v} type="button" className="chip" aria-pressed={side === v} onClick={() => setSide(v)}>{t(k)}</button>)}
+    </div>
+  );
   return (
-    <>
-      <Segmented label={t('hist.side')} value={side} onChange={setSide} options={[{ value: 'both', label: t('hist.all') }, { value: 'w', label: t('hist.white') }, { value: 'b', label: t('hist.black') }]} />
-      <div className="grid3 rt-cards">
-        <StatCard label={t('ratings.peak')} value={best ?? '–'} />
-        <StatCard label={t('insights.games')} value={s.all.n} />
-        <StatCard label={t('insights.score')} value={s.all.n ? `${scoreOf(s.all)}%` : '–'} />
-        <StatCard label={t('rt.run')} value={s.bestRun} />
-        <StatCard label={t('insights.avgMoves')} value={s.avgMoves || '–'} />
-        <StatCard label={t(place ? 'rt.friends' : 'rt.opponent')} value={place ?? s.avgOpponent ?? '–'} />
-      </div>
-      {s.all.n > 0 && (
-        <div className="card rt-rows">
-          <ResultBar tally={s.all} counts />
-          <div className="row-between small"><span className="muted">{t('rt.form')}</span><Form form={s.form} /></div>
-          {s.bestWin && <button type="button" className="row-between small rt-best" onClick={() => open(s.bestWin as PastGame)}><span className="muted">{t('rt.bestWin')}</span><span>{nameOf(s.bestWin, t)} <b className="num">{s.bestWin.botRating}</b> ›</span></button>}
-        </div>
-      )}
-      <div className="rt-panels">
-        {s.openings.length > 0 && <Panel title={t('rt.openings')}>{s.openings.map((o) => <Line key={o.name} label={o.name} tally={o} />)}</Panel>}
-        {versus.length > 0 && <Panel title={t('rt.versus')}>{versus.map((k) => <Line key={k} label={t(`rt.${k}`)} tally={s.versus[k]} />)}</Panel>}
-        {s.ends.length > 0 && <Panel title={t('rt.ends')}>{s.ends.map((e) => <Line key={e.reason} label={t(`end.${e.reason}`)} tally={e} />)}</Panel>}
-        {s.all.n > 0 && (
-          <Panel title={t('review.accuracy')}>
-            {s.accuracy
-              ? (['all', ...PARTS] as const).map((k) => s.accuracy?.[k] != null && <SkillBar key={k} label={t(k === 'all' ? 'rt.reviewed' : `rv.phase.${k}`, { count: s.accuracy.n })} pct={s.accuracy[k]} low={50} />)
-              : <Link className="row-between small" to="/play/history"><span>{t('rt.review')}</span><span>›</span></Link>}
-          </Panel>
-        )}
-      </div>
-    </>
+    <Parts className="always" label={t('ratings.title')} parts={[
+      { id: 'rating', tab: t('ratings.title'), body: (
+        <>
+          {graph}
+          <div className="grid3 rt-cards">
+            <StatCard label={t('ratings.peak')} value={best ?? '–'} />
+            <StatCard label={t('insights.games')} value={all.all.n} />
+            <StatCard label={t('insights.score')} value={all.all.n ? `${scoreOf(all.all)}%` : '–'} />
+            <StatCard label={t('rt.run')} value={all.bestRun} />
+            <StatCard label={t('insights.avgMoves')} value={all.avgMoves || '–'} />
+            <StatCard label={t(place ? 'rt.friends' : 'rt.opponent')} value={place ?? all.avgOpponent ?? '–'} />
+          </div>
+        </>
+      ) },
+      { id: 'results', tab: t('rt.results'), body: (
+        <>
+          {sides}
+          {s.all.n === 0 ? <p className="muted">{t('hist.none')}</p> : (
+            <div className="card rt-rows">
+              <ResultBar tally={s.all} counts />
+              <div className="row-between small"><span className="muted">{t('rt.form')}</span><Form form={s.form} /></div>
+              {s.bestWin && <button type="button" className="row-between small rt-best" onClick={() => open(s.bestWin as PastGame)}><span className="muted">{t('rt.bestWin')}</span><span>{nameOf(s.bestWin, t)} <b className="num">{s.bestWin.botRating}</b> ›</span></button>}
+            </div>
+          )}
+          <div className="rt-panels">
+            {versus.length > 0 && <Panel title={t('rt.versus')}>{versus.map((k) => <Line key={k} label={t(`rt.${k}`)} tally={s.versus[k]} />)}</Panel>}
+            {s.ends.length > 0 && <Panel title={t('rt.ends')}>{s.ends.map((e) => <Line key={e.reason} label={t(`end.${e.reason}`)} tally={e} />)}</Panel>}
+            {s.accuracy && <Panel title={t('review.accuracy')}>{(['all', ...PARTS] as const).map((k) => s.accuracy?.[k] != null && <SkillBar key={k} label={t(k === 'all' ? 'rt.reviewed' : `rv.phase.${k}`, { count: s.accuracy.n })} pct={s.accuracy[k]} low={50} />)}</Panel>}
+          </div>
+        </>
+      ) },
+      { id: 'openings', tab: t('rt.openings'), body: (
+        <>
+          {sides}
+          {s.openings.length === 0 ? <p className="muted">{t('hist.none')}</p> : <div className="card rt-rows two">{s.openings.map((o) => <Line key={o.name} label={o.name} tally={o} />)}</div>}
+        </>
+      ) },
+    ]} />
   );
 }
 

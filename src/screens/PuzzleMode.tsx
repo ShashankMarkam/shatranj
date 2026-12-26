@@ -9,7 +9,7 @@ import type { PuzzleExercise } from '../chess/exercise/types';
 import { useFitBoard } from '../ui/useFitBoard';
 import { TopBack } from '../ui/TopBack';
 import { Segmented } from '../ui/Segmented';
-import { SheruSays } from '../ui/bits';
+import { SheruSays, ToBeat } from '../ui/bits';
 import { Piece } from '../ui/Piece';
 import { LeaveGuard } from '../ui/LeaveGuard';
 import { Ico } from '../ui/Ico';
@@ -17,7 +17,7 @@ import { loadPlacement, type PuzzleItem } from '../puzzles/store';
 import { usePuzzleStats } from '../puzzles/rating';
 import { MODES, RULES, STORM_PENALTY, STORM_SECONDS, comboBonus, loadBest, runOrder, saveBest, seeded, type Mode } from '../puzzles/modes';
 import { playSound } from '../sound/sound';
-import { Loading } from '../ui/Loading';
+import { LoadFailed, Loading } from '../ui/Loading';
 
 type Phase = 'intro' | 'run' | 'over';
 
@@ -147,7 +147,7 @@ export default function PuzzleMode() {
   const title = t(`modes.${mode}.title`);
   const p = order?.[index % (order?.length || 1)];
 
-  if (failed) return <div className="fit-screen"><TopBack to={back} title={title} /><p>{t('train.loadError')}</p></div>;
+  if (failed) return <LoadFailed to={back} title={title} />;
   if (!order || !p) return <Loading to={back} title={title} />;
 
   const acc = seen ? Math.round((solved / seen) * 100) : 0;
@@ -180,10 +180,9 @@ export default function PuzzleMode() {
           <>
             {raceId > 0 && race && <h2 className="display">{t('race.title', { name: `@${race.opponent}` })}</h2>}
             <SheruSays><p>{t(`modes.rules.${mode}`, { penalty: STORM_PENALTY })}</p>{raceId > 0 && <p className="muted small">{t('race.rules')}</p>}</SheruSays>
-            {!raceId && <p className="muted small">{t('modes.best', { n: best[mode] })}</p>}
+            {!raceId && <ToBeat n={best[mode]} icon="bolt" />}
           </>
         )}
-        <p className="muted small">{t('md.note')}</p>
         <div className="pg-foot">
           {(!raceId || (!over && !played)) && <button type="button" className="btn btn-ico" onClick={start}><Ico name={over ? 'retry' : 'play'} /><span>{over ? t('modes.again') : t('modes.start')}</span></button>}
           {(raceId > 0 || over) && <Link className="btn secondary btn-ico" to={back}><Ico name="back" /><span>{raceId ? t('race.backRaces') : t('puzzle.backTrain')}</span></Link>}

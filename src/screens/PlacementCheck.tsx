@@ -1,7 +1,5 @@
-import { Icon } from '../app/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { StepChip } from '../ui/StepChip';
 import { useTranslation } from 'react-i18next';
 import { Puzzle } from '../chess/exercise/Puzzle';
 import type { ExerciseStatus } from '../chess/exercise/shared';
@@ -146,15 +144,13 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
 
   const whiteToMove = p.fen.split(' ')[1] === 'w';
   return (
-    <div ref={root} className="fit-screen split pz" style={{ ['--chrome' as string]: '385px' }}>
-      <header className="lesson-top">
-        <Link to="/start" className="icon-btn back" aria-label={t('common.back')}><Icon name="back" size={22} /></Link>
+    <div ref={root} className="fit-screen split pz" style={{ ['--chrome' as string]: '300px' }}>
+      <TopBack to="/start" title={t('check1.title')}><span className="num small muted" aria-hidden="true">{index + 1}/{total}</span></TopBack>
+      <div className="row-between">
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={index} aria-label={t('check.progress', { n: index + 1, total })}>
           <div className="progress-fill" style={{ width: `${(index / total) * 100}%` }} />
         </div>
-        <span className="num small muted" aria-hidden="true">{index + 1}/{total}</span>
-      </header>
-      <div className="row-between meta-row"><strong>{t('check1.title')}</strong><StepChip n={3} /></div>
+      </div>
       <PuzzleSays white={whiteToMove} feedback={status === 'solved' ? 'right' : status === 'revealed' ? 'answer' : illegal ? 'illegal' : 'none'} idea={ideaOf(p.themes)} fen={p.fen} line={p.solution} />
       <Puzzle
         key={p.id}
@@ -167,7 +163,7 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
         onIllegal={() => setIllegal(true)}
         foot={status === 'active' ? (<>
           <div className="row-between">
-            <p className="muted small grow" style={{ margin: 0 }} aria-live="polite">{hint ? t('check1.hint') : `${t(mode === 'six' ? 'check1.six' : 'check1.ten', { total })} ${t('check1.notimer')}`}</p>
+            <p className="muted small grow" style={{ margin: 0 }} aria-live="polite">{t(hint ? 'check1.hint' : 'check1.notimer')}</p>
             <HintBtn disabled={hint} onClick={() => setHint(true)} />
           </div>
           <button type="button" className="btn secondary btn-ico" onClick={() => void skip()}><Ico name="skip" /><span>{t('check1.skip')}</span></button>

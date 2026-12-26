@@ -41,6 +41,11 @@ function mine(): string[] {
   }
 }
 export const isMine = (site: Online, name: string): boolean => mine().includes(tag(site, name));
+/** The account you said is yours, to open its games without asking. */
+export function myAccount(): { site: Online; name: string } | null {
+  for (const site of ['lichess', 'chesscom'] as const) { const name = savedNames(site).find((x) => isMine(site, x)); if (name) return { site, name }; }
+  return null;
+}
 export function setMine(site: Online, name: string): void {
   if (isMine(site, name)) return;
   try { localStorage.setItem(MINE, JSON.stringify([...mine(), tag(site, name)])); } catch { /* storage blocked: it asks again next time */ }

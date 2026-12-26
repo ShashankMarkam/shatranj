@@ -23,7 +23,7 @@ the product is now named Shatranj everywhere (it was briefly Shatranj Shala)). B
    game history from a rating import. Shashank's decision (2026-12-12, replacing the earlier device-only
    rule): games played online in Shatranj are kept permanently on the server, tied to the player's account.
    A player's username, display name and photo are public to other players. Bot games stay on the device
-   only. Always keep a way for a player to delete their account and everything stored with it.
+   only. Games brought in on the Import games page are kept on the device only (2026-12-26), and go with the username. Always keep a way for a player to delete their account and everything stored with it.
 8. **After each phase:** run `npm run typecheck`, `npm run lint`, `npm test`, `npm run validate`;
    report results; list what Shashank should check by hand; stop and wait.
 9. Use **Windows-friendly commands** (PowerShell, one command per line) in instructions for Shashank.

@@ -5,7 +5,7 @@ import { reply, sameOrigin, type D1Like } from '../_lib/auth';
 /** Only these events, and for each the exact shape its key may have, so the table cannot be filled with junk. */
 const SHAPES: Record<string, RegExp> = {
   app_open: /^$/,
-  lesson_done: /^L\d-U\d{2}-\d{2}$/,
+  lesson_done: /^L\d{1,2}-U\d{2}-\d{2}$/,
   puzzle_done: /^(solved|missed)$/,
   game_done: /^(bot|live)$/,
 };

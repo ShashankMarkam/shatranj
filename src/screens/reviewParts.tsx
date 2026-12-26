@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { SHERU_IMG } from '../ui/Stage';
 import type { Grade } from '../engine/grade';
-import { formatScore, scoreToCp, winPercent, type Score } from '../engine/score';
+import { scoreToCp, winPercent, type Score } from '../engine/score';
+import { lureOf } from '../coach/explain';
 
 const DOT = (x: number) => `M${x} 22.6v.1`;
 const BANG = (x: number) => `M${x} 9.5v8.6${DOT(x)}`;
@@ -33,6 +35,15 @@ export function MoveBadge({ grade, size = 22 }: { grade: Grade; size?: number | 
   );
 }
 
+/** A wrong move of yours in one sentence: what made it look right, but what it missed. */
+export function lookedRight(t: TFunction, fen: string, uci: string, missed: string): string {
+  const p = lureOf(fen, uci);
+  if (!p) return missed;
+  const lure = t(`pt.${p.key}`, { piece: p.piece ? t(`piece.${p.piece}`) : '', square: p.square ?? '' }).replace(/[.।]$/, '');
+  // "Their pawn…" goes on in small letters; a move such as "Nf3" or "O-O" keeps its capital
+  return t('rv.but', { lure, missed: /^[A-Z][a-z]* /.test(missed) ? missed[0].toLowerCase() + missed.slice(1) : missed });
+}
+
 /** The badge pinned to a square's corner, and a short flash behind the piece for a blunder or a find. `file` and `rank` are as seen on screen, 0 to 7. */
 export function SquareMark({ grade, file, rank }: { grade: Grade; file: number; rank: number }) {
   const flash = grade === 'blunder' || grade === 'miss' ? 'bad' : grade === 'brilliant' || grade === 'great' ? 'gold' : '';
@@ -53,26 +64,15 @@ const EMOTE: Partial<Record<Mood, ReactNode>> = {
 };
 
 /** Sheru coaching: his portrait with a small sign of how he feels, and what he says. */
-export function CoachBubble({ mood, head, children }: { mood: Mood; head?: ReactNode; children: ReactNode }) {
+export function CoachBubble({ mood, children }: { mood: Mood; children: ReactNode }) {
   return (
     <div className="bub rv-bub">
       <span className={`rv-face ${mood}`} key={mood}>
         <img className="sheru-av" src={SHERU_IMG} alt="" width="52" height="52" />
         {EMOTE[mood] && <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{EMOTE[mood]}</svg>}
       </span>
-      <div className="bub-text" aria-live="polite">{head && <div className="rv-head">{head}</div>}{children}</div>
+      <div className="bub-text" aria-live="polite">{children}</div>
     </div>
-  );
-}
-
-/** The move's label, and how far it moved the score. */
-export function Verdict({ grade, before, after }: { grade: Grade; before: Score; after: Score }) {
-  const { t } = useTranslation();
-  return (
-    <>
-      <strong className="rv-pill" style={{ ['--g' as string]: GRADE_FILL(grade) }}><MoveBadge grade={grade} size={20} />{t(`grade.${grade}`)}</strong>
-      <span className="rv-swing num">{formatScore(before)} → {formatScore(after)}</span>
-    </>
   );
 }
 

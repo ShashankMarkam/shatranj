@@ -9,11 +9,14 @@ import Train from '../screens/Train';
 import Analyze from '../screens/Analyze';
 import Play from '../screens/Play';
 import Me from '../screens/Me';
+import { loadPart, type TextPart } from '../i18n';
 
 /** A route whose screen is fetched the first time it is opened, so the first load carries only what Today needs. */
 const page = (load: () => Promise<Record<string, unknown>>, name = 'default') => ({
   lazy: async () => ({ Component: (await load())[name] as ComponentType }),
 });
+/** The same for a screen whose wording is not in the first load either: both are fetched together. */
+const worded = (part: TextPart, load: () => Promise<Record<string, unknown>>) => page(async () => (await Promise.all([load(), loadPart(part)]))[0]);
 
 export const router = createBrowserRouter([{ Component: Root, HydrateFallback: Boot, ErrorBoundary: Crash, children: [
   {
@@ -66,8 +69,8 @@ export const router = createBrowserRouter([{ Component: Root, HydrateFallback: B
         { path: 'play/leaderboard', ...page(() => import('../screens/Leaderboard')) },
         { path: 'play/online', ...page(() => import('../screens/PlayOnline')) },
         { path: 'analyze/mistakes', ...page(() => import('../screens/Mistakes')) },
+        { path: 'analyze/win', ...page(() => import('../screens/ReplayWin')) },
         { path: 'train/studies', ...page(() => import('../screens/Studies')) },
-        { path: 'train/endgames', ...page(() => import('../screens/Endgames')) },
         { path: 'play/import', ...page(() => import('../screens/ImportGames')) },
         { path: 'train/clock', ...page(() => import('../screens/ClockTrainer')) },
         { path: 'train/:theme', ...page(() => import('../screens/ThemeLevels')) },
@@ -78,14 +81,15 @@ export const router = createBrowserRouter([{ Component: Root, HydrateFallback: B
         { path: 'train/vision', ...page(() => import('../screens/BoardVision')) },
         { path: 'train/calculation', ...page(() => import('../screens/Calculation')) },
         { path: 'train/woodpecker', ...page(() => import('../screens/Woodpecker')) },
-        { path: 'train/endgames/:id', ...page(() => import('../screens/EndgameDrill')) },
+        { path: 'train/endgames/:id', ...worded('endgame', () => import('../screens/EndgameDrill')) },
         { path: 'train/missed', ...page(() => import('../screens/MissedPuzzles')) },
         { path: 'train/review', ...page(() => import('../screens/Review')) },
         { path: 'train/level/:level', ...page(() => import('../screens/LevelPractice')) },
         { path: 'train/openings/drill', ...page(() => import('../screens/OpeningTrainer')) },
+        { path: 'train/openings/:famId/tactics', ...page(() => import('../screens/OpeningTactics')) },
         { path: 'train/:theme/learn', ...page(() => import('../screens/ThemeLesson')) },
         { path: 'train/:theme/:level', ...page(() => import('../screens/PuzzlePlay')) },
-        { path: 'unit/:unitId/test', ...page(() => import('../screens/UnitTest')) },
+        { path: 'unit/:unitId/test', ...worded('lesson', () => import('../screens/UnitTest')) },
           { path: 'lesson/:lessonId/done', ...page(() => import('../screens/LessonComplete')) },
         { path: 'train/mode/:mode', ...page(() => import('../screens/PuzzleMode')) },
       ] },
@@ -109,9 +113,8 @@ export const router = createBrowserRouter([{ Component: Root, HydrateFallback: B
       { path: 'concepts', ...page(() => import('../screens/Guides'), 'ConceptIndex') },
       { path: 'study-plan', loader: () => redirect('/learn') },
       { path: 'imbalances', ...page(() => import('../screens/Guides'), 'Imbalances') },
-      { path: 'sheru', ...page(() => import('../screens/SheruSheet')) },
       { path: 'credits', ...page(() => import('../screens/Credits')) },
-      { path: 'lesson/:lessonId', ...page(() => import('../screens/Lesson')) },
+      { path: 'lesson/:lessonId', ...worded('lesson', () => import('../screens/Lesson')) },
       { path: 'train/editor', ...page(() => import('../screens/BoardEditor')) },
       { path: 'play/otb', ...page(() => import('../screens/OverTheBoard')) },
       { path: 'play/mini/:kind?', ...page(() => import('../screens/MiniGame')) },
@@ -123,6 +126,7 @@ export const router = createBrowserRouter([{ Component: Root, HydrateFallback: B
     Component: InnerWide,
     children: [
       { path: 'train/themes/:cat', ...page(() => import('../screens/ThemeCategory')) },
+      { path: 'train/endgames', ...page(() => import('../screens/Endgames')) },
       { path: 'train/openings', ...page(() => import('../screens/Openings')) },
       { path: 'train/openings/mine', ...page(() => import('../screens/Repertoire')) },
       { path: 'train/openings/:famId', ...page(() => import('../screens/OpeningDetail')) },

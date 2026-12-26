@@ -9,12 +9,12 @@ import { useOpenings } from '../openings/useOpenings';
 import { countCards, type Card } from '../openings/srs';
 import { db } from '../progress/db';
 import { today } from '../progress/clock';
-import { Wait } from '../ui/Loading';
+import { LoadFailed, Wait } from '../ui/Loading';
 
 /** The openings you chose to play, White and Black, with what is due. */
 export default function Repertoire() {
   const { t } = useTranslation();
-  const { data, failed, retry } = useOpenings();
+  const { data, failed } = useOpenings();
   const cards = useLiveQuery(() => db.openingCards.toArray(), []);
   const all = countCards(cards ?? [], today());
   const n = all.due + all.fresh;
@@ -23,9 +23,9 @@ export default function Repertoire() {
   return (
     <div className="pg">
       <TopBack to="/train/openings" title={t('openings.rep.title')}>{all.due > 0 && <span className="badge brand">{t('rp.due', { count: all.due })}</span>}</TopBack>
-      {failed && <div className="card stack"><p>{t('train.loadError')}</p><button type="button" className="btn secondary btn-ico" onClick={retry}><Ico name="retry" /><span>{t('train.retry')}</span></button></div>}
+      {failed && <LoadFailed />}
       {!failed && (!data || !cards) && <Wait />}
-      {data && cards && fams.length === 0 && <Empty pose="thoughtful"><p>{t('openings.rep.empty')}</p></Empty>}
+      {data && cards && fams.length === 0 && <Empty><p>{t('openings.rep.empty')}</p><Link className="btn btn-ico" to="/train/openings"><Ico name="search" /><span>{t('trainer.browse')}</span></Link></Empty>}
       <div className="two-up">
         {data && (['w', 'b'] as const).map((side) => {
           const list = group(side);
@@ -39,7 +39,7 @@ export default function Repertoire() {
                     <Link key={fam!.id} className="panel-row" to={`/train/openings/${fam!.id}`}>
                       <span className="rp-thumb"><MiniBoard board={fam!.base.board} flip={side === 'b'} /></span>
                       <span className="grow"><strong>{fam!.name}</strong><span className="muted small">{t('rp.learned', { n: c.learned, total: c.total })}</span></span>
-                      {c.due + c.fresh > 0 ? <span className="badge brand">{t('rp.due', { count: c.due + c.fresh })}</span> : <span className="chev" aria-hidden="true">›</span>}
+                      {c.due + c.fresh > 0 ? <span className="badge brand">{t('rp.due', { count: c.due + c.fresh })}</span> : <span className="chev"><Ico name="fwd" size={18} /></span>}
                     </Link>
                   );
                 })}
@@ -48,10 +48,10 @@ export default function Repertoire() {
           );
         })}
       </div>
-      <div className="pg-foot">
+      {fams.length > 0 && <div className="pg-foot">
         {n > 0 && <Link className="btn btn-ico" to="/train/openings/drill"><Ico name="train" /><span>{t('rp.drill', { count: n })}</span></Link>}
         <Link className={`btn btn-ico${n > 0 ? ' secondary' : ''}`} to="/train/openings"><Ico name="search" /><span>{t('trainer.browse')}</span></Link>
-      </div>
+      </div>}
     </div>
   );
 }

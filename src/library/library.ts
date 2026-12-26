@@ -1,8 +1,8 @@
 import { Chess } from 'chess.js';
 import { toUci } from '../chess/moves';
-import { greatById } from '../content/greats';
+import { GREATS, greatById, type Great } from '../content/greats';
 import { unpack } from './codec';
-import { masterPgn } from './masters';
+import { lastFirst, masterPgn } from './masters';
 import { nameOf } from './players';
 
 export type ShelfKind = 'title' | 'cand' | 'event';
@@ -42,14 +42,27 @@ export function parseShelf(id: string, text: string): MasterGame[] {
 }
 export const loadShelf = (id: string): Promise<MasterGame[]> => once(`${id}.txt`, async (r) => parseShelf(id, await r.text()));
 
-const lastFirst = (s: string) => s.split(/, ?/).reverse().join(' ').trim();
+function fromGreat(great: Great): MasterGame {
+  const c = new Chess();
+  return { ...great, year: String(great.year), round: '', whiteElo: 0, blackElo: 0, moves: great.moves.split(' ').map((san) => toUci(c.move(san))) };
+}
+let whole: Promise<MasterGame[]> | null = null;
+/** Every game once. The famous ones come as themselves, with their stories, not as a line in an event. */
+export function loadAll(): Promise<MasterGame[]> {
+  whole ??= (async () => {
+    const games = (await Promise.all((await loadShelves()).map((s) => loadShelf(s.id)))).flat();
+    const greats: MasterGame[] = [];
+    for (const g of GREATS) { greats.push(fromGreat(g)); await new Promise((go) => setTimeout(go)); } // a slow phone can draw in between
+    const told = new Set(greats.map((g) => g.moves.join('')));
+    return [...greats, ...games.filter((g) => !told.has(g.moves.join('')))];
+  })();
+  whole.catch(() => { whole = null; });
+  return whole;
+}
 /** Any game by its id, or null when there is none. */
 export async function findGame(id: string): Promise<MasterGame | null> {
   const great = greatById(id);
-  if (great) {
-    const c = new Chess();
-    return { ...great, year: String(great.year), round: '', whiteElo: 0, blackElo: 0, moves: great.moves.split(' ').map((san) => toUci(c.move(san))) };
-  }
+  if (great) return fromGreat(great);
   if (id.startsWith('m:')) {
     const c = new Chess();
     c.loadPgn(await masterPgn(id.slice(2)));

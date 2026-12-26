@@ -22,7 +22,7 @@ import { Finish } from '../ui/Finish';
 import { StampArt } from '../stamps/StampArt';
 import { LastBoard, PuzzleSays, type PuzzleFeedback } from '../ui/PuzzleSays';
 import type { Why } from '../chess/why';
-import { Wait } from '../ui/Loading';
+import { LoadFailed, Loading } from '../ui/Loading';
 
 
 /** Plays a set of up to 10 puzzles from one theme and level. */
@@ -31,7 +31,6 @@ export default function PuzzlePlay() {
   const { t } = useTranslation();
   const [set, setSet] = useState<PuzzleItem[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
   const [round, setRound] = useState(0);
 
   useEffect(() => {
@@ -40,28 +39,11 @@ export default function PuzzlePlay() {
       .then(([items, solved]) => { if (live) setSet(pickSession(inLevel(items, Number(level)), solved)); })
       .catch(() => live && setFailed(true));
     return () => { live = false; };
-  }, [theme, level, attempt, round]);
+  }, [theme, level, round]);
 
   if (!ALL_THEME_IDS.some((x) => x === theme)) return <Navigate to="/train" replace />; // an old or mistyped address
-  if (failed) {
-    return (
-      <div className="fit-screen">
-        <TopBack to={`/train/${theme}`} title={t(`ptheme.${theme}`)} />
-        <div className="card stack">
-          <p>{t('train.loadError')}</p>
-          <button type="button" className="btn secondary" onClick={() => { setFailed(false); setAttempt((a) => a + 1); }}>{t('train.retry')}</button>
-        </div>
-      </div>
-    );
-  }
-  if (!set) {
-    return (
-      <div className="fit-screen">
-        <TopBack to={`/train/${theme}`} title={t(`ptheme.${theme}`)} />
-        <Wait />
-      </div>
-    );
-  }
+  if (failed) return <LoadFailed to={`/train/${theme}`} title={t(`ptheme.${theme}`)} />;
+  if (!set) return <Loading to={`/train/${theme}`} title={t(`ptheme.${theme}`)} />;
   return <Session key={`${theme}-${level}-${round}`} backTo={`/train/${theme}`} title={t(`ptheme.${theme}`)} set={set} onMore={() => { setSet(null); setRound((r) => r + 1); }} />;
 }
 
@@ -79,6 +61,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
   const [finished, setFinished] = useState(false);
   const [change, setChange] = useState<{ rating: number; delta: number } | null>(null);
   const [gain, setGain] = useState(0); // rating won or lost over the set
+  const [said, setSaid] = useState(''); // the hint, or the other side's reply
   const [helped, setHelped] = useState(false); // a hint was used on this puzzle
   const [saved, setSaved] = useState(false);
   const stats = usePuzzleStats();
@@ -166,7 +149,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
   }
 
   return (
-    <div ref={root} className="fit-screen split pz" style={{ ['--chrome' as string]: '345px' }}>
+    <div ref={root} className="fit-screen split pz" style={{ ['--chrome' as string]: '300px' }}>
       <header className="lesson-top">
         <button type="button" className="icon-btn" aria-label={t('puzzle.close')} onClick={() => navigate(backTarget(backTo))}><Icon name="close" size={20} /></button>
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={set.length} aria-valuenow={index}
@@ -187,16 +170,19 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
           <span className="streak-n"><Icon name="diya" size={18} width={4} /> {stats?.streak ?? 0}</span>
         </span>
       </div>
-      <PuzzleSays white={whiteToMove} feedback={feedback} why={why} idea={ideaOf(p.themes)} fen={p.fen} line={p.solution} />
+      <PuzzleSays white={whiteToMove} feedback={feedback} said={said} why={why} idea={ideaOf(p.themes)} fen={p.fen} line={p.solution} />
       <Puzzle key={p.id} exercise={ex} status={status} shake={shake} onRight={onRight} onWrong={onWrong} onIllegal={() => setFeedback('illegal')}
-        onHint={() => setHelped(true)}
+        onHint={(hint) => { setHelped(true); setSaid(hint); setFeedback('hint'); }}
+        onStep={(reply) => { setSaid(reply); setFeedback('step'); }}
         tools={<Ctl icon="last" label={t('puzzle.showAnswer')} onClick={giveUp} />}
         foot={status === 'active' ? null : (
           <>
             <div className={`explain-panel ${status}`}>
-              {change && <p className="rating-change" aria-live="polite"><RatingCount from={change.rating - change.delta} to={change.rating} /> <span className="muted small">{t('rc.puzzle', { p: p.rating })}</span></p>}
+              <p className="rating-change" aria-live="polite">
+                {change && <RatingCount from={change.rating - change.delta} to={change.rating} />}
+                <a className="muted small" href={p.gameUrl} target="_blank" rel="noreferrer" title={t('puzzle.fromGame')}>{t('rc.puzzle', { p: p.rating })}</a>
+              </p>
               {p.themes.some((x) => i18n.exists(`ptheme.${x}`)) && <p className="small px-more"><strong>{t('puzzle.ideas')}</strong> {p.themes.filter((x) => i18n.exists(`ptheme.${x}`)).slice(0, 3).map((x) => t(`ptheme.${x}`)).join(', ')}</p>}
-              <a className="muted small px-more" href={p.gameUrl} target="_blank" rel="noreferrer">{t('puzzle.fromGame')}</a>
             </div>
             <div className="foot-row">
               <button type="button" className="btn btn-ico" disabled={!canContinue} onClick={next}><Ico name="next" /><span>{index + 1 >= set.length ? t('puzzle.finish') : t('puzzle.next')}</span></button>

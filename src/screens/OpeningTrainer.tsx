@@ -21,7 +21,8 @@ import { Chess } from 'chess.js';
 import { Finish } from '../ui/Finish';
 import { StampArt } from '../stamps/StampArt';
 import { LastBoard } from '../ui/PuzzleSays';
-import { Loading } from '../ui/Loading';
+import { Empty } from '../ui/Empty';
+import { LoadFailed, Loading } from '../ui/Loading';
 
 interface Item { card: Card; retry: boolean }
 type Phase = 'learn' | 'practice' | 'result';
@@ -40,7 +41,7 @@ function niceDate(date: string, lang: string): string {
  */
 export default function OpeningTrainer() {
   const { t } = useTranslation();
-  const { data, failed, retry } = useOpenings();
+  const { data, failed } = useOpenings();
   const [params] = useSearchParams();
   const famId = params.get('fam') ?? undefined;
   const [queue, setQueue] = useState<Item[] | null>(null);
@@ -56,20 +57,14 @@ export default function OpeningTrainer() {
 
   const back = famId ? `/train/openings/${famId}` : '/train/openings';
   const title = t('openings.trainer');
-  if (failed) {
-    return <div className="fit-screen"><TopBack to={back} title={title} /><div className="card stack"><p>{t('train.loadError')}</p><button type="button" className="btn secondary" onClick={retry}>{t('train.retry')}</button></div></div>;
-  }
+  if (failed) return <LoadFailed to={back} title={title} />;
   if (!data || !queue) return <Loading to={back} title={title} />;
   if (queue.length === 0) {
     return (<>
       <LastBoard />
       <div className="fit-screen">
         <TopBack to={back} title={title} />
-        <div className="card stack center">
-          <h2>{t('trainer.nothing')}</h2>
-          <p className="muted">{t('trainer.nothingSub')}</p>
-        </div>
-        <div className="lesson-foot"><Link className="btn btn-ico" to="/train/openings"><Ico name="search" /><span>{t('trainer.browse')}</span></Link></div>
+        <Empty><h2>{t('trainer.nothing')}</h2><p className="muted">{t('trainer.nothingSub')}</p><Link className="btn btn-ico" to="/train/openings"><Ico name="search" /><span>{t('trainer.browse')}</span></Link></Empty>
       </div>
     </>);
   }

@@ -3,13 +3,17 @@ import { today } from '../progress/clock';
 import { loadPath } from '../progress/facts';
 import { currentUnitId } from '../progress/unlocks';
 import { loadSkills } from '../progress/skills';
-import { ALL_UNITS, MAX_GUIDED_LEVEL } from '../content/levels';
+import { ALL_UNITS } from '../content/levels';
 import { dueCount } from '../review/queue';
+import { DRILLS } from '../endgames/drills';
+import { loadOpenings } from '../openings/data';
+import tactics from '../openings/tactics.json';
 import { areaOfSkills, diagnose, type Area } from './diagnose';
 import { loadScans } from './scan';
+import { letGo, loadMistakes, toFix } from './mistakes';
 
-export type StepKind = 'review' | 'lesson' | 'solve' | 'master' | 'play' | 'drill';
-export interface Step { kind: StepKind; to: string; /** How many it takes (cards or puzzles). */ need?: number; /** The theme, lesson or game it opens, for its name. */ what?: string }
+export type StepKind = 'review' | 'fix' | 'lesson' | 'solve' | 'master' | 'play' | 'drill';
+export interface Step { kind: StepKind; to: string; /** How many it takes (cards or puzzles). */ need?: number; /** The theme, lesson, game or weak area it opens. */ what?: string; /** An opening's name, which is not one of our texts. */ name?: string }
 /** Today's session: made once a day and then kept, so it does not change under you while you train. */
 export interface Plan {
   date: string;
@@ -23,7 +27,9 @@ export interface Plan {
 }
 export interface Counts { lessons: number; puzzles: number; reviews: number; games: number }
 
-const MINUTES: Record<StepKind, number> = { review: 4, lesson: 5, solve: 6, master: 8, drill: 6, play: 12 };
+const MINUTES: Record<StepKind, number> = { review: 4, fix: 5, lesson: 5, solve: 6, master: 8, drill: 6, play: 12 };
+/** Your own mistakes in one session. */
+export const FIX_A_DAY = 3;
 export const minutesOf = (steps: Step[]): number => steps.reduce((n, s) => n + MINUTES[s.kind], 0);
 
 /** What trains each weak area: puzzle themes from easier to harder. */
@@ -67,10 +73,11 @@ export function putToUse(unitId: string): { to: string; label: string } | null {
 /** Units that teach one piece also have a mini-game with that piece. */
 export const MINI: Record<string, string> = { 'L1-U02': 'rook', 'L1-U03': 'bishop', 'L1-U04': 'queen', 'L1-U05': 'knight', 'L1-U06': 'king' };
 /** Endings to play out against the engine, from easier to harder. */
-const DRILLS = ['mateQ', 'mateR', 'sixth', 'opposition', 'corner', 'hold', 'lucena', 'philidor'];
+const ENDINGS = [...DRILLS].sort((a, b) => a.level - b.level);
 
 export interface Facts {
-  date: string; level: number; lesson: string | null; due: number; focus: Area | null; minutes: number;
+  date: string; level: number; lesson: string | null; due: number; /** Mistakes from your games not fixed yet. */ fix: number; /** Wins you let go and have not won back. */ wins: number; focus: Area | null; minutes: number;
+  /** The openings you train that have puzzles of their own. */ openings: { id: string; name: string }[];
   /** Games already guessed, and drills already done. */ guessed: Set<string>; drills: Set<string>; base: Counts;
 }
 
@@ -80,18 +87,21 @@ export function makePlan(f: Facts): Plan {
   const area = f.focus ?? ANY[n % ANY.length];
   const steps: Step[] = [];
   if (f.due > 0) steps.push({ kind: 'review', to: '/train/review', need: Math.min(f.due, 8) });
+  if (f.fix > 0) steps.push({ kind: 'fix', to: `/analyze/mistakes/drill${f.focus ? `?area=${f.focus}` : ''}`, need: Math.min(f.fix, FIX_A_DAY), ...(f.focus && { what: f.focus }) });
   if (f.lesson) steps.push({ kind: 'lesson', to: `/lesson/${f.lesson}`, what: f.lesson, need: f.level === 1 ? 2 : 1 });
   if (f.level > 1) {
     const theme = THEMES[area][n % THEMES[area].length];
-    steps.push({ kind: 'solve', to: `/train/${theme}/${f.level}`, need: 5, what: theme });
+    const mine = area === 'opening' && f.openings[n % f.openings.length]; // better: shots from the openings you play
+    steps.push(mine ? { kind: 'solve', to: `/train/openings/${mine.id}/tactics`, need: 5, what: mine.id, name: mine.name } : { kind: 'solve', to: `/train/${theme}/${f.level}`, need: 5, what: theme });
   }
   const pool = MASTERS[area];
   const game = pool.find((g) => !f.guessed.has(g)) ?? pool[n % pool.length];
   const master: Step = { kind: 'master', to: `/analyze/classics?g=${game}&mode=guess`, what: game };
-  const drill = DRILLS.find((d) => !f.drills.has(d));
+  const drill = ENDINGS.find((d) => d.level <= f.level && !f.drills.has(d.id))?.id;
   if (f.level >= 3) steps.push(master);
   const mini = f.level === 1 && f.lesson && MINI[f.lesson.slice(0, 6)];
   if (mini) steps.push({ kind: 'drill', to: `/play/mini/${mini}`, what: mini });
+  else if (f.wins > 0 && area === 'convert') steps.push({ kind: 'drill', to: '/analyze/win', what: 'win' });
   else if (drill && f.level > 1 && (area === 'endgame' || area === 'convert')) steps.push({ kind: 'drill', to: `/train/endgames/${drill}`, what: drill });
   else if (f.level > 1 || !f.lesson || f.lesson >= 'L1-U07') steps.push({ kind: 'play', to: '/play/game' });
   // short on time: the longer parts take turns, day by day; a session is never less than two things
@@ -105,7 +115,7 @@ export function makePlan(f: Facts): Plan {
 /** Which steps are behind you, from what has been done since the plan was made. */
 export function doneSteps(p: Plan, now: Counts): boolean[] {
   return p.steps.map((s) => {
-    if (s.kind === 'master' || s.kind === 'drill') return p.ticked.includes(s.kind);
+    if (s.kind === 'master' || s.kind === 'drill' || s.kind === 'fix') return p.ticked.includes(s.kind);
     if (s.kind === 'lesson') return now.lessons - p.base.lessons >= (s.need ?? 1);
     if (s.kind === 'play') return now.games > p.base.games;
     return now[s.kind === 'solve' ? 'puzzles' : 'reviews'] - p.base[s.kind === 'solve' ? 'puzzles' : 'reviews'] >= (s.need ?? 1);
@@ -124,21 +134,24 @@ export interface Coach { plan: Plan; done: boolean[]; /** The first step still t
 /** Everything the coach knows today, read the same way by every page. Makes today's plan the first time it is asked. */
 export async function loadCoach(): Promise<Coach> {
   const date = today();
-  const [settings, path, skills, scans, due, now, kept, meta] = await Promise.all([
-    db.settings.get('main'), loadPath(), loadSkills(), loadScans(), dueCount(), countsNow(date), db.meta.get(KEY), db.meta.where('key').startsWith('guess:').toArray(),
+  const [settings, path, skills, scans, due, now, kept, meta, wrong] = await Promise.all([
+    db.settings.get('main'), loadPath(), loadSkills(), loadScans(), dueCount(), countsNow(date), db.meta.get(KEY), db.meta.where('key').startsWith('guess:').toArray(), loadMistakes(),
   ]);
   const level = settings?.startLevel ?? 1;
   const diagnosis = diagnose(scans);
   const skill = areaOfSkills(skills);
   const focus = diagnosis.found[0]?.area ?? skill?.area ?? null;
-  const unitId = level > MAX_GUIDED_LEVEL ? null : currentUnitId(ALL_UNITS, path.statuses, path.startLevel);
+  const unitId = currentUnitId(ALL_UNITS, path.statuses, path.startLevel);
   const lesson = ALL_UNITS.find((u) => u.id === unitId)?.lessonIds.find((id) => !path.completedLessons.has(id)) ?? null;
   let plan: Plan | null = null;
   try { const p = JSON.parse(kept?.value ?? 'null') as Plan | null; if (p?.date === date && p.level === level && (p.focus === focus || doneSteps(p, now).some(Boolean))) plan = p; // new games can change the focus, until you have started
     } catch { /* made again below */ }
   if (!plan) {
     const { doneDrills } = await import('../endgames/done');
-    plan = makePlan({ date, level, lesson, due, focus, minutes: Math.round(((settings?.weeklyHours ?? 4) * 60) / 7), guessed: new Set(meta.map((m) => m.key.slice(6))), drills: doneDrills(), base: now });
+    const mine = focus === 'opening' ? (await db.openingRep.toArray()).filter((r) => r.famId in tactics) : [];
+    const names = mine.length ? await loadOpenings().catch(() => null) : null;
+    const openings = mine.flatMap((r) => { const name = names?.famById.get(r.famId)?.name; return name ? [{ id: r.famId, name }] : []; });
+    plan = makePlan({ date, level, lesson, due, openings, fix: toFix(wrong).length, wins: letGo(wrong).filter((x) => !x.slip.fixed).length, focus, minutes: Math.round(((settings?.weeklyHours ?? 4) * 60) / 7), guessed: new Set(meta.map((m) => m.key.slice(6))), drills: doneDrills(), base: now });
   }
   const done = doneSteps(plan, now);
   return { plan, done, next: plan.steps.find((_, i) => !done[i]) ?? null, diagnosis, skill, focus, lesson };
@@ -150,7 +163,7 @@ export async function keepPlan(plan: Plan): Promise<void> {
 }
 
 /** A screen says its part is done. Nothing happens when today's plan has no such step. Never throws. */
-export async function finishStep(kind: 'master' | 'drill'): Promise<void> {
+export async function finishStep(kind: 'master' | 'drill' | 'fix'): Promise<void> {
   try {
     const kept = await db.meta.get(KEY);
     const plan = JSON.parse(kept?.value ?? 'null') as Plan | null;

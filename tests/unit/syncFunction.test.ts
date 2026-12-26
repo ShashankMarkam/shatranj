@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { makeSession, readSession, verifyGoogleIdToken, type D1Like } from '../../functions/_lib/auth';
 import { onRequestDelete as sessionDelete, onRequestPost as sessionPost } from '../../functions/api/session';
+import { onRequestPost as googlePost } from '../../functions/api/google';
 import { onRequestDelete as syncDelete, onRequestGet as syncGet, onRequestPut as syncPut } from '../../functions/api/sync';
 
 const CLIENT = 'client-123.apps.googleusercontent.com';
@@ -82,6 +83,40 @@ const post = (path: string, method: string, body?: unknown, headers: Record<stri
   const text = body === undefined ? '' : JSON.stringify(body);
   return { url: `${origin}${path}`, method, headers: { get: (k: string) => h.get(k.toLowerCase()) ?? null }, text: async () => text, json: async () => JSON.parse(text) } as unknown as Request;
 };
+
+describe('/api/google, the way back on iPhones and iPads', () => {
+  const env = () => ({ DB: fakeDb(), SESSION_SECRET: SECRET, GOOGLE_CLIENT_ID: CLIENT });
+  const form = (fields: Record<string, string>, headers: Record<string, string> = {}) =>
+    new Request('https://app.test/api/google', { method: 'POST', body: new URLSearchParams(fields), headers });
+  it('signs in and returns to the page the person came from, with their name', async () => {
+    stubCerts();
+    const e = env();
+    const res = await googlePost({ request: form({ credential: await token({ given_name: 'आशा' }), g_csrf_token: 'r4nd0m', state: '/play/friends' }, { Cookie: 'a=1; g_csrf_token=r4nd0m' }), env: e });
+    expect([res.status, res.headers.get('Location')]).toEqual([303, '/play/friends']);
+    const [note, session] = res.headers.getSetCookie();
+    expect(note).toBe(`sh_back=${encodeURIComponent('आशा')}; Secure; SameSite=Lax; Path=/; Max-Age=60`);
+    expect(session).toMatch(/^sh_session=.*HttpOnly; Secure; SameSite=Lax; Path=\/api/);
+    expect((await syncGet({ request: post('/api/sync', 'GET', undefined, { Cookie: session.split(';')[0] }), env: e })).status).toBe(200);
+  });
+  it('refuses a form that did not come from Google, and a bad token, without a session', async () => {
+    stubCerts();
+    const good = await token();
+    for (const request of [
+      form({ credential: good, g_csrf_token: 'x' }, { Cookie: 'g_csrf_token=y' }),
+      form({ credential: good, g_csrf_token: '' }, { Cookie: 'g_csrf_token=' }),
+      form({ credential: good }, { Origin: 'https://evil.test' }),
+      form({ credential: 'not.a.jwt' }, { Origin: 'https://accounts.google.com' }),
+    ]) {
+      const res = await googlePost({ request, env: env() });
+      expect(res.headers.getSetCookie()).toEqual(['sh_back=!; Secure; SameSite=Lax; Path=/; Max-Age=60']);
+    }
+  });
+  it('never sends anyone to another site', async () => {
+    stubCerts();
+    for (const state of ['https://evil.test', '//evil.test', '/\\evil.test', 'javascript:alert(1)'])
+      expect((await googlePost({ request: form({ credential: await token(), state }, { Origin: 'https://accounts.google.com' }), env: env() })).headers.get('Location')).toBe('/');
+  });
+});
 
 describe('/api/session and /api/sync', () => {
   it('signs in with a Google token, then saves, reads and erases a snapshot for that user only', async () => {
