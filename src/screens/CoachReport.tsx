@@ -20,7 +20,7 @@ const ICON: Record<Area, IconName> = { loose: 'goti', missed: 'fork', opening: '
 export function CoachReport({ tabs, coach, reading }: { tabs: ReactNode; coach: Coach | undefined; reading: Reading | null }) {
   const { t } = useTranslation();
   const says = useCoachSays();
-  const skills = useLiveQuery(loadSkills, []);
+  const measured = (useLiveQuery(loadSkills, []) ?? []).filter((s) => s.pct !== null);
   const d = coach?.diagnosis;
   const rows = d ? AREAS.map((area) => ({ area, games: d.found.find((f) => f.area === area)?.games ?? 0 })).sort((a, b) => b.games - a.games) : [];
   return (
@@ -38,12 +38,12 @@ export function CoachReport({ tabs, coach, reading }: { tabs: ReactNode; coach: 
               </div>
             </section>
           )}
-          <section>
-            <h2 className="coach-h">{t('sk.title')}</h2>
-            <div className="coach-skills">
-              {skills?.map((s) => <Link key={s.id} to={s.to}>{s.pct === null ? <span className="row-between small"><span>{t(`sk.${s.id}`)}</span><span className="muted">{t('coach.unknown')}</span></span> : <SkillBar label={t(`sk.${s.id}`)} pct={s.pct} low={50} />}</Link>)}
-            </div>
-          </section>
+          {measured.length > 0 && (
+            <section>
+              <h2 className="coach-h">{t('sk.title')}</h2>
+              <div className="coach-skills">{measured.map((s) => <Link key={s.id} to={s.to}><SkillBar label={t(`sk.${s.id}`)} pct={s.pct!} low={50} /></Link>)}</div>
+            </section>
+          )}
           <div className="list-rows">
             {([['/me/plan', 'chand', 'plan.title'], ['/me/week', 'surya', 'week.title'], ['/me/ratings', 'patang', 'me.c.rating']] as const).map(([to, icon, k]) => <Link key={to} to={to}><Icon name={icon} size={28} /><strong>{t(k)}</strong></Link>)}
           </div>

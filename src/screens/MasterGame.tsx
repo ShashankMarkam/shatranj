@@ -402,7 +402,7 @@ function Guess({ game, fens, took, side, title, text, cp, best, get, choicesAt, 
         <div className="mg-ideas">{ideaChoices(moment.idea!, ply).map((x) => <button key={x} type="button" className="btn secondary" onClick={() => setIdea(x)}>{t(`idea.${x}`)}</button>)}</div>
       ) : (
         tried ? <button type="button" className="btn btn-ico" title={t('common.continue')} aria-label={t('common.continue')} disabled={!answered} onClick={go}><Ico name="next" /></button>
-          : <button type="button" className="btn secondary btn-ico" title={t('lib.show')} aria-label={t('lib.show')} onClick={() => { setTried({ uci: real, points: 0 }); onAsk(ply); }}><Ico name="eye" /></button>
+          : <div className="ctls"><Ctl icon="eye" label={t('lib.show')} onClick={() => { setTried({ uci: real, points: 0 }); onAsk(ply); }} /></div>
       )}
     >
       <div className="mg-talk">

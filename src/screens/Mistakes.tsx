@@ -91,6 +91,7 @@ export default function Mistakes() {
           {!games ? <Waiting rows={4} /> : !shown.length ? (
             <Empty>
               <p>{t(games.length ? 'mk.noMatch' : 'mk.empty')}</p>
+              {!games.length && <Link className="btn btn-ico" to="/play/import"><Ico name="download" /><span>{t('coach.import')}</span></Link>}
             </Empty>
           ) : shown.map((g) => (
             <section key={g.key} className="mk-game">
@@ -115,7 +116,7 @@ export default function Mistakes() {
             {queue.length > 0
               ? <button type="button" className="btn btn-ico" onClick={() => practise(queue)}><Ico name="target" /><span>{t('mk.practise', { count: queue.length })}</span></button>
               : games?.length && chosen.length ? <button type="button" className="btn btn-ico" onClick={() => setParams({}, { replace: true })}><Ico name="x" /><span>{t('mk.clearAll')}</span></button>
-              : <Link className="btn btn-ico" to="/play/import"><Ico name="download" /><span>{t('coach.import')}</span></Link>}
+              : games?.length ? <Link className="btn btn-ico" to="/play/import"><Ico name="download" /><span>{t('coach.import')}</span></Link> : null}
           </div>
         </>
       )}

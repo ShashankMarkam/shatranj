@@ -1,4 +1,4 @@
-import { Icon } from '../app/Icon';
+import { Icon, type IconName } from '../app/Icon';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -10,6 +10,12 @@ export function SheruSays({ children, live = false }: { children: ReactNode; liv
       <div className="card says-card" aria-live={live ? 'polite' : undefined}>{children}</div>
     </div>
   );
+}
+
+/** The record to beat, in the middle of a start screen. Only the picture until there is one. */
+export function ToBeat({ n, icon }: { n: number; icon: IconName }) {
+  const { t } = useTranslation();
+  return <div className="to-beat"><Icon name={icon} size={72} />{n > 0 && <><span className="muted small">{t('md.best')}</span><b className="rating-big">{n}</b></>}</div>;
 }
 
 /** The bulb: each tap shows a little more help. */

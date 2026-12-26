@@ -21,6 +21,7 @@ import { Chess } from 'chess.js';
 import { Finish } from '../ui/Finish';
 import { StampArt } from '../stamps/StampArt';
 import { LastBoard } from '../ui/PuzzleSays';
+import { Empty } from '../ui/Empty';
 import { LoadFailed, Loading } from '../ui/Loading';
 
 interface Item { card: Card; retry: boolean }
@@ -63,11 +64,7 @@ export default function OpeningTrainer() {
       <LastBoard />
       <div className="fit-screen">
         <TopBack to={back} title={title} />
-        <div className="card stack center">
-          <h2>{t('trainer.nothing')}</h2>
-          <p className="muted">{t('trainer.nothingSub')}</p>
-        </div>
-        <div className="lesson-foot"><Link className="btn btn-ico" to="/train/openings"><Ico name="search" /><span>{t('trainer.browse')}</span></Link></div>
+        <Empty><h2>{t('trainer.nothing')}</h2><p className="muted">{t('trainer.nothingSub')}</p><Link className="btn btn-ico" to="/train/openings"><Ico name="search" /><span>{t('trainer.browse')}</span></Link></Empty>
       </div>
     </>);
   }

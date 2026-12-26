@@ -827,7 +827,6 @@
   "modes.rules.streak": "Puzzles get harder each time. One miss ends the run. You can skip one puzzle.",
   "modes.start": "Start",
   "modes.again": "Play again",
-  "modes.best": "Best: {{n}}",
   "modes.score": "Score {{n}}",
   "modes.bonus": "+{{n}} seconds",
   "modes.penalty": "−{{n}} seconds",
@@ -4231,7 +4230,6 @@
   "md.combo": "Combo",
   "md.acc": "Accuracy",
   "md.best": "Best",
-  "md.note": "Quick modes show accuracy too, so guessing does not pay.",
   "md.skip1": "Skip (one per run)",
   "eg.move": "Move {{n}}",
   "eg.undo": "Take back",
@@ -6031,5 +6029,6 @@
   "lesson.L10-U06-05.title": "Everything you know: no clues",
   "openings.tactics": "Traps and tactics",
   "openings.removeQ": "Remove this opening?",
-  "openings.removeBody": "What you trained in it goes too."
+  "openings.removeBody": "What you trained in it goes too.",
+  "ox.short": "Explorer"
 }

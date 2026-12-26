@@ -137,7 +137,7 @@ body { transition: background-color 0.3s ease, color 0.3s ease; }
 .stamp-art.earned { filter: drop-shadow(2px 3px 0 color-mix(in srgb, var(--text) 18%, transparent)); transform: rotate(-2deg); }
 .stamp-art.thump { animation: thump 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 @keyframes thump { 0% { opacity: 0; transform: scale(1.9) rotate(-14deg); } 55% { opacity: 1; transform: scale(0.93) rotate(1deg); } 100% { opacity: 1; transform: scale(1) rotate(-2deg); } }
-.album { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--space) 4px; }
+.album { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: var(--space) 4px; }
 .album-item { display: grid; justify-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 6px 2px; background: transparent; border: 0; border-radius: var(--radius); font: inherit; color: var(--text); cursor: pointer; text-align: center; }
 .album-item:focus-visible { outline: 3px solid var(--brand-2); }
 .album-item:hover .stamp-art { transform: rotate(0deg) scale(1.04); transition: transform 0.15s; }
@@ -413,7 +413,8 @@ body > .sr-only { top: 0; } /* at the end of the page it would add a pixel of sc
 /* Mid-size screens (tablets, small laptops): keep boards and columns from stretching too far. */
 @media (min-width: 640px) and (max-width: 899px) and (min-height: 481px) {
   .column, .column.narrow, .tabbar .column { max-width: 720px; }
-  .op-detail-grid { grid-template-columns: minmax(0, 420px) 1fr; align-items: start; gap: calc(var(--space) * 3); }
+  .op-detail-grid { grid-template-columns: minmax(0, 400px) 1fr; align-items: start; gap: calc(var(--space) * 2); }
+  .op-info .row-between { gap: 8px; white-space: nowrap; } .op-info .row-between > .segmented { width: auto; }
 }
 
 /* Account panel on Me */
@@ -530,6 +531,7 @@ textarea.input { resize: none; font: inherit; }
 .tool:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 1px; }
 .input.fen { flex: 1; min-width: 0; font-size: var(--fs-xs); }
 .check { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; }
+.more summary::after { content: ''; width: 8px; height: 8px; margin: -4px 4px 0 auto; border: solid var(--text-2); border-width: 0 2px 2px 0; transform: rotate(45deg); } .more[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
 .more summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font-family: var(--font-label); font-weight: 500; }
 .more[open] { display: grid; gap: var(--space); }
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space); }

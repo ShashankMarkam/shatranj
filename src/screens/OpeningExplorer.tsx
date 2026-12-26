@@ -36,7 +36,7 @@ export default function OpeningExplorer() {
   function play(uci: string) { if (sanAt(fen, uci)) setPath([...path, uci]); }
   return (
     <div className="fit-screen split ox" style={{ ['--chrome' as string]: '430px' }}>
-      <TopBack to="/train/openings" title={t('ox.title')}>
+      <TopBack to="/train/openings" title={t('ox.short')}>
         <button type="button" className="icon-btn" aria-label={t('ox.back')} title={t('ox.back')} disabled={!path.length} onClick={() => setPath(path.slice(0, -1))}><Ico name="undo" /></button>
         <button type="button" className="icon-btn" aria-label={t('ox.start')} title={t('ox.start')} disabled={!path.length} onClick={() => setPath([])}><Ico name="refresh" /></button>
         <button type="button" className="icon-btn" aria-label={t('ox.flip')} title={t('ox.flip')} onClick={() => setFlip(!flip)}><Ico name="flip" /></button>

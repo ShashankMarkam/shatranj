@@ -3864,7 +3864,6 @@
     "md.acc",
     "md.best",
     "md.combo",
-    "md.note",
     "md.score",
     "md.skip1",
     "me.bestStreak",
@@ -3916,7 +3915,6 @@
     "mini.title",
     "mini.unitCta",
     "modes.again",
-    "modes.best",
     "modes.bonus",
     "modes.leave",
     "modes.leaveBody",
@@ -5656,7 +5654,8 @@
     "lesson.L10-U06-05.title",
     "openings.tactics",
     "openings.removeQ",
-    "openings.removeBody"
+    "openings.removeBody",
+    "ox.short"
   ],
   "app.name": "शतरंज",
   "screen.welcome.continue": "आगे बढ़ें",
@@ -6486,7 +6485,6 @@
   "modes.rules.streak": "हर बार पज़ल कठिन होता जाता है। एक चूक पर दौर खत्म। आप एक पज़ल छोड़ सकते हैं।",
   "modes.start": "शुरू करें",
   "modes.again": "फिर खेलें",
-  "modes.best": "सर्वश्रेष्ठ: {{n}}",
   "modes.score": "अंक {{n}}",
   "modes.bonus": "+{{n}} सेकंड",
   "modes.penalty": "−{{n}} सेकंड",
@@ -9890,7 +9888,6 @@
   "md.combo": "लगातार",
   "md.acc": "सटीकता",
   "md.best": "सबसे अच्छा",
-  "md.note": "तेज़ मोड सटीकता भी दिखाते हैं, इसलिए अंदाज़ा लगाने से फ़ायदा नहीं।",
   "md.skip1": "छोड़ें (एक बार)",
   "eg.move": "चाल {{n}}",
   "eg.undo": "चाल वापस लें",
@@ -11690,5 +11687,6 @@
   "lesson.L10-U06-05.title": "जो कुछ आप जानते हैं: बिना इशारे",
   "openings.tactics": "जाल और दाँव",
   "openings.removeQ": "यह ओपनिंग हटाएँ?",
-  "openings.removeBody": "इसमें किया अभ्यास भी मिट जाएगा।"
+  "openings.removeBody": "इसमें किया अभ्यास भी मिट जाएगा।",
+  "ox.short": "एक्सप्लोरर"
 }

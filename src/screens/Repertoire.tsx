@@ -25,7 +25,7 @@ export default function Repertoire() {
       <TopBack to="/train/openings" title={t('openings.rep.title')}>{all.due > 0 && <span className="badge brand">{t('rp.due', { count: all.due })}</span>}</TopBack>
       {failed && <LoadFailed />}
       {!failed && (!data || !cards) && <Wait />}
-      {data && cards && fams.length === 0 && <Empty><p>{t('openings.rep.empty')}</p></Empty>}
+      {data && cards && fams.length === 0 && <Empty><p>{t('openings.rep.empty')}</p><Link className="btn btn-ico" to="/train/openings"><Ico name="search" /><span>{t('trainer.browse')}</span></Link></Empty>}
       <div className="two-up">
         {data && (['w', 'b'] as const).map((side) => {
           const list = group(side);
@@ -48,10 +48,10 @@ export default function Repertoire() {
           );
         })}
       </div>
-      <div className="pg-foot">
+      {fams.length > 0 && <div className="pg-foot">
         {n > 0 && <Link className="btn btn-ico" to="/train/openings/drill"><Ico name="train" /><span>{t('rp.drill', { count: n })}</span></Link>}
         <Link className={`btn btn-ico${n > 0 ? ' secondary' : ''}`} to="/train/openings"><Ico name="search" /><span>{t('trainer.browse')}</span></Link>
-      </div>
+      </div>}
     </div>
   );
 }
