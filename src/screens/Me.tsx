@@ -79,7 +79,7 @@ export default function Me() {
         <div className="stack">
           <RatingRow />
           <div className="list-rows card-rows">
-            <button type="button" onClick={() => setGoalOpen(true)}><Icon name="goti" size={30} /><strong>{t('me.goal')}</strong><span className="count-chip"><span className="phone-only">{goal}</span><span className="wide-only">{t('me.goalN', { count: goal })}</span></span></button>
+            <button type="button" onClick={() => setGoalOpen(true)}><Icon name="goti" size={30} /><strong>{t('me.goal')}</strong><span className="count-chip" title={t('me.goalN', { count: goal })}>{goal}</span></button>
           </div>
           <SettingsList />
         </div>

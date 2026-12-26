@@ -197,7 +197,6 @@ body { transition: background-color 0.3s ease, color 0.3s ease; }
 .cell .stack > h2 { margin-bottom: 0; }
 @media (min-width: 900px), (min-width: 640px) and (max-height: 480px) {
   .page-head { gap: calc(var(--space) * 4); }
-  .page-head:not(:has(.head-cta)) { grid-template-columns: 1fr; }
   /* rows share a top edge: week | level, then steps | more */
 }
 
@@ -211,7 +210,7 @@ body { transition: background-color 0.3s ease, color 0.3s ease; }
 .panel-row { display: flex; align-items: center; min-height: 64px; color: var(--text); text-decoration: none; }
 @media (hover: hover) { a.panel-row:hover, button.panel-row:hover { background: var(--mist); } }
 @media (min-width: 900px), (min-width: 640px) and (max-height: 480px) {
-  .page-head { grid-template-columns: 1fr 1fr; align-items: center; }
+  .page-head { grid-template-columns: 1fr; align-items: center; }
   .cell { display: flex; flex-direction: column; }
   .cell > :not(h2) { flex: 1; }
   .cell > .panel, .cell > .card.stack { flex: none; } /* a list or stack is only as tall as its content; stretching it left blank space (and showed the grey divider colour) */
@@ -240,9 +239,6 @@ body { transition: background-color 0.3s ease, color 0.3s ease; }
 /* Theme and level tiles: separate cards, so an incomplete last row has no grey hole */
 
 /* Banners and icon tiles for puzzle themes */
-.cat-banner { display: flex; align-items: center; gap: calc(var(--space) * 1.5); padding: calc(var(--space) * 1.5) calc(var(--space) * 2); margin-bottom: var(--space); border-radius: var(--radius); border: 1px solid var(--border); background: color-mix(in srgb, var(--wash, #C7D8EC) 38%, var(--surface)); }
-.cat-banner h2, .cat-banner h3 { margin: 0; }
-.cat-banner p { margin: 2px 0 0; }
 
 /* Phones: theme tiles stack icon over name so long names never break mid-word; level tiles put the icon beside the text so all 10 fit one screen */
 
@@ -324,7 +320,6 @@ body { transition: background-color 0.3s ease, color 0.3s ease; }
 body > .sr-only { top: 0; } /* at the end of the page it would add a pixel of scroll */
 .op-page, .op-detail { display: flex; flex-direction: column; gap: var(--space); padding-bottom: calc(var(--space) * 3); }
 .op-tools { display: grid; grid-template-columns: 1fr auto; gap: var(--space); align-items: center; }
-.op-h { margin: calc(var(--space) * 1.5) 0 0; } .op-h > h3 { margin: 0; }
 .op-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space); }
 .op-grid > li { filter: drop-shadow(2px 3px 0 color-mix(in srgb, var(--text) 16%, transparent)); }
 /* Postage stamp: perforated edge cut with four intersecting notch masks, so nothing can sit over the board. */
@@ -362,7 +357,6 @@ body > .sr-only { top: 0; } /* at the end of the page it would add a pixel of sc
 .op-board .board { width: 100%; }
 .op-controls { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: var(--space); }
 .op-now { flex: 1; text-align: center; font-family: var(--font-display); line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
-.op-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
 .op-info .row-between > .segmented { width: 200px; }
 .op-line { margin: 0; font-family: var(--font-label); font-size: var(--fs-s); color: var(--text-2); overflow-wrap: anywhere; }
 .op-vars { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: 1fr; gap: var(--space); }
@@ -439,12 +433,10 @@ body > .sr-only { top: 0; } /* at the end of the page it would add a pixel of sc
 .btn.secondary.danger.armed { background: var(--danger); color: #fff; }
 
 /* Dark mode: icons keep their light-mode colours at full strength, drawn with a light ink line so they read on the blue surface. */
-:root[data-theme='dark'] .cat-banner { background: color-mix(in srgb, var(--brand) 22%, var(--surface)); }
 :root[data-theme='dark'] .hicon .wash { fill-opacity: 1; }
 :root[data-theme='dark'] .hicon .wash[fill='#C7D8EC'] { fill: #4FA3FF; }
 :root[data-theme='dark'] .hicon .ink { stroke: var(--icon-ink); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .cat-banner { background: color-mix(in srgb, var(--brand) 22%, var(--surface)); }
   :root:not([data-theme='light']) .hicon .wash { fill-opacity: 1; }
   :root:not([data-theme='light']) .hicon .wash[fill='#C7D8EC'] { fill: #4FA3FF; }
   :root:not([data-theme='light']) .hicon .ink { stroke: var(--icon-ink); }
@@ -552,8 +544,6 @@ textarea.input { resize: none; font: inherit; }
 .lb-you { background: color-mix(in srgb, var(--brand) 14%, var(--surface)); }
 .chip-tag { padding: 4px 10px; background: var(--brand); color: var(--on-brand, #fff); font-weight: 600; font-size: var(--fs-s); white-space: nowrap; }
 .puzzle-note { min-height: 1.5em; margin: 0; }
-.intro-say { display: flex; align-items: flex-start; gap: var(--space); }
-.intro-say > svg { flex: none; }
 
 /* Consistency pass: one empty-state look, one place for the puzzle helper, wrapping tab rows, a linked brand */
 .empty { display: grid; justify-items: center; gap: var(--space); text-align: center; padding: calc(var(--space) * 3) calc(var(--space) * 2); }
