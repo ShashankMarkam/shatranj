@@ -9,7 +9,6 @@ import { Sheet } from '../ui/Sheet';
 import { Segmented } from '../ui/Segmented';
 import { Pick } from '../ui/bits';
 import { db } from '../progress/db';
-import { today } from '../progress/clock';
 import { MiniBoard } from '../openings/MiniBoard';
 import { SideMark } from '../openings/SideMark';
 import { useOpenings } from '../openings/useOpenings';
@@ -17,7 +16,7 @@ import {
   DEFAULT_FILTERS, activeFilterCount, filterFamilies, filterLines, sortFamilies, sortLines,
   type Filters, type SortBy, type ViewKind,
 } from '../openings/filter';
-import { countCards, type Card } from '../openings/srs';
+import type { Card } from '../openings/srs';
 import { LoadFailed, Wait } from '../ui/Loading';
 
 const NO_CARDS: Card[] = [];
@@ -50,7 +49,6 @@ export default function Openings() {
   const [open, setOpen] = useState(false);
 
   const cards = useLiveQuery(() => db.openingCards.toArray(), []) ?? NO_CARDS;
-  const counts = countCards(cards, today());
   const mineFam = useMemo(() => new Set(cards.map((c) => c.famId)), [cards]);
   const mineLines = useMemo(() => new Set(cards.map((c) => c.id)), [cards]);
 
@@ -65,14 +63,12 @@ export default function Openings() {
   function update(next: Partial<Filters>) { setFilters((f) => ({ ...f, ...next })); setShown(PAGE); }
   const total = view === 'openings' ? list.fams.length : list.lines.length;
   const nFilters = activeFilterCount(filters);
-  const canTrain = counts.due + counts.fresh > 0;
 
   return (
     <section className="op-page" aria-labelledby="screen-title">
       <TopBack to="/train" title={t('train.openings')} />
       <h2 id="screen-title" className="sr-only">{t('openings.title')}</h2>
       <div className="op-links">
-        {canTrain && <Link className="btn" to="/train/openings/drill">{t('openings.train')}<span className="op-count num" role="img" aria-label={t('rp.due', { count: counts.due + counts.fresh })}>{counts.due + counts.fresh}</span></Link>}
         <Link className="h-due" to="/train/openings/mine"><Icon name="kitaab" size={26} /><strong>{t('op.mine')}</strong><Ico name="fwd" /></Link>
         <Link className="h-due" to="/train/openings/explore"><Icon name="compass" size={26} /><strong>{t('ox.short')}</strong><Ico name="fwd" /></Link>
       </div>

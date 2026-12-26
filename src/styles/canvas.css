@@ -1318,7 +1318,7 @@ button.panel-row.danger { color: var(--hl-wrong); }
   .me-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .me-stats > a { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; justify-items: center; gap: 2px; min-height: 0; padding: 8px 2px; text-align: center; }
   .me-stats .me-stat-ico { grid-row: 1; width: 28px; height: 28px; background: none; } .me-stats b { grid-column: 1; grid-row: 2; font-size: var(--fs-l); } .me-stats a > span:not(.me-stat-ico) { grid-column: 1; grid-row: 3; font-size: var(--fs-xs); white-space: normal; line-height: 1.2; }
-  .op-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .op-links > .btn { grid-column: 1 / -1; } .op-links > .h-due { gap: 8px; padding-inline: 12px; } .op-links > .h-due > svg { flex: none; } .op-links > .h-due > svg:last-child { display: none; }
+  .op-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .op-links > .h-due { gap: 8px; padding-inline: 12px; } .op-links > .h-due > svg { flex: none; } .op-links > .h-due > svg:last-child { display: none; }
   .coach-area + .num, .list-rows:has(.coach-area) > * { min-height: 40px; padding-block: 3px; }
   @media (max-height: 699px) { section:has(> .list-rows > * > .coach-area) > .coach-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .home > .h-last { display: none; } .chip-wrap > .chip { min-height: 36px; } }
   @media (max-height: 700px) { .stage .coach-steps a { min-height: 46px; padding-block: 4px; } }
@@ -1386,4 +1386,3 @@ button.panel-row.danger { color: var(--hl-wrong); }
 .op-item > .op-thumb { flex: none; width: 64px; padding: 2px; border-color: var(--border); }
 .op-text { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.25; } .op-text strong { font-weight: 600; overflow-wrap: anywhere; } .op-sub { font-size: var(--fs-xs); color: var(--text-2); }
 .op-item > .op-badge { flex: none; }
-.op-count { margin-left: 8px; padding: 1px 9px; border-radius: var(--r-pill); background: #FFF; color: var(--brand); font-size: var(--fs-s); }
