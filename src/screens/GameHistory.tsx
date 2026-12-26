@@ -110,13 +110,11 @@ export default function GameHistory() {
                       <MiniBoard board={finalBoard(g.moves)} flip={g.you === 'b'} />
                       <span className="grow">
                         <strong>{g.fav && <span className="gh-star" role="img" aria-label={t('hist.starred')}>★ </span>}{nameOf(g, t)} {g.botRating > 0 && <span className="muted small num">{g.botRating}</span>}</strong>
-                        <span className="small">{names.get(g.id) ?? ' '}</span>
-                        <span className="muted small">{[g.tc !== 'none' && tcOf(g, t), why && t(`end.${why}`)].filter(Boolean).join(' · ')}<span className="gh-moves"> · {t('studies.moves', { count: Math.ceil(g.moves.length / 2) })}</span></span>
+                        <span className="muted small">{[g.tc !== 'none' && tcOf(g, t), names.get(g.id) ?? (why && t(`end.${why}`))].filter(Boolean).join(' · ')}</span>
                       </span>
                       <span className="g-end">
                         <span className={`result-chip ${o}`}>{t(`hist.r.${o}`)}</span>
-                        <span className="small num">{by !== null && <b className={by >= 0 ? 'up' : 'down'}>{by >= 0 ? '+' : '−'}{Math.abs(by)}</b>}{g.acc?.all != null && <span title={t('review.accuracy')}> {g.acc.all}%</span>}</span>
-                        <span className="muted small">{showDate(g.at, i18n.language, { day: 'numeric', month: 'short' })}</span>
+                        <span className="muted small num">{by !== null && <b className={by >= 0 ? 'up' : 'down'}>{by >= 0 ? '+' : '−'}{Math.abs(by)}</b>}{g.acc?.all != null && <span title={t('review.accuracy')}> {g.acc.all}%</span>} {showDate(g.at, i18n.language, { day: 'numeric', month: 'short' })}</span>
                       </span>
                     </button>
                   </li>

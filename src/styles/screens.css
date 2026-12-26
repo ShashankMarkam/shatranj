@@ -461,17 +461,14 @@ body > .sr-only { top: 0; } /* at the end of the page it would add a pixel of sc
 textarea.input { resize: none; font: inherit; }
 
 /* Board and sound settings */
-.bs-board { display: grid; gap: var(--space); }
-.bs-try { width: min(100%, 300px); margin: 0 auto; }
+.bs-try { width: min(100%, 300px, max(180px, calc(var(--vh) - var(--bars, 0px) - 445px))); margin: 0 auto; } /* a phone keeps the board in view above the choices */
 .swatches { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: var(--space); }
 .swatches > li { display: grid; }
 /* wide screens: the board keeps its own column, so nothing slides under it */
 @media (min-width: 760px) {
   .board-settings { display: grid; grid-template-columns: minmax(200px, 2fr) minmax(0, 3fr); column-gap: 24px; align-items: start; }
   .board-settings > .topback { grid-column: 1 / -1; }
-  .bs-board { position: sticky; top: 16px; }
-  .bs-try { width: 100%; max-width: 420px; }
-  .bs-options > h2:first-child { margin-top: 0; }
+  .bs-try { position: sticky; top: 16px; width: 100%; max-width: 420px; }
 }
 .swatch { width: 100%; min-height: 44px; display: grid; gap: 6px; justify-items: center; padding: 8px 4px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
 .swatch[aria-pressed='true'] { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand); }

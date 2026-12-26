@@ -1,23 +1,20 @@
 /** Puzzle themes shown on the Train screen, grouped by category. Ids are Lichess theme tags. */
 export type ThemeCategory = 'tactics' | 'mates' | 'endgames' | 'phases' | 'length';
 
-export const THEME_CATEGORIES: { id: ThemeCategory; themes: string[] }[] = [
-  {
-    id: 'tactics',
-    themes: [
-      'fork', 'pin', 'skewer', 'discoveredAttack', 'discoveredCheck', 'doubleCheck', 'deflection', 'attraction',
-      'clearance', 'interference', 'intermezzo', 'xRayAttack', 'zugzwang', 'quietMove', 'sacrifice', 'defensiveMove',
-      'capturingDefender', 'hangingPiece', 'trappedPiece', 'exposedKing', 'advancedPawn', 'promotion', 'collinearMove',
-      'enPassant', 'attackingF2F7',
-    ],
-  },
-  {
-    id: 'mates',
-    themes: [
-      'mate', 'mateIn1', 'mateIn2', 'mateIn3', 'mateIn4', 'mateIn5', 'backRankMate', 'arabianMate', 'cornerMate',
-      'epauletteMate', 'hookMate', 'killBoxMate', 'morphysMate', 'operaMate', 'pillsburysMate', 'swallowstailMate',
-    ],
-  },
+// more than a phone shows at once, so these come in groups there
+const TACTICS = {
+  first: ['fork', 'pin', 'skewer', 'discoveredAttack', 'discoveredCheck', 'doubleCheck', 'hangingPiece', 'trappedPiece', 'capturingDefender'],
+  deeper: ['deflection', 'attraction', 'clearance', 'interference', 'intermezzo', 'xRayAttack', 'zugzwang', 'quietMove', 'sacrifice'],
+  kings: ['exposedKing', 'attackingF2F7', 'defensiveMove', 'advancedPawn', 'promotion', 'enPassant', 'collinearMove'],
+};
+const MATES = {
+  count: ['mate', 'mateIn1', 'mateIn2', 'mateIn3', 'mateIn4', 'mateIn5'],
+  patterns: ['backRankMate', 'arabianMate', 'cornerMate', 'epauletteMate', 'hookMate', 'killBoxMate', 'morphysMate', 'operaMate', 'pillsburysMate', 'swallowstailMate'],
+};
+
+export const THEME_CATEGORIES: { id: ThemeCategory; themes: string[]; groups?: Record<string, string[]> }[] = [
+  { id: 'tactics', themes: Object.values(TACTICS).flat(), groups: TACTICS },
+  { id: 'mates', themes: Object.values(MATES).flat(), groups: MATES },
   { id: 'endgames', themes: ['endgame', 'pawnEndgame', 'rookEndgame', 'bishopEndgame', 'knightEndgame', 'queenEndgame', 'queenRookEndgame'] },
   { id: 'phases', themes: ['opening', 'middlegame', 'kingsideAttack', 'queensideAttack', 'advantage', 'crushing'] },
   { id: 'length', themes: ['oneMove', 'short', 'long', 'veryLong'] },

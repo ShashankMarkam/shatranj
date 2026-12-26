@@ -60,6 +60,7 @@ const PATHS = {
   phone: { spot: '#C7D8EC', d: ['M18 6h28v52H18z'], line: ['M18 14h28', 'M28 51h8', 'M32 20v18M25 32l7 7 7-7'] },
   sparkle: { spot: '#F2B04C', d: ['M27 8l6 17 17 6-17 6-6 17-6-17-17-6 17-6z'], line: ['M50 8v10M45 13h10', 'M52 46v8M48 50h8'] },
   scroll: { spot: '#F6D58B', d: ['M14 10h34v36c0 6-4 9-9 9H20c5 0 8-3 8-9H14z'], line: ['M14 46H6c0 6 4 9 9 9h8', 'M22 20h18M22 28h18'] },
+  camera: { spot: '#C7D8EC', d: ['M6 18h12l5-8h18l5 8h12v35H6z'], line: ['M32 24a11 11 0 1 0 .1 0z', 'M32 30a5 5 0 0 0-5 5', 'M49 26h3'] },
   code: { spot: '#9DB596', d: ['M6 12h52v40H6z'], line: ['M22 24l-8 8 8 8', 'M42 24l8 8-8 8', 'M36 20l-8 24'] },
   replay: { spot: '#E4793A', d: ['M32 6a26 26 0 1 0 .1 0z'], line: ['M26 21l18 11-18 11z'] },
   pause: { spot: '#E4793A', d: ['M32 6a26 26 0 1 0 .1 0z'], line: ['M25 22v20M39 22v20'] },

@@ -21,7 +21,7 @@ import { countCards, type Card } from '../openings/srs';
 import { LoadFailed, Wait } from '../ui/Loading';
 
 const NO_CARDS: Card[] = [];
-const PAGE = 24;
+const PAGE = 12;
 const SORTS: SortBy[] = ['featured', 'name', 'eco', 'shortest', 'longest', 'variations'];
 
 /** The opening library: thumbnails, search, sort and filters. Tap one to see it and add it to your repertoire. */

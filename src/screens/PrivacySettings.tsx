@@ -1,9 +1,8 @@
-import { Flair } from '../profile/Flair';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Ico } from '../ui/Ico';
 import { useTranslation } from 'react-i18next';
-import { Avatar, useProfile } from '../profile/profile';
+import { Avatar } from '../profile/profile';
 import { TopBack } from '../ui/TopBack';
 import { Toggle } from '../ui/Toggle';
 import { usePrefs } from '../prefs/prefs';
@@ -16,7 +15,6 @@ interface Mine { blocked: { username: string; displayName: string; avatar: strin
 export default function PrivacySettings() {
   const { t } = useTranslation();
   const { signedIn } = useAccount();
-  const profile = useProfile();
   const prefs = usePrefs();
   const counts = useSettings()?.analyticsOptIn ?? false;
   const [mine, setMine] = useState<Mine | null>(null);
@@ -40,13 +38,10 @@ export default function PrivacySettings() {
       <div className="panel">
         {mine ? <Toggle label={t('friends.acceptGames')} on={mine.acceptChallenges} onChange={(value) => { setMine({ ...mine, acceptChallenges: value }); act({ action: 'setChallenges', value }); }} /> : who('challenge')}
         {who('message')}
+        {who('see')}
         {mine && <Toggle label={t('friends.acceptReq')} sub={t('friends.acceptHint')} on={mine.acceptRequests} onChange={(value) => { setMine({ ...mine, acceptRequests: value }); act({ action: 'setAccept', value }); }} />}
       </div>
       {error && <p className="error" role="alert">{t('friends.errGeneric')}</p>}
-      <Link className="card" to="/me/profile" style={{ display: 'flex', gap: 12, alignItems: 'center', textDecoration: 'none', color: 'inherit' }}>
-        <Avatar avatar={profile.avatar} size={40} />
-        <span className="small"><strong>{profile.username ? `@${profile.username}` : t('me.guest')} <Flair id={profile.flair} /></strong><br /><span className="muted">{t('profile.publicNote')}</span></span>
-      </Link>
       <div className="panel">
         <Toggle label={t('acc.counts')} sub={t('acc.counts.sub')} on={counts} onChange={(v) => void updateSettings({ analyticsOptIn: v })} />
         <Link className="panel-row slim" to="/me/chat"><span className="grow"><strong>{t('cs.title')}</strong></span><span className="muted small">{t(prefs.chat ? 'cs.quick' : 'cs.off')}</span><span className="chev"><Ico name="fwd" size={18} /></span></Link>

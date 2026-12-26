@@ -18,7 +18,7 @@ import { PlayerStyle } from '../library/PlayerStyle';
 import { OpeningYears } from '../library/OpeningYears';
 import { matchesQuery } from '../openings/filter';
 import type { Side } from '../openings/data';
-import { nameOf } from '../library/players';
+import { nameOf, shortName } from '../library/players';
 import { Face, Flag } from '../library/Person';
 import { Ico, type IcoName } from '../ui/Ico';
 import MasterGame from './MasterGame';
@@ -92,7 +92,7 @@ function Home() {
   // several move orders share a name: one row is enough, the search is by position
   const lines = find.length > 2 && book ? [...new Map([...book.lineById.values()].filter((l) => matchesQuery(l.name, l.eco, find)).map((l) => [l.name, l])).values()].sort((a, b) => a.name.length - b.name.length).slice(0, 4) : [];
   const needs = tab === 'greats' && !find ? !text : !Array.isArray(shelves);
-  const long = Math.max(sets.length, people.length);
+  const long = Math.max(sets.length, people.length, greats.length);
   return (<>
     <LastBoard fen={beside.end} flip={beside.result === 'b'} />
     <section className="stack lib lib-home">
@@ -108,12 +108,12 @@ function Home() {
       </div>
       {greats.length > 0 && (
         <ul className="g-list gh">
-          {greats.map((g) => {
+          {greats.slice(0, limit).map((g) => {
             const best = g.cp.length && scores?.get(g.id);
             return (
               <li key={g.id}><Link className="g-open" to={at({ g: g.id })} onPointerEnter={() => setLook(g.id)} onFocus={() => setLook(g.id)}>
                 <MiniBoard board={g.end} flip={g.result === 'b'} />
-                <span className="grow"><strong>{text![g.id].title}</strong><span className="small">{t('lib.vs', { a: nameOf(g.white), b: nameOf(g.black) })}</span><span className="muted small">{g.place}, {g.year}</span></span>
+                <span className="grow"><strong>{text![g.id].title}</strong><span className="muted small">{t('lib.vs', { a: shortName(g.white), b: shortName(g.black) })} · {g.place}, {g.year}</span></span>
                 {best ? <span className="count-chip num" title={t('lib.guess')}>{best}%</span> : null}
               </Link></li>
             );
@@ -124,7 +124,7 @@ function Home() {
       {lines.length > 0 && <div className="list-rows card-rows">{lines.map((l) => <Link key={l.id} to={at({ o: l.id })}><MiniBoard board={l.board} flip={book!.famById.get(l.famId)?.side === 'b'} /><strong className="grow">{l.name}</strong><Ico name="fwd" /></Link>)}</div>}
       {people.length > 0 && <div className="list-rows card-rows">{people.slice(0, find ? 8 : limit).map((p) => <Link key={p.name} to={at({ p: p.name })}><span className="face-flag"><Face name={p.name} size={36} /><Flag name={p.name} /></span><strong>{nameOf(p.name)}</strong><span className="count-chip num">{p.n}</span></Link>)}</div>}
       {sets.length > 0 && <div className="list-rows card-rows">{sets.slice(0, limit).map((s) => <ShelfRow key={s.id} s={s} />)}</div>}
-      {long > limit && (!find || sets.length > limit) && <button type="button" className="btn secondary" onClick={() => setLimit(limit + STEP)}>{t('common.more')}</button>}
+      {long > limit && (!find || sets.length > limit || greats.length > limit) && <button type="button" className="btn secondary" onClick={() => setLimit(limit + STEP)}>{t('common.more')}</button>}
       {(find || era !== '0') && !onPlayers && !needs && !greats.length && !sets.length && !people.length && !lines.length && <p className="muted center" role="status">{t('hist.noMatch')}</p>}
     </section>
   </>);
@@ -223,8 +223,8 @@ function GameList({ shelf, player, opening, fen: asked }: Which) {
                 {shown.slice(0, limit).map(({ game: g, at: ply }) => (
                   <li key={g.id}><Link className="g-open" to={at({ g: g.id, ...(asked && { at: String(ply) }) })} state={{ from: url }} onPointerEnter={() => setLook(g.id)} onFocus={() => setLook(g.id)}>
                     <MiniBoard board={finalBoard(g.moves)} flip={g.result === 'b'} />
-                    <span className="grow"><strong>{t('lib.vs', { a: nameOf(g.white), b: nameOf(g.black) })}</strong><span className="small">{(line ? within(openingOf(g) ?? '', line.name) : family(g)) || '\u00a0'}</span>
-                      <span className="muted small">{[shelf ? g.round && t('lib.round', { n: g.round }) : g.year, t('studies.moves', { count: Math.ceil(g.moves.length / 2) })].filter(Boolean).join(' · ')}</span></span>
+                    <span className="grow"><strong>{t('lib.vs', { a: shortName(g.white), b: shortName(g.black) })}</strong>
+                      <span className="muted small">{[shelf ? g.round && t('lib.round', { n: g.round }) : g.year, line ? within(openingOf(g) ?? '', line.name) : family(g), t('studies.moves', { count: Math.ceil(g.moves.length / 2) })].filter(Boolean).join(' · ')}</span></span>
                     <b className="num lib-res">{t(`lib.r.${g.result}`)}</b>
                   </Link></li>
                 ))}

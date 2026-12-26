@@ -31,6 +31,7 @@ export default function Me() {
   const goal = settings?.dailyGoal ?? 1;
   const setGoal = (g: 1 | 3 | 5) => void updateSettings({ dailyGoal: g });
   const [showInstall, setShowInstall] = useState(false);
+  const [goalOpen, setGoalOpen] = useState(false);
   const install = useInstallPrompt();
   const profile = useProfile();
   const earned = useLiveQuery(() => db.badges.toArray(), []);
@@ -46,7 +47,7 @@ export default function Me() {
     <section className="page" aria-labelledby="screen-title">
       <div className="page-head">
         <div className="me-head">
-          <Avatar avatar={profile.avatar} />
+          <Avatar avatar={profile.avatar} size={60} />
           <div className="grow">
             <h1 id="screen-title">{profile.name || t('me.guest')} <Flair id={profile.flair} size={26} /></h1>
             <p className="muted">{profile.username ? `@${profile.username} · ` : ''}{self.rating} · {t(`stage.${stageOf(self.rating).key}`)}</p>
@@ -74,19 +75,18 @@ export default function Me() {
       </>
       ) : (
       <>
-      <div className="two-up">
+      <div className="me-set">
         <div className="stack">
           <RatingRow />
+          <div className="list-rows card-rows">
+            <button type="button" onClick={() => setGoalOpen(true)}><Icon name="goti" size={30} /><strong>{t('me.goal')}</strong><span className="count-chip"><span className="phone-only">{goal}</span><span className="wide-only">{t('me.goalN', { count: goal })}</span></span></button>
+          </div>
           <SettingsList />
         </div>
         <div className="stack">
-          <div className="card stack goal-card">
-            <span className="with-ico"><Icon name="goti" size={30} /><strong>{t('me.goal')}</strong></span>
-            <Segmented label={t('me.goal')} value={goal} onChange={setGoal} options={([1, 3, 5] as const).map((n) => ({ value: n, label: t('me.goalN', { count: n }) }))} />
-          </div>
           <div className="list-rows card-rows">
             <button type="button" onClick={() => (install ? void install() : setShowInstall(true))}><Icon name="phone" size={30} /><strong>{t('me.install')}</strong></button>
-            <Link to="/updates"><Icon name="sparkle" size={30} /><strong>{t('me.updates')}</strong><span className="count-chip">{CURRENT_VERSION}</span></Link>
+            <Link to="/updates"><Icon name="sparkle" size={30} /><strong>{t('me.updates')}</strong><span className="count-chip wide-only">{CURRENT_VERSION}</span></Link>
             <Link to="/heritage"><Icon name="scroll" size={30} /><strong>{t('hr.title')}</strong></Link>
             <Link to="/credits"><Icon name="kitaab" size={30} /><strong>{t('me.credits')}</strong></Link>
             {SOURCE_URL && <a href={SOURCE_URL} target="_blank" rel="noreferrer"><Icon name="code" size={30} /><strong>{t('me.source')}</strong></a>}
@@ -97,6 +97,11 @@ export default function Me() {
       </>
       )}
 
+      {goalOpen && (
+        <Sheet title={t('me.goal')} onClose={() => setGoalOpen(false)}>
+          <Segmented label={t('me.goal')} value={goal} onChange={(g) => { setGoal(g); setGoalOpen(false); }} options={([1, 3, 5] as const).map((n) => ({ value: n, label: t('me.goalN', { count: n }) }))} />
+        </Sheet>
+      )}
       {showInstall && (
         <Sheet title={t('me.install')} onClose={() => setShowInstall(false)}>
           <p><strong>{t('install.android')}</strong> {t('install.android.p')}</p>
