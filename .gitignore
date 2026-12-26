@@ -16,3 +16,11 @@ graphify-out/
 
 # Local secrets for wrangler dev
 .dev.vars
+
+# Android build output and signing keys
+android/.gradle/
+android/**/build/
+android/local.properties
+*.keystore
+*.jks
+*.apk

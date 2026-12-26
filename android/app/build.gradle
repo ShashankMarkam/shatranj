@@ -1,0 +1,17 @@
+// A thin shell around the live site (a Trusted Web Activity): the app updates whenever the site does.
+// Raise versionCode and rebuild only when something in this folder changes. See android/README.md.
+plugins { id 'com.android.application' }
+android {
+    namespace 'dev.pages.shatranj_app'
+    compileSdk 36
+    defaultConfig { applicationId 'dev.pages.shatranj_app'; minSdk 24; targetSdk 36; versionCode 1; versionName '1.0' }
+    signingConfigs {
+        // the key and its password stay with the owner, never in this public repository
+        release {
+            def ks = System.getenv('SHATRANJ_KEYSTORE')
+            if (ks) { storeFile file(ks); storePassword System.getenv('SHATRANJ_KEY_PASSWORD'); keyAlias 'shatranj'; keyPassword System.getenv('SHATRANJ_KEY_PASSWORD') }
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release } }
+}
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0' }

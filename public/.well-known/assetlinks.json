@@ -1,0 +1,2 @@
+[{ "relation": ["delegate_permission/common.handle_all_urls"],
+   "target": { "namespace": "android_app", "package_name": "dev.pages.shatranj_app", "sha256_cert_fingerprints": ["F8:0C:C9:7E:29:05:F6:70:13:90:39:D7:11:F3:58:CF:2D:77:67:41:DA:4A:A7:2B:B4:28:F0:BE:99:3C:69:AD"] } }]
