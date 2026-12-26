@@ -189,7 +189,7 @@ button.lf-item { cursor: pointer; } .lf-item.wrong { --c: var(--hl-wrong); } .lf
 .px-tools { display: flex; gap: 8px; }
 .px-tools .btn { flex: 1; min-width: 0; padding-inline: 4px; gap: 6px; font-size: var(--fs-s); }
 .px-tools .btn.icon-only, .px-tools .hint-btn { flex: none; }
-.fin { text-align: center; } .fin > .topback { text-align: left; align-self: stretch; }
+.fin { text-align: center; } .stack > .pg.fin { min-height: calc(var(--vh) - var(--bars, 0px) - 85px); } /* an empty page under its own title */ .fin > .topback { text-align: left; align-self: stretch; }
 .fin > p:not(.rating-big):not(.eyebrow):not(.small) { font-size: var(--fs-m); line-height: 1.45; }
 .fin .rating-big { margin: 0; }
 .fin-card { display: grid; gap: 4px; text-align: left; }
@@ -897,7 +897,8 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
 /* a short window: a little less air between blocks, so a page that almost fits does fit */
 @media (max-height: 760px) {
   main > :is(.pg, .stack), .set > .stack { gap: 10px; }
-  main > .pg .panel-row, .set .panel-row, main > .stack .panel-row { padding-block: 9px; }
+  main > .pg .panel-row, main > .stack .panel-row { padding-block: 9px; } .set .panel-row { padding-block: 8px; }
+  .page:has(> .me-stats) { gap: 12px; }
   main > .pg > .panel.p2 > .panel-row { min-height: 48px !important; padding-block: 6px; }
 }
 /* a small phone inside its browser: on a page with a board the top bar steps aside, as it does when the phone is on its side */
