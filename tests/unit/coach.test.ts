@@ -9,7 +9,7 @@ import type { Scan } from '../../src/progress/db';
 
 const scan = (i: number, slips: Scan['slips'], more: Partial<Scan> = {}): Scan => ({ at: `2026-12-${String(i + 1).padStart(2, '0')}`, you: 'w', result: 'lost', slips, ...more });
 const hang = { ply: 20, key: 'hang', phase: 'middlegame' as const };
-const facts = (f: Partial<Facts> = {}): Facts => ({ date: '2026-12-24', level: 3, lesson: 'L3-U01-01', due: 0, fix: 0, wins: 0, focus: null, minutes: 34, guessed: new Set(), drills: new Set(), base: { lessons: 0, puzzles: 0, reviews: 0, games: 0 }, ...f });
+const facts = (f: Partial<Facts> = {}): Facts => ({ date: '2026-12-24', level: 3, lesson: 'L3-U01-01', due: 0, fix: 0, wins: 0, focus: null, minutes: 34, openings: [], guessed: new Set(), drills: new Set(), base: { lessons: 0, puzzles: 0, reviews: 0, games: 0 }, ...f });
 
 describe('the coach', () => {
   it('says nothing about a player from one or two games', () => {
@@ -46,6 +46,10 @@ describe('a session', () => {
   it('gives a beginner two lessons and the mini-game of the piece, and nothing harder', () => {
     expect(makePlan(facts({ level: 1, lesson: 'L1-U02-01' })).steps.map((s) => s.kind)).toEqual(['lesson', 'drill']);
     expect(makePlan(facts({ level: 1, lesson: 'L1-U01-01' })).steps.map((s) => s.kind)).toEqual(['lesson']);
+  });
+  it('takes puzzles from an opening you train when openings are the weak spot', () => {
+    const own = makePlan(facts({ focus: 'opening', openings: [{ id: 'italian-game', name: 'Italian Game' }], minutes: 90 })).steps.find((s) => s.kind === 'solve');
+    expect(own).toEqual({ kind: 'solve', to: '/train/openings/italian-game/tactics', need: 5, what: 'italian-game', name: 'Italian Game' });
   });
   it('starts with what is due and ends with playing', () => {
     const p = makePlan(facts({ due: 20 }));

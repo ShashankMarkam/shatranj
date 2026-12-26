@@ -48,7 +48,7 @@ export function useStepName(): (s: Step) => string {
   useEffect(() => { void loadGreatText(i18n.language).then((x) => setTitles(Object.fromEntries(Object.entries(x).map(([k, v]) => [k, v.title])))); }, [i18n.language]);
   return (s) => (s.kind === 'lesson' ? t(`lesson.${s.what}.title`)
     : s.kind === 'review' || s.kind === 'fix' ? t(`coach.step.${s.kind}`, { count: s.need })
-      : s.kind === 'solve' ? t('coach.step.solve', { n: s.need, theme: t(`ptheme.${s.what}`) })
+      : s.kind === 'solve' ? t('coach.step.solve', { n: s.need, theme: s.name ?? t(`ptheme.${s.what}`) })
         : s.kind === 'master' ? t('coach.step.master', { title: titles[s.what!] ?? '' })
           : s.kind === 'drill' ? (s.to.startsWith('/play/mini') ? t('mini.unitCta') : s.what === 'win' ? t('win.title') : t(`endgame.${s.what}.title`)) : t('coach.step.play'));
 }

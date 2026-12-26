@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Icon } from '../app/Icon';
 import { TopBack } from '../ui/TopBack';
-import { Loading } from '../ui/Loading';
+import { LoadFailed, Loading } from '../ui/Loading';
 import { db } from '../progress/db';
 import { today } from '../progress/clock';
 import { localDate, showDate } from '../progress/dates';
@@ -49,7 +49,7 @@ export default function DailyArchive() {
   return (
     <section className="page daily-past">
       <TopBack to="/train" title={title} />
-      {!days.size && <p>{t('train.loadError')}</p>}
+      {!days.size && <LoadFailed />}
       <div className="dp-hero">
         <p><b className="num">{streak ?? 0}</b><span>{t('daily.streak', { count: streak ?? 0 })}</span></p>
         <Icon name="diya" size={84} />

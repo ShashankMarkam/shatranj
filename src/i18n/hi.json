@@ -4050,7 +4050,6 @@
     "opening.idea.trompowsky-attack",
     "opening.idea.vienna-game",
     "openings.addAll",
-    "openings.addAllTrain",
     "openings.addLine",
     "openings.addTrain",
     "openings.any",
@@ -4087,7 +4086,6 @@
     "openings.remove",
     "openings.removeLine",
     "openings.rep.empty",
-    "openings.rep.stats",
     "openings.rep.title",
     "openings.search",
     "openings.searchHere",
@@ -5655,7 +5653,10 @@
     "lesson.L10-U06-02.title",
     "lesson.L10-U06-03.title",
     "lesson.L10-U06-04.title",
-    "lesson.L10-U06-05.title"
+    "lesson.L10-U06-05.title",
+    "openings.tactics",
+    "openings.removeQ",
+    "openings.removeBody"
   ],
   "app.name": "शतरंज",
   "screen.welcome.continue": "आगे बढ़ें",
@@ -6111,7 +6112,6 @@
   "openings.title": "ओपनिंग लाइब्रेरी",
   "openings.rep.title": "आपका रेपर्टोयर",
   "openings.rep.empty": "अपना रेपर्टोआ शुरू करने के लिए कोई ओपनिंग चुनें।",
-  "openings.rep.stats": "{{lines}} लाइनें · {{due}} दोहराने को · {{fresh}} नई",
   "openings.train": "अभी अभ्यास करें",
   "openings.search": "नाम या ECO कोड से खोजें",
   "openings.sort": "क्रम",
@@ -6156,7 +6156,7 @@
   "openings.startPos": "शुरुआती स्थिति",
   "openings.idea": "विचार",
   "openings.playAs": "आप इस रंग से अभ्यास करेंगे",
-  "openings.addAll": "सारी {{count}} लाइनें जोड़ें",
+  "openings.addAll": "सब जोड़ें",
   "openings.inRep": "आपके रेपर्टोयर में: {{total}} में से {{have}} लाइनें।",
   "openings.trainThis": "इस ओपनिंग का अभ्यास करें",
   "openings.remove": "सूची से हटाएँ",
@@ -9589,7 +9589,6 @@
   "tl.spot": "इसे कैसे पहचानें",
   "tl.go": "पज़ल शुरू करें",
   "openings.addTrain": "{{count}} मुख्य लाइनों का अभ्यास",
-  "openings.addAllTrain": "सारी {{count}} लाइनों का अभ्यास",
   "ob.who.title": "आप शतरंज कितना जानते हैं?",
   "ob.rating.title": "आपकी रेटिंग क्या है?",
   "train.woodpecker": "वुडपेकर",
@@ -11688,5 +11687,8 @@
   "lesson.L10-U06-02.title": "जो कुछ आप जानते हैं: पहचानें",
   "lesson.L10-U06-03.title": "जो कुछ आप जानते हैं: और गहरा",
   "lesson.L10-U06-04.title": "जो कुछ आप जानते हैं: मिला-जुला",
-  "lesson.L10-U06-05.title": "जो कुछ आप जानते हैं: बिना इशारे"
+  "lesson.L10-U06-05.title": "जो कुछ आप जानते हैं: बिना इशारे",
+  "openings.tactics": "जाल और दाँव",
+  "openings.removeQ": "यह ओपनिंग हटाएँ?",
+  "openings.removeBody": "इसमें किया अभ्यास भी मिट जाएगा।"
 }

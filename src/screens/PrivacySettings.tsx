@@ -1,6 +1,7 @@
 import { Flair } from '../profile/Flair';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { Ico } from '../ui/Ico';
 import { useTranslation } from 'react-i18next';
 import { Avatar, useProfile } from '../profile/profile';
 import { TopBack } from '../ui/TopBack';
@@ -48,9 +49,9 @@ export default function PrivacySettings() {
       </Link>
       <div className="panel">
         <Toggle label={t('acc.counts')} sub={t('acc.counts.sub')} on={counts} onChange={(v) => void updateSettings({ analyticsOptIn: v })} />
-        <Link className="panel-row slim" to="/me/chat"><span className="grow"><strong>{t('cs.title')}</strong></span><span className="muted small">{t(prefs.chat ? 'cs.quick' : 'cs.off')}</span><span className="chev" aria-hidden="true">›</span></Link>
-        <Link className="panel-row slim" to="/fair-play"><span className="grow"><strong>{t('fp.title')}</strong></span><span className="chev" aria-hidden="true">›</span></Link>
-        <Link className="panel-row slim" to="/privacy"><span className="grow"><strong>{t('pv.policy')}</strong></span><span className="chev" aria-hidden="true">›</span></Link>
+        <Link className="panel-row slim" to="/me/chat"><span className="grow"><strong>{t('cs.title')}</strong></span><span className="muted small">{t(prefs.chat ? 'cs.quick' : 'cs.off')}</span><span className="chev"><Ico name="fwd" size={18} /></span></Link>
+        <Link className="panel-row slim" to="/fair-play"><span className="grow"><strong>{t('fp.title')}</strong></span><span className="chev"><Ico name="fwd" size={18} /></span></Link>
+        <Link className="panel-row slim" to="/privacy"><span className="grow"><strong>{t('pv.policy')}</strong></span><span className="chev"><Ico name="fwd" size={18} /></span></Link>
       </div>
       {mine && mine.blocked.length > 0 && (
         <>

@@ -1,3 +1,4 @@
+import tactics from '../openings/tactics.json';
 import { Ctl } from './gameParts';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
@@ -9,15 +10,15 @@ import { Board, type Arrow, type HighlightKind } from '../chess/Board';
 import type { Square } from '../chess/exercise/types';
 import { db } from '../progress/db';
 import { MiniBoard } from '../openings/MiniBoard';
-import { SideMark } from '../openings/SideMark';
 import { useOpenings } from '../openings/useOpenings';
 import { nameAt, type OpeningLine, type Side } from '../openings/data';
 import { matchesQuery } from '../openings/filter';
 import { moveText, replay } from '../openings/replay';
 import { addLines, essentialLines, removeFamily, removeLine, setFamilySide } from '../openings/store';
 import { INTERVALS, type Card } from '../openings/srs';
+import { Confirm } from '../ui/Confirm';
 import { Empty } from '../ui/Empty';
-import { Loading } from '../ui/Loading';
+import { LoadFailed, Loading } from '../ui/Loading';
 import { Icon } from '../app/Icon';
 import { Ico } from '../ui/Ico';
 
@@ -31,27 +32,21 @@ export default function OpeningDetail() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const { t, i18n } = useTranslation();
-  const { data, failed, retry } = useOpenings();
+  const { data, failed } = useOpenings();
   const fam = data?.famById.get(famId);
   const chosen = fam?.lines.find((l) => l.id === params.get('line')) ?? fam?.base;
   const [pos, setPos] = useState<{ line: string; at: number } | null>(null);
   const [query, setQuery] = useState('');
   const [shown, setShown] = useState(PAGE);
   const [trainSide, setTrainSide] = useState<Side | null>(null);
+  const [removing, setRemoving] = useState(false);
 
   const rep = useLiveQuery(() => db.openingRep.get(famId), [famId]);
   const cards = useLiveQuery(() => db.openingCards.where('famId').equals(famId).toArray(), [famId]) ?? NO_CARDS;
   const byId = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
   const rp = chosen ? replay(chosen.uci) : null;
 
-  if (failed) {
-    return (
-      <div className="fit-screen">
-        <TopBack to="/train/openings" title={t('train.openings')} />
-        <div className="card stack"><p>{t('train.loadError')}</p><button type="button" className="btn secondary" onClick={retry}>{t('train.retry')}</button></div>
-      </div>
-    );
-  }
+  if (failed) return <LoadFailed to="/train/openings" title={t('train.openings')} />;
   if (!data) return <Loading to="/train/openings" title={t('train.openings')} />;
   if (!fam || !chosen || !rp) {
     return (
@@ -87,7 +82,9 @@ export default function OpeningDetail() {
 
   return (
     <div className="op-detail">
-      <TopBack to="/train/openings" title={fam.name} />
+      <TopBack to="/train/openings" title={fam.name}>
+        {inRep && <button type="button" className="ico-btn" aria-label={t('openings.remove')} title={t('openings.remove')} onClick={() => setRemoving(true)}><Ico name="trash" size={22} /></button>}
+      </TopBack>
       <div className="op-detail-grid">
         <div className="op-board-col">
           <div className="op-board">
@@ -96,54 +93,34 @@ export default function OpeningDetail() {
           <div className="op-controls" role="group" aria-label={t('openings.stepper')}>
             <Ctl icon="first" label={t('openings.first')} disabled={at === 0} onClick={() => setPly(0)} />
             <Ctl icon="prev" label={t('openings.prev')} disabled={at === 0} onClick={() => setPly(Math.max(0, at - 1))} />
-            <span className="op-now" aria-live="polite">{posName ?? t('openings.startPos')}</span>
+            <span className="op-now" aria-live="polite">{at === 0 ? t('openings.startPos') : posName && posName !== chosen.name ? posName : `${Math.ceil(at / 2)}${at % 2 ? '.' : '...'} ${rp.sans[at - 1]}`}</span>
             <Ctl icon="fwd" label={t('openings.next')} disabled={at >= chosen.plies} onClick={() => setPly(Math.min(chosen.plies, at + 1))} />
             <Ctl icon="last" label={t('openings.last')} disabled={at >= chosen.plies} onClick={() => setPly(chosen.plies)} />
           </div>
         </div>
 
         <div className="op-info stack">
-          <div>
-            <h2 className="display">{chosen.name}</h2>
-            <p className="op-chips">
-              <span className="count-chip">{chosen.eco}</span>
-              <SideMark side={side} withText />
-              <span className="muted small">{t('openings.card.moves', { count: Math.ceil(chosen.plies / 2) })}</span>
-            </p>
-            <p className="op-line">{moveText(rp.sans)}</p>
+          {chosen.variation && <h2 className="display">{chosen.variation}</h2>}
+          <p className="op-line"><span className="count-chip">{chosen.eco}</span> {moveText(rp.sans)}</p>
+          <div className="row-between">
+            <span>{t('openings.playAs')}</span>
+            <Segmented<Side> label={t('openings.playAs')} value={side} onChange={(s) => (inRep ? void setFamilySide(fam.id, s) : setTrainSide(s))}
+              options={[{ value: 'w', label: t('openings.white') }, { value: 'b', label: t('openings.black') }]} />
           </div>
-
-          {!inRep && (
-            <div className="stack">
-              <p className="muted small">{t('openings.playAs')}</p>
-              <Segmented<Side> label={t('openings.playAs')} value={side} onChange={setTrainSide}
-                options={[{ value: 'w', label: t('openings.white') }, { value: 'b', label: t('openings.black') }]} />
-              <button type="button" className="btn" onClick={() => void addAndTrain(essentialLines(fam))}>
-                {t('openings.addTrain', { count: Math.min(fam.lines.length, essentialLines(fam).length) })}
-              </button>
-              {fam.lines.length > essentialLines(fam).length && (
-                <button type="button" className="btn secondary" onClick={() => void addAndTrain(fam.lines)}>{t('openings.addAllTrain', { count: fam.lines.length })}</button>
-              )}
-            </div>
-          )}
-          {inRep && (
-            <div className="stack">
-              <p className="muted small">{t('openings.inRep', { have: cards.length, total: fam.lines.length })}</p>
-              <Link className="btn" to={`/train/openings/drill?fam=${fam.id}`}>{t('openings.trainThis')}</Link>
-              <Segmented<Side> label={t('openings.playAs')} value={side} onChange={(s) => void setFamilySide(fam.id, s)}
-                options={[{ value: 'w', label: t('openings.white') }, { value: 'b', label: t('openings.black') }]} />
-              {cards.length < fam.lines.length && (
-                <button type="button" className="btn secondary" onClick={() => void addLines(fam, side, fam.lines)}>{t('openings.addAll', { count: fam.lines.length })}</button>
-              )}
-              <button type="button" className="btn secondary danger" onClick={() => void removeFamily(fam.id)}>{t('openings.remove')}</button>
-            </div>
-          )}
-          <Link className="h-due" to={`/analyze/classics?o=${chosen.id}`}><Icon name="trophy" size={26} /><strong>{t('lib.model')}</strong><Ico name="fwd" /></Link>
+          {inRep
+            ? <Link className="btn" to={`/train/openings/drill?fam=${fam.id}`}>{t('openings.trainThis')}</Link>
+            : <button type="button" className="btn" onClick={() => void addAndTrain(essentialLines(fam))}>{t('openings.addTrain', { count: essentialLines(fam).length })}</button>}
           {hasIdea && chosen.id === fam.base.id && <p className="hint"><span className="hint-tag">{t('openings.idea')}</span>{t(ideaKey(fam.id))}</p>}
+          {fam.id in tactics && <Link className="h-due" to={`/train/openings/${fam.id}/tactics`}><Icon name="talwar" size={26} /><strong>{t('openings.tactics')}</strong><Ico name="fwd" /></Link>}
+          <Link className="h-due" to={`/analyze/classics?o=${chosen.id}`}><Icon name="trophy" size={26} /><strong>{t('lib.model')}</strong><Ico name="fwd" /></Link>
         </div>
       </div>
 
-      <h3 className="op-h">{t('openings.variations', { count: fam.lines.length })}</h3>
+      <div className="row-between op-h">
+        <h3>{t('openings.variations', { count: fam.lines.length })}</h3>
+        {cards.length < fam.lines.length && <button type="button" className="btn secondary compact" onClick={() => void addLines(fam, side, fam.lines)}>{t('openings.addAll')}</button>}
+      </div>
+      {inRep && <p className="muted small">{t('openings.inRep', { have: cards.length, total: fam.lines.length })}</p>}
       {fam.lines.length > 12 && (
         <input className="input" type="search" value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }} placeholder={t('openings.searchHere')} aria-label={t('openings.searchHere')} />
       )}
@@ -173,6 +150,7 @@ export default function OpeningDetail() {
       </ul>
       {visible.length === 0 && <p className="muted">{t('openings.none')}</p>}
       {visible.length > shown && <button type="button" className="btn secondary" onClick={() => setShown((n) => n + PAGE * 2)}>{t('openings.more')}</button>}
+      {removing && <Confirm title={t('openings.removeQ')} body={t('openings.removeBody')} yes={t('studies.delete')} icon="trash" onYes={() => { setRemoving(false); void removeFamily(fam.id); }} onNo={() => setRemoving(false)} />}
     </div>
   );
 }

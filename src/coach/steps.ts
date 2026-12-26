@@ -6,12 +6,14 @@ import { loadSkills } from '../progress/skills';
 import { ALL_UNITS } from '../content/levels';
 import { dueCount } from '../review/queue';
 import { DRILLS } from '../endgames/drills';
+import { loadOpenings } from '../openings/data';
+import tactics from '../openings/tactics.json';
 import { areaOfSkills, diagnose, type Area } from './diagnose';
 import { loadScans } from './scan';
 import { letGo, loadMistakes, toFix } from './mistakes';
 
 export type StepKind = 'review' | 'fix' | 'lesson' | 'solve' | 'master' | 'play' | 'drill';
-export interface Step { kind: StepKind; to: string; /** How many it takes (cards or puzzles). */ need?: number; /** The theme, lesson, game or weak area it opens. */ what?: string }
+export interface Step { kind: StepKind; to: string; /** How many it takes (cards or puzzles). */ need?: number; /** The theme, lesson, game or weak area it opens. */ what?: string; /** An opening's name, which is not one of our texts. */ name?: string }
 /** Today's session: made once a day and then kept, so it does not change under you while you train. */
 export interface Plan {
   date: string;
@@ -75,6 +77,7 @@ const ENDINGS = [...DRILLS].sort((a, b) => a.level - b.level);
 
 export interface Facts {
   date: string; level: number; lesson: string | null; due: number; /** Mistakes from your games not fixed yet. */ fix: number; /** Wins you let go and have not won back. */ wins: number; focus: Area | null; minutes: number;
+  /** The openings you train that have puzzles of their own. */ openings: { id: string; name: string }[];
   /** Games already guessed, and drills already done. */ guessed: Set<string>; drills: Set<string>; base: Counts;
 }
 
@@ -88,7 +91,8 @@ export function makePlan(f: Facts): Plan {
   if (f.lesson) steps.push({ kind: 'lesson', to: `/lesson/${f.lesson}`, what: f.lesson, need: f.level === 1 ? 2 : 1 });
   if (f.level > 1) {
     const theme = THEMES[area][n % THEMES[area].length];
-    steps.push({ kind: 'solve', to: `/train/${theme}/${f.level}`, need: 5, what: theme });
+    const mine = area === 'opening' && f.openings[n % f.openings.length]; // better: shots from the openings you play
+    steps.push(mine ? { kind: 'solve', to: `/train/openings/${mine.id}/tactics`, need: 5, what: mine.id, name: mine.name } : { kind: 'solve', to: `/train/${theme}/${f.level}`, need: 5, what: theme });
   }
   const pool = MASTERS[area];
   const game = pool.find((g) => !f.guessed.has(g)) ?? pool[n % pool.length];
@@ -144,7 +148,10 @@ export async function loadCoach(): Promise<Coach> {
     } catch { /* made again below */ }
   if (!plan) {
     const { doneDrills } = await import('../endgames/done');
-    plan = makePlan({ date, level, lesson, due, fix: toFix(wrong).length, wins: letGo(wrong).filter((x) => !x.slip.fixed).length, focus, minutes: Math.round(((settings?.weeklyHours ?? 4) * 60) / 7), guessed: new Set(meta.map((m) => m.key.slice(6))), drills: doneDrills(), base: now });
+    const mine = focus === 'opening' ? (await db.openingRep.toArray()).filter((r) => r.famId in tactics) : [];
+    const names = mine.length ? await loadOpenings().catch(() => null) : null;
+    const openings = mine.flatMap((r) => { const name = names?.famById.get(r.famId)?.name; return name ? [{ id: r.famId, name }] : []; });
+    plan = makePlan({ date, level, lesson, due, openings, fix: toFix(wrong).length, wins: letGo(wrong).filter((x) => !x.slip.fixed).length, focus, minutes: Math.round(((settings?.weeklyHours ?? 4) * 60) / 7), guessed: new Set(meta.map((m) => m.key.slice(6))), drills: doneDrills(), base: now });
   }
   const done = doneSteps(plan, now);
   return { plan, done, next: plan.steps.find((_, i) => !done[i]) ?? null, diagnosis, skill, focus, lesson };

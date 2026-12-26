@@ -154,7 +154,7 @@ function GamePart({ mode, games, best }: { mode: RatingMode; games: PastGame[]; 
           <Panel title={t('review.accuracy')}>
             {s.accuracy
               ? (['all', ...PARTS] as const).map((k) => s.accuracy?.[k] != null && <SkillBar key={k} label={t(k === 'all' ? 'rt.reviewed' : `rv.phase.${k}`, { count: s.accuracy.n })} pct={s.accuracy[k]} low={50} />)
-              : <Link className="row-between small" to="/play/history"><span>{t('rt.review')}</span><span>›</span></Link>}
+              : <Link className="row-between small" to="/play/history"><span>{t('rt.review')}</span><span className="chev"><Ico name="fwd" size={18} /></span></Link>}
           </Panel>
         )}
       </div>

@@ -22,7 +22,7 @@ import { Finish } from '../ui/Finish';
 import { StampArt } from '../stamps/StampArt';
 import { LastBoard, PuzzleSays, type PuzzleFeedback } from '../ui/PuzzleSays';
 import type { Why } from '../chess/why';
-import { Wait } from '../ui/Loading';
+import { LoadFailed, Loading } from '../ui/Loading';
 
 
 /** Plays a set of up to 10 puzzles from one theme and level. */
@@ -31,7 +31,6 @@ export default function PuzzlePlay() {
   const { t } = useTranslation();
   const [set, setSet] = useState<PuzzleItem[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
   const [round, setRound] = useState(0);
 
   useEffect(() => {
@@ -40,28 +39,11 @@ export default function PuzzlePlay() {
       .then(([items, solved]) => { if (live) setSet(pickSession(inLevel(items, Number(level)), solved)); })
       .catch(() => live && setFailed(true));
     return () => { live = false; };
-  }, [theme, level, attempt, round]);
+  }, [theme, level, round]);
 
   if (!ALL_THEME_IDS.some((x) => x === theme)) return <Navigate to="/train" replace />; // an old or mistyped address
-  if (failed) {
-    return (
-      <div className="fit-screen">
-        <TopBack to={`/train/${theme}`} title={t(`ptheme.${theme}`)} />
-        <div className="card stack">
-          <p>{t('train.loadError')}</p>
-          <button type="button" className="btn secondary" onClick={() => { setFailed(false); setAttempt((a) => a + 1); }}>{t('train.retry')}</button>
-        </div>
-      </div>
-    );
-  }
-  if (!set) {
-    return (
-      <div className="fit-screen">
-        <TopBack to={`/train/${theme}`} title={t(`ptheme.${theme}`)} />
-        <Wait />
-      </div>
-    );
-  }
+  if (failed) return <LoadFailed to={`/train/${theme}`} title={t(`ptheme.${theme}`)} />;
+  if (!set) return <Loading to={`/train/${theme}`} title={t(`ptheme.${theme}`)} />;
   return <Session key={`${theme}-${level}-${round}`} backTo={`/train/${theme}`} title={t(`ptheme.${theme}`)} set={set} onMore={() => { setSet(null); setRound((r) => r + 1); }} />;
 }
 

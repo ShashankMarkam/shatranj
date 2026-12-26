@@ -9,7 +9,7 @@ import { PUZZLE_BANDS, PUZZLE_LEVELS, puzzleLevelOf } from '../puzzles/levels';
 import { THEME_LESSONS } from '../content/themeLessons';
 import { useSelfRating } from '../rating/self';
 import { inLevel, loadTheme, solvedIds, type PuzzleItem } from '../puzzles/store';
-import { Wait } from '../ui/Loading';
+import { LoadFailed, Wait } from '../ui/Loading';
 
 /** Pick a level for one puzzle theme. */
 export default function ThemeLevels() {
@@ -18,7 +18,6 @@ export default function ThemeLevels() {
   const [items, setItems] = useState<PuzzleItem[] | null>(null);
   const [solved, setSolved] = useState<Set<string>>(new Set());
   const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
   const self = useSelfRating();
   const startAt = puzzleLevelOf(self.rating);
 
@@ -28,7 +27,7 @@ export default function ThemeLevels() {
       .then(([p, s]) => { if (live) { setItems(p); setSolved(s); } })
       .catch(() => live && setFailed(true));
     return () => { live = false; };
-  }, [theme, attempt]);
+  }, [theme]);
 
   const cat = THEME_CATEGORIES.find((c) => (c.themes as readonly string[]).includes(theme));
   if (!cat) return <Navigate to="/train" replace />; // an old or mistyped address
@@ -51,15 +50,10 @@ export default function ThemeLevels() {
         <Link className="panel-row card" to={`/train/${theme}/learn`}>
           <Icon name="kitaab" size={34} />
           <span className="grow"><strong>{t('tl.card')}</strong><span className="muted small">{t('tl.card.sub')}</span></span>
-          <span className="chev" aria-hidden="true">›</span>
+          <span className="chev"><Ico name="fwd" size={18} /></span>
         </Link>
       )}
-      {failed && (
-        <div className="card stack">
-          <p>{t('train.loadError')}</p>
-          <button type="button" className="btn secondary btn-ico" onClick={() => { setFailed(false); setAttempt((a) => a + 1); }}><Ico name="retry" /><span>{t('train.retry')}</span></button>
-        </div>
-      )}
+      {failed && <LoadFailed />}
       {!failed && !items && <Wait />}
       {items && (
         <>

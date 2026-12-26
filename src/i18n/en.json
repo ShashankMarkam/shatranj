@@ -453,7 +453,6 @@
   "openings.title": "Opening library",
   "openings.rep.title": "Your repertoire",
   "openings.rep.empty": "Pick an opening to start your repertoire.",
-  "openings.rep.stats": "{{lines}} lines · {{due}} to review · {{fresh}} new",
   "openings.train": "Train now",
   "openings.search": "Name or code",
   "openings.sort": "Sort by",
@@ -498,7 +497,7 @@
   "openings.startPos": "Starting position",
   "openings.idea": "The idea",
   "openings.playAs": "You train as",
-  "openings.addAll": "Add all {{count}} lines",
+  "openings.addAll": "Add all",
   "openings.inRep": "In your repertoire: {{have}} of {{total}} lines.",
   "openings.trainThis": "Train this opening",
   "openings.remove": "Remove from repertoire",
@@ -3931,7 +3930,6 @@
   "tl.spot": "How to spot it",
   "tl.go": "Start the puzzles",
   "openings.addTrain": "Train {{count}} key lines",
-  "openings.addAllTrain": "Train all {{count}} lines",
   "ob.who.title": "How well do you know chess?",
   "ob.rating.title": "What is your rating?",
   "train.woodpecker": "Woodpecker",
@@ -6030,5 +6028,8 @@
   "lesson.L10-U06-02.title": "Everything you know: spot it",
   "lesson.L10-U06-03.title": "Everything you know: look deeper",
   "lesson.L10-U06-04.title": "Everything you know: mixed in",
-  "lesson.L10-U06-05.title": "Everything you know: no clues"
+  "lesson.L10-U06-05.title": "Everything you know: no clues",
+  "openings.tactics": "Traps and tactics",
+  "openings.removeQ": "Remove this opening?",
+  "openings.removeBody": "What you trained in it goes too."
 }

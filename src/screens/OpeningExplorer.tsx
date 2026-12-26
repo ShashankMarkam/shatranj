@@ -12,12 +12,12 @@ import { bookMoves, buildTree, nodeAt } from '../openings/tree';
 import { sanAt, tallyNext } from '../openings/explore';
 import { moveText, replay } from '../openings/replay';
 import { pastGames } from '../games/past';
-import { Wait } from '../ui/Loading';
+import { LoadFailed, Wait } from '../ui/Loading';
 
 /** Walk through the opening book move by move, and see how each move went in your own games. */
 export default function OpeningExplorer() {
   const { t } = useTranslation();
-  const { data, failed, retry } = useOpenings();
+  const { data, failed } = useOpenings();
   const [path, setPath] = useState<string[]>([]);
   const [view, setView] = useState<'book' | 'mine'>('book');
   const [flip, setFlip] = useState(false);
@@ -48,7 +48,7 @@ export default function OpeningExplorer() {
           <p className="muted small" style={{ margin: 0 }}>{moveText(rp.sans) || t('ox.help')}</p>
         </div>
         <Segmented label={t('ox.view')} value={view} onChange={setView} options={[{ value: 'book', label: t('ox.book') }, { value: 'mine', label: t('ox.mine') }]} />
-        {failed && <div className="card stack"><p>{t('train.loadError')}</p><button type="button" className="btn secondary btn-ico" onClick={retry}><Ico name="retry" /><span>{t('train.retry')}</span></button></div>}
+        {failed && <LoadFailed />}
         {!failed && !data && <Wait />}
         {data && rows.length === 0 && <p className="muted small">{t(view === 'book' ? 'ox.noBook' : 'ox.noMine')}</p>}
         {rows.length > 0 && (

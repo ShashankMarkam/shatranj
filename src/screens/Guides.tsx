@@ -1,3 +1,4 @@
+import { Ico } from '../ui/Ico';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { TopBack } from '../ui/TopBack';
@@ -18,7 +19,7 @@ export function ConceptIndex() {
         {units.map(({ u, title }) => (
           <Link key={u.id} className="panel-row" to={`/lesson/${u.lessonIds[0]}`}>
             <span className="grow"><strong>{title}</strong><span className="muted small block">{t(`recap.${u.id}`)}</span></span>
-            <span className="go" aria-hidden="true">›</span>
+            <span className="chev"><Ico name="fwd" size={18} /></span>
           </Link>
         ))}
       </div>

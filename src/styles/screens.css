@@ -324,7 +324,7 @@ body { transition: background-color 0.3s ease, color 0.3s ease; }
 body > .sr-only { top: 0; } /* at the end of the page it would add a pixel of scroll */
 .op-page, .op-detail { display: flex; flex-direction: column; gap: var(--space); padding-bottom: calc(var(--space) * 3); }
 .op-tools { display: grid; grid-template-columns: 1fr auto; gap: var(--space); align-items: center; }
-.op-h { margin: calc(var(--space) * 1.5) 0 0; }
+.op-h { margin: calc(var(--space) * 1.5) 0 0; } .op-h > h3 { margin: 0; }
 .op-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space); }
 .op-grid > li { filter: drop-shadow(2px 3px 0 color-mix(in srgb, var(--text) 16%, transparent)); }
 /* Postage stamp: perforated edge cut with four intersecting notch masks, so nothing can sit over the board. */
@@ -357,12 +357,13 @@ body > .sr-only { top: 0; } /* at the end of the page it would add a pixel of sc
 .side-king { width: 20px; height: 20px; display: inline-block; }
 .side-king > svg { width: 100%; height: 100%; display: block; }
 .op-detail-grid { display: grid; gap: calc(var(--space) * 2); }
-.op-board { width: min(100%, 420px, max(200px, var(--vh) - var(--bars, 0px) - 424px)); margin-inline: auto; }
+.op-board { width: min(100%, 440px, max(200px, var(--vh) - var(--bars, 0px) - 300px)); margin-inline: auto; }
 .op-board .board-wrap { width: 100%; margin-inline: 0; }
 .op-board .board { width: 100%; }
 .op-controls { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: var(--space); }
 .op-now { flex: 1; text-align: center; font-family: var(--font-display); line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
 .op-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.op-info .row-between > .segmented { width: 200px; }
 .op-line { margin: 0; font-family: var(--font-label); font-size: var(--fs-s); color: var(--text-2); overflow-wrap: anywhere; }
 .op-vars { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: 1fr; gap: var(--space); }
 .op-var { display: flex; align-items: center; gap: var(--space); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; }

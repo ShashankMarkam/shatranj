@@ -86,6 +86,7 @@ export const router = createBrowserRouter([{ Component: Root, HydrateFallback: B
         { path: 'train/review', ...page(() => import('../screens/Review')) },
         { path: 'train/level/:level', ...page(() => import('../screens/LevelPractice')) },
         { path: 'train/openings/drill', ...page(() => import('../screens/OpeningTrainer')) },
+        { path: 'train/openings/:famId/tactics', ...page(() => import('../screens/OpeningTactics')) },
         { path: 'train/:theme/learn', ...page(() => import('../screens/ThemeLesson')) },
         { path: 'train/:theme/:level', ...page(() => import('../screens/PuzzlePlay')) },
         { path: 'unit/:unitId/test', ...worded('lesson', () => import('../screens/UnitTest')) },

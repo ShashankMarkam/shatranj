@@ -3,6 +3,8 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { TopBack } from '../ui/TopBack';
+import { Icon } from '../app/Icon';
+import { Ico } from '../ui/Ico';
 import { Sheet } from '../ui/Sheet';
 import { Segmented } from '../ui/Segmented';
 import { db } from '../progress/db';
@@ -15,7 +17,7 @@ import {
   type Filters, type SortBy, type ViewKind,
 } from '../openings/filter';
 import { countCards, type Card } from '../openings/srs';
-import { Wait } from '../ui/Loading';
+import { LoadFailed, Wait } from '../ui/Loading';
 
 const NO_CARDS: Card[] = [];
 const PAGE = 24;
@@ -24,7 +26,7 @@ const SORTS: SortBy[] = ['featured', 'name', 'eco', 'shortest', 'longest', 'vari
 /** The opening library: thumbnails, search, sort and filters. Tap one to see it and add it to your repertoire. */
 export default function Openings() {
   const { t } = useTranslation();
-  const { data, failed, retry } = useOpenings();
+  const { data, failed } = useOpenings();
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [sort, setSort] = useState<SortBy>('featured');
   const [view, setView] = useState<ViewKind>('openings');
@@ -53,13 +55,10 @@ export default function Openings() {
     <section className="op-page" aria-labelledby="screen-title">
       <TopBack to="/train" title={t('train.openings')} />
       <h2 id="screen-title" className="sr-only">{t('openings.title')}</h2>
-      <div className="card row-between op-rep2">
-        <Link to="/train/openings/mine" className="plain-link grow">
-          <strong>{t('openings.rep.title')} ›</strong>
-          {counts.total > 0 && <span className="muted small block">{t('openings.rep.stats', { lines: counts.total, due: counts.due, fresh: counts.fresh })}</span>}
-        </Link>
-        {canTrain && <Link className="btn compact" to="/train/openings/drill">{t('openings.train')}</Link>}
-        <Link className="btn secondary compact" to="/train/openings/explore">{t('ox.title')}</Link>
+      <div className="op-links">
+        {canTrain && <Link className="btn" to="/train/openings/drill">{t('openings.train')}</Link>}
+        <Link className="h-due" to="/train/openings/mine"><Icon name="kitaab" size={26} /><strong>{t('openings.rep.title')}</strong>{canTrain && <span className="badge brand">{t('rp.due', { count: counts.due + counts.fresh })}</span>}<Ico name="fwd" /></Link>
+        <Link className="h-due" to="/train/openings/explore"><Icon name="compass" size={26} /><strong>{t('ox.title')}</strong><Ico name="fwd" /></Link>
       </div>
 
       <div className="op-tools">
@@ -71,9 +70,7 @@ export default function Openings() {
           placeholder={t('openings.search')}
           aria-label={t('openings.search')}
         />
-        <button type="button" className="chip" onClick={() => setOpen(true)} aria-haspopup="dialog">
-          {t('openings.filters')}{nFilters > 0 && <span className="count-chip">{nFilters}</span>}
-        </button>
+        <button type="button" className="icon-btn" aria-label={t('openings.filters')} title={t('openings.filters')} aria-pressed={nFilters > 0} aria-haspopup="dialog" onClick={() => setOpen(true)}><Ico name="filter" /></button>
       </div>
 
       <Segmented<ViewKind>
@@ -86,12 +83,7 @@ export default function Openings() {
         onChange={(v) => { setView(v); setShown(PAGE); }}
       />
 
-      {failed && (
-        <div className="card stack">
-          <p>{t('train.loadError')}</p>
-          <button type="button" className="btn secondary" onClick={retry}>{t('train.retry')}</button>
-        </div>
-      )}
+      {failed && <LoadFailed />}
       {!failed && !data && <Wait />}
       {data && (
         <>

@@ -41,7 +41,7 @@ export default function StageExam() {
           <Link key={p.id} className="panel-row" to={p.to}>
             <Icon name={p.icon} size={36} />
             <span className="grow"><strong>{p.title}</strong><span className="muted tiny">{p.sub}</span><span className="muted tiny">{p.best}</span></span>
-            {p.done ? <span className="plan-no done" aria-label={t('exam.done')}>✓</span> : <span className="chev" aria-hidden="true">›</span>}
+            {p.done ? <span className="plan-no done" aria-label={t('exam.done')}>✓</span> : <span className="chev"><Ico name="fwd" size={18} /></span>}
           </Link>
         ))}
       </div>
