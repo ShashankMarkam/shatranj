@@ -1,4 +1,5 @@
 import { TopBack } from '../ui/TopBack';
+import { Ico } from '../ui/Ico';
 import { Icon } from '../app/Icon';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -57,8 +58,12 @@ export default function BoardEditor() {
   );
 
   return (
-    <div ref={root} className="fit-screen split" style={{ ['--chrome' as string]: '400px' }}>
-      <TopBack to="/analyze" title={t('editor.title')} />
+    <div ref={root} className="fit-screen split" style={{ ['--chrome' as string]: '354px' }}>
+      <TopBack to="/analyze" title={t('editor.title')}>
+        <button type="button" className="icon-btn" aria-label={t('editor.startTitle')} title={t('editor.startTitle')} onClick={() => { setCells(cellsOf(START)); setRights(ALL_RIGHTS); setTurn('w'); }}><Ico name="refresh" /></button>
+        <button type="button" className="icon-btn" aria-label={t('editor.clear')} title={t('editor.clear')} onClick={() => { setCells(cellsOf(EMPTY_KINGS)); setRights(ALL_RIGHTS); }}><Ico name="trash" /></button>
+        <button type="button" className="icon-btn" aria-label={t('editor.flip')} title={t('editor.flip')} onClick={() => setFlipped(!flipped)}><Ico name="flip" /></button>
+      </TopBack>
       <Board fen={fen} free orientation={flipped ? 'black' : 'white'} onTapSquare={place} />
       <div className="lesson-foot stack">
         <div className="tools" role="group" aria-label={t('editor.palette')}>
@@ -68,11 +73,6 @@ export default function BoardEditor() {
         </div>
         <Segmented label={t('editor.turn')} value={turn} onChange={setTurn}
           options={[{ value: 'w', label: t('editor.whiteMoves') }, { value: 'b', label: t('editor.blackMoves') }]} />
-        <div className="trio">
-          <button type="button" className="btn secondary compact" title={t('editor.startTitle')} onClick={() => { setCells(cellsOf(START)); setRights(ALL_RIGHTS); setTurn('w'); }}>{t('editor.start')}</button>
-          <button type="button" className="btn secondary compact" onClick={() => { setCells(cellsOf(EMPTY_KINGS)); setRights(ALL_RIGHTS); }}>{t('editor.clear')}</button>
-          <button type="button" className="btn secondary compact" onClick={() => setFlipped(!flipped)}>{t('editor.flip')}</button>
-        </div>
         <div className="btn-with">
           <button type="button" className="btn why" disabled={!!problem} onClick={() => navigate(open)}>{t(problem ? `editor.problem.${problem}` : 'editor.analyse')}</button>
           <Ctl icon="kitaab" label={t('lib.masters')} disabled={!!problem} onClick={() => setMore(true)} />

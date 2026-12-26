@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Ico } from '../ui/Ico';
 import { TopBack } from '../ui/TopBack';
 import { Segmented } from '../ui/Segmented';
+import { Pick as PickOne } from '../ui/bits';
 import { Empty } from '../ui/Empty';
 import { Sheet } from '../ui/Sheet';
 import { ResultBar } from '../ui/Results';
@@ -113,9 +114,7 @@ export default function ImportGames() {
   const tally = { n: found.length, won: 0, drew: 0, lost: 0 };
   for (const g of found) { const o = outcome(g); if (o) tally[o]++; }
   const select = (k: Exclude<keyof Pick, 'q'>, label: string, options: [string, string][]) => (
-    <label key={k} className="field"><span className="field-label">{label}</span>
-      <select className="input" value={pick[k]} onChange={(e) => choose({ [k]: e.target.value })}>{options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}</select>
-    </label>
+    <PickOne label={label} value={pick[k]} onChange={(v) => choose({ [k]: v })} options={options} />
   );
   const beside = found.find((g) => g.id === look) ?? found[0];
   return (<>

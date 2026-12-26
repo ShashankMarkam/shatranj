@@ -7,6 +7,7 @@ import { Icon, type IconName } from '../app/Icon';
 import { Ico } from '../ui/Ico';
 import { TopBack } from '../ui/TopBack';
 import { Segmented } from '../ui/Segmented';
+import { Pick } from '../ui/bits';
 import { Sheet } from '../ui/Sheet';
 import { Empty } from '../ui/Empty';
 import { Waiting } from '../ui/Waiting';
@@ -57,13 +58,8 @@ export default function Mistakes() {
   const san = (fen: string, uci: string) => { try { new Chess(fen); return sanOf(fen, uci); } catch { return uci; } };
   const day = (at: string) => { const d = new Date(at); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' }); };
 
-  const group = <K extends string>(key: string, values: readonly K[], now?: K) => (
-    <div className="mk-group">
-      <span className="field-label">{t(`mk.by.${key}`)}</span>
-      <div className="mk-chips">
-        {values.map((v) => <button key={v} type="button" className="seg" aria-pressed={now === v} onClick={() => set(key, now === v ? undefined : v)}>{label(key, v)}</button>)}
-      </div>
-    </div>
+  const choice = <K extends string>(key: string, values: readonly K[], now?: K) => (
+    <Pick label={t(`mk.by.${key}`)} value={now ?? ''} onChange={(v) => set(key, v)} options={[['', t('hist.all')], ...values.map((v): [K, string] => [v, label(key, v)])]} />
   );
 
   return (
@@ -122,12 +118,12 @@ export default function Mistakes() {
       )}
 
       {sheet && (
-        <Sheet title={t('mk.filter')} onClose={() => setSheet(false)} tall>
-          <div className="lf-scroll">
-          {group('source', SOURCES, filter.source)}
-          {group('speed', SPEEDS, filter.speed)}
-          {group('area', AREAS, filter.area)}
-          {group('phase', PHASES, filter.phase)}
+        <Sheet title={t('mk.filter')} onClose={() => setSheet(false)}>
+          <div className="gh-filters">
+            {choice('source', SOURCES, filter.source)}
+            {choice('speed', SPEEDS, filter.speed)}
+            {choice('area', AREAS, filter.area)}
+            {choice('phase', PHASES, filter.phase)}
           </div>
           <button type="button" className="btn" onClick={() => setSheet(false)}>{t('mk.show', { count: items.length })}</button>
         </Sheet>

@@ -63,22 +63,18 @@ function Round({ kind, round, onAgain }: { kind: Kind; round: number; onAgain: (
 
   return (
     <>
-      <div className="prompt"><Bubble><p><strong>{t('mini.goal', { n: left.length })}</strong> {t(`mini.${kind}`)}</p></Bubble></div>
+      <div className="prompt"><Bubble><p><strong>{t('mini.goal', { n: left.length })}</strong> {t(`mini.${kind}`)}</p>{!done && <p className="muted small num">{t('mini.status', { moves, par: level.par })}</p>}</Bubble></div>
       <Board fen={fenOf(kind, pos)} free interactive={!done} onTapSquare={tap} highlights={highlights} />
-      <div className="lesson-foot">
-        {done ? (
-          <>
+      {done && (
+        <div className="lesson-foot">
             <Empty>
               <h2>{t(`mini.${verdict}`)}</h2>
               <p>{t('mini.result', { moves, par: level.par })}</p>
             </Empty>
             <button type="button" className="btn btn-ico" onClick={onAgain}><Ico name="retry" /><span>{t('mini.again')}</span></button>
             <Link className="btn secondary btn-ico" to="/train"><Ico name="back" /><span>{t('puzzle.backTrain')}</span></Link>
-          </>
-        ) : (
-          <p className="muted small" aria-live="polite">{t('mini.status', { moves, par: level.par })}</p>
-        )}
-      </div>
+        </div>
+      )}
     </>
   );
 }

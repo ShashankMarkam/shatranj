@@ -43,8 +43,8 @@ a.card { text-decoration: none; color: var(--text); }
 .lesson-list li { display: flex; align-items: center; gap: var(--space); }
 
 /* Bottom sheet: always fully visible, scrolls inside itself if tall */
-.sheet-backdrop { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center; }
-.sheet { position: relative; width: 100%; max-width: 560px; max-height: calc(0.85 * var(--vh)); overflow-y: auto; display: grid; gap: calc(var(--space) * 1.5); padding: calc(var(--space) * 2) calc(var(--space) * 2) calc(var(--space) * 2 + env(safe-area-inset-bottom)); background: var(--bg); }
+.sheet-backdrop { position: fixed; inset: 0 0 var(--tab-h, 0px); /* it stands on the bottom bar, never behind it */ z-index: 30; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { position: relative; width: 100%; max-width: 560px; max-height: min(calc(0.85 * var(--vh)), calc(var(--vh) - var(--tab-h, 0px) - 40px)); overflow-y: auto; display: grid; gap: calc(var(--space) * 1.5); padding: calc(var(--space) * 2); background: var(--bg); }
 .sheet h2 { font-size: var(--step-2); margin: 0; padding-right: 44px; }
 .sheet > p { margin: 0; }
 .sheet-close { position: absolute; top: 8px; right: 8px; }
@@ -388,7 +388,6 @@ body > .sr-only { top: 0; } /* at the end of the page it would add a pixel of sc
 .sheet-foot { position: sticky; bottom: calc(var(--space) * -2 - env(safe-area-inset-bottom)); margin-inline: calc(var(--space) * -2); padding: var(--space) calc(var(--space) * 2) calc(var(--space) * 2 + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--border); gap: var(--space); }
 .sheet-foot .btn { flex: 1; }
 .op-toggles { display: flex; flex-wrap: wrap; gap: var(--space); }
-.sheet .op-h { margin: 4px 0 0; }
 
 /* Desktop: board on the left, the move / explanation / buttons on the right (lessons, puzzles, tests, trainer). */
 @media (min-width: 900px), (min-width: 640px) and (max-height: 480px) {
@@ -484,7 +483,7 @@ textarea.input { resize: none; font: inherit; }
 .streak-bar i.ok { background: var(--hl-right); border-color: var(--hl-right); }
 .streak-bar i.miss { background: var(--hl-wrong); border-color: var(--hl-wrong); }
 .streak-n { display: inline-flex; align-items: center; gap: 2px; margin-left: 6px; font-family: var(--font-label); font-weight: 600; }
-.rating-change { margin: 0; font-family: var(--font-label); font-weight: 600; }
+.rating-change { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; font-family: var(--font-label); font-weight: 600; }
 
 /* Game history */
 .g-list li { display: flex; align-items: center; } .g-list .ico-btn { width: 40px; }

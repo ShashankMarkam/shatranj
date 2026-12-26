@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { TopBack } from '../ui/TopBack';
 import { Icon } from '../app/Icon';
 import { Ico } from '../ui/Ico';
-import { THEME_ICON, THEME_CATEGORIES } from '../puzzles/themes';
+import { THEME_CATEGORIES } from '../puzzles/themes';
 import { PUZZLE_BANDS, PUZZLE_LEVELS, puzzleLevelOf } from '../puzzles/levels';
 import { THEME_LESSONS } from '../content/themeLessons';
 import { useSelfRating } from '../rating/self';
@@ -38,14 +38,7 @@ export default function ThemeLevels() {
   const start = rows.find((r) => r.lv >= startAt && r.done < r.total) ?? rows.find((r) => r.done < r.total);
   return (
     <div className="pg">
-      <TopBack to={`/train/themes/${cat.id}`} title={t(`pcat.${cat.id}`)} />
-      <div style={{ display: 'flex', gap: 9, alignItems: 'center' }}>
-        <Icon name={THEME_ICON[theme] ?? 'board'} size={56} />
-        <div>
-          <h2 className="display">{t(`ptheme.${theme}`)}</h2>
-          <p className="muted small">{items ? t('train.puzzlesN', { count: items.length }) : t('train.loading')}</p>
-        </div>
-      </div>
+      <TopBack to={`/train/themes/${cat.id}`} title={t(`ptheme.${theme}`)}>{items && <span className="muted small num">{t('train.puzzlesN', { count: items.length })}</span>}</TopBack>
       {THEME_LESSONS[theme] && (
         <Link className="panel-row card" to={`/train/${theme}/learn`}>
           <Icon name="kitaab" size={34} />
@@ -57,24 +50,17 @@ export default function ThemeLevels() {
       {!failed && !items && <Wait />}
       {items && (
         <>
-          <p className="muted small">{t('train.pickLevel')}</p>
-          <div className="panel">
+          <div className="lv-tiles" role="group" aria-label={t('train.pickLevel')}>
             {rows.map(({ lv, total, done }) => {
               const [from, to] = PUZZLE_BANDS[lv - 1];
-              const body = (
-                <>
-                  <span className={`plan-no${total > 0 && done === total ? ' done' : lv === startAt ? ' now' : ''}`} aria-hidden="true">{total > 0 && done === total ? '✓' : lv}</span>
-                  <span className="grow">
-                    <strong>{t('train.levelN', { n: lv })}{lv === startAt && <span className="badge brand" style={{ marginLeft: 8 }}>{t('tr.yourLevel')}</span>}</strong>
-                    <span className="muted small">{to >= 9999 ? t('train.ratingFrom', { from }) : t('train.ratingRange', { from, to })}</span>
-                  </span>
-                  <span className="muted small num">{total ? `${done}/${total}` : t('train.noneShort')}</span>
-                </>
-              );
-              return total ? <Link key={lv} className={`panel-row${lv === startAt ? ' is-here' : ''}`} to={`/train/${theme}/${lv}`}>{body}</Link> : <div key={lv} className="panel-row">{body}</div>;
+              const all = total > 0 && done === total;
+              const name = [t('train.levelN', { n: lv }), to >= 9999 ? t('train.ratingFrom', { from }) : t('train.ratingRange', { from, to }), total ? `${done}/${total}` : t('train.noneShort'), ...(lv === startAt ? [t('tr.yourLevel')] : [])].join(', ');
+              const body = <><strong className="num">{all ? <Ico name="check" size={18} /> : lv}</strong><span className="muted tiny num">{from}+</span><span className="bar"><i style={{ width: `${total ? (done / total) * 100 : 0}%` }} /></span></>;
+              return total
+                ? <Link key={lv} className={lv === startAt ? 'is-here' : undefined} to={`/train/${theme}/${lv}`} aria-label={name} title={name}>{body}</Link>
+                : <span key={lv} role="img" aria-label={name} title={name}>{body}</span>;
             })}
           </div>
-          <p className="muted tiny">{t('puzzle.credit')}</p>
           {start && <div className="pg-foot"><Link className="btn btn-ico" to={`/train/${theme}/${start.lv}`}><Ico name="play" /><span>{t('tr.startLevel', { n: start.lv })}</span></Link></div>}
         </>
       )}

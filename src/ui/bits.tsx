@@ -2,6 +2,15 @@ import { Icon, type IconName } from '../app/Icon';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+/** One labelled choice in a filter sheet (`.gh-filters` lays them out). */
+export function Pick<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (value: T) => void; options: [T, string][] }) {
+  return (
+    <label className="field"><span className="field-label">{label}</span>
+      <select className="input" value={value} onChange={(e) => onChange(e.target.value as T)}>{options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}</select>
+    </label>
+  );
+}
+
 /** Sheru's face beside a small card: how he talks on every canvas screen. */
 export function SheruSays({ children, live = false }: { children: ReactNode; live?: boolean }) {
   return (

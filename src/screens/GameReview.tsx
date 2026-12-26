@@ -24,7 +24,7 @@ import { SAMPLE_GAME, getLastGame, setLastGame, type FinishedGame } from '../eng
 import { OtherGames } from './OtherGames';
 import type { Brought } from './Analysis';
 import { Act, Ctl, EvalBar, MoveList, OpeningRow, OptRow, PlayCtls, type MoveItem } from './gameParts';
-import { CoachBubble, EvalGraph, LookedRight, MoveBadge, SquareMark, Verdict, type Mood } from './reviewParts';
+import { CoachBubble, EvalGraph, MoveBadge, SquareMark, lookedRight, type Mood } from './reviewParts';
 import { THEME_OF, momentKey, reasonFor, type Reason } from '../chess/reason';
 import { THEME_ICON } from '../puzzles/themes';
 import { nameAt } from '../openings/data';
@@ -237,21 +237,24 @@ function Review({ game }: { game: FinishedGame }) {
   const reasonText = (r: Reason) => t(`reason.${r.key}`, { ...r.params, ...(r.params.piece ? { piece: piece(r.params.piece) } : {}), ...(r.params.attacker ? { attacker: piece(r.params.attacker) } : {}), ...(r.extra ? { what: t(r.extra.key, r.extra.params ?? {}) } : {}) });
 
   /** What Sheru says about move `i`, in one or two short sentences. */
-  function words(i: number): string[] {
+  /** Said only when you moved much faster than the position asked for. */
+  const quick = (i: number) => (rows[i]?.rushed && rows[i].mover === you ? t('rv.rushed', { count: Number(game.times![i].toFixed(1)) }) : '');
+
+  function words(i: number): string {
     const r = rows[i];
     const s = seeMove(parsed.fens[i], parsed.ucis[i]);
     const mine = r.mover === you;
     const who = mine ? 'you' : 'them';
     if (r.reason) {
       const k = r.reason.key;
-      if (!mine) return [t(k === 'hang' ? 'rv.them.hang' : k === 'mate' ? 'rv.them.mate' : 'rv.them.other', { san: r.bestSan, piece: piece(r.reason.params.piece ?? 'p'), square: r.reason.params.square })];
-      return [reasonText(r.reason), ...(r.rushed ? [t('rv.rushed', { s: game.times![i].toFixed(1) })] : [])];
+      if (!mine) return t(k === 'hang' ? 'rv.them.hang' : k === 'mate' ? 'rv.them.mate' : 'rv.them.other', { san: r.bestSan, piece: piece(r.reason.params.piece ?? 'p'), square: r.reason.params.square });
+      return lookedRight(t, parsed.fens[i], parsed.ucis[i], reasonText(r.reason));
     }
     const name = r.grade === 'book' && book ? nameAt(book, parsed.ucis.slice(0, i + 1)) : null;
-    if (name) return [t('cm.book', { name })];
+    if (name) return t('cm.book', { name });
     const did = s ? t(`cm.${who}.${s.did}`, { piece: piece(s.piece), square: s.square, taken: s.taken ? piece(s.taken) : '' }) : '';
-    if (r.grade === 'brilliant' || r.grade === 'great') return [t(`rv.say.${r.grade}.${who}`)];
-    return [did];
+    if (r.grade === 'brilliant' || r.grade === 'great') return t(`rv.say.${r.grade}.${who}`);
+    return did;
   }
 
   function showWhy(i: number) {
@@ -327,8 +330,11 @@ function Review({ game }: { game: FinishedGame }) {
       {tryer.hint && (tryer.state === 'ask' || tryer.state === 'wrong') && <p>{t('hint.piece', { piece: piece(new Chess(parsed.fens[tryer.i]).get(rows[tryer.i].best.slice(0, 2) as never)?.type ?? 'p'), from: rows[tryer.i].best.slice(0, 2) })}</p>}
     </CoachBubble>
   ) : row ? (
-    <CoachBubble mood={row.mover === you ? MOOD[row.grade] : isSlip(row.grade) ? 'proud' : 'calm'} head={<Verdict grade={row.grade} before={seen[shown - 1].score} after={seen[shown].score} />}>
-      <p>{row.mover === you && row.reason && <LookedRight fen={parsed.fens[shown - 1]} uci={parsed.ucis[shown - 1]} />}{words(shown - 1).join(' ')}{row.mover === you && row.reason && THEME_OF[row.reason.key] && <> <Link className="rv-tag" to={`/train/${THEME_OF[row.reason.key]}`}><Icon name={THEME_ICON[THEME_OF[row.reason.key]!]} size={18} />{t(`ptheme.${THEME_OF[row.reason.key]}`)}</Link></>}{row.mover === you && canWhy && <> <button type="button" className="link-btn small rv-again" onClick={() => startTry(shown - 1)}>{t('rv.retry')} ›</button></>}</p>
+    <CoachBubble mood={row.mover === you ? MOOD[row.grade] : isSlip(row.grade) ? 'proud' : 'calm'}>
+      <p>
+        <span className="sr-only">{moveName(shown - 1)}. {quick(shown - 1)} </span>
+        <MoveBadge grade={row.grade} size={18} />{row.grade !== 'book' && <strong>{t('rv.word', { grade: t(`grade.${row.grade}`) })}</strong>} {words(shown - 1)}
+      </p>
     </CoachBubble>
   ) : (
     <CoachBubble mood="calm"><p>{state === 'failed' ? t('review.fail') : state === 'stopped' && shown ? t('rv.stopped') : shown ? moveName(shown - 1) : t('rv.begin')}</p></CoachBubble>
@@ -336,13 +342,13 @@ function Review({ game }: { game: FinishedGame }) {
 
   const actions = tryer && tryer.state !== 'right' && tryer.state !== 'shown' ? (
     <>
-      <Act icon="eye" label={t('review.tryShow')} onClick={() => setMode({ ...tryer, state: 'shown', uci: undefined })} />
       <Act icon="bulb" label={t('game.hint')} disabled={tryer.hint} onClick={() => setMode({ ...tryer, hint: true })} />
+      <Act icon="eye" label={t('review.tryShow')} onClick={() => setMode({ ...tryer, state: 'shown', uci: undefined })} />
       <Act icon="fwd" label={t('rv.skip')} onClick={() => setMode(null)} />
     </>
   ) : (
     <>
-      <Act icon="bulb" label={t('rv.showWhy')} disabled={!tryer && !canWhy} onClick={() => showWhy(tryer ? tryer.i : shown - 1)} />
+      <Act icon="lupa" label={t('rv.showWhy')} disabled={!tryer && !canWhy} onClick={() => showWhy(tryer ? tryer.i : shown - 1)} />
       <Act icon="redo" label={t('rv.retry')} disabled={!tryer && !(canWhy && row!.mover === you)} onClick={() => startTry(tryer ? tryer.i : shown - 1)} />
       <Act icon={nextMoment ? 'fwd' : 'tick'} label={t(nextMoment ? 'rv.next' : 'rv.finish')} onClick={() => (nextMoment ? goTo(nextMoment) : (goTo(ply), setView('summary')))} />
     </>
@@ -388,15 +394,21 @@ function Review({ game }: { game: FinishedGame }) {
       return (
         <div className={`mg-who ${c}${moved ? ' on' : ''}`}>
           <span className="face">{!mine && game.botId === 'sheru' ? <img className="sheru-av" src={SHERU_IMG} alt="" width="32" height="32" /> : mine && !game.player && !otb ? <Avatar avatar={me.avatar} size={31} /> : <span className="avatar"><Icon name="ghoda" size={22} width={2.8} /></span>}</span>
-          <strong>{name}</strong>{!otb && <span className="muted small">{colour}</span>}
-          {moved && row && <span className="mg-move" aria-hidden="true"><MoveBadge grade={row.grade} size={18} />{moveName(from)}</span>}
+          <strong>{name}</strong>{!mine && !otb && game.botRating > 0 && <span className="muted small num">{game.botRating}</span>}
+          {moved && quick(from) && <span className="rv-quick small num" title={quick(from)} aria-hidden="true"><Icon name="clock" size={18} />{t('rv.seconds', { s: Number(game.times![from].toFixed(1)) })}</span>}
+          {moved && row && (
+            <span className="mg-move" aria-hidden="true">
+              {moveName(from)}<span className="muted num">{formatScore(seen[shown].score)}</span>
+            </span>
+          )}
         </div>
       );
     };
-    // the two best moves of the position, and the one that was played
-    const lines = row ? seen[from].lines : [];
+    // the two best moves of the position; the one that was played stands on its player's row
+    const choices = row ? seen[from].lines.slice(0, 2) : [];
     const played = row ? parsed.ucis[from] : '';
-    const choices = row ? [...lines, ...(lines.some((l) => l.uci === played) ? [] : [{ uci: played, pv: [played], score: seen[shown].score }])] : [];
+    const playing = (uci: string) => !!why && why.line[0] === uci && why.from === parsed.fens[from];
+    const theme = row && mover === you && row.reason ? THEME_OF[row.reason.key] : undefined;
     const pickChoice = (c: (typeof choices)[number]) => {
       if (c.uci === played) return why ? setMode(null) : showWhy(from);
       setMode({ kind: 'why', at: 0, auto: true, from: parsed.fens[from], line: c.pv.slice(0, 5), head: mover === you ? 'better' : 'theirs', first: mover! });
@@ -412,21 +424,22 @@ function Review({ game }: { game: FinishedGame }) {
               <div className="mg-talk">
                 {bubble}
                 {!tryer && choices.length > 0 && (
-                  <ol className="mg-alts" aria-label={t('lib.choices')}>
-                    {choices.map((c) => {
-                      const was = c.uci === played, first = c.uci === lines[0]?.uci;
-                      return (
+                  <div className="rv-opts">
+                    <ol className="mg-alts" aria-label={t('lib.choices')}>
+                      {choices.map((c, i) => (
                         <li key={c.uci}>
-                          <button type="button" className={was ? 'was' : ''} aria-pressed={!!why && why.line[0] === c.uci && why.from === parsed.fens[from]} title={[first && t('lib.bestMove'), was && t('lib.playedMove')].filter(Boolean).join(', ') || undefined} onClick={() => pickChoice(c)}>
-                            {first && <MoveBadge grade="best" size={16} />}<strong>{sanOf(parsed.fens[from], c.uci)}</strong><b className="num">{formatScore(c.score)}</b><span>{was ? t('lib.playedMove') : ''}</span>
+                          <button type="button" className={c.uci === played ? 'was' : ''} aria-pressed={playing(c.uci)} title={[!i && t('lib.bestMove'), c.uci === played && t('lib.playedMove')].filter(Boolean).join(', ') || undefined} onClick={() => pickChoice(c)}>
+                            {!i && <MoveBadge grade="best" size={16} />}<strong>{sanOf(parsed.fens[from], c.uci)}</strong><b className="num">{formatScore(c.score)}</b>
                           </button>
                         </li>
-                      );
-                    })}
-                  </ol>
+                      ))}
+                    </ol>
+                    {canWhy && <Ctl icon="lupa" label={t('rv.showWhy')} on={!!why && !choices.some((c) => playing(c.uci))} onClick={() => (why ? setMode(null) : showWhy(from))} />}
+                    {canWhy && mover === you && <Ctl icon="redo" label={t('rv.retry')} onClick={() => startTry(from)} />}
+                  </div>
                 )}
               </div>
-              {!tryer && graph}
+              {!tryer && <div className="rv-slot">{graph}</div>}
               {!game.start && <div className="wide-only"><OpeningRow moves={parsed.ucis.slice(0, shown)} /></div>}
               <MoveList moves={items} current={shown > 0 ? shown - 1 : undefined} onPick={(i) => goTo(i + 1)} followEnd={false} label={t('game.moves')} empty={t('game.noMoves')} />
             </div>
@@ -443,8 +456,9 @@ function Review({ game }: { game: FinishedGame }) {
         {menu && (
           <Sheet title={t('gm.options')} onClose={() => setMenu(false)}>
             <div className="list-rows">
-              {options(t('rv.showWhy'), 'bulb', () => showWhy(shown - 1), !canWhy)}
+              {options(t('rv.showWhy'), 'lupa', () => showWhy(shown - 1), !canWhy)}
               {options(t('rv.retry'), 'redo', () => startTry(shown - 1), !(canWhy && mover === you))}
+              {theme && options(t('rv.train', { theme: t(`ptheme.${theme}`) }), THEME_ICON[theme], () => void navigate(`/train/${theme}`))}
               {options(t('rv.playOn', { n: Math.floor(here / 2) + 1 }), 'bot', playOn)}
               {slips.length > 0 && options(t('rv.fixN', { count: slips.length }), 'talwar', startDrill)}
               {options(t('lib.masters'), 'kitaab', () => setMore(true))}

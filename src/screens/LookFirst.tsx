@@ -1,116 +1,80 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { lookFirst } from '../chess/look';
-import { readImbalances } from '../chess/imbalances';
+import { readImbalances, type Finding } from '../chess/imbalances';
+import { VALUE } from '../chess/nudge';
 import { Board, type Arrow, type HighlightKind } from '../chess/Board';
+import { Ico } from '../ui/Ico';
+import { Segmented } from '../ui/Segmented';
 import { Sheet } from '../ui/Sheet';
 
-const SHOWN = 6;
 type Square = Arrow['from'];
-type Focus = { kind: 'threats' } | { kind: 'moves' } | { kind: 'imb' } | { kind: 'find'; i: number } | { kind: 'move'; san: string; from: string; to: string };
-const DEFAULT_FOR: Focus[] = [{ kind: 'threats' }, { kind: 'moves' }, { kind: 'imb' }];
+const STEPS = ['threats', 'moves', 'position'] as const;
+type Step = (typeof STEPS)[number];
+const MOST: Record<Step, number> = { threats: 3, moves: 6, position: 3 }; // the biggest first; what a small phone shows without scrolling
+const worth = (piece: string) => VALUE[piece as keyof typeof VALUE];
+const idOf = (f: Finding) => `${f.side}${f.key}${f.params?.sq ?? f.params?.file ?? ''}`;
 
-/** Sheru's three questions before any move, drawn on a small board: what do they threaten, what are my checks and captures, is my move safe. */
+/** Sheru's three questions before any move, one at a time and drawn on the board: what do they threaten, what can I check or take, what does each side have. */
 export function LookFirst({ fen, onClose }: { fen: string; onClose: () => void }) {
   const { t } = useTranslation();
   const look = useMemo(() => lookFirst(fen), [fen]);
   const found = useMemo(() => readImbalances(fen), [fen]);
-  const [focus, setFocus] = useState<Focus>({ kind: 'threats' });
-  const scroller = useRef<HTMLDivElement>(null);
-  // The board stays put at the top; as you scroll to a question it switches to what that question is about.
-  useEffect(() => {
-    const sheet = scroller.current;
-    if (!sheet) return;
-    let active = 0;
-    const onScroll = () => {
-      const line = sheet.getBoundingClientRect().top + 16;
-      const secs = [...sheet.querySelectorAll<HTMLElement>('.lf-q')];
-      let now = 0;
-      secs.forEach((el, i) => { if (el.getBoundingClientRect().top <= line) now = i; });
-      if (now !== active) { active = now; setFocus(DEFAULT_FOR[now]); }
-    };
-    sheet.addEventListener('scroll', onScroll, { passive: true });
-    return () => sheet.removeEventListener('scroll', onScroll);
-  }, []);
-  const threats = look.threats.slice(0, SHOWN);
-  const checkSans = new Set(look.checkMoves.map((m) => m.san));
-  const arrows: Arrow[] = focus.kind === 'threats'
-    ? threats.map((x) => ({ from: x.from as Square, to: x.to as Square, tone: 'wrong' as const }))
-    : focus.kind === 'moves'
-      ? [...look.checkMoves, ...look.captureMoves.filter((m) => !checkSans.has(m.san))].slice(0, 8).map((m) => ({ from: m.from as Square, to: m.to as Square, tone: checkSans.has(m.san) ? 'right' as const : 'brand' as const }))
-      : focus.kind === 'move' ? [{ from: focus.from as Square, to: focus.to as Square, tone: 'right' as const }] : [];
-  // Question 3 marks squares in orange: all of them, or just the reading you tapped.
+  const [step, setStep] = useState<Step>('threats');
+  const [picked, setPicked] = useState<string | null>(null); // the one thing you tapped; until then the board shows them all
+  const go = (s: Step) => { setStep(s); setPicked(null); };
+  const shows = (id: string) => !picked || picked === id;
+
+  const threats = [...look.threats].sort((a, b) => worth(b.target) - worth(a.target)).slice(0, MOST.threats);
+  const checks = look.checkMoves.slice(0, MOST.moves);
+  const captures = look.captureMoves.filter((m) => !look.checks.includes(m.san)).slice(0, MOST.moves);
+  const has = (['w', 'b'] as const).map((side) => ({ side, list: found.filter((f) => f.side === side).slice(0, MOST.position) })).filter((x) => x.list.length);
+
+  const arrows: Arrow[] = (step === 'threats' ? threats.filter((x) => shows(x.from + x.to)).map((x) => ({ ...x, tone: 'wrong' as const }))
+    : step === 'moves' ? [...checks.map((m) => ({ ...m, tone: 'right' as const })), ...captures.map((m) => ({ ...m, tone: 'brand' as const }))].filter((m) => shows(m.san))
+      : []).map(({ from, to, tone }) => ({ from: from as Square, to: to as Square, tone }));
   const highlights: Partial<Record<Square, HighlightKind[]>> = {};
-  if (focus.kind === 'imb') found.forEach((f) => f.squares?.forEach((q) => { highlights[q as Square] = ['last']; }));
-  if (focus.kind === 'find') found[focus.i]?.squares?.forEach((q) => { highlights[q as Square] = ['selected']; });
-  const caption = focus.kind === 'threats' ? t('lf.cap.threats') : focus.kind === 'imb' ? t('lf.cap.imb') : focus.kind === 'find' ? t('lf.cap.find') : focus.kind === 'moves' ? t('lf.cap.moves') : t('lf.cap.move', { san: focus.san });
-  const chips = (moves: { san: string; from: string; to: string }[], withAll = false) => (
-    <div className="lf-chips">
-      {withAll && <button type="button" className="lf-chip" aria-pressed={focus.kind === 'moves'} onClick={() => setFocus({ kind: 'moves' })}>{t('lf.all')}</button>}
-      {moves.slice(0, SHOWN).map((m) => (
-        <button key={m.san} type="button" className="lf-chip" aria-pressed={focus.kind === 'move' && focus.san === m.san} onClick={() => setFocus({ kind: 'move', ...m })}>{m.san}</button>
-      ))}
-      {moves.length > SHOWN && <span className="muted small">{t('look.more', { count: moves.length - SHOWN })}</span>}
+  if (step === 'position') for (const f of has.flatMap((x) => x.list)) if (shows(idOf(f))) f.squares?.forEach((q) => { highlights[q as Square] = ['last']; });
+
+  const item = (id: string, text: string, tone: string) => (
+    <button key={id} type="button" className={`lf-item ${tone}`} aria-pressed={picked === id} onClick={() => setPicked(picked === id ? null : id)}>{text}</button>
+  );
+  const moves = (label: string, list: { san: string }[], tone: string, none: string) => (
+    <div>
+      <h4>{label}</h4>
+      {list.length ? <div className="lf-chips">{list.map((m) => item(m.san, m.san, tone))}</div> : <p className="muted small">{none}</p>}
     </div>
   );
+  const at = STEPS.indexOf(step);
   return (
-    <Sheet title={t('look.title')} onClose={onClose} tall>
-      <div className="lf-stick">
-        <div className="lf-board">
-          <Board fen={fen} free interactive={false} arrows={arrows} highlights={highlights} orientation={fen.split(' ')[1] === 'b' ? 'black' : 'white'} />
-        </div>
-        <p className="lf-cap small" aria-live="polite">{caption}</p>
+    <Sheet title={t(`look.q${at + 1}`)} onClose={onClose} tall>
+      <Segmented<Step> label={t('look.title')} value={step} onChange={go} options={STEPS.map((s) => ({ value: s, label: t(`lf.s.${s}`) }))} />
+      <div className="lf-board">
+        <Board fen={fen} free interactive={false} arrows={arrows} highlights={highlights} orientation={fen.split(' ')[1] === 'b' ? 'black' : 'white'} />
       </div>
-      <div className="lf-scroll" ref={scroller}>
-      <div className="lf-intro"><p className="small">{t('look.intro')}</p></div>
-      <div className="lf-q">
-        <h3><span className="td-no">1</span>{t('look.q1').replace(/^\d+\.\s*/, '')}</h3>
-        {look.inCheck && <p><strong>{t('look.inCheck')}</strong></p>}
-        {threats.length ? (
-          <ul className="lf-threats">
-            {threats.map((x) => (
-              <li key={x.from + x.to}>
-                <button type="button" className="lf-row" aria-pressed={focus.kind === 'threats'} onClick={() => setFocus({ kind: 'threats' })}>
-                  <span className="lf-dot" aria-hidden="true" />{t('look.threat', { piece: t(`piece.${x.piece}`), from: x.from, target: t(`piece.${x.target}`), to: x.to })}
-                </button>
-              </li>
+      <div className="lf-scroll" key={step}>
+        {step === 'threats' && (
+          <div className="lf-rows">
+            {look.inCheck && <strong>{t('look.inCheck')}</strong>}
+            {threats.map((x) => item(x.from + x.to, t('look.threat', { piece: t(`piece.${x.piece}`), target: t(`piece.${x.target}`), to: x.to }), 'wrong'))}
+            {!threats.length && <p className="muted">{t('look.noThreat')}</p>}
+          </div>
+        )}
+        {step === 'moves' && <div className="lf-two">{moves(t('lf.checks'), checks, 'right', t('look.noChecks'))}{moves(t('lf.captures'), captures, 'brand', t('look.noCaptures'))}</div>}
+        {step === 'position' && (
+          <>
+            {has.map(({ side, list }) => (
+                <div key={side}>
+                  <h4>{t(`imb.has.${side}`)}</h4>
+                  <div className="lf-chips">{list.map((f) => (f.squares ? item(idOf(f), t(f.key, f.params ?? {}), 'mark') : <span key={idOf(f)} className="lf-item">{t(f.key, f.params ?? {})}</span>))}</div>
+                </div>
             ))}
-          </ul>
-        ) : <p className="muted">{t('look.noThreat')}</p>}
+            {!has.length && <p className="muted">{t('imb.none')}</p>}
+            <p className="muted small">{t('look.safe')}</p>
+          </>
+        )}
       </div>
-      <div className="lf-q">
-        <h3><span className="td-no">2</span>{t('look.q2').replace(/^\d+\.\s*/, '')}</h3>
-        <p className="small muted">{t('lf.checks')}</p>
-        {look.checkMoves.length ? chips(look.checkMoves, true) : <p className="muted">{t('look.noChecks')}</p>}
-        <p className="small muted">{t('lf.captures')}</p>
-        {look.captureMoves.length ? chips(look.captureMoves, look.checkMoves.length === 0) : <p className="muted">{t('look.noCaptures')}</p>}
-      </div>
-      <div className="lf-q">
-        <h3><span className="td-no">3</span>{t('look.q3').replace(/^\d+\.\s*/, '')}</h3>
-        {(['w', 'b'] as const).map((side) => {
-          const mine = found.filter((f) => f.side === side).slice(0, SHOWN);
-          return mine.length ? (
-            <div key={side}>
-              <p><strong>{t(`imb.has.${side}`)}</strong></p>
-              <ul className="lf-threats">{mine.map((f) => {
-                const i = found.indexOf(f);
-                const text = t(f.key, f.params ?? {});
-                return (
-                  <li key={f.key + (f.params?.sq ?? f.params?.file ?? '')}>
-                    {f.squares ? (
-                      <button type="button" className="lf-row lf-imb" aria-pressed={focus.kind === 'find' && focus.i === i} onClick={() => setFocus({ kind: 'find', i })}><span className="lf-dot" aria-hidden="true" />{text}</button>
-                    ) : <span className="lf-plain">{text}</span>}
-                  </li>
-                );
-              })}</ul>
-            </div>
-          ) : null;
-        })}
-        {!found.length && <p className="muted">{t('imb.none')}</p>}
-        <p className="muted small">{t('imb.note')}</p>
-        <p>{t('look.safe')}</p>
-      </div>
-      </div>
+      <button type="button" className="btn btn-ico" onClick={() => (at < 2 ? go(STEPS[at + 1]) : onClose())}><Ico name={at < 2 ? 'next' : 'check'} /><span>{t(at < 2 ? 'what.next' : 'rv.done')}</span></button>
     </Sheet>
   );
 }

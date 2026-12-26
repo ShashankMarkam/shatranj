@@ -7,6 +7,7 @@ import { Icon } from '../app/Icon';
 import { Ico } from '../ui/Ico';
 import { Sheet } from '../ui/Sheet';
 import { Segmented } from '../ui/Segmented';
+import { Pick } from '../ui/bits';
 import { db } from '../progress/db';
 import { today } from '../progress/clock';
 import { MiniBoard } from '../openings/MiniBoard';
@@ -57,8 +58,8 @@ export default function Openings() {
       <h2 id="screen-title" className="sr-only">{t('openings.title')}</h2>
       <div className="op-links">
         {canTrain && <Link className="btn" to="/train/openings/drill">{t('openings.train')}</Link>}
-        <Link className="h-due" to="/train/openings/mine"><Icon name="kitaab" size={26} /><strong>{t('openings.rep.title')}</strong>{canTrain && <span className="badge brand">{t('rp.due', { count: counts.due + counts.fresh })}</span>}<Ico name="fwd" /></Link>
-        <Link className="h-due" to="/train/openings/explore"><Icon name="compass" size={26} /><strong>{t('ox.title')}</strong><Ico name="fwd" /></Link>
+        <Link className="h-due" to="/train/openings/mine"><Icon name="kitaab" size={26} /><strong>{t('op.mine')}</strong>{canTrain && <span className="badge brand num" role="img" aria-label={t('rp.due', { count: counts.due + counts.fresh })}>{counts.due + counts.fresh}</span>}<Ico name="fwd" /></Link>
+        <Link className="h-due" to="/train/openings/explore"><Icon name="compass" size={26} /><strong>{t('ox.short')}</strong><Ico name="fwd" /></Link>
       </div>
 
       <div className="op-tools">
@@ -87,7 +88,8 @@ export default function Openings() {
       {!failed && !data && <Wait />}
       {data && (
         <>
-          <p className="muted small" role="status">{t('openings.count', { shown: Math.min(shown, total), total })}</p>
+          {/* how many are left: worth a line only once something narrows the list */}
+          <p className={nFilters > 0 || filters.query ? 'muted small' : 'sr-only'} role="status">{t('openings.count', { shown: Math.min(shown, total), total })}</p>
           {total === 0 && (
             <div className="card stack center">
               <p>{t('openings.none')}</p>
@@ -135,25 +137,12 @@ export default function Openings() {
       {open && (
         <Sheet title={t('openings.filters')} onClose={() => setOpen(false)}>
           <div className="stack">
-            <h3 className="op-h">{t('openings.sort')}</h3>
-        <label className="op-sort">
-          <select className="input" value={sort} onChange={(e) => { setSort(e.target.value as SortBy); setShown(PAGE); }} aria-label={t('openings.sort')}>
-            {SORTS.map((s) => <option key={s} value={s}>{t(`openings.sort.${s}`)}</option>)}
-          </select>
-        </label>
-            <h3 className="op-h">{t('openings.filters.side')}</h3>
-            <Segmented<Filters['side']> label={t('openings.filters.side')} value={filters.side} onChange={(side) => update({ side })}
-              options={[{ value: 'all', label: t('openings.any') }, { value: 'w', label: t('openings.white') }, { value: 'b', label: t('openings.black') }]} />
-            <h3 className="op-h">{t('openings.filters.first')}</h3>
-            <Segmented<Filters['first']> label={t('openings.filters.first')} value={filters.first} onChange={(first) => update({ first })}
-              options={[
-                { value: 'all', label: t('openings.any') }, { value: 'e4', label: '1.e4' }, { value: 'd4', label: '1.d4' },
-                { value: 'c4', label: '1.c4' }, { value: 'Nf3', label: '1.Nf3' }, { value: 'other', label: t('openings.other') },
-              ]} />
-            <h3 className="op-h">{t('openings.filters.eco')}</h3>
-            <Segmented<Filters['eco']> label={t('openings.filters.eco')} value={filters.eco} onChange={(eco) => update({ eco })}
-              options={[{ value: 'all', label: t('openings.any') }, ...(['A', 'B', 'C', 'D', 'E'] as const).map((e) => ({ value: e, label: e }))]} />
-            <p className="muted small">{t('openings.eco.help')}</p>
+            <div className="gh-filters">
+              <Pick<Filters['side']> label={t('openings.filters.side')} value={filters.side} onChange={(side) => update({ side })} options={[['all', t('openings.any')], ['w', t('openings.white')], ['b', t('openings.black')]]} />
+              <Pick<Filters['first']> label={t('openings.filters.first')} value={filters.first} onChange={(first) => update({ first })} options={[['all', t('openings.any')], ['e4', '1.e4'], ['d4', '1.d4'], ['c4', '1.c4'], ['Nf3', '1.Nf3'], ['other', t('openings.other')]]} />
+              <Pick<Filters['eco']> label={t('openings.filters.eco')} value={filters.eco} onChange={(eco) => update({ eco })} options={[['all', t('openings.any')], ...(['A', 'B', 'C', 'D', 'E'] as const).map((e): [Filters['eco'], string] => [e, `${e}: ${t(`openings.eco.${e}`)}`])]} />
+              <Pick<SortBy> label={t('openings.sort')} value={sort} onChange={(by) => { setSort(by); setShown(PAGE); }} options={SORTS.map((s) => [s, t(`openings.sort.${s}`)])} />
+            </div>
             <div className="op-toggles">
             <button type="button" className="chip" aria-pressed={filters.featured} onClick={() => update({ featured: !filters.featured })}>{t('openings.filters.featured')}</button>
             <button type="button" className="chip" aria-pressed={filters.mine} onClick={() => update({ mine: !filters.mine })}>{t('openings.filters.mine')}</button>

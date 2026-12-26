@@ -21,8 +21,7 @@ export function StampToast() {
       <StampArt id={id} earned size={40} thump />
       <span className="stamp-toast-text">
         <span className="eyebrow">{t('stamp.new')}</span>
-        <strong>{t(`stamp.${id}.name`)}</strong>
-        {queue.length > 1 && <span className="muted small">{t('stamp.more', { count: queue.length - 1 })}</span>}
+        <strong>{t(`stamp.${id}.name`)}{queue.length > 1 && <span className="muted small num" role="img" aria-label={t('stamp.more', { count: queue.length - 1 })}> +{queue.length - 1}</span>}</strong>
       </span>
       <button type="button" className="btn secondary compact" onClick={() => { setQueue([]); void router.navigate('/me/stamps'); }}>
         {t('stamp.view')}

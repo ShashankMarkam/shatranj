@@ -113,7 +113,7 @@ export default function Today() {
         <Card to="/play/game" fen="r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w" art={<img className="sheru-av" src={SHERU_IMG} alt="" width="36" height="36" style={{ width: 36, height: 36 }} />} title={t('bot.sheru')} done={gamesToday > 0} cta={t('pl.sheru')} />
       </div>
       {prefs.homeRecent && recent.length > 0 && (
-        <section className="stack">
+        <section className="stack h-last">
           <h2>{t('h.recent')}</h2>
           <div className="list-rows card-rows h-recent">
             {recent.map((g) => (

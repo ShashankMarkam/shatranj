@@ -144,7 +144,7 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
 
   const whiteToMove = p.fen.split(' ')[1] === 'w';
   return (
-    <div ref={root} className="fit-screen split pz" style={{ ['--chrome' as string]: '330px' }}>
+    <div ref={root} className="fit-screen split pz" style={{ ['--chrome' as string]: '300px' }}>
       <TopBack to="/start" title={t('check1.title')}><span className="num small muted" aria-hidden="true">{index + 1}/{total}</span></TopBack>
       <div className="row-between">
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={index} aria-label={t('check.progress', { n: index + 1, total })}>

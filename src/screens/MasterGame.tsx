@@ -213,7 +213,7 @@ function Viewer({ game, home }: { game: Game; home: string }) {
     // one thought on a phone: what went wrong if something did, otherwise what the move was for
     const rest = (phone ? [missed ?? idea[0]] : [...idea, ...(missed ? [missed] : [])]).join(' ');
     spoken = (told ?? rest) + (own && !phone ? text?.words?.[own.at] ?? '' : '');
-    move = <>{grade && <MoveBadge grade={grade} size={18} />}{label(at)}{cp?.[at] !== undefined && <span className="muted num">{formatScore(cpScore(cp[at]))}</span>}</>;
+    move = <>{grade && grade !== 'best' && <MoveBadge grade={grade} size={18} />}{label(at)}{cp?.[at] !== undefined && <span className="muted num">{formatScore(cpScore(cp[at]))}</span>}</>;
     says = (
       <>
         <span className="visually-hidden">{label(at)}</span>

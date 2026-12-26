@@ -13,12 +13,13 @@ import { Engine } from '../engine/engine';
 import { sheruLevel } from '../engine/bots';
 import { OK_LOSS } from '../engine/grade';
 import { winLoss } from '../engine/review';
-import { formatScore, toWhite, type Score } from '../engine/score';
+import { toWhite, type Score } from '../engine/score';
 import { addPositionCard } from '../review/queue';
 import { TopBack } from '../ui/TopBack';
 import { Loading } from '../ui/Loading';
+import { Icon } from '../app/Icon';
 import { Act, Ctl, PlayCtls } from './gameParts';
-import { CoachBubble, LookedRight } from './reviewParts';
+import { CoachBubble, lookedRight } from './reviewParts';
 
 // deeper than the quick read that found the mistake, so the move taught is one to trust
 const DEEP = { nodes: 700_000, movetime: 1800, multiPv: 3, options: { UCI_LimitStrength: false, 'Skill Level': 20 } };
@@ -101,8 +102,8 @@ function Drill({ items }: { items: DrillItem[] }) {
   const lines: Line[] = ready?.lines.length ? ready.lines : [{ uci: slip.line![0], pv: slip.line!, score: slip.score ?? { cp: 0 } }];
   const best = lines[0];
   const bestSan = sanOf(fen, best.uci);
-  const alsoGood = lines.slice(1).filter((l) => winLoss(best.score, l.score, you) < OK_LOSS && l.uci !== played).map((l) => sanOf(fen, l.uci));
-  const moveNo = `${fen.split(' ')[5]}${you === 'w' ? '.' : '…'}`;
+  /** The move you played, with its number. */
+  const named = ({ you, slip }: DrillItem) => `${slip.fen!.split(' ')[5]}${you === 'w' ? '.' : '…'} ${sanOf(slip.fen!, slip.played!)}`;
   const piece = (p: string) => t(`piece.${p}`);
   const say = (p: Point) => t(`pt.${p.key}`, { piece: p.piece ? piece(p.piece) : '', square: p.square ?? '' });
   const points = useMemo(() => pointOf(fen, best.uci), [fen, best.uci]);
@@ -173,13 +174,14 @@ function Drill({ items }: { items: DrillItem[] }) {
       <p className="rv-pv">{lineSans.map((s, i) => <button key={i} type="button" aria-current={show.at === i + 1} onClick={() => setShow({ ...show, auto: false, at: i + 1 })}>{s}</button>)}</p>
     </CoachBubble>
   ) : fine ? (
-    <CoachBubble mood="calm"><p><strong>{t('md.fine', { san: `${moveNo} ${sanOf(fen, played)}` })}</strong></p></CoachBubble>
+    <CoachBubble mood="calm"><p><strong>{t('md.fine', { san: named(item) })}</strong></p></CoachBubble>
   ) : (
     <CoachBubble mood={state.kind === 'right' ? 'proud' : state.kind === 'wrong' ? 'worry' : 'think'}>
       {state.kind === 'right' || state.kind === 'shown' ? (
         <>
           <p><strong>{state.kind === 'shown' ? t('rv.answer', { san: bestSan }) : t(state.uci === best.uci ? 'review.tryRight' : 'rv.tryAlso', { san: sanOf(fen, state.uci) })}</strong></p>
-          <p>{(state.kind === 'right' ? pointOf(fen, state.uci) : points).map(say).join(' ')}</p>
+          {/* why it works, and what to take away: only once it is solved */}
+          <p>{(state.kind === 'right' ? pointOf(fen, state.uci) : points).slice(0, 1).map(say)} <strong>{t('md.remember')}</strong> {t(`rule.${kind}`)}</p>
         </>
       ) : state.kind === 'wrong' ? (
         <>
@@ -188,8 +190,8 @@ function Drill({ items }: { items: DrillItem[] }) {
         </>
       ) : (
         <>
-          <p><strong>{t('rv.tryQ', { san: `${moveNo} ${sanOf(fen, played)}` })}</strong></p>
-          <p>{state.kind === 'ask' && !hintText && <LookedRight fen={fen} uci={played} />}{state.kind === 'checking' ? t('md.checking') : hintText || why}</p>
+          <p><strong>{t('rv.tryQ', { san: named(item) })}</strong></p>
+          <p>{state.kind === 'checking' ? t('md.checking') : hintText || lookedRight(t, fen, played, why)}</p>
         </>
       )}
     </CoachBubble>
@@ -218,15 +220,6 @@ function Drill({ items }: { items: DrillItem[] }) {
     </>
   );
 
-  // under the board: what to take away once it is solved, never before
-  // what to take away once it is solved, never before
-  const tip = !over && !open && !fine && (
-    <div className="drill-tip">
-      <p><strong>{t('md.remember')}</strong> {t(`rule.${kind}`)}</p>
-      <p className="muted small num">{t('md.eval', { score: formatScore(best.score) })}{alsoGood.length ? ` · ${t('md.also', { moves: alsoGood.join(', ') })}` : ''}</p>
-    </div>
-  );
-
   return (
     <div className="game rv rv-drill">
       <TopBack to="/analyze/mistakes" title={over ? t('rv.fix') : `${t('rv.fix')} ${at + 1}/${items.length}`}>
@@ -241,13 +234,18 @@ function Drill({ items }: { items: DrillItem[] }) {
         <aside className="side game-side">
           <div className="side-body">
             {bubble}
-            {!show && <div className="acts wide-only">{actions}</div>}
-            {tip}
+            <div className="list-rows drill-list wide-only">
+              {items.map((x, i) => (
+                <button key={i} type="button" aria-current={i === at} onClick={() => { reset(); setAt(i); }}>
+                  {done.has(i) ? <Icon name="tick" size={24} /> : <span className="num muted">{i + 1}</span>}<strong>{named(x)}</strong>
+                </button>
+              ))}
+            </div>
           </div>
           <div className="side-foot">
             <div className="drill-foot">
               {show ? <PlayCtls key={`${show.head}${show.auto}`} auto={show.auto} n={line.length} at={show.at} onAt={(x) => setShow({ ...show, at: x })} end={<Ctl icon="tick" label={t('rv.done')} onClick={() => setShow(null)} />} />
-                : <div className="acts phone-only">{actions}</div>}
+                : <div className="acts">{actions}</div>}
             </div>
           </div>
         </aside>

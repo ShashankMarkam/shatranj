@@ -5,6 +5,7 @@ import { db } from '../progress/db';
 import { showDate } from '../progress/dates';
 import { TopBack } from '../ui/TopBack';
 import { Segmented } from '../ui/Segmented';
+import { Pick } from '../ui/bits';
 import { Confirm } from '../ui/Confirm';
 import { Sheet } from '../ui/Sheet';
 import { Waiting } from '../ui/Waiting';
@@ -71,9 +72,7 @@ export default function GameHistory() {
     setOpenId(null);
   };
   const pick = (k: keyof typeof OPEN, label: string, options: [string, string][]) => (
-    <label key={k} className="field"><span className="field-label">{label}</span>
-      <select className="input" value={f[k]} onChange={(e) => { setF({ ...f, [k]: e.target.value }); setLimit(STEP); }}>{options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}</select>
-    </label>
+    <Pick label={label} value={f[k]} onChange={(v) => { setF({ ...f, [k]: v }); setLimit(STEP); }} options={options} />
   );
 
   return (<>

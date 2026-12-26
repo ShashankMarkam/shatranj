@@ -23,7 +23,7 @@ export default function PathLadder() {
       <div className="panel p2">
         {STAGES.map((s) => {
           const done = s.id < here.id || s.id <= passed;
-          const range = s.id === 1 ? t('stage.range.first', { hi: s.hi }) : s.id === 6 ? t('stage.range.last', { lo: s.lo }) : t('stage.range', { lo: s.lo, hi: s.hi });
+          const range = s.id === 1 ? `0–${s.hi}` : s.id === 6 ? `${s.lo}+` : `${s.lo}–${s.hi}`;
           const isHere = s.id === here.id;
           const body = (
             <>
