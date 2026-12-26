@@ -16,7 +16,7 @@ export function Parts({ label, parts, className = '', go }: { label: string; par
   const now = parts.find((p) => p.id === at)?.id ?? parts[0].id;
   return (
     <div className={`parts ${className}`}>
-      <Segmented label={label} value={now} onChange={(id) => { setAt(id); opened.set(pathname, id); }} options={parts.map((p) => ({ value: p.id, label: p.tab, name: p.name }))} />
+      {parts.length > 1 && <Segmented label={label} value={now} onChange={(id) => { setAt(id); opened.set(pathname, id); }} options={parts.map((p) => ({ value: p.id, label: p.tab, name: p.name }))} />}
       {parts.map((p) => <section key={p.id} className={p.id === now ? 'on' : undefined}>{p.body}</section>)}
     </div>
   );

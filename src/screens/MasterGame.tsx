@@ -297,7 +297,7 @@ function Frame({ home, title, game, side, moved, move, over, board, onBack, chil
       <div className={`mg-who ${c}${moved === c ? ' on' : ''}`}>
         <Face name={name} size={36} />
         <span className="visually-hidden">{t(c === 'w' ? 'game.white' : 'game.black')}</span>
-        <strong data-s={shortName(name)}>{nameOf(name)}</strong><Flag name={name} year={Number(game.year) || undefined} />
+        <strong data-s={shortName(name)} data-long={nameOf(name).length > 17 || undefined}>{nameOf(name)}</strong><Flag name={name} year={Number(game.year) || undefined} />
         {moved === c && move && <span className="mg-move" aria-hidden="true">{move}</span>}
         {over && <b className="num">{game.result === 'd' ? '½' : game.result === c ? '1' : '0'}</b>}
       </div>

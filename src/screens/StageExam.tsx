@@ -24,8 +24,8 @@ export default function StageExam() {
   const ready = !!prog && examPassed(needs, prog);
   const already = passedAt >= stage.id;
   const parts: { id: string; icon: IconName; to: string; title: string; sub: string; done: boolean; best: string }[] = [
-    { id: 'storm', icon: 'patang', to: '/train/mode/storm', title: t('exam.storm'), sub: t('exam.storm.sub', { n: needs.storm }), done: !!prog && prog.storm >= needs.storm, best: t('exam.best', { n: prog?.storm ?? 0 }) },
-    { id: 'calc', icon: 'eye', to: '/train/calculation', title: t('exam.calc'), sub: t('exam.calc.sub', { n: needs.calc }), done: !!prog && prog.calc >= needs.calc, best: t('exam.best', { n: prog?.calc ?? 0 }) },
+    { id: 'storm', icon: 'bolt', to: '/train/mode/storm', title: t('exam.storm'), sub: t('exam.storm.sub', { n: needs.storm }), done: !!prog && prog.storm >= needs.storm, best: t('exam.best', { n: prog?.storm ?? 0 }) },
+    { id: 'calc', icon: 'hourglass', to: '/train/calculation', title: t('exam.calc'), sub: t('exam.calc.sub', { n: needs.calc }), done: !!prog && prog.calc >= needs.calc, best: t('exam.best', { n: prog?.calc ?? 0 }) },
     { id: 'bot', icon: 'ghoda', to: `/play/game?bot=${botId(needs.botRating)}`, title: t('exam.bot'), sub: t('exam.bot.sub', { rating: needs.botRating }), done: !!prog?.botWin, best: prog?.botWin ? t('exam.won') : t('exam.notYet') },
   ];
   if (stage.id === 6) return <div className="pg"><TopBack to="/me/path" title={t('exam.title')} /><p>{t('exam.top')}</p></div>;

@@ -180,7 +180,7 @@ export default function PuzzleMode() {
           <>
             {raceId > 0 && race && <h2 className="display">{t('race.title', { name: `@${race.opponent}` })}</h2>}
             <SheruSays><p>{t(`modes.rules.${mode}`, { penalty: STORM_PENALTY })}</p>{raceId > 0 && <p className="muted small">{t('race.rules')}</p>}</SheruSays>
-            {!raceId && <ToBeat n={best[mode]} icon="cloud" />}
+            {!raceId && <ToBeat n={best[mode]} icon="bolt" />}
           </>
         )}
         <div className="pg-foot">

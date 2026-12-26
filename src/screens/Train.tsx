@@ -33,7 +33,7 @@ export default function Train() {
       { to: `/train/level/${self.level}`, icon: 'goti', label: t('tr.rated') },
       { to: '/train/puzzle', icon: 'surya', label: t('train.daily.title'), done: dailySolved },
       { to: '/train/review', icon: 'eye', label: t('train.review'), n: due },
-      { to: '/train/mode/storm', icon: 'cloud', label: t('tr.quick') },
+      { to: '/train/mode/storm', icon: 'bolt', label: t('tr.quick') },
       { to: '/train/woodpecker', icon: 'patang', label: t('train.woodpecker') },
       { to: '/train/missed', icon: 'blast', label: t('tr.mistakes') },
       { to: '/train/custom', icon: 'magnet', label: t('custom.title') },

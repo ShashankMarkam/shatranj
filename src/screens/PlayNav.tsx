@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
 
 const MORE: [string, IconName, string][] = [
   ['/play/games', 'surya', 'dg.title'], ['/play/races', 'blast', 'race.title0'], ['/play/otb', 'board', 'pl.otb'],
-  ['/play/leaderboard', 'crown', 'lb.title'], ['/play/history', 'kitaab', 'play.history'], ['/play/mini', 'goti', 'mini.title'],
+  ['/play/leaderboard', 'crown', 'lb.title'], ['/play/history', 'history', 'play.history'], ['/play/mini', 'pawn', 'mini.title'],
 ];
 
 type Tab = 'play' | 'friends' | 'clubs';

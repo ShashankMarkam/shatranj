@@ -423,7 +423,7 @@ html { scrollbar-gutter: stable; }
   .gh .miniboard { width: 48px; } .gh .g-open { padding: 7px 0; } .gh .g-end { min-height: 48px !important; }
   .op-board { width: min(100%, max(200px, calc(var(--vh) - var(--bars, 0px) - 360px))) !important; } .op-detail-grid { gap: 8px !important; } .op-controls { margin-top: 4px !important; } .op-info.stack { gap: 8px; } .op-detail { padding-bottom: 0 !important; }
   .op-var { padding: 6px 8px !important; } .op-var .op-thumb.small { width: 50px; padding: 2px; }
-  .theme-lesson .bub-text { padding: 8px 12px; font-size: var(--fs-s); line-height: 1.38; } .theme-lesson .kinds li { padding: 8px 10px; }
+  .theme-lesson .bub-text { padding: 8px 12px; font-size: var(--fs-s); line-height: 1.38; } .theme-lesson { gap: 8px; } .theme-lesson .hint { padding-block: 5px; line-height: 1.35; } .theme-lesson .kinds li { padding: 7px 10px; line-height: 1.3; }
   .rule-rows { gap: 6px; } .rule-rows li { padding: 7px 12px; }
   .me-stats + .big-tiles a { min-height: 86px; padding-block: 8px; } .me-album { gap: 8px; padding: 12px; }
   .album-parts > section > .card { gap: 8px; padding: 12px; } .album-parts .album-item { gap: 3px; padding: 3px 0; } .album-parts .album-item .stamp-art { width: 76px; height: auto; }
@@ -1004,12 +1004,13 @@ button.panel-row.danger { color: var(--hl-wrong); }
 .rt { display: grid; gap: 16px; align-items: start; } .rt-nav, .rt-main { display: grid; gap: 14px; min-width: 0; grid-template-columns: minmax(0, 1fr); } .rt-nav .list-rows { gap: 0; } .rt-now { min-width: 48px; font-size: var(--fs-m); text-align: right; } .rt-more { padding-inline: 12px; }
 .rt-head { display: flex; align-items: center; gap: 12px; } .rt-head .input { width: auto; min-height: 44px; margin-left: auto; padding: 0 10px; font-size: var(--fs-s); }
 .rt-cards { gap: 8px; } .rt-cards .stat-card { min-width: 0; padding-inline: 8px; } .rt-cards .tiny { font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rt-panels { display: grid; gap: 16px; align-items: start; } .rt-panel { display: grid; gap: 8px; } .rt-panel h2 { margin: 0; font-size: var(--fs-m); } .rt-rows { display: grid; gap: 14px; padding: 14px; }
-.rt-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; } .rt-line .res { grid-column: 1 / -1; } .rt-line .res-bar { height: 6px; }
+.rt-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; } .rt-panel { display: grid; gap: 8px; } .rt-panel h2 { margin: 0; font-size: var(--fs-m); } .rt-rows { display: grid; gap: 14px; padding: 14px; }
+.rt-line { display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: center; gap: 2px 8px; line-height: 1.25; } .rt-line > .num { text-align: right; } .rt-line > .tiny { line-height: 1; } .rt-line .res-bar { height: 6px; } @media (min-width: 640px) { .rt-rows.two { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; } }
 .rt-best { width: 100%; min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--fs-s); text-align: left; cursor: pointer; }
 @media (max-width: 899px) { .rt[data-open='true'] .rt-nav, .rt[data-open='false'] .rt-main { display: none; } }
+@media (max-width: 639px) { .rt-main, .rt-main .parts { gap: 10px; } .rt-rows { gap: 11px; padding: 11px; } .rt-panel { gap: 6px; } .rt-panels .rt-line { grid-template-columns: minmax(0, 1fr) 34px; column-gap: 6px; font-size: var(--fs-s); } }
 @media (max-width: 899px) { .rt-nav > .list-rows { border: 1px solid var(--border); border-radius: var(--r-s); background: var(--surface); overflow: hidden; } .rt-nav > .list-rows > a { min-height: 56px; border-radius: 0; } .rt-nav > .list-rows > a + a { border-top: 1px solid var(--border); } .rt-nav > .rt-more { padding-left: 0; } }
-@media (min-width: 900px) { .rt { grid-template-columns: 280px minmax(0, 1fr); gap: 24px; } .rt-back { display: none; } .rt-nav { position: sticky; top: calc(var(--top-h, 0px) + 16px); } .rt-nav .on { background: var(--mist); } .rt-cards { grid-template-columns: repeat(6, minmax(0, 1fr)); } .rt-cards:not(:has(> :nth-child(4))) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rt-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .rt { grid-template-columns: 280px minmax(0, 1fr); gap: 24px; } .rt-back { display: none; } .rt-nav { position: sticky; top: calc(var(--top-h, 0px) + 16px); } .rt-nav .on { background: var(--mist); } .rt-cards { grid-template-columns: repeat(6, minmax(0, 1fr)); } .rt-cards:not(:has(> :nth-child(4))) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rt-panels { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } }
 .gh-find { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; } .gh-find .btn { position: relative; width: 48px; min-height: 48px; padding: 0; } .gh-find .count-chip { position: absolute; top: -8px; right: -8px; min-width: 22px; padding: 1px 6px; }
 .gh { margin: 0; padding: 0; list-style: none; } .gh > li + li { border-top: 1px solid var(--border); } .gh > .gh-month, .gh > .gh-month + li { border-top: 0; } .gh > .gh-month { padding: 16px 0 6px; font-size: var(--fs-s); font-weight: 700; } .gh > .gh-month:first-child { padding-top: 0; }
 .gh .g-open { width: 100%; padding: 10px 0; gap: 12px; } .gh .miniboard { width: 60px; } .gh .grow { min-width: 0; line-height: 1.35; } .gh .grow > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gh-star { color: #E39A1D; } .gh .g-end { min-height: 60px; align-content: space-between; }
@@ -1319,6 +1320,11 @@ button.panel-row.danger { color: var(--hl-wrong); }
   /* the chosen bot is marked below, so on a very low window the title is only read aloud */
   @media (max-height: 679px) { .stage:has(.bot-row) .side-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 }
+/* phones, beside the board: a very long name becomes the surname, and the score gives way before a name does */
+@media (max-width: 639px) {
+  .mg-who > strong[data-long] { font-size: 0; } .mg-who > strong[data-long]::after { content: attr(data-s); content: attr(data-s) / ''; font-size: var(--fs-s); }
+  .mg-who > strong { flex: none; max-width: 60%; } .mg-move { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; height: 20px; overflow: hidden; }
+}
 /* either colour: both kings, whole */
 .col-row button:has(> :nth-child(2)) > * { zoom: .72; }
 /* phones: a page is not framed as a whole, only what is on it */
@@ -1329,6 +1335,8 @@ button.panel-row.danger { color: var(--hl-wrong); }
   .stage .side-tabs { border-bottom: 1px solid var(--border); }
   .stage .side > .side-body > .list-rows:not(.coach-steps, .an-tiles) { margin-inline: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-s); }
   .learn .stage .side > .side-body > .bub:first-child { background: var(--bg); } .learn .side-head > .learn-tabs { padding: 0; }
+  /* the opening explorer: the board stays, only the moves scroll */
+  .ox.fit-screen { --chrome: 410px !important; height: calc(var(--vh) - var(--bars, 0px) - 16px); } .ox > .lesson-foot { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; } .ox > .lesson-foot > * { flex: none; } .ox > .lesson-foot > .ox-rows { flex: 0 1 auto; min-height: 0; overflow-y: auto; } .ox-rows .panel-row { min-height: 42px; padding-block: 4px; }
 }
 /* computers: the last games side by side under the cards, and the explorer's moves scroll inside their panel */
 @media (min-width: 900px) {
@@ -1347,6 +1355,7 @@ button.panel-row.danger { color: var(--hl-wrong); }
 .panel-row:has(> .switch) { position: relative; overflow: clip; } .panel-row > .switch::after { content: ''; position: absolute; inset: -80px -20px -80px -100vw; } .panel-row:has(> .switch) a { position: relative; z-index: 1; }
 :is(.link-btn, main a.small, .pz-rate, .wl-lang button, .sk-goal > *, .mg-alts button) { position: relative; }
 :is(.link-btn, main a.small, .pz-rate, .wl-lang button, .sk-goal > *, .mg-alts button)::after { content: ''; position: absolute; inset: -8px -2px; }
+.bub-text .link-btn::after { bottom: 0; } /* inside a bubble a larger tap area must not make it scroll */
 .mg-alts button::after { inset: -3px 0; }
 /* tablets: every theme and every concept in view */
 @media (min-width: 640px) and (max-width: 899px) and (min-height: 481px) { .big-tiles.many { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; } .concepts.flow { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 8px; } }
