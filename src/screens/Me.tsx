@@ -25,7 +25,7 @@ import { useSelfRating } from '../rating/self';
 
 /** Me: profile, numbers, the way to every report, newest stamps; settings on the second tab. */
 export default function Me() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const stats = useStats();
   const settings = useSettings();
   const goal = settings?.dailyGoal ?? 1;
@@ -87,6 +87,8 @@ export default function Me() {
           <div className="list-rows card-rows">
             <button type="button" onClick={() => (install ? void install() : setShowInstall(true))}><Icon name="phone" size={30} /><strong>{t('me.install')}</strong></button>
             <Link to="/updates"><Icon name="sparkle" size={30} /><strong>{t('me.updates')}</strong><span className="count-chip wide-only">{CURRENT_VERSION}</span></Link>
+            {/* a plain link: these pages are outside the app, and search engines follow it to them */}
+            <a href={i18n.language.startsWith('hi') ? '/free/hi/' : '/free/'}><Icon name="eye" size={30} /><strong>{t('me.freeTools')}</strong></a>
             <Link to="/heritage"><Icon name="scroll" size={30} /><strong>{t('hr.title')}</strong></Link>
             <Link to="/credits"><Icon name="kitaab" size={30} /><strong>{t('me.credits')}</strong></Link>
             {SOURCE_URL && <a href={SOURCE_URL} target="_blank" rel="noreferrer"><Icon name="code" size={30} /><strong>{t('me.source')}</strong></a>}
