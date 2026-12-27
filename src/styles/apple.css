@@ -1,0 +1,66 @@
+/* Apple-style layout and controls on top of the Hawa theme: same colours, fonts and drawings.
+   Everything is in this one file. To go back to the old look, remove its import in src/main.tsx. */
+:root, [data-theme='light'], [data-theme='dark'] {
+  --r-s: 12px; --r-l: 16px; --r-sm: var(--r-s); --r: var(--r-s); --radius: var(--r-s); --r-sheet: var(--r-l); --r-seg: var(--r-s);
+  --a-line: rgba(60, 60, 67, .18); --a-fill: rgba(118, 118, 128, .12); --a-thumb: #fff;
+  --a-shadow: 0 1px 2px rgba(20, 26, 40, .06); --a-bar: color-mix(in srgb, var(--surface) 78%, transparent);
+}
+:root[data-theme='dark'] { --a-line: rgba(235, 235, 245, .16); --a-fill: rgba(118, 118, 128, .26); --a-thumb: #3d5a8c; --a-shadow: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --a-line: rgba(235, 235, 245, .16); --a-fill: rgba(118, 118, 128, .26); --a-thumb: #3d5a8c; --a-shadow: none; } }
+
+/* frosted bars with a hairline (on a layer behind, so sheets opened from inside still cover the screen) */
+.topbar, .tabbar { background: transparent; border: 0; }
+.topbar::before, .tabbar::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; background: var(--a-bar);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+}
+.topbar::before { border-bottom: .5px solid var(--a-line); }
+.tabbar::before { border-top: .5px solid var(--a-line); }
+@media (prefers-reduced-transparency: reduce) { .topbar::before, .tabbar::before { background: var(--surface); } }
+.tab.active::before { color: var(--link); }
+
+/* large titles */
+.page-head h1, .side-title, .page > h1 { font-size: var(--fs-2xl); letter-spacing: -.03em; }
+
+/* grouped surfaces: no outlines, just white on the pale page */
+.card, .panel, .h-play, .h-card, .h-due, .big-tiles a, .me-stats > a, .choice, .op-card, .op-item, .play-more, .card-rows,
+.analyze .an-tiles > a, .analyze .stage .an-tiles > a, .stage .side > .side-body > .list-rows:not(.coach-steps, .an-tiles) { border-color: transparent; border-radius: var(--r-l); box-shadow: var(--a-shadow); }
+.play-more a { box-shadow: none; }
+
+/* buttons: flat and filled; the second kind is tinted */
+.btn:not(.compact) { min-height: 50px; border-radius: var(--r-s); }
+.btn.compact { min-height: 44px; border-radius: var(--r-s); }
+.btn:not(.secondary):not(.danger):not(.compact) { box-shadow: none; }
+.btn.secondary, .btn.danger-outline { border-color: transparent; background: color-mix(in srgb, var(--brand) 12%, var(--surface)); }
+.btn:active, .btn:not(.secondary):not(.danger):not(.compact):active { transform: scale(.98); box-shadow: none; opacity: .85; }
+.btn.secondary.selected { border-color: var(--brand); }
+.big-row { border-color: transparent; border-radius: var(--r-s); background: var(--surface); box-shadow: var(--a-shadow); }
+.h-play :is(.btn, .big-row) { border-color: transparent; border-radius: var(--r-s); }
+.h-play .big-row { background: color-mix(in srgb, var(--brand) 10%, var(--surface)); box-shadow: none; }
+.h-card .h-cta.secondary { border-color: transparent; }
+.qm .seg, .tc-grid .seg { border-color: transparent; background: var(--a-fill); }
+
+/* segmented control: a soft track with a raised thumb */
+.segmented { padding: 2px; gap: 2px; border: 0; border-radius: var(--r-seg); background: var(--a-fill); }
+.segmented > .seg { min-height: 40px; border-radius: var(--r-s); background: transparent; color: var(--text); }
+.segmented > .seg[aria-pressed='true'] { background: var(--a-thumb); color: var(--text); font-weight: 700; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
+.side-tabs { padding: 2px; gap: 2px; border: 0; border-radius: var(--r-seg); background: var(--a-fill); }
+.side-tabs > * { border: 0; border-radius: var(--r-s); }
+.side-tabs > [aria-current='page'], .side-tabs > [aria-selected='true'] { background: var(--a-thumb); box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
+
+/* inset grouped lists with hairlines */
+.card-rows { padding: 0; gap: 0; overflow: hidden; }
+.card-rows > * { position: relative; border-radius: 0; padding-inline: 16px; }
+.card-rows > * + *::before { content: ''; position: absolute; top: 0; left: 60px; right: 0; border-top: .5px solid var(--a-line); }
+
+/* fields */
+.input { border: 1px solid transparent; border-radius: var(--r-s); background: var(--a-fill); }
+
+/* settings on a phone: one grouped list after another, as in iOS Settings */
+@media (max-width: 639px) {
+  .me-set { display: flex; flex-direction: column; gap: 16px; }
+  .me-set > .stack { display: contents; }
+  .me-set .list-rows { display: grid; }
+  .me-set .list-rows > * { min-height: 48px; border: 0; border-radius: 0; background: transparent; }
+  .me-set .list-rows > *::after { content: '›'; flex: none; margin-left: 4px; color: var(--text-2); font-size: var(--fs-l); line-height: 1; }
+}

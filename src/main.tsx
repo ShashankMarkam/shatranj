@@ -8,6 +8,7 @@ import './styles/board.css';
 import './styles/screens.css';
 import './styles/v2.css';
 import './styles/canvas.css';
+import './styles/apple.css';
 import { i18nReady } from './i18n';
 import { router } from './app/router';
 import { SketchDefs } from './app/Icon';
