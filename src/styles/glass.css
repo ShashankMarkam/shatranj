@@ -1,0 +1,89 @@
+/* Liquid glass on the bars, switches and pop-ups, in the same Hawa colours. Content cards stay solid.
+   To remove it: delete the import of this file and of ui/glass in src/main.tsx. */
+:root, [data-theme='light'], [data-theme='dark'] {
+  --gl-bar: color-mix(in srgb, var(--surface) 76%, transparent);
+  --gl-rim: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -1px 0 rgba(255, 255, 255, .35), 0 0 0 .5px rgba(35, 36, 44, .14);
+  --gl-lift: 0 6px 20px rgba(35, 46, 74, .14);
+  --gl-lens: color-mix(in srgb, var(--brand) 13%, transparent);
+  --gl-lens-rim: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 0 0 .5px rgba(62, 111, 181, .28);
+  --gl-spring: cubic-bezier(.34, 1.3, .5, 1);
+}
+:root[data-theme='dark'] {
+  --gl-rim: inset 0 1px 0 rgba(255, 255, 255, .18), 0 0 0 .5px rgba(235, 235, 245, .18);
+  --gl-lift: 0 6px 20px rgba(0, 0, 0, .4);
+  --gl-lens: rgba(255, 255, 255, .13); --gl-lens-rim: inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) {
+  --gl-rim: inset 0 1px 0 rgba(255, 255, 255, .18), 0 0 0 .5px rgba(235, 235, 245, .18);
+  --gl-lift: 0 6px 20px rgba(0, 0, 0, .4);
+  --gl-lens: rgba(255, 255, 255, .13); --gl-lens-rim: inset 0 1px 0 rgba(255, 255, 255, .22);
+} }
+@supports (transition-timing-function: linear(0, 1)) {
+  :root { --gl-spring: linear(0, .006, .025 2.8%, .101 6.1%, .539 18.9%, .721 25.3%, .849 31.5%, .937 38.1%, .968 41.8%, .991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85%, 1); }
+}
+
+/* the bottom tabs float as a capsule of glass; the bar keeps its height, so nothing moves */
+.tabbar::before { content: none; }
+.tabbar .column { position: relative; isolation: isolate; }
+.tabbar .column::before {
+  content: ''; position: absolute; inset: 0 8px 4px; z-index: -1; border-radius: var(--r-pill); background: var(--gl-bar);
+  -webkit-backdrop-filter: saturate(180%) blur(12px); backdrop-filter: saturate(180%) blur(12px);
+  box-shadow: var(--gl-rim), var(--gl-lift);
+}
+.tab, .tab:focus-visible { border-radius: var(--r-pill); }
+.topbar::before { -webkit-backdrop-filter: saturate(180%) blur(12px); backdrop-filter: saturate(180%) blur(12px); background: var(--gl-bar); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+
+/* phones, upright or on their side: pictures only in the bottom bar (each keeps its name for screen readers) */
+@media (max-width: 639px), (max-width: 1023px) and (max-height: 480px) { .tab::before { content: none; } }
+
+/* the lens: one drop that slides to whatever is chosen */
+/* large blurs fail to draw on thin bars in some browsers, so these stay small */
+.segmented, .side-tabs { position: relative; isolation: isolate; }
+.tabbar .column[data-gl]::after, .sidenav[data-gl]::after, .segmented[data-gl]::before, .side-tabs[data-gl]::before {
+  content: ''; position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none;
+  width: var(--gl-w); height: var(--gl-h); translate: var(--gl-x) var(--gl-y);
+  border-radius: var(--r-pill); background: var(--gl-lens); box-shadow: var(--gl-lens-rim);
+  transition: translate .5s var(--gl-spring), width .5s var(--gl-spring), height .5s var(--gl-spring);
+}
+/* inside the capsule, with a little air around it */
+.tabbar .column[data-gl]::after { width: calc(var(--gl-w) - 4px); height: calc(var(--gl-h) - 4px); translate: calc(var(--gl-x) + 2px) calc(var(--gl-y) + 1px); }
+.segmented[data-gl]::before, .side-tabs[data-gl]::before { border-radius: var(--r-s); background: var(--a-thumb); box-shadow: var(--gl-lens-rim), 0 3px 10px rgba(35, 46, 74, .14); }
+:is(.tabbar .column, .sidenav)[data-gl='still']::after, :is(.segmented, .side-tabs)[data-gl='still']::before { transition: none; }
+/* the ordinary highlight steps aside for the lens */
+.segmented[data-gl] > .seg[aria-pressed='true'], .side-tabs[data-gl] > [aria-current='page'], .side-tabs[data-gl] > [aria-selected='true'] { background: transparent; box-shadow: none; }
+@media (min-width: 1024px) {
+  .sidenav { isolation: isolate; }
+  .sidenav[data-gl] > .sidenav-item[aria-current='page'] { background: transparent; }
+  .sidenav .sidenav-item { border-radius: var(--r-pill); }
+}
+
+/* pop-ups: the page behind turns to frosted glass, and the sheet glides up over it */
+.sheet-backdrop { background: transparent; animation: none; }
+.sheet-backdrop::before {
+  content: ''; position: absolute; inset: 0; background: rgba(20, 26, 40, .32);
+  -webkit-backdrop-filter: saturate(160%) blur(10px); backdrop-filter: saturate(160%) blur(10px);
+  animation: wash-in .28s ease-out;
+}
+.sheet { background: color-mix(in srgb, var(--bg) 88%, transparent); box-shadow: var(--gl-rim), var(--e-overlay); border-top-color: transparent; animation: sheet-up .42s cubic-bezier(.32, .72, 0, 1) backwards; }
+
+/* a glint on the main buttons, and a soft squish that springs back when you let go */
+.btn:not(.secondary):not(.danger):not(.compact) { background-image: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, 0) 55%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 4px 12px rgba(35, 46, 74, .14); }
+.btn:disabled:not(.secondary):not(.danger):not(.compact) { box-shadow: none; }
+:is(.btn, .big-row, .seg, .icon-btn, .h-due, .big-tiles a, .h-card, .tab) { transition: transform .45s var(--gl-spring), background-color .15s ease, border-color .15s ease, box-shadow .15s ease, opacity .15s ease, filter .15s ease; }
+:is(.btn, .big-row, .seg, .icon-btn, .h-due, .big-tiles a, .h-card, .tab):active:not(:disabled) { transition-duration: .08s; }
+.btn:active:not(:disabled), .btn:not(.secondary):not(.danger):not(.compact):active:not(:disabled) { transform: scale(.96); filter: brightness(1.08); }
+.tab:active { transform: scale(.9); }
+
+/* where glass cannot be drawn, or is not wanted, the bars are solid */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tabbar .column::before, .topbar::before { background: var(--surface); }
+  .sheet { background: var(--bg); }
+}
+:root:is([data-contrast='1'], [data-saver='1']) :is(.tabbar .column, .topbar, .sheet-backdrop)::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root:is([data-contrast='1'], [data-saver='1']) :is(.tabbar .column, .topbar)::before { background: var(--surface); }
+:root:is([data-contrast='1'], [data-saver='1']) .sheet { background: var(--bg); }
+@media (prefers-reduced-transparency: reduce) {
+  .tabbar .column::before, .topbar::before { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .sheet-backdrop::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .sheet { background: var(--bg); }
+}
