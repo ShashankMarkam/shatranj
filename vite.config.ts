@@ -3,11 +3,13 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { textParts } from './textParts.ts';
+import { seoPages } from './seoPages.ts';
 
 export default defineConfig({
   plugins: [
     textParts(),
     react(),
+    seoPages(),
     VitePWA({
       // A new version takes over at once but never reloads the page by itself, so a game or lesson in progress is not lost; a toast offers the reload.
       registerType: 'prompt',
@@ -34,10 +36,10 @@ export default defineConfig({
         // The app, the engine, the openings and the fonts work offline from the first visit. The 22 MB of puzzles do not:
         // each theme is saved the first time you open it (below).
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,wasm,json}'],
-        globIgnores: ['puzzles/!(index).json', 'library/**', 'og.png'],
+        globIgnores: ['puzzles/!(index).json', 'library/**', 'og.png', 'free/**'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/free(\/|$)/, /^\/sitemap\.xml$/, /^\/robots\.txt$/],
         runtimeCaching: [
           { urlPattern: ({ url }) => url.pathname.startsWith('/puzzles/'), handler: 'CacheFirst', options: { cacheName: 'puzzles', cacheableResponse: { statuses: [200] } } },
           { urlPattern: ({ url }) => url.pathname.startsWith('/library/'), handler: 'CacheFirst', options: { cacheName: 'library', cacheableResponse: { statuses: [200] } } },
