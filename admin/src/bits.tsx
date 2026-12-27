@@ -9,12 +9,12 @@ import { nice, useTx, type GameLine, type Person } from './data';
 
 export function Card({ title, icon, go, tools, className = '', children }: { title: string; icon?: IcoName; go?: { label: string; onClick: () => void }; tools?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <section className={`ad-card ${className}`}>
+    <section className={`dash-card ${className}`}>
       <header>
-        {icon && <span className="ad-round" aria-hidden="true"><Ico name={icon} size={18} /></span>}
+        {icon && <span className="dash-round" aria-hidden="true"><Ico name={icon} size={18} /></span>}
         <h2>{title}</h2>
         {tools}
-        {go && <button type="button" className="ad-round ad-go" aria-label={go.label} title={go.label} onClick={go.onClick}><Ico name="next" size={18} /></button>}
+        {go && <button type="button" className="dash-round dash-go" aria-label={go.label} title={go.label} onClick={go.onClick}><Ico name="next" size={18} /></button>}
       </header>
       {children}
     </section>
@@ -26,11 +26,11 @@ export function Change({ now, before, days }: { now: number; before: number; day
   const tx = useTx();
   const d = now - before;
   const label = tx(days === 1 ? 'change.1' : 'change', { n: days });
-  return <span className={`ad-pill${d < 0 ? ' down' : d ? '' : ' same'}`} title={label}>{d > 0 ? '+' : d < 0 ? '−' : ''}{nice(Math.abs(d))}<span className="visually-hidden"> {label}</span></span>;
+  return <span className={`dash-pill${d < 0 ? ' down' : d ? '' : ' same'}`} title={label}>{d > 0 ? '+' : d < 0 ? '−' : ''}{nice(Math.abs(d))}<span className="visually-hidden"> {label}</span></span>;
 }
 
 export function Tile({ label, value, children }: { label: string; value: ReactNode; children?: ReactNode }) {
-  return <div className="ad-tile"><small>{label}</small><strong>{value}</strong>{children}</div>;
+  return <div className="dash-tile"><small>{label}</small><strong>{value}</strong>{children}</div>;
 }
 
 export const useWords = () => {
@@ -61,8 +61,8 @@ export const useWords = () => {
 export function Who({ p, size = 36, sub }: { p: Pick<Person, 'name' | 'username' | 'avatar' | 'id'>; size?: number; sub?: ReactNode }) {
   const tx = useTx();
   return (
-    <span className="ad-who">
-      {p.username ? <Avatar avatar={p.avatar} size={size} /> : <span className="ad-round" style={{ width: size, height: size }} aria-hidden="true"><Ico name="users" size={Math.round(size / 2)} /></span>}
+    <span className="dash-who">
+      {p.username ? <Avatar avatar={p.avatar} size={size} /> : <span className="dash-round" style={{ width: size, height: size }} aria-hidden="true"><Ico name="users" size={Math.round(size / 2)} /></span>}
       <span><b>{p.username ? p.name : tx('account', { id: p.id.slice(1) })}</b>{sub && <small>{sub}</small>}</span>
     </span>
   );
@@ -71,14 +71,14 @@ export function Who({ p, size = 36, sub }: { p: Pick<Person, 'name' | 'username'
 export function Games({ games }: { games: GameLine[] }) {
   const tx = useTx();
   const w = useWords();
-  if (!games.length) return <p className="ad-none flat">{tx('none.games')}</p>;
+  if (!games.length) return <p className="dash-none flat">{tx('none.games')}</p>;
   return (
-    <table className="ad-table">
+    <table className="dash-table">
       <thead><tr><th>{tx('col.game')}</th><th>{tx('col.speed')}</th><th className="wide">{tx('col.end')}</th><th className="wide r">{tx('col.moves')}</th><th className="r">{tx('col.when')}</th></tr></thead>
       <tbody>
         {games.map((g) => (
           <tr key={g.id}>
-            <td><span className="ad-vs"><span className={g.result === '1-0' ? 'won' : ''}><i className="w" />{g.white}</span><span className={g.result === '0-1' ? 'won' : ''}><i />{g.black}</span></span></td>
+            <td><span className="dash-vs"><span className={g.result === '1-0' ? 'won' : ''}><i className="w" />{g.white}</span><span className={g.result === '0-1' ? 'won' : ''}><i />{g.black}</span></span></td>
             <td>{w.speed(speedOf(g))}{g.rated ? <small>{tx('rated')}</small> : <small>{tx('casual')}</small>}</td>
             <td className="wide">{g.result === '1/2-1/2' ? tx('drawn') : g.result === '*' ? '–' : tx(g.result === '1-0' ? 'whiteWon' : 'blackWon')}<small>{w.ending(g.reason)}</small></td>
             <td className="wide r">{Math.ceil(g.plies / 2)}</td>

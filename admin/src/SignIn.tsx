@@ -31,5 +31,5 @@ export function SignIn({ onDone }: { onDone: () => void }) {
     document.head.append(s);
     return () => s.remove();
   }, []);
-  return <><div ref={box} className="ad-google" />{failed && <p role="alert">{tx('signinFailed')}</p>}</>;
+  return <><div ref={box} className="dash-google" />{failed && <p role="alert">{tx('signinFailed')}</p>}</>;
 }
