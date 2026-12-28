@@ -63,7 +63,7 @@ function ClubsBody() {
           ))}
         </div>
       )}
-      <Segmented<'all' | 'mine'> label={t('club.title')} value={scope} onChange={setScope} options={[{ value: 'all', name: t('lb.all'), label: <Icon name="globe" size={26} /> }, { value: 'mine', name: t('club.mine'), label: <Icon name="shield" size={26} /> }]} />
+      <Segmented<'all' | 'mine'> swipe label={t('club.title')} value={scope} onChange={setScope} options={[{ value: 'all', name: t('lb.all'), label: <Icon name="globe" size={26} /> }, { value: 'mine', name: t('club.mine'), label: <Icon name="shield" size={26} /> }]} />
       <input className="input" type="search" value={q} maxLength={40} placeholder={t('club.search')} aria-label={t('club.search')} onChange={(e) => setQ(e.target.value)} />
       <div className="grid2">
         <select className="input" aria-label={t('club.category')} value={category} onChange={(e) => setCategory(e.target.value)}>

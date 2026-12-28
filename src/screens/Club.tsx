@@ -179,7 +179,7 @@ function ClubBody({ id }: { id: number }) {
         </TopBack>
       ) : <TopBack onBack={() => show(up)} title={t(`club.view.${at}`)} />}
       {open && tabs.includes(at) && (
-        <Segmented<View> label={t('club.title')} value={at} onChange={(v) => show(v)}
+        <Segmented<View> swipe label={t('club.title')} value={at} onChange={(v) => show(v)}
           options={tabs.map((v) => ({ value: v, name: t(`club.tab.${v}`), label: <Ico name={TAB_ICON[v]!} size={24} /> }))} />
       )}
       {(at === 'members' || !role) && club.description && <p className="club-body">{club.description}</p>}

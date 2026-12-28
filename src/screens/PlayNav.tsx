@@ -25,7 +25,7 @@ export function PlayStage({ at, clock, foot, children }: { at: Tab; clock?: stri
       top={<PlayerTag name={t('live.opponent')} clock={clock} />}
       bottom={<PlayerTag avatar={me.avatar} name={me.name || t('game.you')} rating={self.rating} flair={me.flair} clock={clock} />}
       head={
-        <nav className="side-tabs" aria-label={t('play.title')}>
+        <nav className="side-tabs" data-swipe aria-label={t('play.title')}>
           {TABS.map(([id, to, icon, label]) => <Link key={id} to={to} aria-current={at === id ? 'page' : undefined}><Icon name={icon} size={26} /><span>{t(label)}</span></Link>)}
         </nav>
       }

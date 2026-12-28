@@ -49,13 +49,17 @@ export default function Me() {
         <div className="me-head">
           <Avatar avatar={profile.avatar} size={60} />
           <div className="grow">
-            <h1 id="screen-title">{profile.name || t('me.guest')} <Flair id={profile.flair} size={26} /></h1>
-            <p className="muted">{profile.username ? `@${profile.username} · ` : ''}{self.rating} · {t(`stage.${stageOf(self.rating).key}`)}</p>
+            <h1 id="screen-title"><span>{profile.name || t('me.guest')}</span><Flair id={profile.flair} size={22} /></h1>
+            {profile.username && <p className="me-user muted">@{profile.username}</p>}
+            <p className="me-rank">
+              <span title={t('me.myRating')}><Icon name="patang" size={16} /><b className="num">{self.rating}</b></span>
+              <span><Icon name="crown" size={16} />{t(`stage.${stageOf(self.rating).key}`)}</span>
+            </p>
           </div>
-          <Link className="btn secondary compact" to="/me/profile">{t('me.editProfile')}</Link>
+          <Link className="btn secondary compact me-edit" to="/me/profile" aria-label={t('me.editProfile')} title={t('me.editProfile')}><Ico name="edit" size={20} /></Link>
         </div>
       </div>
-      <Segmented label={t('me.tabs')} value={tab} options={[{ value: 'stats', label: t('me.tab.stats') }, { value: 'settings', label: t('me.settings') }]} onChange={setTab} />
+      <Segmented swipe label={t('me.tabs')} value={tab} options={[{ value: 'stats', label: t('me.tab.stats') }, { value: 'settings', label: t('me.settings') }]} onChange={setTab} />
       {tab === 'stats' ? (
       <>
       <div className="me-stats">

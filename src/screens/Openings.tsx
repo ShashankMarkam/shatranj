@@ -85,7 +85,7 @@ export default function Openings() {
         <button type="button" className="icon-btn" aria-label={t('openings.filters')} title={t('openings.filters')} aria-pressed={nFilters > 0} aria-haspopup="dialog" onClick={() => setOpen(true)}><Ico name="filter" /></button>
       </div>
 
-      <Segmented<ViewKind>
+      <Segmented<ViewKind> swipe
         label={t('openings.view')}
         value={view}
         options={[

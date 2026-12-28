@@ -23,7 +23,7 @@ export default function Learn() {
   const tabs = (
     <>
       <h1 id="screen-title" className="side-title"><Icon name="kitaab" size={28} /><span>{t('tab.learn')}<Scribble /></span></h1>
-      <div className="learn-tabs"><Segmented<Tab> label={t('tab.learn')} value={tab} onChange={go} options={TABS.map((x) => ({ value: x, label: t(`coach.tab.${x}`) }))} /></div>
+      <div className="learn-tabs"><Segmented<Tab> swipe label={t('tab.learn')} value={tab} onChange={go} options={TABS.map((x) => ({ value: x, label: t(`coach.tab.${x}`) }))} /></div>
     </>
   );
   return (

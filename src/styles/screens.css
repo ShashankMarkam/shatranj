@@ -58,8 +58,17 @@ a.card { text-decoration: none; color: var(--text); }
 
 /* Me */
 .me-head { display: flex; align-items: center; gap: calc(var(--space) * 2); }
-.me-head h1 { margin: 0; }
+.page > .page-head:has(> .me-head), .me-head, .me-head .grow { min-width: 0; }
+/* the name keeps to one line; a very long one ends in dots, and the flair stays beside it */
+.page-head .me-head h1 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--fs-l); line-height: 1.25; }
+.me-head h1 > span, .me-head .me-user { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me-head h1 > :not(span) { flex: none; }
 .me-head p { margin: 0; }
+.me-head .me-user { font-size: var(--fs-s); line-height: 1.3; }
+.me-rank { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+.me-rank > span { display: inline-flex; align-items: center; gap: 4px; padding: 1px 10px 1px 8px; border-radius: var(--r-pill); background: var(--mist); font-size: var(--fs-s); font-weight: 600; white-space: nowrap; }
+.me-head .me-edit { flex: none; width: 44px; padding: 0; justify-content: center; }
+@media (max-width: 340px) { .page-head .me-head h1 { font-size: var(--fs-m); } .me-head { gap: 8px; } }
 .stamps, .badges { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--space) * 1.5); }
 .stamps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .stamps li { display: grid; justify-items: center; gap: 6px; min-width: 0; }
@@ -415,7 +424,6 @@ body > .sr-only { top: 0; } /* at the end of the page it would add a pixel of sc
 
 /* Profile */
 .avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
-.me-head h1 { overflow-wrap: anywhere; }
 .icon-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: var(--space); }
 .icon-pick { width: 100%; aspect-ratio: 1; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); cursor: pointer; color: var(--text); }
 .icon-pick.on { border: 2px solid var(--brand); background: color-mix(in srgb, var(--pink) 30%, var(--surface)); box-shadow: 2px 2px 0 var(--brand-2); }
