@@ -91,7 +91,7 @@ p { margin: 0 0 calc(var(--space) * 2); }
 .lesson-foot {
   margin-top: auto; position: sticky; bottom: var(--tab-h, 0px); z-index: 6; display: grid; gap: var(--space);
   padding: var(--space) 0 calc(var(--space) * 2 + env(safe-area-inset-bottom));
-  background: linear-gradient(to bottom, transparent, var(--bg) 14px);
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 20%, transparent) 4px, color-mix(in srgb, var(--bg) 75%, transparent) 10px, var(--bg) 14px);
 }
 /* in a row, the part that takes the free space */
 .grow { flex: 1; min-width: 0; }
@@ -165,3 +165,9 @@ a:where(:visited) { color: var(--link); }
 
 /* Letter spacing splits Devanagari conjuncts, so Hindi text is never spaced out */
 :lang(hi) * { letter-spacing: 0 !important; }
+
+/* a quote mark at the start of a line hangs outside it, so the words stay lined up */
+body { hanging-punctuation: first last; }
+
+/* urgency in words, not only in red */
+.clock small { margin-right: 6px; font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; }

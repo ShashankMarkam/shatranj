@@ -33,7 +33,7 @@ import { classify, winLoss, type MoveClass } from '../engine/review';
 import { useFitBoard } from '../ui/useFitBoard';
 import { setLastGame } from '../engine/lastGame';
 import { saveGame } from '../games/store';
-import { Act, BoardCtls, Ctl, MoveStrip, OptRow, Turn, MoveList, OpeningRow, PlayerBar, fenAt, lastMarks, fmtClock, useOpeningName } from './gameParts';
+import { Act, BoardCtls, Ctl, MoveStrip, OptRow, Turn, MoveList, OpeningRow, PlayerBar, fenAt, lastMarks, fmtClock, useOpeningName, LowTime } from './gameParts';
 import { seeMove, type Seen } from '../chess/comment';
 import { Taken } from '../ui/Taken';
 import { Bubble, PlayerTag, SHERU_IMG, Stage } from '../ui/Stage';
@@ -513,7 +513,7 @@ function Game({ bot, variant, you, control, start, options, onNew, onRematch }: 
       <div className="game-grid">
         <div className={`game-board${flipped ? ' flipped' : ''}`}>
           {/* on a phone Sheru speaks above the board, and when he is the opponent his clock sits beside him */}
-          {speaks && <div className="talk phone-only"><Bubble live>{words}</Bubble>{sheruPlays && timed && <span className={`clock${turn === bots ? ' run' : ''}${lowOf(bots) ? ' low' : ''}`}>{clockOf(bots)}</span>}</div>}
+          {speaks && <div className="talk phone-only"><Bubble live>{words}</Bubble>{sheruPlays && timed && <span className={`clock${turn === bots ? ' run' : ''}${lowOf(bots) ? ' low' : ''}`}>{lowOf(bots) && <LowTime />}{clockOf(bots)}</span>}</div>}
           <PlayerBar icon="ghoda" img={sheruPlays ? SHERU_IMG : undefined} name={botName} sub={hideRatings && !over ? undefined : `(${bot.rating})`} taken={<Taken fen={oldFen ?? fen} by={bots} />}
             end={<button type="button" className="ico-btn gear" aria-label={t('gp.title')} title={t('gp.title')} onClick={settings.open}><Ico name="gear" size={20} /></button>} clock={clockOf(bots)} active={!over && turn === bots} low={lowOf(bots)} />
           <Board fog={unseen} fen={oldFen ?? (held.held ? fenAfter(fen, held.held) ?? fen : fen)} orientation={(you === 'w') !== flipped ? 'white' : 'black'} interactive={myTurn && !warn && !held.held && at === null} onMove={tryMove} highlights={hide ? {} : at === null ? highlights : lastMarks(uciList[at - 1])} arrows={arrows} />
