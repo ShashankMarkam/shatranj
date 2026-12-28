@@ -64,6 +64,9 @@
   .sidenav .sidenav-item { border-radius: var(--r-pill); }
 }
 
+/* a panel only ever scrolls up and down: entrance movements must not flash a sideways bar */
+.side-body { overflow-x: hidden; }
+
 /* pop-ups: the page behind turns to frosted glass, and the sheet glides up over it */
 .sheet-backdrop { background: transparent; animation: none; }
 .sheet-backdrop::before {
@@ -76,10 +79,11 @@
 /* a glint on the main buttons, and a soft squish that springs back when you let go */
 .btn:not(.secondary):not(.danger):not(.compact) { background-image: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, 0) 55%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 4px 12px rgba(35, 46, 74, .14); }
 .btn:disabled:not(.secondary):not(.danger):not(.compact) { box-shadow: none; }
-:is(.btn, .big-row, .seg, .icon-btn, .h-due, .big-tiles a, .h-card, .tab) { transition: transform .45s var(--gl-spring), background-color .15s ease, border-color .15s ease, box-shadow .15s ease, opacity .15s ease, filter .15s ease; }
-:is(.btn, .big-row, .seg, .icon-btn, .h-due, .big-tiles a, .h-card, .tab):active:not(:disabled) { transition-duration: .08s; }
+:is(.btn, .big-row, .seg, .icon-btn, .h-due, .big-tiles a, .h-card) { transition: transform .45s var(--gl-spring), background-color .15s ease, border-color .15s ease, box-shadow .15s ease, opacity .15s ease, filter .15s ease; }
+/* the bottom bar's pictures stay put when tapped: only the drop moves */
+.tab, .tab:active:not(:disabled) { transform: none; transition: none; }
+:is(.btn, .big-row, .seg, .icon-btn, .h-due, .big-tiles a, .h-card):active:not(:disabled) { transition-duration: .08s; }
 .btn:active:not(:disabled), .btn:not(.secondary):not(.danger):not(.compact):active:not(:disabled) { transform: scale(.96); filter: brightness(1.08); }
-.tab:active { transform: scale(.9); }
 
 /* where glass cannot be drawn, or is not wanted, the bars are solid */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
