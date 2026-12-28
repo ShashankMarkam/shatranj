@@ -103,7 +103,7 @@ function Home() {
           <Pick icon="flip" label={t('lib.sort')} value={orders.some(([v]) => v === sort) ? sort : ''} onChange={(v) => { setSort(v); setLimit(STEP); }} options={orders} />
           {!onPlayers && <Pick icon="filter" label={t('lib.era')} value={era} onChange={(v) => { setEra(v); setLimit(STEP); }} options={ERAS.map((_, i) => [String(i), t(`lib.era${i}`)])} />}
         </div>
-        {!find && <Segmented<Tab> label={t('classic.title')} value={tab} onChange={(x) => { setLimit(STEP); setSort(''); setParams(x === 'greats' ? {} : { tab: x }, { replace: true }); }}
+        {!find && <Segmented<Tab> swipe label={t('classic.title')} value={tab} onChange={(x) => { setLimit(STEP); setSort(''); setParams(x === 'greats' ? {} : { tab: x }, { replace: true }); }}
           options={[{ value: 'greats', label: t('lib.greats') }, { value: 'titles', label: t('lib.titles') }, { value: 'events', label: t('lib.events') }, { value: 'players', label: t('lib.players') }]} />}
       </div>
       {greats.length > 0 && (
@@ -203,7 +203,7 @@ function GameList({ shelf, player, opening, fen: asked }: Which) {
       {games === 'none' ? <p className="muted center" role="status">{t('lib.offlineLib')}</p> : !games || (second && !Array.isArray(all)) ? <Waiting rows={6} /> : (
         <>
           <div className="lib-bar">
-            {(player || opening) && <Segmented label={title} value={second ? 'more' : 'games'} onChange={(v) => set({ tab: v === 'more' ? v : undefined })} options={[{ value: 'games', label: t('lib.tab.games') }, { value: 'more', label: t(player ? 'lib.tab.style' : 'lib.tab.years') }]} />}
+            {(player || opening) && <Segmented swipe label={title} value={second ? 'more' : 'games'} onChange={(v) => set({ tab: v === 'more' ? v : undefined })} options={[{ value: 'games', label: t('lib.tab.games') }, { value: 'more', label: t(player ? 'lib.tab.style' : 'lib.tab.years') }]} />}
             {!second && (
               <div className="find">
                 <input className="input" type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(STEP); }} placeholder={t('hist.search')} aria-label={t('hist.search')} />

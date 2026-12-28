@@ -48,7 +48,7 @@ export function OtherGames({ fen, from, onClose }: { fen: string; /** Where the 
   const parts = (x: { white: number; draws: number; black: number }) => [x.white, x.draws, x.black] as const;
   return (
     <Sheet title={t('lib.masters')} onClose={onClose} tall>
-      <Segmented<Source> label={t('lib.masters')} value={source} onChange={setSource} options={(['here', 'pawns', 'masters'] as const).map((value) => ({ value, label: t(`lib.from.${value}`) }))} />
+      <Segmented<Source> swipe label={t('lib.masters')} value={source} onChange={setSource} options={(['here', 'pawns', 'masters'] as const).map((value) => ({ value, label: t(`lib.from.${value}`) }))} />
       <div className="lf-scroll og">
         {!data ? <Waiting rows={6} /> : data === 'none' ? <p className="muted center" role="status">{t(source === 'masters' ? 'lib.offline' : 'lib.offlineLib')}</p> : !data.total ? <p className="muted center" role="status">{t(`lib.nothing.${source}`)}</p> : (
           <>

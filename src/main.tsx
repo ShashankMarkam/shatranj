@@ -11,6 +11,7 @@ import './styles/canvas.css';
 import './styles/apple.css';
 import './styles/glass.css';
 import { startGlass } from './ui/glass';
+import { startSwipe } from './ui/swipe';
 import { i18nReady } from './i18n';
 import { router } from './app/router';
 import { SketchDefs } from './app/Icon';
@@ -31,6 +32,7 @@ import { db } from './progress/db';
 
 applyTheme();
 startGlass();
+startSwipe();
 void repairStartLevel().catch(() => undefined);
 // stamps added in an update, for things already done; after the first screen is up
 setTimeout(() => void checkStamps(), 4000);

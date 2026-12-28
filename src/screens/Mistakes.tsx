@@ -67,7 +67,7 @@ export default function Mistakes() {
       <TopBack to="/analyze" title={t('mk.title')}>
         {tab === 'games' && <button type="button" className="icon-btn" aria-label={t('mk.filter')} title={t('mk.filter')} aria-pressed={chosen.length > 0} onClick={() => setSheet(true)}><Ico name="filter" /></button>}
       </TopBack>
-      <Segmented<'games' | 'puzzles'> label={t('mk.title')} value={tab} onChange={(v) => set('tab', v === 'games' ? undefined : v)} options={[{ value: 'games', label: t('mk.games') }, { value: 'puzzles', label: t('mk.puzzles') }]} />
+      <Segmented<'games' | 'puzzles'> swipe label={t('mk.title')} value={tab} onChange={(v) => set('tab', v === 'games' ? undefined : v)} options={[{ value: 'games', label: t('mk.games') }, { value: 'puzzles', label: t('mk.puzzles') }]} />
 
       {tab === 'puzzles' ? (
         <div className="list-rows card-rows">
