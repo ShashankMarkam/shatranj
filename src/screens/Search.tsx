@@ -9,15 +9,15 @@ import { loadOpenings, type OpeningsData } from '../openings/data';
 
 /** Every page someone might look for, by the title it already has. */
 export const PAGES: [string, IconName, string][] = [
-  ['/train/puzzle', 'surya', 'train.daily.title'], ['/train/daily', 'chand', 'daily.past'], ['/train/custom', 'magnet', 'custom.title'], ['/train/mode/storm', 'bolt', 'tr.quick'],
-  ['/train/review', 'eye', 'train.review'], ['/train/woodpecker', 'patang', 'train.woodpecker'], ['/train/missed', 'blast', 'tr.mistakes'], ['/train/openings', 'kitaab', 'train.openings'],
+  ['/train/puzzle', 'surya', 'train.daily.title'], ['/train/daily', 'calendar', 'daily.past'], ['/train/custom', 'sliders', 'custom.title'], ['/train/mode/storm', 'bolt', 'tr.quick'],
+  ['/train/review', 'eye', 'train.review'], ['/train/woodpecker', 'repeat', 'train.woodpecker'], ['/train/missed', 'alert', 'tr.mistakes'], ['/train/openings', 'kitaab', 'train.openings'],
   ['/train/endgames', 'ghoda', 'lp.endgames'], ['/train/calculation', 'hourglass', 'train.calculation'], ['/train/vision', 'board', 'train.vision'], ['/play/mini', 'pawn', 'mini.title'],
   ['/train/solo', 'rook', 'solo.title'], ['/train/clock', 'clock', 'clock.title'], ['/play/game', 'ghoda', 'pl.bots'], ['/play/friend', 'people', 'pl.friend'], ['/play/friends', 'chai', 'nav.friends'],
   ['/play/leaderboard', 'crown', 'lb.title'], ['/play/history', 'history', 'play.history'], ['/train/analysis', 'board', 'analyze.board'], ['/play/review', 'lupa', 'analyze.review'],
   ['/play/import', 'tray', 'analyze.import'], ['/train/editor', 'pencil', 'analyze.editor'], ['/train/openings/explore', 'compass', 'analyze.explorer'], ['/analyze/classics', 'trophy', 'classic.title'],
-  ['/learn', 'kitaab', 'tab.learn'], ['/me/stamps', 'stamp', 'stamp.album'], ['/me/ratings', 'patang', 'ratings.title'], ['/me/recap', 'sparkle', 'recap.title'], ['/me/streak', 'diya', 'me.streak'],
+  ['/learn', 'cap', 'tab.learn'], ['/me/stamps', 'stamp', 'stamp.album'], ['/me/ratings', 'chart', 'ratings.title'], ['/me/recap', 'sparkle', 'recap.title'], ['/me/streak', 'diya', 'me.streak'],
   ['/me/profile', 'person', 'me.editProfile'], ['/me/account', 'person', 'account.h'], ['/me/privacy', 'lock', 'me.privacy'], ['/me/board', 'board', 'bset.title'], ['/me/display', 'palette', 'me.row.display'],
-  ['/me/play', 'goti', 'gp.page'], ['/donate', 'chai', 'donate.title'], ['/me/language', 'globe', 'me.row.language'], ['/me/data', 'cloud', 'me.row.data'], ['/me/access', 'keys', 'acc.title'],
+  ['/me/play', 'gear', 'gp.page'], ['/donate', 'heart', 'donate.title'], ['/me/language', 'globe', 'me.row.language'], ['/me/data', 'cloud', 'me.row.data'], ['/me/access', 'keys', 'acc.title'],
 ];
 
 interface Hit { to: string; icon: IconName; label: string }

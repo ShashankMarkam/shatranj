@@ -157,17 +157,17 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
           <div className="progress-fill" style={{ width: `${(index / set.length) * 100}%` }} />
         </div>
         <span className="num small muted" aria-hidden="true">{index + 1}/{set.length}</span>
-        <span className="pz-mini phone-only"><Icon name="goti" size={20} /><b className="num">{stats?.rating ?? '…'}</b></span>
+        <span className="pz-mini phone-only"><Icon name="puzzle" size={20} /><b className="num">{stats?.rating ?? '…'}</b></span>
       </header>
       <div className="row-between meta-row wide-only">
-        <span className="pz-rate" title={t('puzzle.yourRating', { n: stats?.rating ?? '…' })}><Icon name="goti" size={30} /><b className="num">{stats?.rating ?? '…'}</b></span>
+        <span className="pz-rate" title={t('puzzle.yourRating', { n: stats?.rating ?? '…' })}><Icon name="puzzle" size={30} /><b className="num">{stats?.rating ?? '…'}</b></span>
         <span className="streak-bar" role="img" aria-label={t('puzzle.streak', { count: stats?.streak ?? 0 })} title={t('puzzle.last10')}>
           {/* your last ten puzzles; beside a single puzzle they would read as its progress */}
           {set.length > 1 && Array.from({ length: 10 }, (_, i) => {
             const r = (stats?.recent ?? [])[i - (10 - (stats?.recent.length ?? 0))];
             return <i key={i} className={r === undefined ? '' : r ? 'ok' : 'miss'} />;
           })}
-          <span className="streak-n"><Icon name="diya" size={18} width={4} /> {stats?.streak ?? 0}</span>
+          <span className="streak-n"><Icon name="flame" size={18} width={4} /> {stats?.streak ?? 0}</span>
         </span>
       </div>
       <PuzzleSays white={whiteToMove} feedback={feedback} said={said} why={why} idea={ideaOf(p.themes)} fen={p.fen} line={p.solution} />

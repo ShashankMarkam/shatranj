@@ -57,7 +57,7 @@ function Body() {
       {races.length > 0 && <div className="panel">
         {races.map((r) => (
           <Link key={r.id} className="panel-row" to={`/train/mode/storm?race=${r.id}`}>
-            <Icon name="patang" size={36} />
+            <Icon name="clock" size={36} />
             <span className="grow">
               <strong>@{r.opponent}</strong>
               <span className="muted small block">{r.result ? t(`race.${r.result}Short`, { you: r.mine, them: r.theirs }) : r.waiting ? t('race.waitingShort') : t('race.toPlay')}</span>

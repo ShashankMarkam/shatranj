@@ -67,7 +67,7 @@ export function Stats({ brief = false }: { brief?: boolean }) {
   return (
     <>
       <Link to="/me/streak" className={`stat streak${s.streak === 0 ? ' at-risk' : ''}`} aria-label={t('topbar.streak', { count: s.streak })} title={t('topbar.streak.tip')}>
-        <Icon name="diya" size={22} width={4} /> {s.streak}
+        <Icon name="flame" size={22} width={4} /> {s.streak}
       </Link>
       {!brief && <>
         <Link to="/me/stamps" className="stat xp" aria-label={t('topbar.xp', { count: s.xp })} title={t('topbar.xp.tip')}>

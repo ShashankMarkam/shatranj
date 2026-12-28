@@ -27,7 +27,7 @@ export function Desk() {
 
 const SETTINGS: [string, IconName, string][] = [
   ['/me/account', 'person', 'account.h'], ['/me/privacy', 'lock', 'me.privacy'], ['/me/board', 'board', 'bset.title'], ['/me/display', 'palette', 'me.row.display'],
-  ['/me/language', 'globe', 'me.row.language'], ['/me/data', 'cloud', 'me.row.data'], ['/me/play', 'goti', 'gp.page'], ['/me/access', 'keys', 'acc.title'], ['/donate', 'chai', 'donate.title'],
+  ['/me/language', 'globe', 'me.row.language'], ['/me/data', 'cloud', 'me.row.data'], ['/me/play', 'gear', 'gp.page'], ['/me/access', 'keys', 'acc.title'], ['/donate', 'heart', 'donate.title'],
 ];
 
 /** Every settings page, as one list. */

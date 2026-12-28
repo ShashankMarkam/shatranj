@@ -14,7 +14,7 @@ import { Parts } from '../ui/Parts';
 import { Icon, type IconName } from '../app/Icon';
 
 const RANK_PIECE = ['wP', 'wN', 'wB', 'wR', 'wQ', 'wK'];
-const SET_ICON: Record<StampSet, IconName> = { learn: 'kitaab', streak: 'diya', puzzle: 'goti', game: 'ghoda', app: 'palette' };
+const SET_ICON: Record<StampSet, IconName> = { learn: 'cap', streak: 'flame', puzzle: 'puzzle', game: 'ghoda', app: 'palette' };
 
 /** Your rank and every stamp, earned or still to earn. */
 export default function Stamps() {

@@ -8,7 +8,7 @@ import { db } from '../progress/db';
 import { useSelfRating } from '../rating/self';
 import { STAGES, stageOf } from '../progress/stages';
 
-const ICON: Record<string, IconName> = { knight: 'ghoda', bishop: 'bishop', rook: 'rook', queen: 'crown', king: 'shield', master: 'kalash' };
+const ICON: Record<string, IconName> = { knight: 'ghoda', bishop: 'bishop', rook: 'rook', queen: 'crown', king: 'shield', master: 'trophy' };
 
 /** The Path: six stages by rating. Passing a stage exam is what marks a stage as passed. */
 export default function PathLadder() {

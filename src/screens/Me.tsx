@@ -52,7 +52,7 @@ export default function Me() {
             <h1 id="screen-title"><span>{profile.name || t('me.guest')}</span><Flair id={profile.flair} size={22} /></h1>
             {profile.username && <p className="me-user muted">@{profile.username}</p>}
             <p className="me-rank">
-              <span title={t('me.myRating')}><Icon name="patang" size={16} /><b className="num">{self.rating}</b></span>
+              <span title={t('me.myRating')}><Icon name="chart" size={16} /><b className="num">{self.rating}</b></span>
               <span><Icon name="crown" size={16} />{t(`stage.${stageOf(self.rating).key}`)}</span>
             </p>
           </div>
@@ -63,12 +63,12 @@ export default function Me() {
       {tab === 'stats' ? (
       <>
       <div className="me-stats">
-        {([['me.streak', stats.streak, 'diya', '/me/streak'], ['me.bestStreak', stats.best, 'crown', '/me/streak'], ['me.xp', stats.xp, 'sparkle', '/me/stamps'], ['me.lessons', stats.lessons, 'kitaab', '/learn']] as const).map(([k, v, icon, to]) => (
+        {([['me.streak', stats.streak, 'flame', '/me/streak'], ['me.bestStreak', stats.best, 'crown', '/me/streak'], ['me.xp', stats.xp, 'sparkle', '/me/stamps'], ['me.lessons', stats.lessons, 'kitaab', '/learn']] as const).map(([k, v, icon, to]) => (
           <Link key={k} to={to}><span className="me-stat-ico"><Icon name={icon} size={30} /></span><span>{t(k)}</span><b className="num">{v}</b></Link>
         ))}
       </div>
       <div className="big-tiles low" style={{ ['--n' as string]: 6 }}>
-        {([['/learn?tab=report', 'eye', 'sk.title'], ['/me/ratings', 'patang', 'me.c.rating'], ['/me/week', 'surya', 'me.c.week'], ['/me/path', 'up', 'me.c.path'], ['/me/recap', 'sparkle', 'recap.title'], ['/me/plan', 'chand', 'plan.title']] as const).map(([to, icon, k]) => (
+        {([['/learn?tab=report', 'goti', 'sk.title'], ['/me/ratings', 'chart', 'me.c.rating'], ['/me/week', 'calendar', 'me.c.week'], ['/me/path', 'up', 'me.c.path'], ['/me/recap', 'sparkle', 'recap.title'], ['/me/plan', 'tick', 'plan.title']] as const).map(([to, icon, k]) => (
           <Link key={to} to={to}><Icon name={icon} size={40} /><strong>{t(k)}</strong></Link>
         ))}
       </div>

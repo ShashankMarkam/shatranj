@@ -16,7 +16,7 @@ export default function StreakSheet() {
     <div className="pg streak-pg">
       <TopBack to="/" title={t('streak.title')} />
       <div className="sk-hero">
-        <span className="td-ico"><Icon name="diya" size={44} width={3} draw /></span>
+        <span className="td-ico"><Icon name="flame" size={44} width={3} draw /></span>
         <div>
           <h2 className="display">{t('today.streak', { count: stats.streak })}</h2>
           <p className="muted small">{t('streak.best', { count: stats.best })}</p>

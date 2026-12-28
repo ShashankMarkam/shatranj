@@ -71,7 +71,7 @@ export default function Mistakes() {
 
       {tab === 'puzzles' ? (
         <div className="list-rows card-rows">
-          {([['/train/missed', 'blast', 'train.missed', missed], ['/train/review', 'eye', 'mk.cards', due]] as [string, IconName, string, number | undefined][]).map(([to, icon, key, n]) => (
+          {([['/train/missed', 'alert', 'train.missed', missed], ['/train/review', 'eye', 'mk.cards', due]] as [string, IconName, string, number | undefined][]).map(([to, icon, key, n]) => (
             <Link key={to} to={to}><Icon name={icon} size={30} /><strong className="grow">{t(key)}</strong>{n ? <span className="count-chip">{n}</span> : null}<Ico name="fwd" /></Link>
           ))}
         </div>

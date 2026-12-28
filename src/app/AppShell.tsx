@@ -90,7 +90,7 @@ function sectionOf(path: string): Section {
   return 'me';
 }
 
-const NAV_ICON: Record<Section, IconName> = { today: 'diya', learn: 'kitaab', train: 'goti', play: 'patang', analyze: 'board', friends: 'chai', me: 'person' };
+const NAV_ICON: Record<Section, IconName> = { today: 'home', learn: 'cap', train: 'puzzle', play: 'ghoda', analyze: 'chart', friends: 'people', me: 'person' };
 
 /** A menu entry's picture: Me shows your own photo or avatar once you have one. */
 function NavIcon({ id, size }: { id: Section; size: number }) {

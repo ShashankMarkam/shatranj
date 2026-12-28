@@ -107,3 +107,17 @@
 .fin .h-due { text-align: left; }
 .fin.go .foot-row .btn { white-space: nowrap; padding-inline: 8px; }
 .fin.go .pg-foot { background: none; }
+
+/* Learn, Train, Play and Analyse: the heading has one size and sits at one height, with the tabs right under it */
+@media (max-width: 639px) {
+  .play-page .side-title { margin-top: -8px; }
+  .learn .side-title { padding-block: 14px; }
+  .page.train > .page-title { margin-top: -8px; }
+  .analyze .stage .side > .side-head > .side-title { margin-top: 0; }
+  .page.train { gap: 2px; }
+}
+@media (min-width: 640px) and (min-height: 481px) { .train .page-title h1.display { font-size: var(--fs-2xl); } }
+
+/* Play, Friends and Clubs use the same plain tabs as Learn and Train */
+.play-page .side-tabs .hicon { display: none; }
+.play-page .side-tabs > * { align-content: center; min-height: 40px; padding-block: 8px; font-size: var(--fs-m); }

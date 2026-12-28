@@ -1170,9 +1170,8 @@ button.panel-row.danger { color: var(--hl-wrong); }
   .analyze .an-tiles .count-chip { position: absolute; top: 8px; right: 8px; margin: 0; }
   .analyze .stage .side-foot { position: static; background: none; border: 0; padding: 8px 0 0; }
 }
-/* Learn on a phone: the tab bar already says where you are, so the header is just the tabs and one line for the level */
+/* Learn on a phone: a slim tab bar and one line for the level */
 @media (max-width: 639px) {
-  .learn .side-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .learn .learn-tabs { padding: 8px; }
   .learn .learn-tabs :is(button, a) { min-height: 40px; padding-block: 4px; }
   .learn .lv-step { padding: 0 8px 4px; }
@@ -1387,7 +1386,7 @@ button.panel-row.danger { color: var(--hl-wrong); }
 @media (max-width: 1023px), (pointer: coarse) {
   .page.train { display: flex; flex-direction: column; min-height: calc(var(--vh) - var(--bars, 0px) - var(--pad)); }
   .train > .parts { flex: 1; display: flex; flex-direction: column; }
-  .train .parts > .segmented { display: grid; order: 1; margin-top: auto; position: sticky; bottom: calc(var(--tab-h, 0px) + 8px); z-index: 2; background: var(--surface); }
+  .train .parts > .segmented { display: grid; }
   .train .parts > section:not(.on), .train .parts > section > h2 { display: none; }
 }
 /* an upright tablet has the room: bigger tiles */
