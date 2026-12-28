@@ -244,7 +244,7 @@ function Viewer({ game, home }: { game: Game; home: string }) {
       {menu && (
         <Sheet title={t('gm.options')} onClose={() => setMenu(false)}>
           <div className="list-rows">
-            <OptRow icon="chai" label={t('lib.guess')} onClick={() => { setMenu(false); setIntro(false); setParams({ g: game.id, mode: 'guess' }, { state: { pushed: true } }); }} />
+            <OptRow icon="help" label={t('lib.guess')} onClick={() => { setMenu(false); setIntro(false); setParams({ g: game.id, mode: 'guess' }, { state: { pushed: true } }); }} />
             {!great && <OptRow icon="evalbar" label={t(on ? 'eval.hide' : 'eval.show')} onClick={() => { setMenu(false); setAlt(null); setOn(!on); }} />}
             <OptRow icon="board" label={t('lib.board')} onClick={() => navigate('/train/analysis', { state: { start: fens[0], moves: game.moves, at, from: `/analyze/classics?g=${game.id}&at=${at}`, tags: { White: nameOf(game.white), Black: nameOf(game.black), Date: `${game.year}.??.??`, Result: game.result === 'w' ? '1-0' : game.result === 'b' ? '0-1' : '1/2-1/2' } } satisfies Brought })} />
             <OptRow icon="kitaab" label={t('lib.masters')} onClick={() => { setMenu(false); setMore(true); }} />

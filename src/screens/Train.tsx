@@ -30,14 +30,14 @@ export default function Train() {
 
   const sections: { h: string; tiles: { to: string; icon: IconName; label: string; n?: number; done?: boolean }[] }[] = [
     { h: 'tr.puzzles', tiles: [
-      { to: `/train/level/${self.level}`, icon: 'goti', label: t('tr.rated') },
+      { to: `/train/level/${self.level}`, icon: 'puzzle', label: t('tr.rated') },
       { to: '/train/puzzle', icon: 'surya', label: t('train.daily.title'), done: dailySolved },
       { to: '/train/review', icon: 'eye', label: t('train.review'), n: due },
       { to: '/train/mode/storm', icon: 'bolt', label: t('tr.quick') },
-      { to: '/train/woodpecker', icon: 'patang', label: t('train.woodpecker') },
-      { to: '/train/missed', icon: 'blast', label: t('tr.mistakes') },
-      { to: '/train/custom', icon: 'magnet', label: t('custom.title') },
-      { to: '/train/daily', icon: 'chand', label: t('daily.past') },
+      { to: '/train/woodpecker', icon: 'repeat', label: t('train.woodpecker') },
+      { to: '/train/missed', icon: 'alert', label: t('tr.mistakes') },
+      { to: '/train/custom', icon: 'sliders', label: t('custom.title') },
+      { to: '/train/daily', icon: 'calendar', label: t('daily.past') },
     ] },
     { h: 'tr.themes', tiles: [...THEME_CATEGORIES.map((c) => ({ to: `/train/themes/${c.id}`, icon: CATEGORY_ICON[c.id], label: t(`pcat.${c.id}`) })), { to: '/concepts', icon: 'scroll', label: t('concepts.title') }] },
     { h: 'tr.skills', tiles: [
@@ -54,7 +54,7 @@ export default function Train() {
     <section className="page train" aria-labelledby="screen-title">
       <header className="page-title">
         <h1 id="screen-title" className="display">{t('train.title')}<Scribble /></h1>
-        {puzzles && <Link className="pz-rate" to="/me/ratings?m=puzzle" title={t('puzzle.yourRating', { n: puzzles.rating })}><Icon name="goti" size={28} /><b className="num">{puzzles.rating}</b></Link>}
+        {puzzles && <Link className="pz-rate" to="/me/ratings?m=puzzle" title={t('puzzle.yourRating', { n: puzzles.rating })}><Icon name="puzzle" size={28} /><b className="num">{puzzles.rating}</b></Link>}
       </header>
       <Parts label={t('train.title')} parts={sections.map((s) => ({ id: s.h, tab: t(s.h), body: (
         <>

@@ -13,7 +13,6 @@ export default function Play() {
   const [tc, setTc] = useState(3);
   return (
     <section aria-labelledby="screen-title">
-      <h1 id="screen-title" className="sr-only">{t('play.title')}</h1>
       <PlayStage at="play" clock={`${TIME_CONTROLS[tc].base / 60}:00`}>
         <div className="qm" role="group" aria-label={t('live.time')}>
           {QUICK.map((i) => <button key={i} type="button" className="seg" aria-pressed={tc === i} onClick={() => setTc(i)}>{tcLabel(i)}</button>)}

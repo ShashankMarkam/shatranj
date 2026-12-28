@@ -52,7 +52,7 @@ export default function DailyArchive() {
       {!days.size && <LoadFailed />}
       <div className="dp-hero">
         <p><b className="num">{streak ?? 0}</b><span>{t('daily.streak', { count: streak ?? 0 })}</span></p>
-        <Icon name="diya" size={84} />
+        <Icon name="calendar" size={84} />
       </div>
       <section className="card cal" aria-label={title}>
         <header>

@@ -101,7 +101,7 @@ export default function Clubs() {
   const { t } = useTranslation();
   return (
     <section>
-      <h1 className="sr-only">{t('club.title')}</h1>
+      <h2 className="sr-only">{t('club.title')}</h2>
       <PlayStage at="clubs">
       <RequireAccount why="clubs"><ClubsBody /></RequireAccount>
       </PlayStage>

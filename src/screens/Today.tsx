@@ -71,17 +71,17 @@ export default function Today() {
 
   const puzzleCard = (
     <Card
-      to={daily && !dailyDone ? '/train/puzzle' : `/train/level/${self.level}`} fen={daily?.fen ?? START_BOARD} art={<Icon name="goti" size={36} />}
+      to={daily && !dailyDone ? '/train/puzzle' : `/train/level/${self.level}`} fen={daily?.fen ?? START_BOARD} art={<Icon name="puzzle" size={36} />}
       title={t('train.daily.title')} done={dailyDone} cta={t('h.puzzles')}
-      stat={puzzles && <span className="h-num"><b className="num">{puzzles.rating}</b>{puzzles.streak > 0 && <><Icon name="diya" size={18} /><b className="num">{puzzles.streak}</b></>}</span>}
+      stat={puzzles && <span className="h-num"><b className="num">{puzzles.rating}</b>{puzzles.streak > 0 && <><Icon name="flame" size={18} /><b className="num">{puzzles.streak}</b></>}</span>}
     />
   );
   const behind = coach?.done.filter(Boolean).length ?? 0;
   // what waits for you, unless the training card below already starts with it
-  const waiting = ([['fix', wrong, 'blast', '/analyze/mistakes'], ['review', due, 'eye', '/train/review']] as [string, number, IconName, string][]).filter(([kind, n]) => n > 0 && !!coach && next?.kind !== kind);
+  const waiting = ([['fix', wrong, 'alert', '/analyze/mistakes'], ['review', due, 'eye', '/train/review']] as [string, number, IconName, string][]).filter(([kind, n]) => n > 0 && !!coach && next?.kind !== kind);
   const lessonCard = (
     <Card
-      to={to ?? '/learn'} fen={stepBoard} art={<Icon name={next ? stepIcon(next) : 'kitaab'} size={36} />} title={next?.kind === 'lesson' ? t(`unit.${next.what!.slice(0, 6)}.title`) : next ? stepName(next) : t('h.training')} done={!!coach && !next} cta={t(!next ? 'h.training' : behind ? 'learn.continue' : 'coach.start')}
+      to={to ?? '/learn'} fen={stepBoard} art={<Icon name={next ? stepIcon(next) : 'cap'} size={36} />} title={next?.kind === 'lesson' ? t(`unit.${next.what!.slice(0, 6)}.title`) : next ? stepName(next) : t('h.training')} done={!!coach && !next} cta={t(!next ? 'h.training' : behind ? 'learn.continue' : 'coach.start')}
       stat={coach && next && <span className="h-num"><b className="num">{behind + 1}/{coach.done.length}</b></span>}
     />
   );

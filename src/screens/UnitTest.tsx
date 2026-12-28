@@ -65,7 +65,7 @@ export default function UnitTest() {
       <p className="eyebrow">{t('utest.eyebrow', { n: unit.level })}</p>
       <h2 className="display">{t(unit.titleKey)}</h2>
       <div className="card" style={{ display: 'grid', gap: 10 }}>
-        <p style={{ display: 'flex', gap: 10, alignItems: 'center' }}><Icon name="kalash" size={28} /><span>{t('utest.rules', { total: TEST_SIZE, pass: passMark(TEST_SIZE) })}</span></p>
+        <p style={{ display: 'flex', gap: 10, alignItems: 'center' }}><Icon name="trophy" size={28} /><span>{t('utest.rules', { total: TEST_SIZE, pass: passMark(TEST_SIZE) })}</span></p>
         {testOut && <p className="muted small">{t('utest.testOutNote')}</p>}
         {loadError && <p className="status bad" role="status">{t('utest.loadFail')}</p>}
       </div>

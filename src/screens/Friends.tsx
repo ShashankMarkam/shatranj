@@ -155,7 +155,7 @@ export default function Friends() {
   const { t } = useTranslation();
   return (
     <section>
-      <h1 className="sr-only">{t('friends.title')}</h1>
+      <h2 className="sr-only">{t('friends.title')}</h2>
       <PlayStage at="friends">
       <RequireAccount why="friends"><FriendsBody /><p className="muted small">{t('fr.note')} <Link to="/me/privacy">{t('me.privacy')}</Link></p></RequireAccount>
       </PlayStage>

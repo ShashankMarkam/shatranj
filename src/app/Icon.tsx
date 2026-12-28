@@ -1,5 +1,17 @@
 /** Hand-drawn Hawa icons: a fine ink line with one soft colour wash printed slightly off. */
 const PATHS = {
+  repeat: { spot: '#E4793A', d: ['M32 6a26 26 0 1 0 .1 0z'], line: ['M46 28a14 14 0 0 0-27-3', 'M18 36a14 14 0 0 0 27 3', 'M19 15v11h11', 'M45 49V38H34'] },
+  home: { spot: '#F2B04C', d: ['M14 30v26h36V30L32 14z'], line: ['M6 32L32 9l26 23', 'M26 56V40h12v16'] },
+  cap: { spot: '#EDA9B9', d: ['M32 10L60 23 32 36 4 23z'], line: ['M17 30v15c8 8 22 8 30 0V30', 'M56 25v19', 'M56 44a3 3 0 1 0 .1 0z'] },
+  puzzle: { spot: '#9DB596', d: ['M8 20h14c-4-7 0-13 7-13s11 6 7 13h14v13c7-4 13 0 13 7s-6 11-13 7v11H8V44c7 4 13 0 13-6s-6-10-13-6z'], line: [] },
+  flame: { spot: '#E4793A', d: ['M34 5c2 12 16 17 16 34a18 19 0 0 1-36 0c0-9 5-13 8-18 1 5 3 8 6 9 4-7 2-16 6-25z'], line: ['M32 36c6 6 9 9 9 14a9 9 0 0 1-18 0c0-5 4-7 9-14z'] },
+  chart: { spot: '#C7D8EC', d: ['M12 34h10v20H12z', 'M27 22h10v32H27z', 'M42 10h10v44H42z'], line: ['M6 56h52'] },
+  calendar: { spot: '#C7D8EC', d: ['M8 14h48v42H8z'], line: ['M8 27h48', 'M20 7v13M44 7v13', 'M19 38h6M30 38h6M41 38h6M19 47h6M30 47h6'] },
+  heart: { spot: '#EE7F6A', d: ['M32 55C12 42 6 32 8 22c3-13 19-15 24-3 5-12 21-10 24 3 2 10-4 20-24 33z'], line: [] },
+  help: { spot: '#F6D58B', d: ['M32 6a26 26 0 1 0 .1 0z'], line: ['M24 25c0-12 17-12 17-1 0 8-9 7-9 16', 'M32 49v1'] },
+  alert: { spot: '#F2B04C', d: ['M32 7l27 47H5z'], line: ['M32 24v15', 'M32 46v1'] },
+  gear: { spot: '#C7D8EC', d: ['M27 6h10l2 7 6 3 7-3 5 9-6 5v10l6 5-5 9-7-3-6 3-2 7H27l-2-7-6-3-7 3-5-9 6-5V27l-6-5 5-9 7 3 6-3z'], line: ['M32 23a9 9 0 1 0 .1 0z'] },
+  sliders: { spot: '#C7D8EC', d: ['M22 12a6 6 0 1 0 .1 0z', 'M42 26a6 6 0 1 0 .1 0z', 'M26 40a6 6 0 1 0 .1 0z'], line: ['M6 18h10M28 18h30M6 32h30M48 32h10M6 46h14M32 46h26'] },
   chai: { spot: '#F2B04C', d: ['M16 24h32l-4 30H20z'], line: ['M13 24h38', 'M24 7c-4 3 4 6 0 10M33 5c-4 3 4 7 0 11M42 7c-4 3 4 6 0 10'] },
   diya: { spot: '#F2B04C', d: ['M6 38c1 10 10 16 26 16s25-6 26-16z', 'M32 8c8 8 9 16 0 25-9-9-8-17 0-25z'], line: ['M32 22c2 3 2 6 0 9'] },
   patang: { spot: '#C7D8EC', d: ['M32 4l22 20-22 22L10 24z'], line: ['M32 4v42M10 24h44', 'M32 46c-7 3 7 6 0 10s7 5 0 8'] },

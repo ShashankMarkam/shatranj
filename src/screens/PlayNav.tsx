@@ -1,13 +1,14 @@
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Icon, type IconName } from '../app/Icon';
+import { Scribble } from '../ui/Scribble';
 import { PlayerTag, Stage } from '../ui/Stage';
 import { useProfile } from '../profile/profile';
 import { useSelfRating } from '../rating/self';
 import type { ReactNode } from 'react';
 
 const MORE: [string, IconName, string][] = [
-  ['/play/games', 'surya', 'dg.title'], ['/play/races', 'blast', 'race.title0'], ['/play/otb', 'board', 'pl.otb'],
+  ['/play/games', 'calendar', 'dg.title'], ['/play/races', 'bolt', 'race.title0'], ['/play/otb', 'board', 'pl.otb'],
   ['/play/leaderboard', 'crown', 'lb.title'], ['/play/history', 'history', 'play.history'], ['/play/mini', 'pawn', 'mini.title'],
 ];
 
@@ -24,11 +25,12 @@ export function PlayStage({ at, clock, foot, children }: { at: Tab; clock?: stri
       label={t('an.boardAlt')}
       top={<PlayerTag name={t('live.opponent')} clock={clock} />}
       bottom={<PlayerTag avatar={me.avatar} name={me.name || t('game.you')} rating={self.rating} flair={me.flair} clock={clock} />}
-      head={
+      head={<>
+        <h1 id="screen-title" className="side-title"><Icon name="ghoda" size={28} /><span>{t('tab.play')}<Scribble /></span></h1>
         <nav className="side-tabs" data-swipe aria-label={t('play.title')}>
           {TABS.map(([id, to, icon, label]) => <Link key={id} to={to} aria-current={at === id ? 'page' : undefined}><Icon name={icon} size={26} /><span>{t(label)}</span></Link>)}
         </nav>
-      }
+      </>}
       foot={foot}
     >
       {children}

@@ -26,7 +26,7 @@ export default function Analyze() {
   }, []);
   const rows: [string, IconName, string, number?][] = [
     ['/play/review', 'lupa', 'analyze.review'],
-    ['/analyze/mistakes', 'blast', 'mk.title', wrong],
+    ['/analyze/mistakes', 'alert', 'mk.title', wrong],
     ['/play/history', 'history', 'play.history', games],
     ['/train/studies', 'bookmark', 'analyze.saved', studies],
     ['/play/import', 'tray', 'analyze.import'],

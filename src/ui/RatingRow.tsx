@@ -24,7 +24,7 @@ export function RatingRow() {
     <>
       <div className="list-rows card-rows">
         <button type="button" onClick={() => { setValue(String(now.rating)); setSite(now.site); setOpen(true); }}>
-          <Icon name="patang" size={30} /><strong>{t('me.myRating')}</strong><span className="count-chip num">{now.rating}</span>
+          <Icon name="chart" size={30} /><strong>{t('me.myRating')}</strong><span className="count-chip num">{now.rating}</span>
         </button>
       </div>
       {open && (

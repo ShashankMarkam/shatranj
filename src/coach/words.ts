@@ -10,7 +10,7 @@ import type { Coach, Step } from './steps';
 import { letGo, loadMistakes, toFix } from './mistakes';
 import type { Area } from './diagnose';
 
-const STEP_ICON: Record<Step['kind'], IconName> = { review: 'eye', fix: 'blast', lesson: 'kitaab', solve: 'goti', master: 'kamal', drill: 'crown', play: 'ghoda' };
+const STEP_ICON: Record<Step['kind'], IconName> = { review: 'eye', fix: 'alert', lesson: 'cap', solve: 'puzzle', master: 'trophy', drill: 'crown', play: 'ghoda' };
 export const stepIcon = (s: Step): IconName => (s.kind === 'solve' && THEME_ICON[s.what!]) || STEP_ICON[s.kind];
 
 /** The one thing Sheru would tell you today, with the reason: from your games, else your puzzles, else the course. */
