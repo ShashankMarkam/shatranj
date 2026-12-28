@@ -427,7 +427,7 @@ html { scrollbar-gutter: stable; }
   .rule-rows { gap: 6px; } .rule-rows li { padding: 7px 12px; }
   .me-stats + .big-tiles a { min-height: 86px; padding-block: 8px; } .me-album { gap: 8px; padding: 12px; }
   .album-parts > section > .card { gap: 8px; padding: 12px; } .album-parts .album-item { gap: 3px; padding: 3px 0; } .album-parts .album-item .stamp-art { width: 76px; height: auto; }
-  .page:has(> .me-set) { gap: 10px; } .me-set { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .me-set { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .me-set .list-rows > * { gap: 8px; min-height: 44px; padding: 4px 8px; line-height: 1.15; } .me-set .list-rows strong { font-size: var(--fs-s); } .me-set .list-rows .hicon { width: 24px; height: 24px; }
   .me-set .count-chip { font-size: var(--fs-xs); padding-inline: 7px; }
 }
@@ -858,9 +858,6 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
   .btn:not(.secondary, :disabled):hover { filter: brightness(.93); }
   .btn.secondary:not(:disabled):hover, .seg:not([aria-pressed='true'], [aria-checked='true'], [aria-current]):hover { background: var(--mist); }
 }
-/* the menu entry you just opened gives a small nod */
-:is(.tab, .sidenav-item)[aria-current='page'] > :first-child { animation: nod .3s cubic-bezier(.3, 1.5, .5, 1); }
-@keyframes nod { 40% { transform: translateY(-3px) scale(1.1); } }
 /* Sheru's verdict lands instead of just appearing */
 .told strong { display: inline-block; animation: land .26s cubic-bezier(.3, 1.5, .5, 1); }
 @keyframes land { from { transform: scale(.8); opacity: 0; } }
@@ -898,7 +895,7 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
 @media (max-height: 760px) {
   main > :is(.pg, .stack), .set > .stack { gap: 10px; }
   main > .pg .panel-row, main > .stack .panel-row { padding-block: 9px; } .set .panel-row { padding-block: 8px; }
-  .page:has(> .me-stats) { gap: 12px; }
+  .page:has(> .me-stats), .page:has(> .me-set) { gap: 12px; }
   main > .pg > .panel.p2 > .panel-row { min-height: 48px !important; padding-block: 6px; }
 }
 /* a small phone inside its browser: on a page with a board the top bar steps aside, as it does when the phone is on its side */
