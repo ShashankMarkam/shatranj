@@ -121,3 +121,10 @@
 /* Play, Friends and Clubs use the same plain tabs as Learn and Train */
 .play-page .side-tabs .hicon { display: none; }
 .play-page .side-tabs > * { align-content: center; min-height: 40px; padding-block: 8px; font-size: var(--fs-m); }
+
+/* a little air between a page title and what follows it */
+main .side-head > .side-title:not(:has(> .topback)) { margin-bottom: 12px; }
+main .analyze .stage .side > .side-head > .side-title, .analyze .side-head > .side-title { margin-bottom: 6px; }
+@media (min-height: 481px) { main .topback, main .pg > header.topback { margin-bottom: 8px; } }
+main .page.train > .page-title { margin-bottom: 10px; }
+@media (min-height: 481px) { main .stack > header.topback { margin-bottom: 6px; } }
