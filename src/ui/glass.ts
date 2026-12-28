@@ -7,7 +7,6 @@ const last = new Map<string, string>();
 const watched = new WeakSet<Element>();
 let waiting = 0;
 
-const still = () => document.documentElement.dataset.calm === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function put(el: HTMLElement, box: string) {
   const [x, y, w, h] = box.split(' ');
@@ -36,11 +35,6 @@ function place(el: HTMLElement, resized: ResizeObserver) {
   }
   el.dataset.gl = 'on';
   put(el, box);
-  // it stretches as it travels, like a drop of water
-  if (from && from !== box && !still() && el.animate) {
-    el.animate([{ scale: '1 1' }, { scale: '1.16 .86', offset: 0.35 }, { scale: '.96 1.04', offset: 0.7 }, { scale: '1 1' }],
-      { duration: 460, easing: 'ease-out', pseudoElement: el.matches('.tabbar .column, .sidenav') ? '::after' : '::before' });
-  }
 }
 
 export function startGlass() {
