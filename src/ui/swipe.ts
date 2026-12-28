@@ -21,11 +21,6 @@ function step(by: 1 | -1) {
   const next = at < 0 ? undefined : parts[at + by];
   if (!next) return;
   next.click();
-  if (document.documentElement.dataset.calm === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  requestAnimationFrame(() => document.querySelector('main')?.animate?.(
-    [{ translate: `${by * 28}px 0`, opacity: 0.4 }, { translate: '0 0', opacity: 1 }],
-    { duration: 220, easing: 'cubic-bezier(.2, .8, .3, 1)' },
-  ));
 }
 
 export function startSwipe() {

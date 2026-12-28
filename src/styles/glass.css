@@ -67,9 +67,6 @@
 /* a panel only ever scrolls up and down: entrance movements must not flash a sideways bar */
 .side-body { overflow-x: hidden; }
 
-/* the page that a swipe brings in slides a little; it must not widen the screen while it does */
-.app-frame { overflow-x: clip; }
-
 /* pop-ups: the page behind turns to frosted glass, and the sheet glides up over it */
 .sheet-backdrop { background: transparent; animation: none; }
 .sheet-backdrop::before {
