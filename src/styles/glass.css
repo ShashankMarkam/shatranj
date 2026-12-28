@@ -64,8 +64,6 @@
 @media (min-width: 1024px) {
   .sidenav { isolation: isolate; }
   .sidenav[data-gl] > .sidenav-item[aria-current='page'] { background: transparent; }
-  .sidenav .sidenav-item { border-radius: var(--r-pill); }
-.sidenav .sidenav-item[aria-current='page'] { box-shadow: inset 0 0 0 1.5px var(--brand); }
 }
 
 /* a panel only ever scrolls up and down: entrance movements must not flash a sideways bar */
@@ -128,3 +126,27 @@ main .analyze .stage .side > .side-head > .side-title, .analyze .side-head > .si
 @media (min-height: 481px) { main .topback, main .pg > header.topback { margin-bottom: 8px; } }
 main .page.train > .page-title { margin-bottom: 10px; }
 @media (min-height: 481px) { main .stack > header.topback { margin-bottom: 6px; } }
+
+/* settings tiles in a grid have no list lines */
+@media (min-width: 640px) { .me-set .card-rows > * + *::before { content: none; } }
+
+/* a computer: a quiet tinted sidebar, soft surfaces and no outlines, as on a Mac */
+@media (min-width: 1024px) and (min-height: 481px) {
+  .sidenav { background: color-mix(in srgb, var(--brand) 5%, var(--surface)); border-right: .5px solid var(--a-line); }
+  .sidenav .sidenav-item { min-height: 42px; padding-inline: 10px; border-radius: var(--r-s); }
+  .sidenav .sidenav-item:hover:not([aria-current='page']) { background: var(--a-fill); }
+  .sidenav .sidenav-item[aria-current='page'] { color: var(--link) !important; }
+  .sidenav[data-gl]::after { box-shadow: none; }
+  /* one kind of heading: words and the pen line, as on Train */
+  main .side-title > .hicon { display: none; }
+  /* a switch is only as wide as it needs to be */
+  .page > .segmented, .me-page .segmented { width: 100%; max-width: 420px; }
+  .me-set > .stack > .list-rows > *, .me-set .card-rows > * { border-color: transparent; border-radius: var(--r-s); box-shadow: var(--a-shadow); }
+  .stage .side { border-color: transparent; border-radius: var(--r-l); box-shadow: var(--a-shadow); }
+  .stage .side > .side-head, .stage .side > .side-foot { border-color: transparent; }
+  .stage .side-tabs { border: 0; margin-inline: 12px; }
+  .learn .side-head > .learn-tabs { padding-inline: 12px; }
+  /* rows in the panel: flat, with a soft highlight under the pointer */
+  .stage .side-body .list-rows > *, .analyze .stage .an-tiles > a { border-color: transparent; border-radius: var(--r-s); background: transparent; box-shadow: none; }
+  .stage .side-body .list-rows > :hover, .analyze .stage .an-tiles > a:hover { background: var(--a-fill); }
+}
