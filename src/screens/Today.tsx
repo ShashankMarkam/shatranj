@@ -25,13 +25,13 @@ import { Ico } from '../ui/Ico';
 import { QUICK, tcLabel } from './quick';
 
 /** One thing to do next: a board, what it is, and the button. The whole card is the link. */
-function Card({ to, fen, art, title, stat, cta, done, main }: { to: string; fen: string; art: ReactNode; title: string; stat?: ReactNode; cta: string; done?: boolean; main?: boolean }) {
+function Card({ to, fen, art, title, stat, cta, done }: { to: string; fen: string; art: ReactNode; title: string; stat?: ReactNode; cta: string; done?: boolean }) {
   const { t } = useTranslation();
   return (
     <Link className="h-card" to={to}>
       <MiniBoard board={fen.split(' ')[0]} flip={fen.split(' ')[1] === 'b'} />
       <span className="h-info">{art}<span className="grow"><strong>{title}</strong>{stat}</span>{done && <span className="h-done" role="img" aria-label={t('td.done')}><Ico name="check" size={16} /></span>}</span>
-      <span className={`btn h-cta${main ? '' : ' secondary'}`}>{cta}</span>
+      <span className="btn h-cta secondary">{cta}</span>
     </Link>
   );
 }
@@ -81,7 +81,7 @@ export default function Today() {
   const waiting = ([['fix', wrong, 'blast', '/analyze/mistakes'], ['review', due, 'eye', '/train/review']] as [string, number, IconName, string][]).filter(([kind, n]) => n > 0 && !!coach && next?.kind !== kind);
   const lessonCard = (
     <Card
-      main to={to ?? '/learn'} fen={stepBoard} art={<Icon name={next ? stepIcon(next) : 'kitaab'} size={36} />} title={next?.kind === 'lesson' ? t(`unit.${next.what!.slice(0, 6)}.title`) : next ? stepName(next) : t('h.training')} done={!!coach && !next} cta={t(!next ? 'h.training' : behind ? 'learn.continue' : 'coach.start')}
+      to={to ?? '/learn'} fen={stepBoard} art={<Icon name={next ? stepIcon(next) : 'kitaab'} size={36} />} title={next?.kind === 'lesson' ? t(`unit.${next.what!.slice(0, 6)}.title`) : next ? stepName(next) : t('h.training')} done={!!coach && !next} cta={t(!next ? 'h.training' : behind ? 'learn.continue' : 'coach.start')}
       stat={coach && next && <span className="h-num"><b className="num">{behind + 1}/{coach.done.length}</b></span>}
     />
   );
@@ -91,7 +91,6 @@ export default function Today() {
       <h1 id="screen-title" className="sr-only">{t('app.name')}</h1>
       <div className="h-head">
         <Link className="h-me" to="/me"><Avatar avatar={profile.avatar} size={44} /><span className="h-who"><strong>{profile.name || t('me.guest')} <Flair id={profile.flair} size={18} /></strong>{(day?.goalMet || stats.streak > 0) && <span className="muted small">{day?.goalMet ? t('h.met') : t('h.keep', { count: stats.streak })}</span>}</span></Link>
-        <Link className="h-streak" to="/me/streak"><Icon name="diya" size={34} /><strong>{t('today.streak', { count: stats.streak })}</strong></Link>
       </div>
       {waiting.length > 0 && <div className="h-dues">
         {waiting.map(([kind, n, icon, to]) => <Link key={kind} className="h-due" to={to}><Icon name={icon} size={26} /><strong>{t(`h.${kind}`, { count: n })}</strong><Ico name="fwd" /></Link>)}
