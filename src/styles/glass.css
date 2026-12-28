@@ -35,10 +35,6 @@
 
 /* on a phone the capsule stands a little clear of the bottom edge. With no words under the pictures the tabs can be
    shorter, so the bar as a whole keeps its height and no screen starts to scroll. */
-@media (max-width: 639px) and (min-height: 481px) {
-  .tabbar { padding-bottom: calc(env(safe-area-inset-bottom) + 8px); }
-  .tabbar .tab { min-height: 44px; }
-}
 
 /* phones, upright or on their side: pictures only in the bottom bar (each keeps its name for screen readers) */
 @media (max-width: 639px), (max-width: 1023px) and (max-height: 480px) { .tab::before { content: none; } }
@@ -54,6 +50,15 @@
 }
 /* inside the capsule, with a little air around it */
 .tabbar .column[data-gl]::after { width: calc(var(--gl-w) - 4px); height: calc(var(--gl-h) - 4px); translate: calc(var(--gl-x) + 2px) calc(var(--gl-y) + 1px); }
+@media (max-width: 1023px) and (min-height: 481px) {
+  /* one even 6px all round between the capsule's edge and the drop */
+  .has-tabs { --tab-h: calc(62px + env(safe-area-inset-bottom)); }
+  .tabbar { padding-bottom: calc(env(safe-area-inset-bottom) + 6px); }
+  .tabbar .column { width: auto; margin-inline: max(8px, (100% - 640px) / 2); padding: 6px; }
+  .tabbar .column::before { inset: 0; }
+  .tabbar .tab { min-height: 44px; justify-content: center; padding-block: 0; }
+  .tabbar .column[data-gl]::after { width: var(--gl-w); height: var(--gl-h); translate: var(--gl-x) var(--gl-y); }
+}
 .segmented[data-gl]::before, .side-tabs[data-gl]::before { border-radius: var(--r-s); background: var(--a-thumb); box-shadow: var(--gl-lens-rim), 0 3px 10px rgba(35, 46, 74, .14); }
 :is(.tabbar .column, .sidenav)[data-gl='still']::after, :is(.segmented, .side-tabs)[data-gl='still']::before { transition: none; }
 /* the ordinary highlight steps aside for the lens */
