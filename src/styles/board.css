@@ -9,7 +9,8 @@
 
 /* choosing a piece for a pawn that arrived: a drawer on that file, the rest of the board dimmed */
 .promo-back { position: absolute; inset: 0; z-index: 5; border-radius: var(--r-s); background: rgba(12, 18, 30, 0.45); }
-.promo { position: absolute; width: 12.5%; display: flex; border-radius: var(--r-s); overflow: hidden; background: var(--surface); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); }
+.promo { position: absolute; width: 12.5%; display: flex; border-radius: var(--r-s); overflow: hidden; background: var(--surface); box-shadow: 0 6px 24px rgba(35, 46, 74, 0.4); }
+.promo button:focus-visible { box-shadow: inset 0 0 0 3px var(--brand); }
 .promo button { display: grid; place-items: center; width: 100%; aspect-ratio: 1; padding: 0; border: 0; background: var(--sq-light); cursor: pointer; }
 .promo button:hover, .promo button:focus-visible { background: var(--brand-2); outline: none; }
 .promo button > svg { width: 100%; height: 100%; }

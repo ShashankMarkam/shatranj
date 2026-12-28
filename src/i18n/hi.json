@@ -5847,6 +5847,7 @@
   "puzzle.title": "पहेली",
   "puzzle.streak": "लगातार {{count}} हल",
   "game.title": "खेल",
+  "game.lowTime": "समय कम",
   "game.you": "आप",
   "game.yourMove": "आपकी चाल",
   "game.draw": "ड्रॉ",

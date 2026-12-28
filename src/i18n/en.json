@@ -187,6 +187,7 @@
   "puzzle.title": "Puzzle",
   "puzzle.streak": "{{count}} solved in a row",
   "game.title": "Game",
+  "game.lowTime": "Low time",
   "game.you": "You",
   "game.yourMove": "Your move",
   "game.draw": "Draw",

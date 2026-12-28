@@ -20,6 +20,12 @@ export function fmtClock(ms: number): string {
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 
+/** Said in words beside a clock that has turned red. */
+export function LowTime() {
+  const { t } = useTranslation();
+  return <small>{t('game.lowTime')}</small>;
+}
+
 /** Name, rating and (optional) clock, above or below the board. */
 export function PlayerBar({ icon, img, avatar, name, flair, sub, taken, clock, active, low, end }: { end?: ReactNode; icon: IconName; taken?: ReactNode; img?: string; avatar?: string; name: string; flair?: string; sub?: string; clock?: string; active?: boolean; low?: boolean }) {
   return (
@@ -27,7 +33,7 @@ export function PlayerBar({ icon, img, avatar, name, flair, sub, taken, clock, a
       {img ? <img className="sheru-av" src={img} alt="" width="32" height="32" /> : avatar !== undefined ? <Avatar avatar={avatar} size={36} /> : <span className="avatar"><Icon name={icon} size={26} width={2.8} /></span>}
       <span><strong>{name} <Flair id={flair} /></strong>{sub && <> <span className="muted small">{sub}</span></>}</span>
       {taken}
-      {clock !== undefined && <span className={`clock${active ? ' run' : ''}${low ? ' low' : ''}`}>{clock}</span>}
+      {clock !== undefined && <span className={`clock${active ? ' run' : ''}${low ? ' low' : ''}`}>{low && <LowTime />}{clock}</span>}
       {end}
     </div>
   );

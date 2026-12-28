@@ -24,7 +24,7 @@ import { logRating } from '../rating/history';
 import { announce } from '../ui/announce';
 import { track } from '../analytics/track';
 import { describeMove } from '../chess/speak';
-import { Act, BoardCtls, Ctl, MoveStrip, OptRow, Turn, MoveList, OpeningRow, fenAt, lastMarks, fmtClock } from './gameParts';
+import { Act, BoardCtls, Ctl, MoveStrip, OptRow, Turn, MoveList, OpeningRow, fenAt, lastMarks, fmtClock, LowTime } from './gameParts';
 import { Icon } from '../app/Icon';
 import { ReportBlock } from './ReportBlock';
 import { usePrefs } from '../prefs/prefs';
@@ -49,7 +49,7 @@ function Bar({ seat, taken, clock, active, low, end, hideRating }: { seat: GameV
         {seat ? <><strong>{seat.displayName || seat.username} <Flair id={seat.flair} /></strong> <span className="muted small"><span className="wide-only">@{seat.username} </span>{seat.rating !== undefined && !hideRating && <>{seat.rating}{seat.prov ? '?' : ''}</>}</span></> : <span className="muted">{t('live.empty')}</span>}
       </span>
       {taken}
-      <span className={`clock${active ? ' run' : ''}${low ? ' low' : ''}`}>{fmtClock(clock)}</span>
+      <span className={`clock${active ? ' run' : ''}${low ? ' low' : ''}`}>{low && <LowTime />}{fmtClock(clock)}</span>
       {end}
     </div>
   );

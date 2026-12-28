@@ -39,6 +39,7 @@
 .seg[aria-pressed='true']{box-shadow:none}
 .ri-field{box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-s)}
 .ri-field input{flex:1;min-width:0;width:100%;border:0;background:none;font:inherit;font-size:var(--fs-m);color:var(--text);outline:none}
+.ri-field:focus-within{outline:2px solid var(--brand);outline-offset:2px}
 .ri-ok{display:flex;align-items:center;gap:5px;font-size:var(--fs-s);font-weight:600;color:var(--hl-right)}
 .ri-card{display:grid;gap:12px;padding:16px;background:var(--surface);border:1px solid color-mix(in srgb, var(--brand-2) 45%, var(--border));border-radius:var(--r-s)}
 .ri-hr{height:1px;background:var(--border);margin:0}
@@ -60,7 +61,7 @@
 .yp-range b::before,.yp-range b::after{content:"";position:absolute;top:-4px;width:2px;height:12px;background:var(--brand);border-radius:var(--r-xs)}
 .yp-range b::before{left:0}.yp-range b::after{right:0}
 .w-step { white-space: nowrap; flex: none; }
-.cv-foot { position: sticky; bottom: var(--tab-h, 0px); z-index: 5; padding: 10px 0 calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent, var(--bg) 14px); }
+.cv-foot { position: sticky; bottom: var(--tab-h, 0px); z-index: 5; padding: 10px 0 calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 20%, transparent) 4px, color-mix(in srgb, var(--bg) 75%, transparent) 10px, var(--bg) 14px); }
 
 /* Today (canvas W02) */
 .td { display: grid; gap: 16px; align-content: start; max-width: 560px; margin-inline: auto; }
@@ -151,7 +152,7 @@ button.lf-item { cursor: pointer; } .lf-item.wrong { --c: var(--hl-wrong); } .lf
 .pg .display, .pg h1.display { font-size: var(--fs-xl); line-height: 1.15; margin: 0; }
 .pg .topback { margin: -12px -8px -6px; }
 .pg:has(.gh) > .pg-foot { margin-inline: -2px; padding-inline: 2px; } /* covers the rim of the little boards going under it */
-.pg-foot { margin-top: auto !important; position: sticky; bottom: var(--tab-h, 0px); z-index: 5; display: grid; gap: 12px; padding: 10px 0 14px; margin-bottom: -16px; background: linear-gradient(to bottom, transparent, var(--bg) 14px); }
+.pg-foot { margin-top: auto !important; position: sticky; bottom: var(--tab-h, 0px); z-index: 5; display: grid; gap: 12px; padding: 10px 0 14px; margin-bottom: -16px; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 20%, transparent) 4px, color-mix(in srgb, var(--bg) 75%, transparent) 10px, var(--bg) 14px); }
 .pg-foot.two { grid-template-columns: 1fr 1fr; gap: 8px; }
 @media (min-width: 1024px) { .pg { min-height: 0; } .pg-foot { bottom: 0; margin-top: 8px !important; } }
 /* buttons: every full button is the board's 56px one */
@@ -591,7 +592,7 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
   .game .side-foot { padding: 0; gap: 0; } .game .ctl { height: 40px; } .game .ctls + .ctls { padding-top: 0; }
   .game .movelist, .game .movelist-empty { height: 30px; min-height: 0; }
   /* the warning lies over the controls, so it never takes room from the board */
-  .game .nudge2 { position: fixed; z-index: 7; left: 16px; right: 16px; bottom: calc(var(--tab-h, 0px) + 8px); min-height: 140px; align-content: center; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); }
+  .game .nudge2 { position: fixed; z-index: 7; left: 16px; right: 16px; bottom: calc(var(--tab-h, 0px) + 8px); min-height: 140px; align-content: center; box-shadow: 0 6px 24px rgba(35, 46, 74, 0.2); }
 }
 /* a long list beside a board scrolls past it: the board stays */
 @media (min-width: 900px), (min-width: 640px) and (max-height: 480px) { .split > :is(.px-board, .board-wrap, .stack:has(.board-wrap)) { position: sticky; top: calc(var(--top-h, 0px) + var(--pad) / 2); align-self: start; } }
@@ -786,7 +787,7 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
   /* as tall as the board, or taller when the page has more to show and the window has room */
   .desk > :not(.split, .desk-board) { min-height: 0 !important; max-height: calc(var(--vh) - var(--bars, 0px) - var(--pad) - 2px); align-content: start; overflow-y: auto; scrollbar-width: thin; padding: 12px 16px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-s); }
   .desk > * > .topback { margin-top: 0; } .desk > .pg { gap: 10px; }
-  .desk :is(.pg-foot, .lesson-foot) { margin-top: auto !important; bottom: -16px; background: linear-gradient(to bottom, transparent, var(--surface) 14px); }
+  .desk :is(.pg-foot, .lesson-foot) { margin-top: auto !important; bottom: -16px; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--surface) 20%, transparent) 4px, color-mix(in srgb, var(--surface) 75%, transparent) 10px, var(--surface) 14px); }
   .desk .segmented > .seg { padding-inline: 4px; white-space: nowrap; }
   .desk .two-up, .desk .grid-wide { grid-template-columns: minmax(0, 1fr); }
   /* 2. settings: the list stays, the page changes */

@@ -2,11 +2,11 @@
    Everything is in this one file. To go back to the old look, remove its import in src/main.tsx. */
 :root, [data-theme='light'], [data-theme='dark'] {
   --r-s: 12px; --r-l: 16px; --r-sm: var(--r-s); --r: var(--r-s); --radius: var(--r-s); --r-sheet: var(--r-l); --r-seg: var(--r-s);
-  --a-line: rgba(60, 60, 67, .18); --a-fill: rgba(118, 118, 128, .12); --a-thumb: #fff;
+  --a-line: rgba(35, 46, 74, .16); --a-fill: rgba(35, 46, 74, .08); --a-thumb: #fff;
   --a-shadow: 0 1px 2px rgba(20, 26, 40, .06); --a-bar: color-mix(in srgb, var(--surface) 78%, transparent);
 }
-:root[data-theme='dark'] { --a-line: rgba(235, 235, 245, .16); --a-fill: rgba(118, 118, 128, .26); --a-thumb: #3d5a8c; --a-shadow: none; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --a-line: rgba(235, 235, 245, .16); --a-fill: rgba(118, 118, 128, .26); --a-thumb: #3d5a8c; --a-shadow: none; } }
+:root[data-theme='dark'] { --a-line: rgba(216, 230, 255, .16); --a-fill: rgba(130, 165, 220, .18); --a-thumb: #3d5a8c; --a-shadow: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --a-line: rgba(216, 230, 255, .16); --a-fill: rgba(130, 165, 220, .18); --a-thumb: #3d5a8c; --a-shadow: none; } }
 
 /* frosted bars with a hairline (on a layer behind, so sheets opened from inside still cover the screen) */
 .topbar, .tabbar { background: transparent; border: 0; }
@@ -43,10 +43,10 @@
 /* segmented control: a soft track with a raised thumb */
 .segmented { padding: 2px; gap: 2px; border: 0; border-radius: var(--r-seg); background: var(--a-fill); }
 .segmented > .seg { min-height: 40px; border-radius: var(--r-s); background: transparent; color: var(--text); }
-.segmented > .seg[aria-pressed='true'] { background: var(--a-thumb); color: var(--text); font-weight: 700; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
+.segmented > .seg[aria-pressed='true'] { background: var(--a-thumb); color: var(--text); font-weight: 700; box-shadow: 0 2px 8px rgba(35, 46, 74, .14); }
 .side-tabs { padding: 2px; gap: 2px; border: 0; border-radius: var(--r-seg); background: var(--a-fill); }
 .side-tabs > * { border: 0; border-radius: var(--r-s); }
-.side-tabs > [aria-current='page'], .side-tabs > [aria-selected='true'] { background: var(--a-thumb); box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
+.side-tabs > [aria-current='page'], .side-tabs > [aria-selected='true'] { background: var(--a-thumb); box-shadow: 0 2px 8px rgba(35, 46, 74, .14); }
 
 /* inset grouped lists with hairlines */
 .card-rows { padding: 0; gap: 0; overflow: hidden; }
