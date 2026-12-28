@@ -1,5 +1,5 @@
-/* A sideways swipe moves between the parts of a page (the switch marked data-swipe): to the right for the next part,
-   to the left for the one before. */
+/* A sideways swipe moves between the parts of a page (the switch marked data-swipe), as in most phone apps:
+   to the left for the next part, to the right for the one before. */
 const PARTS = '[data-swipe]';
 /** Where a finger moving sideways already means something else. */
 const BUSY = 'input, select, textarea, [role="grid"], [role="slider"], .board-wrap, .sheet-backdrop, [data-noswipe]';
@@ -45,6 +45,6 @@ export function startSwipe() {
     from = null;
     // clearly sideways and quick: a scroll or a slow drag is left alone
     if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.8 || took > 700) return;
-    step(dx > 0 ? 1 : -1);
+    step(dx < 0 ? 1 : -1);
   }, { passive: true });
 }
