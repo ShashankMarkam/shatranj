@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useKeptQuery } from '../ui/useKeptQuery';
 import { keepPlan, loadCoach, type Coach } from './steps';
 import { readMyGames, type Reading } from './scan';
 
 /** What the coach knows today, kept fresh. */
 export function useCoach(): Coach | undefined {
-  const coach = useLiveQuery(loadCoach, []);
-  useEffect(() => { if (coach) void keepPlan(coach.plan); }, [coach]);
+  const coach = useKeptQuery('coach', loadCoach);
+  const [remembered] = useState(coach); // only a plan read just now is written down
+  useEffect(() => { if (coach && coach !== remembered) void keepPlan(coach.plan); }, [coach, remembered]);
   return coach;
 }
 

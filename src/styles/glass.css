@@ -156,3 +156,6 @@ main .learn .h-due.bring { margin-top: 8px; border: 1.5px dashed var(--brand); b
   .stage .side-body .list-rows > *, .analyze .stage .an-tiles > a { border-color: transparent; border-radius: var(--r-s); background: transparent; box-shadow: none; }
   .stage .side-body .list-rows > :hover, .analyze .stage .an-tiles > a:hover { background: var(--a-fill); }
 }
+
+/* computer: Famous games sits in a white panel, so its search bar is white too, not a grey block */
+@media (min-width: 1024px) and (min-height: 481px) { main .lib .lib-bar { background: var(--surface); } }

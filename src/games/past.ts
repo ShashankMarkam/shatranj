@@ -1,3 +1,4 @@
+import { useKeptQuery } from '../ui/useKeptQuery';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { TFunction } from 'i18next';
@@ -52,7 +53,7 @@ export function useGames(): PastGame[] | undefined {
     const id = setTimeout(done, 5000);
     return () => { live = false; clearTimeout(id); };
   }, [signedIn]);
-  const games = useLiveQuery(pastGames, []);
+  const games = useKeptQuery('games', pastGames);
   return !signedIn || ready || known ? games : undefined;
 }
 
