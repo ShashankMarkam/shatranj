@@ -1,10 +1,9 @@
-import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Icon, type IconName } from '../app/Icon';
 import { Ico } from '../ui/Ico';
-import { Bubble, Stage } from '../ui/Stage';
+import { Bubble } from '../ui/Stage';
 import { SkillBar } from '../ui/bits';
 import { Waiting } from '../ui/Waiting';
 import { AREAS, MIN_GAMES, type Area } from '../coach/diagnose';
@@ -16,15 +15,17 @@ import { loadSkills } from '../progress/skills';
 const ICON: Record<Area, IconName> = { loose: 'goti', missed: 'fork', opening: 'kitaab', convert: 'crown', middlegame: 'board', endgame: 'chand', rush: 'clock' };
 
 /** What the coach sees in your play: habits from your games, and how sure you are of each skill. */
-export function CoachReport({ tabs, coach, reading }: { tabs: ReactNode; coach: Coach | undefined; reading: Reading | null }) {
+export function useCoachReport(coach: Coach | undefined, reading: Reading | null) {
   const { t } = useTranslation();
   const says = useCoachSays();
   const measured = (useLiveQuery(loadSkills, []) ?? []).filter((s) => s.pct !== null);
   const d = coach?.diagnosis;
   const rows = d ? AREAS.map((area) => ({ area, games: d.found.find((f) => f.area === area)?.games ?? 0 })).filter((r) => r.games > 0).sort((a, b) => b.games - a.games).slice(0, 5) : [];
-  return (
-    <Stage label={t('coach.tab.report')} head={tabs} foot={<Link className="btn secondary btn-ico" to="/play/import"><Ico name="download" /><span>{t('coach.import')}</span></Link>}>
-      {!coach || !d ? <Waiting rows={5} /> : (
+  return {
+    foot: <Link className="btn secondary btn-ico" to="/play/import"><Ico name="download" /><span>{t('coach.import')}</span></Link>,
+    body: (
+      <>
+        {!coach || !d ? <Waiting rows={5} /> : (
         <>
           <Bubble>{d.games < MIN_GAMES ? t('coach.few', { count: MIN_GAMES - d.games }) : !d.found.length && !coach.skill ? t('coach.none', { count: d.games }) : says(coach)}{d.good && d.good !== coach.focus ? ` ${t(`coach.good.${d.good}`)}` : ''}</Bubble>
           {d.games >= MIN_GAMES && rows.length > 0 && (
@@ -46,6 +47,7 @@ export function CoachReport({ tabs, coach, reading }: { tabs: ReactNode; coach: 
             {reading && <p className="muted small coach-reading" role="status">{t('coach.reading', { n: reading.done + 1, of: reading.of })}</p>}
         </>
       )}
-    </Stage>
-  );
+      </>
+    ),
+  };
 }

@@ -853,7 +853,7 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
 :is(.tile, .big-tiles a, .icon-tiles a, .h-card, .big-row, .h-due, .list-rows > *, .panel-row, .ctl, .act, .ico-btn, .icon-btn, .flair-pick, .op-card, .me-stats > a, .lesson-row) { transition: transform .14s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease; }
 :is(a, button):is(.tile, .big-tiles *, .icon-tiles *, .h-card, .big-row, .h-due, .panel-row, .ctl, .act, .ico-btn, .icon-btn, .seg, .tab, .flair-pick, .op-card, .me-stats *):active:not(:disabled) { transform: scale(.97); }
 @media (hover: hover) {
-  :is(.big-tiles a, .icon-tiles a, a.tile, .h-card, .me-stats > a, .op-card):hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--brand) 45%, var(--border)); box-shadow: 0 6px 16px rgba(35, 46, 74, .08); }
+  :is(.big-tiles a, .icon-tiles a, a.tile, .h-card, .me-stats > a, .op-card):hover { border-color: color-mix(in srgb, var(--brand) 45%, var(--border)); }
   .icon-btn:not(:disabled):hover { background: var(--mist); }
   .btn:not(.secondary, :disabled):hover { filter: brightness(.93); }
   .btn.secondary:not(:disabled):hover, .seg:not([aria-pressed='true'], [aria-checked='true'], [aria-current]):hover { background: var(--mist); }

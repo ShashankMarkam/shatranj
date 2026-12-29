@@ -10,7 +10,7 @@ import type { Step } from '../coach/steps';
 import { Icon, type IconName } from '../app/Icon';
 import { Ico } from '../ui/Ico';
 import { Piece } from '../ui/Piece';
-import { Bubble, Stage } from '../ui/Stage';
+import { Bubble } from '../ui/Stage';
 import { Sheet } from '../ui/Sheet';
 import { loadPath, type PathState } from '../progress/facts';
 import { currentUnitId } from '../progress/unlocks';
@@ -40,8 +40,8 @@ const ROW = 92;
 /** How far each circle sits from the left, so the path winds. */
 const xAt = (i: number) => 40 + Math.round(46 * (1 - Math.cos((i * Math.PI) / 3)));
 
-/** The course: levels, units and lessons. */
-export function Course({ tabs }: { tabs: ReactNode }) {
+/** The course: levels, units and lessons. `fen` is set only when you have looked away from where you are. */
+export function useCourse() {
   const { t } = useTranslation();
   const settings = useSettings();
   const [picked, setPicked] = useState<number | null>(null);
@@ -62,13 +62,11 @@ export function Course({ tabs }: { tabs: ReactNode }) {
     return i === 0 ? `M${x} ${y}` : `C${xAt(i - 1)} ${y - ROW / 2} ${x} ${y - ROW / 2} ${x} ${y}`;
   }).join('');
 
-  return (
-    <>
-      <Stage
-        fen={fen}
-        to={nextLesson && canStartLesson() ? `/lesson/${nextLesson}` : `/train/level/${level.id}`}
-        label={t('learn.start')}
-        head={<>{tabs}
+  return {
+    fen: open || levelId !== (settings?.startLevel ?? 1) ? fen : undefined,
+    to: nextLesson && canStartLesson() ? `/lesson/${nextLesson}` : `/train/level/${level.id}`,
+    label: t('learn.start'),
+    head: (
           <div className="lv-step">
             <button type="button" className="ico-btn" aria-label={t('learn.prevLevel')} title={t('learn.prevLevel')} disabled={levelId === 1} onClick={() => pick(levelId - 1)}><Ico name="prev" /></button>
             <button type="button" className="lv-name" aria-haspopup="dialog" onClick={() => setMenu(true)}>
@@ -76,16 +74,18 @@ export function Course({ tabs }: { tabs: ReactNode }) {
               <strong>{t(level.nameKey)}</strong>
             </button>
             <button type="button" className="ico-btn" aria-label={t('learn.nextLevel')} title={t('learn.nextLevel')} disabled={levelId === LEVELS.length} onClick={() => pick(levelId + 1)}><Ico name="fwd" /></button>
-          </div></>}
-        foot={
+          </div>
+    ),
+    foot: (
           <div className="foot-row">
             {nextLesson
               ? <Link className="btn" to={`/lesson/${nextLesson}`}>{t('h.lesson')}</Link>
               : <Link className="btn" to={`/train/level/${level.id}`}>{t('h.train')}</Link>}
             <button type="button" className="btn secondary sq" aria-label={t('learn.switch')} title={t('learn.switch')} onClick={() => setMenu(true)}><Ico name="list" size={24} /></button>
           </div>
-        }
-      >
+    ),
+    body: (
+      <>
         <Bubble>{t(`recap.${shown.id}`)}</Bubble>
         <div className="lp" style={{ height: ROW * level.units.length }}>
           <svg className="lp-line" width="180" height={ROW * level.units.length} aria-hidden="true"><path d={line} /></svg>
@@ -107,7 +107,10 @@ export function Course({ tabs }: { tabs: ReactNode }) {
             })}
           </ul>
         </div>
-      </Stage>
+      </>
+    ),
+    sheets: (
+      <>
       {open && <Sheet title={t(open.titleKey)} onClose={() => setOpen(null)}><UnitBody unit={open} path={path} /></Sheet>}
       {menu && (
         <Sheet title={t('learn.switch')} onClose={() => setMenu(false)}>
@@ -125,8 +128,9 @@ export function Course({ tabs }: { tabs: ReactNode }) {
           </div>
         </Sheet>
       )}
-    </>
-  );
+      </>
+    ),
+  };
 }
 
 function UnitBody({ unit, path }: { unit: Unit; path: PathState | undefined }): ReactNode {

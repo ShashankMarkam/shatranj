@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../app/Icon';
 import { Scribble } from '../ui/Scribble';
 import { Segmented } from '../ui/Segmented';
 import { useCoach, useReading } from '../coach/useCoach';
-import { CoachToday } from './CoachToday';
-import { CoachReport } from './CoachReport';
-import { Course } from './Course';
+import { Stage } from '../ui/Stage';
+import { useCoachToday } from './CoachToday';
+import { useCoachReport } from './CoachReport';
+import { useCourse } from './Course';
 
 const TABS = ['today', 'course', 'report'] as const;
 type Tab = (typeof TABS)[number];
@@ -20,15 +21,31 @@ export default function Learn() {
   const coach = useCoach();
   const reading = useReading();
   const go = (x: Tab) => { setTab(x); setParams(x === 'today' ? {} : { tab: x }, { replace: true }); };
-  const tabs = (
-    <>
-      <h1 id="screen-title" className="side-title"><Icon name="cap" size={28} /><span>{t('tab.learn')}<Scribble /></span></h1>
-      <div className="learn-tabs"><Segmented<Tab> swipe label={t('tab.learn')} value={tab} onChange={go} options={TABS.map((x) => ({ value: x, label: t(`coach.tab.${x}`) }))} /></div>
-    </>
-  );
+  const today = useCoachToday(coach, reading, () => go('course'));
+  const course = useCourse();
+  const report = useCoachReport(coach, reading);
+  const view = tab === 'course' ? course : tab === 'report' ? report : today;
+  // one board for all three tabs: it stays put when you switch, and changes only when you look at another level
+  const fen = (tab === 'course' && course.fen) || today.fen;
+  const to = (tab === 'course' ? course.to : today.to) ?? course.to;
+  useEffect(() => { document.querySelector('.learn .side-body')?.scrollTo(0, 0); }, [tab]);
   return (
     <section className="learn" aria-labelledby="screen-title">
-      {tab === 'course' ? <Course tabs={tabs} /> : tab === 'report' ? <CoachReport tabs={tabs} coach={coach} reading={reading} /> : <CoachToday tabs={tabs} coach={coach} reading={reading} onCourse={() => go('course')} />}
+      <Stage
+        fen={fen}
+        flip={fen.split(' ')[1] === 'b'}
+        to={to}
+        label={tab === 'course' ? course.label : today.label}
+        head={<>
+          <h1 id="screen-title" className="side-title"><Icon name="cap" size={28} /><span>{t('tab.learn')}<Scribble /></span></h1>
+          <div className="learn-tabs"><Segmented<Tab> swipe label={t('tab.learn')} value={tab} onChange={go} options={TABS.map((x) => ({ value: x, label: t(`coach.tab.${x}`) }))} /></div>
+          {tab === 'course' && course.head}
+        </>}
+        foot={view.foot}
+      >
+        {view.body}
+      </Stage>
+      {tab === 'course' && course.sheets}
     </section>
   );
 }
