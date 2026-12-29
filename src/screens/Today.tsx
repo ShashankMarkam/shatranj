@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { nameOf, useGames, useOpenReview } from '../games/past';
 import { usePrefs } from '../prefs/prefs';
 import { finalBoard, outcomeOf } from '../games/store';
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useKeptQuery } from '../ui/useKeptQuery';
 import { db } from '../progress/db';
 import { useCoach } from '../coach/useCoach';
 import { stepFen, stepIcon, useStepName } from '../coach/words';
@@ -23,6 +23,10 @@ import { SHERU_IMG, START_BOARD } from '../ui/Stage';
 import { Icon, type IconName } from '../app/Icon';
 import { Ico } from '../ui/Ico';
 import { QUICK, tcLabel } from './quick';
+
+// remembered between visits, like the reads below
+let lastStepBoard = START_BOARD;
+const pools = new Map<number, PuzzleItem[]>();
 
 /** One thing to do next: a board, what it is, and the button. The whole card is the link. */
 function Card({ to, fen, art, title, stat, cta, done }: { to: string; fen: string; art: ReactNode; title: string; stat?: ReactNode; cta: string; done?: boolean }) {
@@ -48,24 +52,24 @@ export default function Today() {
   const puzzles = usePuzzleStats();
   const coach = useCoach();
   const stepName = useStepName();
-  const [stepBoard, setStepBoard] = useState(START_BOARD);
-  const day = useLiveQuery(() => db.daily.get(todayDate()), []);
-  const due = useLiveQuery(dueCount, []) ?? 0;
-  const wrong = useLiveQuery(async () => toFix(await loadMistakes()).length, []) ?? 0;
-  const gamesToday = useLiveQuery(() => db.games.where('at').aboveOrEqual(new Date(`${todayDate()}T00:00:00`).toISOString()).count(), []) ?? 0;
+  const [stepBoard, setStepBoard] = useState(lastStepBoard);
+  const day = useKeptQuery('home.day', () => db.daily.get(todayDate()));
+  const due = useKeptQuery('home.due', dueCount) ?? 0;
+  const wrong = useKeptQuery('home.wrong', async () => toFix(await loadMistakes()).length) ?? 0;
+  const gamesToday = useKeptQuery('home.played', () => db.games.where('at').aboveOrEqual(new Date(`${todayDate()}T00:00:00`).toISOString()).count()) ?? 0;
   const recent = useGames()?.slice(0, 3) ?? [];
-  const [pool, setPool] = useState<PuzzleItem[]>([]);
+  const [pool, setPool] = useState<PuzzleItem[]>(() => pools.get(self.level) ?? []);
   useEffect(() => {
     let live = true;
-    loadPlacement().then((p) => live && setPool(p[self.level] ?? p[1] ?? [])).catch(() => undefined);
+    loadPlacement().then((p) => { const list = p[self.level] ?? p[1] ?? []; pools.set(self.level, list); if (live) setPool(list); }).catch(() => undefined);
     return () => { live = false; };
   }, [self.level]);
   const daily = pool.length ? pickDaily(pool, todayDate()) : null;
-  const dailyDone = useLiveQuery(async () => (daily ? (await db.puzzleLog.where('puzzleId').equals(daily.id).count()) > 0 : false), [daily?.id]) ?? false;
+  const dailyDone = useKeptQuery(`home.solved.${daily?.id}`, async () => (daily ? (await db.puzzleLog.where('puzzleId').equals(daily.id).count()) > 0 : false), [daily?.id]) ?? false;
 
   const next = coach?.next ?? null;
   const to = next?.to;
-  useEffect(() => { let gone = false; void stepFen(next).then((f) => !gone && setStepBoard(f)); return () => { gone = true; }; // the step is the same as long as its address is
+  useEffect(() => { let gone = false; void stepFen(next).then((f) => !gone && setStepBoard((lastStepBoard = f))); return () => { gone = true; }; // the step is the same as long as its address is
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [to]);
 

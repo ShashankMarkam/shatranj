@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useKeptQuery } from '../ui/useKeptQuery';
 import { db } from './db';
 import { CLOCK_EVENT, today } from './clock';
 import { displayStreak } from './streak';
@@ -25,7 +25,7 @@ export function useStats(): Stats {
     window.addEventListener(CLOCK_EVENT, on);
     return () => window.removeEventListener(CLOCK_EVENT, on);
   }, []);
-  const stats = useLiveQuery(async () => {
+  const stats = useKeptQuery('stats', async () => {
     const [streak, daily, progress] = await Promise.all([db.streak.get('main'), db.daily.toArray(), db.progress.count()]);
     const day = today();
     const { dates, todayIndex } = weekDates(day);
