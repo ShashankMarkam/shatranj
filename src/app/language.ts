@@ -18,5 +18,6 @@ export async function setLanguage(lang: Language): Promise<void> {
     ...existing,
     language: lang,
   });
-  if (lang === 'hi') announceStamps(await grantEventStamp('hindi'));
+  // no stamps before setup is finished: picking a language on the welcome screen is not an achievement
+  if (lang === 'hi' && existing?.onboarded) announceStamps(await grantEventStamp('hindi'));
 }
