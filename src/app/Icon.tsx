@@ -114,11 +114,11 @@ export function SketchDefs() {
 }
 
 /** `draw` makes the ink lines draw themselves in once, like a pen, then the colour wash fades up. */
-export function Icon({ name, size = 24, width = 3, draw = false }: { name: IconName; size?: number; width?: number; draw?: boolean }) {
+export function Icon({ name, size = 24, width = 3, draw = false, box = '0 0 64 64' }: { name: IconName; size?: number; width?: number; draw?: boolean; box?: string }) {
   const p = PATHS[name];
   const ink = [...p.d, ...p.line];
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false" className={`hicon${draw ? ' draw' : ''}`}>
+    <svg width={size} height={size} viewBox={box} aria-hidden="true" focusable="false" className={`hicon${draw ? ' draw' : ''}`}>
       <g filter="url(#sketch)">
         <g className="wash" fill={p.spot} fillOpacity={0.9} stroke="none" transform="translate(3 3)">
           {p.d.map((d, i) => <path key={`${i}-${d}`} d={d} />)}

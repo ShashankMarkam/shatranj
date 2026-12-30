@@ -1,6 +1,6 @@
 /* The sliding "liquid" lens behind the chosen tab. This only says where the chosen one is; styles/glass.css draws it.
    Without it (or before it runs) every bar keeps its ordinary highlight. */
-const TRACKS = '.tabbar .column, .sidenav, .segmented, .side-tabs';
+const TRACKS = '.sidenav, .segmented, .side-tabs';
 const CHOSEN = ":scope > :is([aria-current='page'], [aria-selected='true'], [aria-pressed='true'])";
 /** Some bars are rebuilt when the page changes: the new one slides on from where the old one was. */
 const last = new Map<string, string>();

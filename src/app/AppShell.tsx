@@ -1,5 +1,5 @@
 import { useSettings } from '../progress/settings';
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, Navigate, Outlet, useLocation, useNavigation, useNavigationType, ScrollRestoration } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -98,9 +98,18 @@ function NavIcon({ id, size }: { id: Section; size: number }) {
   return id === 'me' && avatar ? <Avatar avatar={avatar} size={size + 2} /> : <Icon name={NAV_ICON[id]} size={size} width={3.2} />;
 }
 
+/* Each drawing fills its square differently, so the bar crops each to look as big as its neighbours: [viewBox, line width]. */
+const TAB_BOX: Partial<Record<Section, [string, number]>> = {
+  today: ['-0.1 0.4 64.2 64.2', 3.2], learn: ['0.9 -0.6 62.3 62.3', 3.1], train: ['1 -2 69 69', 3.45],
+  play: ['2.1 2.6 55.8 55.8', 2.8], analyze: ['0.2 1.2 63.6 63.6', 3.2], me: ['0.2 0.2 63.6 63.6', 3.2],
+};
+
 function TabBar() {
   const { t } = useTranslation();
-  const here = sectionOf(useLocation().pathname);
+  const { avatar } = useProfile();
+  const location = useLocation();
+  const going = useNavigation().location; // the bar answers the tap at once, not when the page has arrived
+  const here = sectionOf((going ?? location).pathname);
   const tabs: { id: Section; to: string; label: string }[] = [
     { id: 'today', to: '/', label: t('tab.today') },
     { id: 'learn', to: '/learn', label: t('tab.learn') },
@@ -109,14 +118,17 @@ function TabBar() {
     { id: 'analyze', to: '/analyze', label: t('tab.analyze') },
     { id: 'me', to: '/me', label: t('tab.me') },
   ];
+  const lit = (id: Section) => id === here || (id === 'play' && here === 'friends');
   return (
     <nav className="tabbar" aria-label={t('app.name')}>
-      <div className="column">
+      {/* --i tells the stylesheet where the glass drop goes (styles/glass.css) */}
+      <div className="column" style={{ '--i': tabs.findIndex((tab) => lit(tab.id)) } as CSSProperties}>
         {tabs.map((tab) => {
-          const on = tab.id === here || (tab.id === 'play' && here === 'friends');
+          const on = lit(tab.id);
+          const [box, width] = TAB_BOX[tab.id]!;
           return (
             <Link key={tab.id} to={tab.to} state={FROM_MENU} aria-label={tab.label} aria-current={on ? 'page' : undefined} className={`tab${on ? ' active' : ''}`}>
-              <NavIcon id={tab.id} size={30} />
+              {tab.id === 'me' && avatar ? <Avatar avatar={avatar} size={26} /> : <Icon name={NAV_ICON[tab.id]} size={30} width={width} box={box} />}
             </Link>
           );
         })}

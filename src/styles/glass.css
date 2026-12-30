@@ -21,7 +21,7 @@
 
 /* the bottom tabs float as a capsule of glass; the bar keeps its height, so nothing moves */
 .tabbar::before { content: none; }
-.tabbar .column { position: relative; isolation: isolate; }
+.tabbar .column { position: relative; isolation: isolate; padding-inline: 6px; --drop-y: 3px; }
 .tabbar .column::before {
   content: ''; position: absolute; inset: 0 8px 4px; z-index: -1; border-radius: var(--r-pill); background: var(--gl-bar);
   -webkit-backdrop-filter: saturate(180%) blur(12px); backdrop-filter: saturate(180%) blur(12px);
@@ -35,26 +35,30 @@
 /* the lens: one drop that glides to whatever is chosen */
 /* large blurs fail to draw on thin bars in some browsers, so these stay small */
 .segmented, .side-tabs { position: relative; isolation: isolate; }
-.tabbar .column[data-gl]::after, .sidenav[data-gl]::after, .segmented[data-gl]::before, .side-tabs[data-gl]::before {
+.sidenav[data-gl]::after, .segmented[data-gl]::before, .side-tabs[data-gl]::before {
   content: ''; position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none;
   width: var(--gl-w); height: var(--gl-h); translate: var(--gl-x) var(--gl-y);
   border-radius: var(--r-pill); background: var(--gl-lens); box-shadow: var(--gl-lens-rim);
   transition: translate .32s var(--gl-ease), width .32s var(--gl-ease), height .32s var(--gl-ease);
   will-change: translate;
 }
-/* inside the capsule, with a little air around it */
-.tabbar .column[data-gl]::after { width: calc(var(--gl-w) - 4px); height: calc(var(--gl-h) - 4px); translate: calc(var(--gl-x) + 2px) calc(var(--gl-y) + 1px); }
+/* the bottom bar's drop needs no measuring: 2.8 of the 7.8 shares wide, --i shares along */
+.tabbar .column::after {
+  content: ''; position: absolute; top: var(--drop-y); bottom: var(--drop-y); left: 6px; z-index: -1; pointer-events: none;
+  width: calc((100% - 12px) * 2.8 / 7.8); translate: calc(var(--i, 0) / 2.8 * 100%) 0;
+  border-radius: var(--r-pill); background: var(--gl-lens); box-shadow: var(--gl-lens-rim);
+  transition: translate .42s cubic-bezier(.32, .72, 0, 1);
+}
 @media (max-width: 1023px) and (min-height: 481px) {
   /* one even 6px all round between the capsule's edge and the drop */
   .has-tabs { --tab-h: calc(62px + env(safe-area-inset-bottom)); }
   .tabbar { padding-bottom: calc(env(safe-area-inset-bottom) + 6px); }
-  .tabbar .column { width: auto; margin-inline: max(8px, (100% - 640px) / 2); padding: 6px; }
+  .tabbar .column { width: auto; margin-inline: max(8px, (100% - 480px) / 2); padding: 6px; --drop-y: 6px; }
   .tabbar .column::before { inset: 0; }
   .tabbar .tab { min-height: 44px; justify-content: center; padding-block: 0; }
-  .tabbar .column[data-gl]::after { width: var(--gl-w); height: var(--gl-h); translate: var(--gl-x) var(--gl-y); }
 }
 .segmented[data-gl]::before, .side-tabs[data-gl]::before { border-radius: var(--r-s); background: var(--a-thumb); box-shadow: var(--gl-lens-rim), 0 3px 10px rgba(35, 46, 74, .14); }
-:is(.tabbar .column, .sidenav)[data-gl='still']::after, :is(.segmented, .side-tabs)[data-gl='still']::before { transition: none; }
+.sidenav[data-gl='still']::after, :is(.segmented, .side-tabs)[data-gl='still']::before { transition: none; }
 /* the ordinary highlight steps aside for the lens */
 .segmented[data-gl] > .seg[aria-pressed='true'], .side-tabs[data-gl] > [aria-current='page'], .side-tabs[data-gl] > [aria-selected='true'] { background: transparent; box-shadow: none; }
 @media (min-width: 1024px) {
@@ -79,7 +83,8 @@
 .btn:disabled:not(.secondary):not(.danger):not(.compact) { box-shadow: none; }
 :is(.btn, .big-row, .seg, .icon-btn, .h-due, .big-tiles a, .h-card) { transition: transform .16s var(--gl-ease), background-color .15s ease, border-color .15s ease, box-shadow .15s ease, opacity .15s ease, filter .15s ease; }
 /* the bottom bar's pictures stay put when tapped: only the drop moves */
-.tab, .tab:active:not(:disabled) { transform: none; transition: none; }
+.tab, .tab:active:not(:disabled) { transform: none; transition: flex-grow var(--tab-move); }
+.tab .hicon, .tab .avatar { flex: none; transition: filter .3s ease, opacity .3s ease; }
 :is(.btn, .big-row, .seg, .icon-btn, .h-due, .big-tiles a, .h-card):active:not(:disabled) { transition-duration: .08s; }
 .btn:active:not(:disabled), .btn:not(.secondary):not(.danger):not(.compact):active:not(:disabled) { transform: scale(.96); filter: brightness(1.08); }
 
