@@ -1384,17 +1384,8 @@ button.panel-row.danger { color: var(--hl-wrong); }
   .page.train .big-tiles a { min-height: 150px; }
 }
 
-/* Analyse: the choices are two columns of tiles at every size, so none is scrolled out of sight */
-.analyze .stage .side-body > .an-tiles { flex: 1 0 auto; margin: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(64px, 1fr); gap: 8px; }
-.analyze .stage .an-tiles > a { position: relative; flex-direction: column; justify-content: center; gap: 4px; min-height: 0; padding: 4px; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-s); }
-.analyze .stage .an-tiles > a > svg { width: 40px; height: 40px; }
-.analyze .stage .an-tiles > a > strong { flex: none; font-size: var(--fs-s); line-height: 1.25; }
-.analyze .stage .an-tiles > a:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.analyze .an-tiles .count-chip { position: absolute; top: 8px; right: 8px; margin: 0; }
-@media (min-width: 640px) and (max-height: 760px) { .analyze .stage .side-body > .an-tiles { grid-auto-rows: minmax(44px, 1fr); gap: 6px; } .analyze .stage .an-tiles > a { flex-direction: row; justify-content: flex-start; gap: 8px; padding: 4px 8px; text-align: left; } .analyze .stage .an-tiles > a > svg { flex: none; width: 24px; height: 24px; } .analyze .stage .an-tiles > a > strong { flex: 1; min-width: 0; white-space: normal; overflow: visible; line-height: 1.15; } }
 /* settings: each group has its own heading */
 .me-group { display: grid; gap: 8px; } .me-group h2 { margin: 0; font-size: var(--fs-s); font-weight: 700; color: var(--text-2); }
-@media (max-height: 480px) { .analyze .stage .side > .side-body { padding-block: 4px; } .analyze .stage .side-body > .an-tiles { grid-auto-rows: minmax(40px, 1fr); gap: 4px; } .analyze .stage .an-tiles > a { min-height: 0; padding-block: 0; } }
 /* settings: every card is wide enough for its name on one line */
 .me-set .list-rows strong { white-space: nowrap; }
 @media (min-width: 640px) { .me-group .me-set { grid-template-columns: repeat(auto-fill, minmax(264px, 1fr)); } }
@@ -1431,3 +1422,16 @@ button.panel-row.danger { color: var(--hl-wrong); }
 @keyframes wl-float { to { translate: 0 -14px; } }
 @keyframes wl-up { from { opacity: 0; transform: translateY(48px); } }
 @media (prefers-reduced-motion: reduce) { .wl::before, .wl::after, .wl-art img, .wl-drop, .wl-main { animation: none !important; } }
+/* Analyse: one column of rectangles that share the panel's height, so none is ever scrolled out of sight */
+main .analyze .stage .side-body { display: flex; flex-direction: column; min-height: 0; }
+main .analyze .stage .side-body > .an-tiles { flex: 1 1 0; min-height: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); gap: clamp(3px, 1vh, 8px); }
+main .analyze .stage .an-tiles > a { position: relative; display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px; min-height: 0; padding: 0 14px; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-s); }
+main .analyze .stage .an-tiles > a:hover { background: var(--mist); }
+main .analyze .stage .an-tiles > a > svg { flex: none; width: auto; height: min(30px, 70%); aspect-ratio: 1; }
+main .analyze .stage .an-tiles > a > strong { flex: 1; min-width: 0; font-size: var(--fs-s); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+main .analyze .an-tiles .count-chip { position: static; margin: 0; }
+/* short screens: the title and the button give their room to the list */
+@media (min-width: 640px) and (max-height: 760px) { main .analyze .stage .side-head { padding-block: 6px; } main .analyze .stage .side > .side-body { padding-block: 6px; } main .analyze .stage .side-foot { padding-block: 6px; } main .analyze .stage .side-foot .btn { height: 44px; min-height: 44px; } }
+@media (min-width: 640px) and (max-height: 480px) { main .analyze .stage .side-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } main .analyze .stage .side-foot .btn { height: 36px; min-height: 36px; } main .analyze .stage .an-tiles > a > strong { font-size: var(--fs-xs); } }
+/* an upright tablet: the list takes the whole screen, as on a phone, in place of stacking the board under it */
+@media (min-width: 640px) and (max-width: 899px) and (min-height: 481px) { main .analyze .stage { display: flex; flex-direction: column; align-items: center; min-height: 0; } main .analyze .stage > :not(.side) { display: none; } main .analyze .stage > .side { width: min(100%, 560px); height: calc(var(--vh) - var(--bars, 0px) - var(--pad) - 8px); max-height: none; } main .analyze .stage .side-body { flex: 1 1 0; } }
