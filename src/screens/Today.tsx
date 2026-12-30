@@ -16,6 +16,7 @@ import { pickDaily } from '../puzzles/daily';
 import { dueCount } from '../review/queue';
 import { loadMistakes, toFix } from '../coach/mistakes';
 import { useSelfRating } from '../rating/self';
+import { SHERU_LEVELS, sheruRating } from '../engine/bots';
 import { Avatar, useProfile } from '../profile/profile';
 import { Flair } from '../profile/Flair';
 import { MiniBoard } from '../openings/MiniBoard';
@@ -113,7 +114,7 @@ export default function Today() {
         </div>}
         {lessonCard}
         {puzzleCard}
-        <Card to="/play/game" fen="r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w" art={<img className="sheru-av" src={SHERU_IMG} alt="" width="36" height="36" style={{ width: 36, height: 36 }} />} title={t('bot.sheru')} done={gamesToday > 0} cta={t('pl.sheru')} />
+        <Card to="/play/game" fen="r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w" art={<img className="sheru-av" src={SHERU_IMG} alt="" width="36" height="36" style={{ width: 36, height: 36 }} />} title={t('bot.sheru')} stat={<span className="h-num"><b className="num">{sheruRating(1)}–{sheruRating(SHERU_LEVELS)}</b></span>} done={gamesToday > 0} cta={t('pl.sheru')} />
       </div>
       {prefs.homeRecent && recent.length > 0 && (
         <section className="stack h-last">

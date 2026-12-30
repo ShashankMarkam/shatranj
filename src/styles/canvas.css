@@ -383,8 +383,8 @@ html { scrollbar-gutter: stable; }
   /* a tablet: the title beside the clocks, then three equal buttons under them */
   .h-play { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 8px; } .h-play .qm { grid-column: 2 / -1; } .h-play .big-rows { display: contents; }
 }
-@media (min-width: 900px), (min-width: 640px) and (max-height: 480px) {
-  /* short windows: smaller boards keep every card's button on screen */
+@media (min-width: 640px) and (max-height: 620px) {
+  /* very short windows: smaller boards keep every card's button on screen. Otherwise the board fills its card */
   .h-card .miniboard { width: 100%; max-width: max(150px, calc(var(--vh) - var(--bars, 0px) - var(--home-rest, 392px))); margin-inline: auto; }
 }
 @media (min-width: 900px) { .h-play { grid-template-columns: auto minmax(230px, 1fr) auto auto auto; } .h-play h2 { margin-right: 8px; } .h-play .qm { grid-column: auto; } }
