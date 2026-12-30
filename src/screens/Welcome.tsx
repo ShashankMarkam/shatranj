@@ -6,6 +6,7 @@ import { SUPPORTED_LANGUAGES, currentLanguage } from '../i18n';
 import { db } from '../progress/db';
 import { accountsEnabled, useAccount } from '../sync/account';
 import { GoogleButton } from './GoogleButton';
+import { Piece } from '../ui/Piece';
 
 export const INTRO_KEY = 'shatranj-intro';
 
@@ -31,8 +32,8 @@ export default function Welcome() {
   return (
     <section className="wl" aria-labelledby="screen-title">
       <div className="wl-art">
-        <span className="w-chk tl" aria-hidden="true" />
-        <span className="w-chk br" aria-hidden="true" />
+        {/* pieces in drops of glass, floating round Sheru */}
+        {(['wN', 'bQ', 'wB', 'bP'] as const).map((code) => <span key={code} className={`wl-drop ${code}`} aria-hidden="true"><Piece code={code} size={64} /></span>)}
         <img src="/art/sheru-hero.webp" alt={t('ob1.heroAlt')} />
       </div>
       <div className="wl-main">
