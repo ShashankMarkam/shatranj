@@ -18,7 +18,7 @@ import { RatingRow } from '../ui/RatingRow';
 import { SOURCE_URL } from '../app/about';
 import { CURRENT_VERSION } from '../content/updates';
 import { Icon } from '../app/Icon';
-import { SettingsList } from '../app/Frames';
+import { SettingsLinks } from '../app/Frames';
 import { Ico } from '../ui/Ico';
 import { Avatar, useProfile } from '../profile/profile';
 import { useSelfRating } from '../rating/self';
@@ -79,27 +79,32 @@ export default function Me() {
       </>
       ) : (
       <>
-      <div className="me-set">
-        <div className="stack">
+      {([
+        ['me.group.play', <>
           <RatingRow />
-          <div className="list-rows card-rows">
-            <button type="button" onClick={() => setGoalOpen(true)}><Icon name="goti" size={30} /><strong>{t('me.goal')}</strong><span className="count-chip" title={t('me.goalN', { count: goal })}>{goal}</span></button>
-          </div>
-          <SettingsList />
-        </div>
-        <div className="stack">
-          <div className="list-rows card-rows">
-            <button type="button" onClick={() => (install ? void install() : setShowInstall(true))}><Icon name="phone" size={30} /><strong>{t('me.install')}</strong></button>
-            <Link to="/updates"><Icon name="sparkle" size={30} /><strong>{t('me.updates')}</strong><span className="count-chip wide-only">{CURRENT_VERSION}</span></Link>
-            {/* a plain link: these pages are outside the app, and search engines follow it to them */}
-            <a href={i18n.language.startsWith('hi') ? '/free/hi/' : '/free/'}><Icon name="eye" size={30} /><strong>{t('me.freeTools')}</strong></a>
-            <Link to="/heritage"><Icon name="scroll" size={30} /><strong>{t('hr.title')}</strong></Link>
-            <Link to="/credits"><Icon name="kitaab" size={30} /><strong>{t('me.credits')}</strong></Link>
-            {SOURCE_URL && <a href={SOURCE_URL} target="_blank" rel="noreferrer"><Icon name="code" size={30} /><strong>{t('me.source')}</strong></a>}
-            <button type="button" onClick={replayIntro}><Icon name="replay" size={30} /><strong>{t('me.replayIntro')}</strong></button>
-          </div>
-        </div>
-      </div>
+          <button type="button" onClick={() => setGoalOpen(true)}><Icon name="goti" size={30} /><strong>{t('me.goal')}</strong><span className="count-chip" title={t('me.goalN', { count: goal })}>{goal}</span></button>
+          <SettingsLinks only={['/me/board', '/me/play', '/me/access']} />
+        </>],
+        ['me.group.app', <>
+          <SettingsLinks only={['/me/account', '/me/privacy', '/me/display', '/me/language', '/me/data']} />
+          <button type="button" onClick={() => (install ? void install() : setShowInstall(true))}><Icon name="phone" size={30} /><strong>{t('me.install')}</strong></button>
+        </>],
+        ['me.group.about', <>
+          <Link to="/updates"><Icon name="sparkle" size={30} /><strong>{t('me.updates')}</strong><span className="count-chip wide-only">{CURRENT_VERSION}</span></Link>
+          {/* a plain link: these pages are outside the app, and search engines follow it to them */}
+          <a href={i18n.language.startsWith('hi') ? '/free/hi/' : '/free/'}><Icon name="eye" size={30} /><strong>{t('me.freeTools')}</strong></a>
+          <Link to="/heritage"><Icon name="scroll" size={30} /><strong>{t('hr.title')}</strong></Link>
+          <Link to="/credits"><Icon name="kitaab" size={30} /><strong>{t('me.credits')}</strong></Link>
+          {SOURCE_URL && <a href={SOURCE_URL} target="_blank" rel="noreferrer"><Icon name="code" size={30} /><strong>{t('me.source')}</strong></a>}
+          <button type="button" onClick={replayIntro}><Icon name="replay" size={30} /><strong>{t('me.replayIntro')}</strong></button>
+          <SettingsLinks only={['/donate']} />
+        </>],
+      ] as const).map(([k, rows]) => (
+        <section key={k} className="me-group" aria-labelledby={k}>
+          <h2 id={k}>{t(k)}</h2>
+          <div className="me-set"><div className="list-rows card-rows">{rows}</div></div>
+        </section>
+      ))}
       </>
       )}
 

@@ -22,11 +22,9 @@ export function RatingRow() {
   };
   return (
     <>
-      <div className="list-rows card-rows">
-        <button type="button" onClick={() => { setValue(String(now.rating)); setSite(now.site); setOpen(true); }}>
+      <button type="button" onClick={() => { setValue(String(now.rating)); setSite(now.site); setOpen(true); }}>
           <Icon name="chart" size={30} /><strong>{t('me.myRating')}</strong><span className="count-chip num">{now.rating}</span>
         </button>
-      </div>
       {open && (
         <Sheet title={t('me.myRating')} onClose={() => setOpen(false)}>
           <form className="stack" onSubmit={(e) => { e.preventDefault(); if (ok) void save(); }}>

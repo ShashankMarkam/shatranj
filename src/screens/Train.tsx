@@ -59,7 +59,7 @@ export default function Train() {
       <Parts label={t('train.title')} parts={sections.map((s) => ({ id: s.h, tab: t(s.h), body: (
         <>
           <h2>{t(s.h)}</h2>
-          <div className="big-tiles low" style={{ ['--n' as string]: s.tiles.length }}>
+          <div className="big-tiles low" style={{ ['--n' as string]: s.tiles.length, ['--cols' as string]: Math.ceil(s.tiles.length / 2) }}>
             {s.tiles.map((x) => (
               <Link key={x.to} to={x.to}>
                 <Icon name={x.icon} size={48} /><strong>{x.label}</strong>

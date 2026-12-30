@@ -1,4 +1,7 @@
 {
+  "me.group.play": "Play",
+  "me.group.app": "App",
+  "me.group.about": "About",
   "app.name": "Shatranj",
   "screen.welcome.continue": "Continue",
   "screen.start.title": "What's your level?",
@@ -4488,7 +4491,7 @@
   "h.puzzles": "Solve puzzles",
   "h.train": "Train",
   "h.lesson": "Next lesson",
-  "tr.themes": "By theme",
+  "tr.themes": "Theme",
   "tr.skills": "Skills",
   "tr.rated": "Rated puzzles",
   "tr.mistakes": "Missed puzzles",

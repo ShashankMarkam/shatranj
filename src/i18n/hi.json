@@ -1,4 +1,7 @@
 {
+  "me.group.play": "खेल",
+  "me.group.app": "ऐप",
+  "me.group.about": "जानकारी",
   "_review": [
     "ac.delete.do",
     "ac.delete.short",
@@ -10148,7 +10151,7 @@
   "h.puzzles": "पहेलियाँ हल करें",
   "h.train": "अभ्यास करें",
   "h.lesson": "अगला पाठ",
-  "tr.themes": "विषय के अनुसार",
+  "tr.themes": "थीम",
   "tr.skills": "कौशल",
   "tr.rated": "रेटेड पहेलियाँ",
   "tr.mistakes": "चूकी हुई पहेलियाँ",

@@ -30,14 +30,20 @@ const SETTINGS: [string, IconName, string][] = [
   ['/me/language', 'globe', 'me.row.language'], ['/me/data', 'cloud', 'me.row.data'], ['/me/play', 'gear', 'gp.page'], ['/me/access', 'keys', 'acc.title'], ['/donate', 'heart', 'donate.title'],
 ];
 
+/** The links to some (or all) settings pages, for a list of the caller's own. */
+export function SettingsLinks({ only, here }: { only?: string[]; here?: string }) {
+  const { t } = useTranslation();
+  return SETTINGS.filter(([to]) => !only || only.includes(to)).map(([to, icon, k]) => (
+    <Link key={to} to={to} aria-current={to === here ? 'page' : undefined}><Icon name={icon} size={30} /><strong>{t(k)}</strong></Link>
+  ));
+}
+
 /** Every settings page, as one list. */
 export function SettingsList({ here }: { here?: string }) {
   const { t } = useTranslation();
   return (
     <nav className="list-rows card-rows" aria-label={t('me.settings')}>
-      {SETTINGS.map(([to, icon, k]) => (
-        <Link key={to} to={to} aria-current={to === here ? 'page' : undefined}><Icon name={icon} size={30} /><strong>{t(k)}</strong></Link>
-      ))}
+      <SettingsLinks here={here} />
     </nav>
   );
 }
