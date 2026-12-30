@@ -5,7 +5,7 @@ import { Ico } from '../ui/Ico';
 import { Sheet } from '../ui/Sheet';
 import { GoogleButton } from './GoogleButton';
 import { RESET_WORD, resetAll, resetConfirmed } from '../progress/reset';
-import { accountsEnabled, deleteCloudCopy, signOut, syncNow, useAccount } from '../sync/account';
+import { accountsEnabled, deleteCloudCopy, leave, signOut, syncNow, useAccount } from '../sync/account';
 
 const DELETE_WORD = 'DELETE';
 
@@ -30,7 +30,7 @@ export default function AccountSettings() {
           {signedIn && (
             <div className="panel-row"><div className="grid2" style={{ width: '100%' }}>
               <button type="button" className="btn secondary compact btn-ico" disabled={status === 'syncing'} onClick={() => void syncNow()}><Ico name="refresh" /><span>{t('account.syncNow')}</span></button>
-              <button type="button" className="btn secondary compact btn-ico" onClick={() => void signOut()}><Ico name="x" /><span>{t('account.signOut')}</span></button>
+              <button type="button" className="btn secondary compact btn-ico" onClick={() => void leave()}><Ico name="x" /><span>{t('account.signOut')}</span></button>
             </div></div>
           )}
         </div>

@@ -4,7 +4,7 @@ import { GOOGLE_CLIENT_ID, GOOGLE_REDIRECT } from '../app/about';
 import { EMPTY, merge, stable, type Snapshot } from './merge';
 import { applySnapshot, readSnapshot } from './snapshot';
 import { db, ShalaDB, type SettingsRow } from '../progress/db';
-import { claim, deviceDb } from '../progress/owner';
+import { claim, deviceDb, park, release } from '../progress/owner';
 import { saveProfile } from '../profile/profile';
 import { clearOnline } from '../games/online';
 
@@ -92,7 +92,10 @@ async function sync(): Promise<void> {
       return window.location.reload();
     }
     // It was there and now it is gone: the account was deleted from another device. Uploading again would undo that.
-    if (data === null && savedBefore()) return void (await signOut());
+    if (data === null && savedBefore()) {
+      await signOut();
+      return await showGuest();
+    }
     const remote = normalise(data);
     const merged = merge(await readSnapshot(), remote);
     await applySnapshot(merged);
@@ -180,13 +183,33 @@ export async function signOut(): Promise<void> {
   set({ signedIn: false, name: null, status: 'idle' });
 }
 
+/** Signed out: nothing of the account stays on screen. Its data waits on this device for the next sign-in. */
+async function showGuest(): Promise<void> {
+  const name = park();
+  if (!name) return;
+  await openFor(name).catch(() => undefined); // language, board and sound choices come along
+  window.location.replace('/');
+}
+
+/** The Sign out button: save what is not saved yet, sign out, then leave the account's data behind. */
+export async function leave(): Promise<void> {
+  await current;
+  await syncNow();
+  await signOut();
+  await showGuest();
+}
+
 /** Erase everything held about you on the server (public profile, cloud copy); progress on this device stays. */
 export async function deleteCloudCopy(): Promise<boolean> {
   deleting = true; // a save running at the same moment would put the copy straight back
   try {
     await current;
     const res = await api('/api/me', 'DELETE').catch(() => null);
-    if (res?.ok) await signOut(); // still signed in, the next sync would upload everything again
+    if (res?.ok) {
+      await signOut(); // still signed in, the next sync would upload everything again
+      release(); // the progress stays, but not under your name or picture
+      await db.settings.update('main', { displayName: undefined, username: undefined, avatar: undefined, flair: undefined, profileAt: undefined });
+    }
     return Boolean(res?.ok);
   } finally {
     deleting = false;
@@ -201,7 +224,8 @@ export function startAutoSync(): void {
   const note = /(?:^|; )sh_back=([^;]*)/.exec(document.cookie)?.[1];
   if (note !== undefined) document.cookie = 'sh_back=; Path=/; Max-Age=0';
   if (note === '!') set({ failed: true });
-  void (note === undefined || note === '!' ? syncNow() : signedInAs(decodeURIComponent(note) || null));
+  if (note !== undefined && note !== '!') void signedInAs(decodeURIComponent(note) || null);
+  else void (state.signedIn ? syncNow() : showGuest()); // signed out earlier with the account's data still showing
   Dexie.on('storagemutated', () => {
     clearTimeout(timer);
     timer = setTimeout(() => void syncNow(), 4000);
