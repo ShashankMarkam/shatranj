@@ -5,9 +5,9 @@
 import { readSession, reply, type AuthEnv } from '../../../functions/_lib/auth';
 import { speedOf } from '../../../src/live/game';
 
-type Env = AuthEnv & { ADMIN_SUBS?: string };
+export type Env = AuthEnv & { ADMIN_SUBS?: string };
 const DAY = 86_400_000;
-const RANGES = [1, 7, 30, 90, 365]; // 1: today so far, compared with yesterday
+export const RANGES = [1, 7, 30, 90, 365]; // 1: today so far, compared with yesterday
 const ONLINE_MS = 10 * 60_000; // last_seen is written at most every five minutes
 const AVATAR = "CASE WHEN substr(p.avatar, 1, 5) = 'data:' THEN '/api/avatar/' || p.username ELSE COALESCE(p.avatar, '') END";
 const NAME = "COALESCE(NULLIF(p.display_name, ''), p.username, '')";
@@ -24,10 +24,17 @@ const SEEN = 'MAX(COALESCE(p.last_seen, 0), COALESCE(s.updated_at, 0))';
 const isDay = (d: unknown): d is string => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d);
 const n0 = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.min(Math.max(Math.round(v), 0), 1e6) : 0);
 
-export async function onRequestGet({ request, env }: { request: Request; env: Env }): Promise<Response> {
+/** The signed-in owner's id, or the refusal to send back. */
+export async function ownerOf(request: Request, env: Env): Promise<string | Response> {
   const sub = await readSession(request, env.SESSION_SECRET);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   if (!(env.ADMIN_SUBS ?? '').split(',').map((x) => x.trim()).filter(Boolean).includes(sub)) return reply({ error: 'forbidden' }, 403);
+  return sub;
+}
+
+export async function onRequestGet({ request, env }: { request: Request; env: Env }): Promise<Response> {
+  const sub = await ownerOf(request, env);
+  if (typeof sub !== 'string') return sub;
   const q = new URL(request.url).searchParams;
   const player = q.get('player');
   if (player !== null) return onePlayer(env, player);
@@ -38,7 +45,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
 }
 
 // shortcut: reads every account's saved progress on each load; keep daily totals in a table once there are a few thousand accounts
-async function overview(env: Env, me: string, days: number, tz: number) {
+export async function overview(env: Env, me: string, days: number, tz: number) {
   const now = Date.now();
   const shift = tz * 60;
   const dayOf = (ms: number) => new Date(ms + tz * 60_000).toISOString().slice(0, 10);

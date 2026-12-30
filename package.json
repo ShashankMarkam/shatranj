@@ -24,6 +24,8 @@
     "admin:deploy": "tsc -b && vite build --config admin/vite.config.ts && cd admin && wrangler pages deploy --branch main"
   },
   "dependencies": {
+    "@openuidev/lang-core": "^1.4.3",
+    "@openuidev/react-lang": "^1.4.3",
     "chess.js": "^1.4.0",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
@@ -34,6 +36,7 @@
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.3",
     "react-router": "^8.5.3",
+    "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

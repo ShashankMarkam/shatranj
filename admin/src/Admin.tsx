@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import logo from '../../public/icons/logo.svg';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +9,9 @@ import { CommunityPage, GamesPage, LearningPage, OverviewPage, PlayersPage, type
 import { PlayerSheet } from './PlayerSheet';
 import { SignIn } from './SignIn';
 import { useAdmin, useTx, type Overview } from './data';
+
+// loaded on its own, so the sign-in page and first paint do not carry it
+const AskPanel = lazy(() => import('./ask/AskPanel'));
 
 const APP = 'https://shatranj-app.pages.dev';
 
@@ -80,6 +83,7 @@ export default function Admin() {
           <Segmented label={tx('range')} value={days} options={[1, 7, 30, 90, 365].map((n) => ({ value: n, label: tx(`range.${n}`), name: tx(`range.${n}.long`) }))} onChange={setDays} />
         </div>
         {fail === 'error' && <p className="dash-fail" role="alert">{tx('failed')} <button type="button" onClick={again}>{tx('retry')}</button></p>}
+        {d && tab === 'overview' && <Suspense><AskPanel days={days} /></Suspense>}
         {d ? <Page d={d} open={setWho} go={go} /> : !fail && <p className="dash-none flat" role="status">{tx('loading')}</p>}
       </main>
       {who && <PlayerSheet id={who} onClose={() => setWho(null)} />}

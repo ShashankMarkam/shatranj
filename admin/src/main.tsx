@@ -8,6 +8,7 @@ import '../../src/styles/screens.css';
 import '../../src/styles/v2.css';
 import '../../src/styles/canvas.css';
 import './admin.css';
+import './liquid.css';
 import { i18nReady } from '../../src/i18n';
 import { SketchDefs } from '../../src/app/Icon';
 import Admin from './Admin';
