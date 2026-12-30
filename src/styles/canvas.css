@@ -1404,3 +1404,6 @@ button.panel-row.danger { color: var(--hl-wrong); }
 /* settings: each group has its own heading */
 .me-group { display: grid; gap: 8px; } .me-group h2 { margin: 0; font-size: var(--fs-s); font-weight: 700; color: var(--text-2); }
 @media (max-height: 480px) { .analyze .stage .side > .side-body { padding-block: 4px; } .analyze .stage .side-body > .an-tiles { grid-auto-rows: minmax(40px, 1fr); gap: 4px; } .analyze .stage .an-tiles > a { min-height: 0; padding-block: 0; } }
+/* settings: every card is wide enough for its name on one line */
+.me-set .list-rows strong { white-space: nowrap; }
+@media (min-width: 640px) { .me-group .me-set { grid-template-columns: repeat(auto-fill, minmax(264px, 1fr)); } }
