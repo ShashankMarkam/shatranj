@@ -54,10 +54,9 @@ h1, h2, h3, .display { font-weight: 800; letter-spacing: -.02em; }
 .btn:focus-visible, .tab:focus-visible, .icon-btn:focus-visible, .choice:focus-visible, .option:focus-visible, .chip:focus-visible, .panel-row:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .seg:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
-/* bottom tabs: names under the icons */
-.tab { gap: 3px; }
-.tab::before { content: attr(aria-label); order: 2; font-family: var(--font-label); font-size: var(--fs-xs); font-weight: 600; line-height: 1.1; letter-spacing: 0; color: var(--text-2); }
-.tab.active::before { color: var(--text); }
+/* bottom tabs: only the page you are on shows its name, beside the icon; the other icons share what is left */
+.tab.active { flex: 0 0 auto; gap: 6px; padding-inline: 14px; }
+.tab.active::before { content: attr(aria-label); order: 2; white-space: nowrap; font-family: var(--font-label); font-size: var(--fs-s); font-weight: 600; line-height: 1.1; color: var(--text); }
 /* only the page or tab you are on is in colour; the rest is grey */
 :is(.tab, .sidenav-item, .side-tabs > *):not([aria-current='page'], [aria-selected='true']) :is(.hicon, .avatar) { filter: grayscale(1); opacity: 0.8; }
 /* the pale blue icons (Play, Me) need a stronger blue to read as selected */
