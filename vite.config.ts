@@ -6,6 +6,8 @@ import { textParts } from './textParts.ts';
 import { seoPages } from './seoPages.ts';
 
 export default defineConfig({
+  // Vite's own list with a Firefox that knows :has(). For older ones the build wraps rules in :is(), which makes some old rules win over newer ones.
+  build: { cssTarget: ['chrome111', 'edge111', 'firefox121', 'safari16.4', 'ios16.4'] },
   plugins: [
     textParts(),
     react(),

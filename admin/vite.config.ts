@@ -11,6 +11,7 @@ export default defineConfig({
   plugins: [textParts(), react()],
   // the shared styles name the fonts by the main site's address; bundle them here
   resolve: { alias: { '/fonts': fileURLToPath(new URL('../public/fonts', import.meta.url)) } },
-  build: { outDir: 'dist', emptyOutDir: true },
+  // cssTarget: see ../vite.config.ts
+  build: { outDir: 'dist', emptyOutDir: true, cssTarget: ['chrome111', 'edge111', 'firefox121', 'safari16.4', 'ios16.4'] },
   server: { port: 5174, strictPort: true, fs: { allow: ['..'] } },
 });
