@@ -1,6 +1,7 @@
 import { Icon } from '../app/Icon';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { createPortal } from 'react-dom';
 
 /** Bottom sheet. Always fully on screen (scrolls inside itself if tall); Esc or backdrop closes it. */
 export function Sheet({ title, onClose, children, tall = false }: { title: string; onClose: () => void; children: ReactNode; /** Fixed at 90% of the screen height: the parts you give `.sheet-fixed` stay put and a `.sheet-scroll` part scrolls. */ tall?: boolean }) {
@@ -25,7 +26,8 @@ export function Sheet({ title, onClose, children, tall = false }: { title: strin
     window.addEventListener('keydown', onKey);
     return () => { window.removeEventListener('keydown', onKey); before?.focus?.(); };
   }, []);
-  return (
+  // on <body>: inside a glass card the sheet would be boxed into that card
+  return createPortal(
     <div className="sheet-backdrop" onClick={onClose}>
       <div
         className={tall ? 'sheet tall' : 'sheet'}
@@ -41,6 +43,7 @@ export function Sheet({ title, onClose, children, tall = false }: { title: strin
         <h2>{title}</h2>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

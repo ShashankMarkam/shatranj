@@ -10,6 +10,7 @@ import './styles/v2.css';
 import './styles/canvas.css';
 import './styles/apple.css';
 import './styles/glass.css';
+import './styles/liquid.css';
 import { startGlass } from './ui/glass';
 import { startSwipe } from './ui/swipe';
 import { i18nReady } from './i18n';
