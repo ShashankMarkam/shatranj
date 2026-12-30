@@ -554,9 +554,9 @@ button.panel-row { font: inherit; color: inherit; } button.panel-row .grow { tex
 .opt-row button[aria-checked='true'] .hicon { filter: none; opacity: 1; }
 
 /* everything else on Play, under the board and the panel; the page is sized so all of it fits without scrolling */
-.play-more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 4px; margin-top: 10px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-s); }
-.play-more a { gap: 3px; padding: 6px 2px; font-size: var(--fs-s); white-space: nowrap; } .play-more .hicon { width: 28px; height: 28px; }
-@media (min-width: 640px) { .play-more { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.play-more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; padding: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-s); }
+.play-more a { gap: 3px; padding: 8px 2px; font-size: var(--fs-s); white-space: nowrap; } .play-more .hicon { width: 28px; height: 28px; }
+@media (min-width: 640px) { .play-more { grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 4px; } .play-more a { padding-block: 6px; } }
 @media (min-width: 900px) and (min-height: 670px), (min-width: 1024px) and (min-height: 580px) { .play-page { --below: 80px; } }
 @media (max-width: 639px), (max-width: 899px) and (min-height: 481px) { .play-page .side-tabs > * { padding-block: 8px 6px; } .play-page .big-row { min-height: 48px; } }
 @media (max-width: 639px) and (max-height: 735px) { .play-page .big-rows { grid-template-columns: 1fr 1fr; } .play-page .big-row { padding-inline: 4px; gap: 6px; font-size: var(--fs-s); white-space: nowrap; } }
@@ -1392,7 +1392,7 @@ button.panel-row.danger { color: var(--hl-wrong); }
 /* The intro: liquid glass over a drifting board. The whole screen is the stage; the words sit on one sheet of glass. */
 .wl { --glass: color-mix(in srgb, var(--surface) 55%, transparent); --edge: color-mix(in srgb, #fff 75%, transparent); position: fixed; inset: 0; z-index: 30; overflow: hidden auto; display: grid; grid-template-rows: minmax(200px, 1fr) auto; gap: 8px; padding: 12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); background: var(--bg); isolation: isolate; }
 .wl::before, .wl::after { content: ''; position: fixed; inset: -30%; z-index: -1; pointer-events: none; }
-.wl::before { background: radial-gradient(closest-side, color-mix(in srgb, var(--brand-2) 55%, transparent), transparent) 12% 18% / 55% 45% no-repeat, radial-gradient(closest-side, color-mix(in srgb, var(--pink) 70%, transparent), transparent) 88% 34% / 55% 45% no-repeat, radial-gradient(closest-side, color-mix(in srgb, var(--brand) 45%, transparent), transparent) 45% 62% / 75% 55% no-repeat, radial-gradient(closest-side, color-mix(in srgb, var(--sage) 60%, transparent), transparent) 80% 88% / 55% 45% no-repeat; animation: wl-drift 14s ease-in-out infinite alternate; }
+.wl::before { background: radial-gradient(closest-side, color-mix(in srgb, var(--brand-2) 30%, transparent), transparent) 20% 18% / 70% 50% no-repeat, radial-gradient(closest-side, color-mix(in srgb, var(--brand) 40%, transparent), transparent) 55% 65% / 90% 65% no-repeat; animation: wl-drift 14s ease-in-out infinite alternate; }
 .wl::after { background: repeating-conic-gradient(color-mix(in srgb, var(--sq-dark) 38%, transparent) 0 25%, transparent 0 50%) 0 0 / 128px 128px; transform: rotate(-12deg); -webkit-mask: radial-gradient(closest-side, #000 30%, transparent 85%); mask: radial-gradient(closest-side, #000 30%, transparent 85%); animation: wl-board 24s linear infinite; }
 .wl-art { --d: clamp(56px, 16vw, 80px); position: relative; min-height: 0; }
 .wl-art img { position: absolute; bottom: 0; left: 50%; height: 94%; max-width: 88%; object-fit: contain; object-position: bottom; translate: -50% 0; filter: drop-shadow(0 16px 24px rgb(35 36 44 / .22)); animation: wl-rise .9s cubic-bezier(.2,.9,.3,1.2) both; }
