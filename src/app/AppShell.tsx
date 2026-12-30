@@ -144,7 +144,7 @@ function SideNav() {
   const items: [Section, string][] = [['today', '/'], ['learn', '/learn'], ['train', '/train'], ['play', '/play'], ['analyze', '/analyze'], ['friends', '/play/friends'], ['me', '/me']];
   return (
     <nav className="sidenav" aria-label={t('app.name')}>
-      <div className="sidenav-top"><Link className="sidenav-brand" to="/"><img src="/icons/logo.svg" alt="" width="32" height="32" /><span>{t('app.name')}</span></Link><SearchButton /><Bell /></div>
+      <div className="sidenav-top"><Link className="sidenav-brand" to="/"><img src="/icons/logo.svg" alt="" width="32" height="32" /><span>{t('app.name')}</span></Link></div>
       {items.map(([id, to]) => <Link key={id} className="sidenav-item" to={to} state={FROM_MENU} aria-current={id === here ? 'page' : undefined}><NavIcon id={id} size={26} />{t(id === 'friends' ? 'nav.friends' : `tab.${id}`)}</Link>)}
       <div className="stats"><Stats /></div>
     </nav>

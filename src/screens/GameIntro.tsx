@@ -9,7 +9,6 @@ import { Scribble } from '../ui/Scribble';
 /** The opening card of a master game on a phone: who plays whom, over the whole screen. Goes on a tap or by itself. */
 export function GameIntro({ white, black, year, title, onDone }: { white: string; black: string; year?: number; title: string; onDone: () => void }) {
   const { t } = useTranslation();
-  // the line along the button runs for the same four seconds (canvas.css, mg-wait)
   useEffect(() => {
     const go = setTimeout(onDone, 4000);
     return () => clearTimeout(go);
@@ -26,7 +25,7 @@ export function GameIntro({ white, black, year, title, onDone }: { white: string
     <div className="mg-intro" role="dialog" aria-label={title} onClick={onDone}>
       <h2><span>{title}<Scribble /></span></h2>
       <div className="mg-vs">{side('w', white)}<b aria-hidden="true">VS</b>{side('b', black)}</div>
-      <button type="button" className="btn" autoFocus>{t('lib.watch')}<i aria-hidden="true" /></button>
+      <button type="button" className="btn" autoFocus>{t('lib.watch')}</button>
     </div>,
     document.body,
   );

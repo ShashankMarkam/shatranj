@@ -98,12 +98,15 @@ button.lf-item { cursor: pointer; } .lf-item.wrong { --c: var(--hl-wrong); } .lf
 .has-tabs { --tab-h: calc(59px + env(safe-area-inset-bottom)); --top-h: 54px; --bars: calc(var(--tab-h) + var(--top-h)); }
 .sidenav { display: none; }
 @media (min-width: 1024px) {
-  .has-tabs { --tab-h: 0px; --top-h: 0px; --pad: 56px; }
-  .has-side > .tabbar, .has-side > .topbar { display: none; }
+  .has-tabs { --tab-h: 0px; --top-h: 44px; --pad: 56px; }
+  .has-side > .tabbar { display: none; }
+  /* search and the bell stay at the top right, as on a phone; the name and the numbers are in the side bar */
+  .has-side > .topbar { height: var(--top-h); background: none; border: 0; pointer-events: none; }
+  .has-side > .topbar::before, .has-side > .topbar .brand, .has-side > .topbar .stats > :not(a[href='/search'], .bell) { display: none; }
+  .has-side > .topbar .column { max-width: none; justify-content: flex-end; padding: 0 20px; } .has-side > .topbar .stats { pointer-events: auto; }
   .has-side { padding-left: 220px; }
   .sidenav { display: flex; flex-direction: column; gap: 4px; position: fixed; inset: 0 auto 0 0; width: 220px; padding: 20px 12px; background: var(--surface); border-right: 1px solid var(--border); overflow-y: auto; z-index: 10; }
-  /* the name has its own line: beside it there is no room for search, the bell and its count */
-  .sidenav-top { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 8px; } .sidenav-top .sidenav-brand { flex-basis: 100%; min-height: 40px; } .sidenav-top .stat { width: 44px; justify-content: center; }
+  .sidenav-top { display: flex; align-items: center; min-height: 40px; margin-bottom: 8px; }
   .sidenav-brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; font-family: var(--font-display); font-weight: 800; font-size: var(--fs-l); letter-spacing: -.02em; color: var(--text) !important; }
   .sidenav-item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px; white-space: nowrap; border-radius: var(--r-sm); color: var(--text) !important; }
   .sidenav-item:hover { background: color-mix(in srgb, var(--text) 4%, var(--surface)); }
@@ -1068,12 +1071,10 @@ button.panel-row.danger { color: var(--hl-wrong); }
   .mg-side .flag { width: 28px; height: 19px; }
   .mg-king { position: absolute; top: 10px; left: 10px; width: 40px; height: 40px; } .mg-king svg { width: 100%; height: 100%; }
   .mg-vs > b { flex: none; align-self: center; z-index: 1; display: grid; place-items: center; width: 52px; height: 52px; margin-block: -14px; border-radius: 50%; background: var(--surface); box-shadow: var(--lg-shade), inset 0 0 0 1px var(--lg-edge); font-family: var(--font-display); font-size: var(--fs-l); color: var(--brand); animation: mg-name .35s .35s ease-out both; }
-  .mg-intro > .btn { position: relative; overflow: hidden; flex: none; }
-  .mg-intro > .btn > i { position: absolute; left: 0; bottom: 0; width: 100%; height: 4px; background: var(--brand-2); transform-origin: left; animation: mg-wait 4s linear both; }
+  .mg-intro > .btn { flex: none; }
   @media (max-height: 600px) { .mg-side { gap: 4px; padding: 8px; } .mg-side strong { font-size: var(--fs-m); } }
   @media (max-width: 340px) { .mg-intro h2 { font-size: var(--fs-l); } }
 }
-@keyframes mg-wait { from { transform: scaleX(0); } }
 @keyframes mg-from-left { from { opacity: 0; transform: translateX(-60px); } }
 @keyframes mg-from-right { from { opacity: 0; transform: translateX(60px); } }
 @keyframes mg-name { from { opacity: 0; scale: 1.8; } }
