@@ -30,5 +30,5 @@ export default function MissedPuzzles() {
       </div>
     </>);
   }
-  return <Session key={round} backTo="/train" backLabel={t('puzzle.backTrain')} title={title} set={set} onMore={() => { setSet(null); setRound((r) => r + 1); }} />;
+  return <Session key={round} backTo="/train" backLabel={t('puzzle.backTrain')} title={title} set={set} review onMore={() => { setSet(null); setRound((r) => r + 1); }} />;
 }

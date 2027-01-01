@@ -19,21 +19,25 @@ export function useLiveGame(id: string) {
   useEffect(() => {
     let stop = false;
     let retry = 0;
+    const abort = new AbortController();
+    over.current = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const connect = async () => {
       if (stop) return;
       try {
-        const pre = await fetch(`/api/live/${id}/ws`);
+        const pre = await fetch(`/api/live/${id}/ws`, { signal: abort.signal });
+        if (stop) return;
         if (!pre.ok && pre.status !== 204) {
           // 5xx and unknown statuses are treated as a bad connection and retried; the rest are final answers
           const why = WHY[pre.status];
-          if (why) return over.current ? undefined : setLink(why); // a finished game stays on screen even if the server has dropped it
+          if (why && pre.status < 500) return over.current ? undefined : setLink(why); // a finished game stays on screen even if the server has dropped it
           throw new Error(String(pre.status));
         }
         const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/live/${id}/ws`);
         socket.current = ws;
-        ws.onopen = () => { retry = 0; setLink('open'); };
+        ws.onopen = () => { if (stop) { ws.close(); return; } if (!over.current) retry = 0; setLink('open'); };
         ws.onmessage = (e) => {
+          if (stop || socket.current !== ws) return;
           const m = JSON.parse(String(e.data)) as { t: string; g?: GameView; error?: string; by?: Color; id?: string; c?: Color | null; k?: number };
           if (m.t === 'you') setYou(m.c ?? null);
           else if (m.t === 'state' && m.g) { over.current = m.g.status === 'ended'; setGame(m.g); setReceivedAt(Date.now()); setError(''); }
@@ -49,12 +53,13 @@ export function useLiveGame(id: string) {
           timer = setTimeout(() => void connect(), Math.min(1000 * 2 ** retry++, 8000));
         };
       } catch {
+        if (stop) return;
         if (!over.current) setLink('lost');
         timer = setTimeout(() => void connect(), Math.min(1000 * 2 ** retry++, 8000));
       }
     };
     void connect();
-    return () => { stop = true; clearTimeout(timer); socket.current?.close(); };
+    return () => { stop = true; abort.abort(); clearTimeout(timer); socket.current?.close(); socket.current = null; };
   }, [id]);
 
   const send = useCallback((o: { t: string; uci?: string; k?: number }) => socket.current?.readyState === WebSocket.OPEN && socket.current.send(JSON.stringify(o)), []);

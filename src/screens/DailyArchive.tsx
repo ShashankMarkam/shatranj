@@ -26,13 +26,14 @@ export default function DailyArchive() {
   const streak = useLiveQuery(async () => (await db.streak.get('main'))?.current ?? 0, []);
   useEffect(() => {
     let live = true;
-    void Promise.all([loadPlacement(), db.settings.get('main'), db.puzzleLog.toArray()]).then(([pool, settings, log]) => {
+    void Promise.all([loadPlacement(), db.settings.get('main'), db.puzzleLog.toArray(), db.meta.where("key").startsWith("daily-puzzle:").toArray()]).then(([pool, settings, log, assigned]) => {
       const list = pool[settings?.startLevel ?? 1] ?? pool[1] ?? [];
       const solved = new Set(log.filter((r) => r.correct).map((r) => r.puzzleId));
       const noon = new Date(`${today()}T12:00:00`).getTime();
       if (live) setDays(new Map(Array.from({ length: DAYS }, (_, i) => {
         const date = localDate(new Date(noon - i * 86_400_000));
-        const p = pickDaily(list, date);
+        const saved = assigned.find(r=>r.key==="daily-puzzle:"+date);
+        const p = saved ? JSON.parse(saved.value) as {id:string} : pickDaily(list, date);
         return [date, !!p && solved.has(p.id)];
       })));
     }).catch(() => live && setDays(new Map()));

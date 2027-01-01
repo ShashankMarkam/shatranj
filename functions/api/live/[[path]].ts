@@ -31,7 +31,7 @@ const avatarFor = (p: PlayerRow): string => (p.avatar.startsWith('data:') ? `/ap
 export async function onRequest({ request, env, params }: Ctx): Promise<Response> {
   if (!env.LIVE) return reply({ error: 'off' }, 503);
   if (!sameOrigin(request) && request.method !== 'GET') return reply({ error: 'origin' }, 403);
-  const sub = await readSession(request, env.SESSION_SECRET);
+  const sub = await readSession(request, env.SESSION_SECRET, undefined, env.DB);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   const p = await env.DB.prepare('SELECT username, display_name, avatar, flair, rated_ban_until FROM players WHERE sub = ?').bind(sub).first<PlayerRow>();
   if (!p) return reply({ error: 'noUsername' }, 403);
@@ -45,7 +45,7 @@ export async function onRequest({ request, env, params }: Ctx): Promise<Response
     } catch {
       return reply({ error: 'invalid' }, 400);
     }
-    if (!isAllowedTc(b.base, b.inc)) return reply({ error: 'timeControl' }, 400);
+    if (!b || typeof b !== 'object' || !isAllowedTc(b.base, b.inc)) return reply({ error: 'timeControl' }, 400);
     const rated = b.rated === true;
     if (rated && p.rated_ban_until > Date.now()) return reply({ error: 'ratedBan', until: p.rated_ban_until }, 403);
     // challenging a friend: they must be one, and the game shows up in their list
@@ -58,11 +58,13 @@ export async function onRequest({ request, env, params }: Ctx): Promise<Response
         .first<{ sub: string; open: number }>();
       if (!f) return reply({ error: 'notFriend' }, 403);
       if (f.open === 0) return reply({ error: 'closed' }, 403);
+      const blocked = await env.DB.prepare('SELECT 1 AS x FROM blocks WHERE (blocker = ? AND blocked = ?) OR (blocker = ? AND blocked = ?)').bind(sub, f.sub, f.sub, sub).first();
+      if (blocked) return reply({ error: 'notFriend' }, 403);
       friend = f.sub;
     }
     const id = randomId();
     const side = b.side === 'w' || b.side === 'b' ? b.side : 'random';
-    const res = await env.LIVE.fetch(`https://live/game/${id}/create`, { method: 'POST', headers, body: JSON.stringify({ id, base: b.base, inc: b.inc, side, rated }) });
+    const res = await env.LIVE.fetch(`https://live/game/${id}/create`, { method: 'POST', headers, body: JSON.stringify({ id, base: b.base, inc: b.inc, side, rated, ...(friend && { invitedSub: friend }) }) });
     if (!res.ok) return reply({ error: 'create' }, 502);
     if (friend) {
       const now = Date.now();
@@ -74,12 +76,13 @@ export async function onRequest({ request, env, params }: Ctx): Promise<Response
 
   if (request.method === 'POST' && path.length === 1 && path[0] === 'seek') {
     const text = await request.text();
-    let b: { rated?: unknown; cancel?: unknown; arena?: unknown };
+    let b: { rated?: unknown; cancel?: unknown; arena?: unknown; searchId?: unknown };
     try {
       b = JSON.parse(text) as typeof b;
     } catch {
       return reply({ error: 'invalid' }, 400);
     }
+    if (!b || typeof b !== 'object') return reply({ error: 'invalid' }, 400);
     if (b.cancel !== true && b.rated === true && p.rated_ban_until > Date.now()) return reply({ error: 'ratedBan', until: p.rated_ban_until }, 403);
     let send = text;
     const arena = Number(b.arena) || 0;
@@ -88,7 +91,7 @@ export async function onRequest({ request, env, params }: Ctx): Promise<Response
       const now = Date.now();
       if (!a || (b.cancel !== true && (now < a.starts_at || now >= a.ends_at))) return reply({ error: 'arena' }, 403);
       headers.set('x-room', `arena:${arena}`);
-      send = JSON.stringify({ base: a.base, inc: a.inc, rated: false, cancel: b.cancel === true });
+      send = JSON.stringify({ base: a.base, inc: a.inc, rated: false, cancel: b.cancel === true, searchId: b.searchId });
     }
     const res = await env.LIVE.fetch('https://live/lobby/seek', { method: 'POST', headers, body: send });
     if (!res.ok) return reply({ error: 'seek' }, res.status === 400 ? 400 : 502);

@@ -52,7 +52,7 @@ function Round({ kind, round, onAgain }: { kind: Kind; round: number; onAgain: (
     setLeft(remaining);
     setMoves(moves + 1);
     setPicked(false);
-    if (remaining.length === 0) { void award(kind); void finishStep('drill'); }
+    if (remaining.length === 0) { void award(kind); void finishStep('drill',kind); }
   }
 
   const highlights: Record<string, HighlightKind[]> = {};

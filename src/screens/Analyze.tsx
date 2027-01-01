@@ -1,3 +1,4 @@
+import { FirstUseTip } from '../ui/FirstUseTip';
 import { Scribble } from '../ui/Scribble';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -41,6 +42,7 @@ export default function Analyze() {
         head={<h1 id="screen-title" className="side-title"><Icon name="board" size={28} /><span>{t('analyze.title')}<Scribble /></span></h1>}
         foot={<Link className="btn btn-ico" to="/train/analysis"><Ico name="search" /><span>{t('analyze.board')}</span></Link>}
       >
+        <FirstUseTip feature="analysis"/>
         <div className="list-rows an-tiles">
           {rows.map(([to, icon, label, n]) => <Link key={to} to={to} state={to === '/play/review' ? { newest: true } : undefined}><Icon name={icon} size={30} /><strong>{t(label)}</strong>{n ? <span className="count-chip">{n}</span> : null}</Link>)}
         </div>

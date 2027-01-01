@@ -38,9 +38,9 @@ export function useLines(fen: string, on: boolean, multiPv: number, movetime = 7
       stops.current++;
       e.stop();
       const ask = (ms: number) => e.search(fen, { movetime: ms, multiPv, options: FULL }).then((lines) => { if (!stale) setFound({ fen, lines }); });
-      ask(movetime).then(() => { if (!stale && longer) return ask(longer); }).catch(() => !stale && setFailed(true));
+      ask(movetime).then(() => { if (!stale && longer) return ask(longer); }).catch(() => { if (!stale) { setFailed(true); e.destroy(); if(engine.current===e) engine.current=null; } });
     }, 120);
-    return () => { stale = true; clearTimeout(id); };
+    return () => { stale = true; clearTimeout(id); engine.current?.stop(); };
   }, [fen, on, over, multiPv, movetime, longer]);
 
   const lines = useMemo(() => (on && found?.fen === fen ? found.lines : []), [on, found, fen]);

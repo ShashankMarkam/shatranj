@@ -9,12 +9,15 @@ const SECRET = 'test-secret';
 function fakeDb() {
   const players = new Map<string, { username: string; display_name: string; avatar: string; flair: string }>();
   const sync = new Set<string>();
+  const revoked = new Map<string,{revoked_at:number;pending:number}>();
   const db: D1Like = {
     prepare: (sql: string) => ({
       bind: (...v: unknown[]) => ({
         all: async <T,>() => ({ results: [] as T[] }),
-        first: async <T,>() => (sql.startsWith('SELECT') ? ((players.get(String(v[0])) ?? null) as T | null) : null),
+        first: async <T,>() => (sql.includes('FROM account_revocations') ? ((revoked.get(String(v[0])) ?? null) as T | null) : sql.startsWith('SELECT') ? ((players.get(String(v[0])) ?? null) as T | null) : null),
         run: async () => {
+          if (sql.startsWith('INSERT INTO account_revocations')) { revoked.set(String(v[0]), {revoked_at:Number(v[1]),pending:1}); return; }
+          if (sql.startsWith('UPDATE account_revocations')) { const r=revoked.get(String(v[0])); if(r)r.pending=0; return; }
           if (sql.startsWith('INSERT')) {
             const [sub, username, display_name, avatar] = v as string[];
             for (const [s, p] of players) if (s !== sub && p.username === username) throw new Error('UNIQUE constraint failed: players.username');
@@ -68,7 +71,9 @@ describe('/api/me', () => {
     expect((await onRequestPut({ request: req('PUT', await as('a'), { username: 'valid_name' }, 'https://evil.test'), env })).status).toBe(403);
     await onRequestPut({ request: req('PUT', await as('a'), { username: 'valid_name', displayName: '', avatar: '' }), env });
     sync.add('a');
-    expect((await onRequestDelete({ request: req('DELETE', await as('a')), env })).status).toBe(200);
+    const old = await as('a');
+    expect((await onRequestDelete({ request: req('DELETE', old), env })).status).toBe(200);
+    expect((await onRequestGet({request:req('GET',old),env})).status).toBe(401);
     expect(players.size).toBe(0);
     expect(sync.size).toBe(0);
   });

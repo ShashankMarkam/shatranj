@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { TopBack } from '../ui/TopBack';
@@ -6,6 +6,7 @@ import { TIME_CONTROLS, isDaily, speedOf } from '../live/game';
 import { provisional } from '../live/glicko';
 import { RequireAccount } from './RequireAccount';
 import { Ico } from '../ui/Ico';
+import { Icon } from '../app/Icon';
 import { Toggle } from '../ui/Toggle';
 import { SheruSays } from '../ui/bits';
 import { TimeGrid } from './TimeGrid';
@@ -24,6 +25,7 @@ function OnlineBody() {
   const [rated, setRated] = useState(true);
   const [ratings, setRatings] = useState<Row[]>([]);
   const [seeking, setSeeking] = useState(params.get('go') === '1');
+  const searchId = useRef(crypto.randomUUID());
   const [secs, setSecs] = useState(0);
   const [error, setError] = useState('');
 
@@ -37,21 +39,24 @@ function OnlineBody() {
   useEffect(() => {
     if (!seeking) return;
     let stop = false;
+    let matched = false;
+    let request: Promise<Response> | null = null;
+    const id = searchId.current;
     let timer: ReturnType<typeof setTimeout>;
     const started = Date.now();
     const poll = async () => {
       try {
-        const r = await post({ ...TIME_CONTROLS[tc], rated });
+        const r = await (request = post({ ...TIME_CONTROLS[tc], rated, searchId:id }));
         if (stop) return;
         if (r.status === 403) { setError(t(rated ? 'live.errRatedBan' : 'live.errCreate')); return setSeeking(false); }
         const j = (await r.json().catch(() => null)) as { status?: string; id?: string } | null;
-        if (j?.status === 'matched' && j.id) return navigate(`/g/${j.id}`, { replace: true }); // Back must not start a new search
+        if (j?.status === 'matched' && j.id) { matched = true; return navigate(`/g/${j.id}`, { replace: true }); } // Back must not start a new search
       } catch { /* a missed poll is fine: the next one is only 3 seconds away */ }
       if (!stop) timer = setTimeout(() => void poll(), 3000);
     };
     timer = setTimeout(() => void poll(), 0);
     const tick = setInterval(() => setSecs(Math.round((Date.now() - started) / 1000)), 1000);
-    return () => { stop = true; clearTimeout(timer); clearInterval(tick); void post({ cancel: true }).catch(() => undefined); };
+    return () => { stop = true; clearTimeout(timer); clearInterval(tick); if (!matched) void Promise.resolve(request).catch(()=>undefined).then(()=>post({ cancel: true, searchId:id })).catch(()=>undefined); };
   }, [seeking, tc, rated, navigate, t]);
 
   const row = ratings.find((r) => r.speed === speedOf(TIME_CONTROLS[tc]));
@@ -60,7 +65,7 @@ function OnlineBody() {
     return (
       <>
         <div className="card seek" role="status">
-          <span className="spinner" aria-hidden="true" />
+          <span className="overhaul-search" aria-hidden="true"><span/><span/><Icon name="people" size={54}/></span>
           <strong className="h3">{t('qm.near', { n: near })}</strong>
           <span className="muted small num">{TIME_CONTROLS[tc].base / 60}+{TIME_CONTROLS[tc].inc} · {t(rated ? 'live.rated' : 'live.casual')} · {t('online.waited', { count: secs })}</span>
           <span className="muted tiny">{t('online.widening')}</span>
@@ -77,7 +82,7 @@ function OnlineBody() {
       <div className="panel"><Toggle label={t('live.rated')} sub={t(rated ? 'live.ratedNote' : 'live.friendly')} on={rated} onChange={setRated} /></div>
       {!row && <p className="muted tiny">{t('online.unrated')}</p>}
       {error && <p role="alert" className="error">{error}</p>}
-      <div className="pg-foot"><button type="button" className="btn btn-ico" onClick={() => { setError(''); setSeeking(true); }}><Ico name="search" /><span>{t('online.find')}</span></button></div>
+      <div className="pg-foot"><button type="button" className="btn btn-ico" onClick={() => { setError(''); searchId.current = crypto.randomUUID(); setSeeking(true); }}><Ico name="search" /><span>{t('online.find')}</span></button></div>
     </>
   );
 }

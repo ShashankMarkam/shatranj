@@ -26,7 +26,7 @@ const n0 = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) 
 
 /** The signed-in owner's id, or the refusal to send back. */
 export async function ownerOf(request: Request, env: Env): Promise<string | Response> {
-  const sub = await readSession(request, env.SESSION_SECRET);
+  const sub = await readSession(request, env.SESSION_SECRET, undefined, env.DB);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   if (!(env.ADMIN_SUBS ?? '').split(',').map((x) => x.trim()).filter(Boolean).includes(sub)) return reply({ error: 'forbidden' }, 403);
   return sub;

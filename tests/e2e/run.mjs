@@ -17,7 +17,7 @@ const journeys = {
     await b.tap('ob2.nextBtn');
     await b.go('/start/plan');
     await b.tap('plan1.first');
-    await b.until(`location.pathname === '/'`, 'Today');
+    await b.until(`location.pathname === '/learn'`, 'Learning plan');
   },
   async 'first lesson'(b) {
     await b.go('/lesson/L1-U01-01');

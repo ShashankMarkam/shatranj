@@ -3,7 +3,7 @@ import { Navigate, useParams } from 'react-router';
 import { useOpenings } from '../openings/useOpenings';
 import tactics from '../openings/tactics.json';
 import { usePuzzleStats } from '../puzzles/rating';
-import { loadTheme, nearest, solvedIds, type PuzzleItem } from '../puzzles/store';
+import { loadTheme, nearest, seenIds, type PuzzleItem } from '../puzzles/store';
 import { LoadFailed, Loading } from '../ui/Loading';
 import { Session } from './PuzzlePlay';
 
@@ -21,7 +21,7 @@ export default function OpeningTactics() {
   useEffect(() => {
     if (rating === undefined || !known || set || failed) return; // the set stays the same while the rating moves
     let live = true;
-    Promise.all([loadTheme(`opening-${famId}`), solvedIds()]).then(([items, solved]) => { if (live) setSet(nearest(items, solved, rating)); }, () => { if (live) setFailed(true); });
+    Promise.all([loadTheme(`opening-${famId}`), seenIds()]).then(([items, solved]) => { if (live) setSet(nearest(items, solved, rating)); }, () => { if (live) setFailed(true); });
     return () => { live = false; };
   }, [famId, known, rating, set, failed]);
 

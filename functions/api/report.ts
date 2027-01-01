@@ -7,7 +7,7 @@ const PER_DAY = 10;
 
 export async function onRequestPost({ request, env }: { request: Request; env: AuthEnv }): Promise<Response> {
   if (!sameOrigin(request)) return reply({ error: 'origin' }, 403);
-  const sub = await readSession(request, env.SESSION_SECRET);
+  const sub = await readSession(request, env.SESSION_SECRET, undefined, env.DB);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   let b: { username?: unknown; reason?: unknown; gameId?: unknown; postId?: unknown };
   try {

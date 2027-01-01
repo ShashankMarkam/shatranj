@@ -1,4 +1,5 @@
-import type { PuzzleItem } from './store';
+import { freshOnly, type PuzzleItem } from './store';
+import { db } from '../progress/db';
 
 /** A stable number from a date string, so the same day gives the same puzzle on every device. */
 export function dayHash(date: string): number {
@@ -11,8 +12,23 @@ export function dayHash(date: string): number {
 }
 
 /** Today's puzzle: one pick from the level's pool, the same for everyone that day. */
-export function pickDaily(pool: readonly PuzzleItem[], date: string): PuzzleItem | null {
-  if (!pool.length) return null;
-  const sorted = [...pool].sort((a, b) => a.id.localeCompare(b.id));
+export function pickDaily(pool: readonly PuzzleItem[], date: string, seen = new Set<string>()): PuzzleItem | null {
+  const eligible = freshOnly([...pool].sort((a,b)=>a.id.localeCompare(b.id)), seen);
+  if (!eligible.length) return null;
+  const sorted = [...eligible].sort((a, b) => a.id.localeCompare(b.id));
   return sorted[dayHash(date) % sorted.length];
+}
+
+/** Keep a date's assignment stable after its first opening; never choose a previously seen position. */
+export async function dailyChoice(pool: readonly PuzzleItem[], date: string, persist = false): Promise<PuzzleItem | null> {
+  const key = 'daily-puzzle:' + date;
+  const read = async () => {
+    const [kept, log] = await Promise.all([db.meta.get(key),db.puzzleLog.toArray()]);
+    if (kept) { try { return JSON.parse(kept.value) as PuzzleItem; } catch { /* rebuild */ } }
+    const seen = new Set(log.flatMap(r=>[r.puzzleId,...(r.positionKey?[r.positionKey]:[])]));
+    const puzzle = pickDaily(pool, date, seen);
+    if (puzzle && persist) await db.meta.put({key,value:JSON.stringify(puzzle)});
+    return puzzle;
+  };
+  return persist ? db.transaction('rw',[db.meta,db.puzzleLog],read) : read();
 }

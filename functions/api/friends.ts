@@ -30,7 +30,7 @@ const pair = (a: string, b: string): [string, string] => (a < b ? [a, b] : [b, a
 const out = (p: Person) => ({ username: p.username, displayName: p.display_name, avatar: p.avatar, flair: p.flair, lastSeen: p.last_seen });
 
 export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
-  const sub = await readSession(request, env.SESSION_SECRET);
+  const sub = await readSession(request, env.SESSION_SECRET, undefined, env.DB);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   const now = Date.now();
   await touchPlayer(env.DB, sub, now);
@@ -87,7 +87,7 @@ export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
 
 export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
   if (!sameOrigin(request)) return reply({ error: 'origin' }, 403);
-  const sub = await readSession(request, env.SESSION_SECRET);
+  const sub = await readSession(request, env.SESSION_SECRET, undefined, env.DB);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   let b: { action?: unknown; username?: unknown; gameId?: unknown; value?: unknown };
   try {

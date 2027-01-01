@@ -1,3 +1,4 @@
+import { FirstUseTip } from '../ui/FirstUseTip';
 import { Flair } from '../profile/Flair';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -60,15 +61,16 @@ export default function Me() {
         </div>
       </div>
       <Segmented swipe label={t('me.tabs')} value={tab} options={[{ value: 'stats', label: t('me.tab.stats') }, { value: 'settings', label: t('me.settings') }]} onChange={setTab} />
+      {tab === "settings" && <FirstUseTip feature="settings" />}
       {tab === 'stats' ? (
       <>
       <div className="me-stats">
-        {([['me.streak', stats.streak, 'flame', '/me/streak'], ['me.bestStreak', stats.best, 'crown', '/me/streak'], ['me.xp', stats.xp, 'sparkle', '/me/stamps'], ['me.lessons', stats.lessons, 'kitaab', '/learn']] as const).map(([k, v, icon, to]) => (
-          <Link key={k} to={to}><span className="me-stat-ico"><Icon name={icon} size={30} /></span><span>{t(k)}</span><b className="num">{v}</b></Link>
+        {([['me.streak', stats.streak, 'flame', '/me/streak'], ['me.xp', stats.xp, 'sparkle', '/me/stamps'], ['me.lessons', stats.lessons, 'kitaab', '/learn']] as const).map(([k, v, icon, to]) => (
+          <Link key={k} to={to}><span className="me-stat-ico"><Icon name={icon} size={30} /></span><span>{t(k)}</span><b className="num">{v}</b>{k === "me.streak" && <span className="tiny muted best-streak">{t("me.bestStreak")}: {stats.best}</span>}</Link>
         ))}
       </div>
       <div className="big-tiles low" style={{ ['--n' as string]: 6 }}>
-        {([['/learn?tab=report', 'goti', 'sk.title'], ['/me/ratings', 'chart', 'me.c.rating'], ['/me/week', 'calendar', 'me.c.week'], ['/me/path', 'up', 'me.c.path'], ['/me/recap', 'sparkle', 'recap.title'], ['/me/plan', 'tick', 'plan.title']] as const).map(([to, icon, k]) => (
+        {([['/learn?tab=report', 'goti', 'sk.title'], ['/me/ratings', 'chart', 'me.c.rating'], ['/me/week', 'calendar', 'overhaul.weekAndPlan'], ['/me/path', 'up', 'me.c.path'], ['/me/recap', 'sparkle', 'recap.title'], ['/play/import', 'kitaab', 'overhaul.importGames']] as const).map(([to, icon, k]) => (
           <Link key={to} to={to}><Icon name={icon} size={40} /><strong>{t(k)}</strong></Link>
         ))}
       </div>

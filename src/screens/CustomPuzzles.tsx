@@ -8,7 +8,7 @@ import { Icon } from '../app/Icon';
 import { Loading } from '../ui/Loading';
 import { db } from '../progress/db';
 import { missedIds } from '../puzzles/missed';
-import { solvedIds, type PuzzleItem } from '../puzzles/store';
+import { seenIds, type PuzzleItem } from '../puzzles/store';
 import { RATINGS, loadCustom, loadPool, pickCustom, saveCustom, type CustomSet } from '../puzzles/custom';
 import { CATEGORY_ICON, THEME_CATEGORIES } from '../puzzles/themes';
 import { Session } from './PuzzlePlay';
@@ -32,7 +32,7 @@ export default function CustomPuzzles() {
   async function start(round = 0) {
     setState('busy');
     try {
-      const [pool, solved, log] = await Promise.all([loadPool(choice.themes), solvedIds(), db.puzzleLog.toArray()]);
+      const [pool, solved, log] = await Promise.all([loadPool(choice.themes), seenIds(), db.puzzleLog.toArray()]);
       const set = pickCustom(pool, choice, solved, new Set(missedIds(log, Infinity)));
       if (!set.length) { setRun(null); setState('none'); return; }
       setRun({ set, round });
@@ -43,7 +43,7 @@ export default function CustomPuzzles() {
     }
   }
   if (run && state === 'busy') return <Loading to="/train" title={title} />;
-  if (run) return <Session key={run.round} backTo="/train" backLabel={t('puzzle.backTrain')} title={title} set={run.set} onMore={() => void start(run.round + 1)} />;
+  if (run) return <Session key={run.round} backTo="/train" backLabel={t('puzzle.backTrain')} title={title} set={run.set} review={choice.missed} onMore={() => void start(run.round + 1)} />;
   const toggle = (th: string) => change({ themes: choice.themes.includes(th) ? choice.themes.filter((x) => x !== th) : [...choice.themes, th] });
   return (
     <div className="pg">

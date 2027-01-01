@@ -1,3 +1,4 @@
+import { FirstUseTip } from '../ui/FirstUseTip';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +13,7 @@ import { today as todayDate } from '../progress/clock';
 import { useStats } from '../progress/useStats';
 import { usePuzzleStats } from '../puzzles/rating';
 import { loadPlacement, type PuzzleItem } from '../puzzles/store';
-import { pickDaily } from '../puzzles/daily';
+import { dailyChoice } from '../puzzles/daily';
 import { dueCount } from '../review/queue';
 import { loadMistakes, toFix } from '../coach/mistakes';
 import { useSelfRating } from '../rating/self';
@@ -65,7 +66,7 @@ export default function Today() {
     loadPlacement().then((p) => { const list = p[self.level] ?? p[1] ?? []; pools.set(self.level, list); if (live) setPool(list); }).catch(() => undefined);
     return () => { live = false; };
   }, [self.level]);
-  const daily = pool.length ? pickDaily(pool, todayDate()) : null;
+  const daily = useKeptQuery('home.daily', () => dailyChoice(pool,todayDate()), [pool]) ?? null;
   const dailyDone = useKeptQuery(`home.solved.${daily?.id}`, async () => (daily ? (await db.puzzleLog.where('puzzleId').equals(daily.id).count()) > 0 : false), [daily?.id]) ?? false;
 
   const next = coach?.next ?? null;
@@ -83,7 +84,7 @@ export default function Today() {
   );
   const behind = coach?.done.filter(Boolean).length ?? 0;
   // what waits for you, unless the training card below already starts with it
-  const waiting = ([['fix', wrong, 'alert', '/analyze/mistakes'], ['review', due, 'eye', '/train/review']] as [string, number, IconName, string][]).filter(([kind, n]) => n > 0 && !!coach && next?.kind !== kind);
+  const waiting = ([['fix', wrong, 'alert', '/analyze/mistakes'], ['review', due, 'eye', '/train/review']] as [string, number, IconName, string][]).filter(([, n]) => n > 0);
   const lessonCard = (
     <Card
       to={to ?? '/learn'} fen={stepBoard} art={<Icon name={next ? stepIcon(next) : 'cap'} size={36} />} title={next?.kind === 'lesson' ? t(`unit.${next.what!.slice(0, 6)}.title`) : next ? stepName(next) : t('h.training')} done={!!coach && !next} cta={t(!next ? 'h.training' : behind ? 'learn.continue' : 'coach.start')}
@@ -98,9 +99,13 @@ export default function Today() {
         <Link className="h-me" to="/me"><Avatar avatar={profile.avatar} size={44} /><span className="h-who"><strong>{profile.name || t('me.guest')} <Flair id={profile.flair} size={18} /></strong>{(day?.goalMet || stats.streak > 0) && <span className="muted small">{day?.goalMet ? t('h.met') : t('h.keep', { count: stats.streak })}</span>}</span></Link>
       </div>
       {waiting.length > 0 && <div className="h-dues">
-        {waiting.map(([kind, n, icon, to]) => <Link key={kind} className="h-due" to={to}><Icon name={icon} size={26} /><strong>{t(`h.${kind}`, { count: n })}</strong><Ico name="fwd" /></Link>)}
+        {waiting.map(([kind, n, icon, to]) => <Link key={kind} className={`h-due h-due-priority ${kind}`} to={to}><Icon name={icon} size={34} /><span className="grow"><strong>{t(`h.${kind}`, { count: n })}</strong><span className="small">{t(kind === "fix" ? "overhaul.fixNow" : "go.review")}</span></span><Ico name="fwd" /></Link>)}
       </div>}
-      <div className="h-grid">
+      {recent.length > 0 && <Link className="h-due" to="/play/review" state={{newest:true}}><Icon name="lupa" size={28}/><strong className="grow">{t("analyze.review")}</strong><Ico name="fwd"/></Link>}
+      <FirstUseTip feature="learning" />
+      <div className="h-grid overhaul-home">
+        {lessonCard}
+        {puzzleCard}
         {prefs.homePlay && <div className="h-play">
           <h2>{t('pl.online')}</h2>
           <div className="qm" role="group" aria-label={t('live.time')}>
@@ -112,8 +117,6 @@ export default function Today() {
             <Link className="big-row" to="/play/friend"><Icon name="people" size={28} />{t('pl.friend')}</Link>
           </div>
         </div>}
-        {lessonCard}
-        {puzzleCard}
         <Card to="/play/game" fen="r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w" art={<img className="sheru-av" src={SHERU_IMG} alt="" width="36" height="36" style={{ width: 36, height: 36 }} />} title={t('bot.sheru')} stat={<span className="h-num"><b className="num">{sheruRating(1)}–{sheruRating(SHERU_LEVELS)}</b></span>} done={gamesToday > 0} cta={t('pl.sheru')} />
       </div>
       {prefs.homeRecent && recent.length > 0 && (

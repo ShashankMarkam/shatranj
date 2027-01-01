@@ -13,7 +13,7 @@ import { useSelfRating } from '../rating/self';
 
 const HOURS = [2, 4, 6, 8] as const;
 /** Weekly plan: how many hours you have, and one rating goal with a date. The plan follows what you really do. */
-export default function WeeklyPlan() {
+export default function WeeklyPlan({ embedded = false }: { embedded?: boolean }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const self = useSelfRating();
@@ -28,8 +28,8 @@ export default function WeeklyPlan() {
   const fmt = (iso: string) => showDate(iso, i18n.language);
   const gp = goal ? goalProgress(goal, self.rating, new Date()) : null;
   return (
-    <div className="pg">
-      <TopBack to="/me" title={t('plan.title')} />
+    <div className={embedded ? "stack weekly-plan-inline" : "pg"}>
+      {embedded ? <h2 id="weekly-plan">{t("plan.title")}</h2> : <TopBack to="/me" title={t('plan.title')} />}
       <div className="two-up">
       <div className="stack">
       <div className="field">
@@ -57,7 +57,7 @@ export default function WeeklyPlan() {
       </div>
       </div>
       <div className="pg-foot">
-        <button type="button" className="btn btn-ico" onClick={() => void updateSettings({ weeklyHours: hours }).then(() => navigate('/'))}><Ico name="save" /><span>{t('plan.save')}</span></button>
+        <button type="button" className="btn btn-ico" onClick={() => void updateSettings({ weeklyHours: hours, dailyMinutes: Math.round(hours * 60 / 7) }).then(() => { setHours(null); if (!embedded) navigate("/me/week"); })}><Ico name="save" /><span>{t('plan.save')}</span></button>
       </div>
       {editing && (
         <Sheet title={t('plan.goal')} onClose={() => setEditing(false)}>

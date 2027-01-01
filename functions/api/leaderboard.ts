@@ -32,7 +32,7 @@ interface Row {
 }
 
 export async function onRequestGet({ request, env }: { request: Request; env: AuthEnv }): Promise<Response> {
-  const sub = await readSession(request, env.SESSION_SECRET);
+  const sub = await readSession(request, env.SESSION_SECRET, undefined, env.DB);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   const q = new URL(request.url).searchParams;
   const speed = q.get('speed') ?? 'blitz';

@@ -7,11 +7,12 @@ export const MISSED_LIMIT = 30;
 export function missedIds(log: readonly PuzzleLogRow[], limit = MISSED_LIMIT): string[] {
   const latest = new Map<string, PuzzleLogRow>();
   for (const row of log) {
+    if (row.outcome === "assisted" || row.outcome === "revealed") continue;
     const prev = latest.get(row.puzzleId);
     if (!prev || row.at > prev.at || (row.at === prev.at && (row.seq ?? 0) > (prev.seq ?? 0))) latest.set(row.puzzleId, row);
   }
   return [...latest.values()]
-    .filter((r) => !r.correct)
+    .filter((r) => !r.correct && (!r.outcome || r.outcome === 'missed'))
     .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : (b.seq ?? 0) - (a.seq ?? 0)))
     .slice(0, limit)
     .map((r) => r.puzzleId);

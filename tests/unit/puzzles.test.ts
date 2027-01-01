@@ -10,7 +10,7 @@ import { inLevel, pickSession, type PuzzleItem } from '../../src/puzzles/store';
 const dir = 'public/puzzles';
 const index = fs.existsSync(`${dir}/index.json`) ? JSON.parse(fs.readFileSync(`${dir}/index.json`, 'utf8')) : null;
 
-const item = (id: string, rating: number): PuzzleItem => ({ id, fen: '', solution: ['a1a2'], rating, themes: [], popularity: 90, nbPlays: 500, gameUrl: '' });
+const item = (id: string, rating: number): PuzzleItem => ({ id, fen: id, solution: ['a1a2'], rating, themes: [], popularity: 90, nbPlays: 500, gameUrl: '' });
 
 describe('puzzle levels', () => {
   it('bands are disjoint and cover every rating', () => {
@@ -25,6 +25,12 @@ describe('puzzle levels', () => {
   it('inLevel keeps only that band', () => {
     const items = [item('a', 500), item('b', 650), item('c', 1000)];
     expect(inLevel(items, 2).map((p) => p.id)).toEqual(['b']);
+  });
+  it('never repeats a position under another id and never falls back to attempted puzzles', () => {
+    const a=item('a',800);
+    const b={...a,id:'b'};
+    expect(pickSession([a,b],new Set())).toHaveLength(1);
+    expect(pickSession([a,b],new Set(['a',a.fen+'|'+a.solution.join(' ')]))).toEqual([]);
   });
   it('pickSession puts unsolved first, easiest first, and caps the size', () => {
     const items = [item('a', 900), item('b', 700), item('c', 800), item('d', 650)];

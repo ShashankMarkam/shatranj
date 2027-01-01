@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { showDate } from '../progress/dates';
-import { Link } from 'react-router';
+import WeeklyPlan from './WeeklyPlan';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { TopBack } from '../ui/TopBack';
 import { Ico } from '../ui/Ico';
@@ -52,10 +52,11 @@ export default function WeeklyReport() {
             <div className="bar"><i style={{ width: `${gp.pct}%` }} /></div>
             <span className="small">{t('week.progress', { pct: gp.pct })} {gp.onTrack ? t('week.onTrack') : t('week.behind')}</span>
           </>
-        ) : <span className="row-between"><span className="muted small">{t('plan.goal.none')}</span><Link className="btn secondary compact" style={{ width: 'auto' }} to="/me/plan">{t('week.setGoal')}</Link></span>}
+        ) : <span className="row-between"><span className="muted small">{t('plan.goal.none')}</span><a className="btn secondary compact" style={{ width: "auto" }} href="#weekly-plan">{t("week.setGoal")}</a></span>}
       </div>
       </div>
       </div>
+      <WeeklyPlan embedded />
       <div className="pg-foot duo">
         <a className="btn btn-ico" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer"><Ico name="share" /><span>{t('week.share')}</span></a>
         {'share' in navigator && <button type="button" className="btn secondary btn-ico" onClick={() => void navigator.share({ text }).catch(() => undefined)}><Ico name="send" /><span>{t('week.coach')}</span></button>}

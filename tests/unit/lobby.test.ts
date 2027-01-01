@@ -24,7 +24,24 @@ describe('quick pairing lobby', () => {
     expect(await core.seek(seek('b', 1530), 3000)).toEqual({ status: 'matched', id: 'game1' });
     expect(made).toEqual([{ id: 'game1', a: 'a', b: 'b', side: 'w', rated: true }]);
     expect(await core.seek(seek('a'), 6000)).toEqual({ status: 'matched', id: 'game1' });
-    expect(await core.seek(seek('a'), 9000)).toEqual({ status: 'waiting' }); // told once, then a fresh search
+    expect(await core.seek(seek('a'), 9000)).toEqual({ status: 'matched', id: 'game1' }); // retry is idempotent
+  });
+  it('does not deliver an old match to a new search or cancel a newer search', async () => {
+    const {core,made}=lobby();
+    await core.seek(seek('a',1500,{searchId:'first'}),0);
+    await core.seek(seek('b',1500,{searchId:'b-first'}),1);
+    expect(await core.seek(seek('a',1500,{searchId:'second'}),2)).toEqual({status:'waiting'});
+    await core.cancel('a','first');
+    expect(await core.seek(seek('c',1500,{searchId:'c-first'}),3)).toEqual({status:'matched',id:'game2'});
+    expect(made).toHaveLength(2);
+  });
+  it('serializes overlapping seeks so a player is assigned once', async () => {
+    const { core, made } = lobby();
+    await core.seek(seek('a'), 0);
+    const replies = await Promise.all([core.seek(seek('b'), 100), core.seek(seek('c'), 100)]);
+    expect(made).toHaveLength(1);
+    expect(replies.filter(r => r.status === 'matched')).toHaveLength(1);
+    expect(await core.seek(seek('a'), 101)).toEqual({ status: 'matched', id: 'game1' });
   });
   it('does not match different clocks, or a rated with a casual search', async () => {
     const { core, made } = lobby();
@@ -45,7 +62,7 @@ describe('quick pairing lobby', () => {
     const { core, made } = lobby();
     await core.seek(seek('a'), 0);
     expect((await core.seek(seek('b'), STALE_MS + 1)).status).toBe('waiting'); // a went quiet
-    core.cancel('b');
+    await core.cancel('b');
     expect((await core.seek(seek('c'), STALE_MS + 2)).status).toBe('waiting');
     expect(made).toEqual([]);
   });

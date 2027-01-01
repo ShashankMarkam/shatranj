@@ -361,7 +361,7 @@ function Guess({ game, fens, took, side, title, text, cp, best, get, choicesAt, 
   function go() {
     const end = k + 1 >= plies.length;
     setK(k + 1); setTried(null); setIdea(null); setAlt(null);
-    if (end) { void db.meta.put({ key: `guess:${game.id}`, value: String(Math.round((total / (3 * plies.length)) * 100)) }); void finishStep('master'); }
+    if (end) { void db.meta.put({ key: `guess:${game.id}`, value: String(Math.round((total / (3 * plies.length)) * 100)) }); void finishStep('master',game.id); }
   }
 
   const san = (u: string) => sanOf(fens[ply], u);

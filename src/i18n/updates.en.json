@@ -556,5 +556,9 @@
   "update.0-85-1.1": "If a new version arrives while the app is open, the page now loads it by itself.",
   "update.0-86-0.title": "Famous games fit your phone",
   "update.0-86-0.1": "The board fills the width, and the photos, Sheru and the comments line up with it.",
-  "update.0-86-0.2": "The move now stands beside the player who made it."
+  "update.0-86-0.2": "The move now stands beside the player who made it.",
+  "update.1-2-0.title": "Learning-first overhaul",
+  "update.1-2-0.1": "Prioritize reviews, mistakes, and training with clearer post-game review and weekly planning.",
+  "update.1-2-0.2": "Avoid repeated practice puzzles; distinguish missed, assisted and clean attempts.",
+  "update.1-2-0.3": "Strengthen matchmaking, rating settlement, account deletion and progress sync."
 }
