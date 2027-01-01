@@ -17,6 +17,7 @@ export interface Step { kind: StepKind; to: string; /** How many it takes (cards
 /** Today's session: made once a day and then kept, so it does not change under you while you train. */
 export interface Plan {
   date: string;
+  budgetMinutes?: number;
   level: number;
   focus: Area | null;
   steps: Step[];
@@ -112,7 +113,7 @@ export function makePlan(f: Facts): Plan {
   }
   // An indivisible activity can be slightly longer than the requested budget.
   if (!kept.length && steps.length) kept.push(steps[0]);
-  return { date: f.date, level: f.level, focus: f.focus, steps: kept, base: f.base, ticked: [] };
+  return { date: f.date, budgetMinutes:f.minutes, level: f.level, focus: f.focus, steps: kept, base: f.base, ticked: [] };
 }
 
 /** Which steps are behind you, from what has been done since the plan was made. */
@@ -146,30 +147,38 @@ export async function loadCoach(): Promise<Coach> {
   const focus = diagnosis.found[0]?.area ?? skill?.area ?? null;
   const unitId = currentUnitId(ALL_UNITS, path.statuses, path.startLevel);
   const lesson = ALL_UNITS.find((u) => u.id === unitId)?.lessonIds.find((id) => !path.completedLessons.has(id)) ?? null;
+  const budgetMinutes=settings?.dailyMinutes ?? Math.round(((settings?.weeklyHours ?? 4)*60)/7);
   let plan: Plan | null = null;
-  try { const p = JSON.parse(kept?.value ?? 'null') as Plan | null; if (p?.date === date && p.level === level && (p.focus === focus || doneSteps(p, now).some(Boolean))) plan = p; // new games can change the focus, until you have started
+  try { const p = JSON.parse(kept?.value ?? 'null') as Plan | null; if (p?.date === date && p.level === level && ((p.focus === focus && p.budgetMinutes===budgetMinutes) || doneSteps(p, now).some(Boolean))) plan = p; // new games can change the focus, until you have started
     } catch { /* made again below */ }
   if (!plan) {
     const { doneDrills } = await import('../endgames/done');
     const mine = focus === 'opening' ? (await db.openingRep.toArray()).filter((r) => r.famId in tactics) : [];
     const names = mine.length ? await loadOpenings().catch(() => null) : null;
     const openings = mine.flatMap((r) => { const name = names?.famById.get(r.famId)?.name; return name ? [{ id: r.famId, name }] : []; });
-    plan = makePlan({ date, level, lesson, due, openings, fix: toFix(wrong).length, wins: letGo(wrong).filter((x) => !x.slip.fixed).length, focus, minutes: settings?.dailyMinutes ?? Math.round(((settings?.weeklyHours ?? 4) * 60) / 7), guessed: new Set(meta.map((m) => m.key.slice(6))), drills: doneDrills(), base: now });
+    plan = makePlan({ date, level, lesson, due, openings, fix: toFix(wrong).length, wins: letGo(wrong).filter((x) => !x.slip.fixed).length, focus, minutes: budgetMinutes, guessed: new Set(meta.map((m) => m.key.slice(6))), drills: doneDrills(), base: now });
   }
   const done = doneSteps(plan, now);
   return { plan, done, next: plan.steps.find((_, i) => !done[i]) ?? null, diagnosis, skill, focus, lesson };
 }
 /** Keeps the plan `loadCoach` made. Apart from reading, because a live query may not write. */
 export async function keepPlan(plan: Plan): Promise<void> {
-  const kept = await db.meta.get(KEY);
-  if (!kept || !kept.value.includes(`"date":"${plan.date}","level":${plan.level},"focus":${JSON.stringify(plan.focus)},`)) await db.meta.put({ key: KEY, value: JSON.stringify(plan) });
+  await db.transaction("rw",db.meta,async()=>{
+    const kept=await db.meta.get(KEY);
+    let current:Plan|null=null;
+    try{current=JSON.parse(kept?.value??"null") as Plan|null;}catch{/* repair */}
+    if(current?.date===plan.date&&current.level===plan.level&&current.ticked.length>plan.ticked.length)return;
+    if(kept?.value!==JSON.stringify(plan))await db.meta.put({key:KEY,value:JSON.stringify(plan)});
+  });
 }
 
 /** A screen says its part is done. Nothing happens when today's plan has no such step. Never throws. */
 export async function finishStep(kind: 'master' | 'drill' | 'fix', what?:string): Promise<void> {
   try {
+    await db.transaction("rw",db.meta,async()=>{
     const kept = await db.meta.get(KEY);
     const plan = JSON.parse(kept?.value ?? 'null') as Plan | null;
     if (plan?.date === today() && !plan.ticked.includes(kind) && plan.steps.some(s=>s.kind===kind && (kind==='fix' || s.what===what))) await db.meta.put({ key: KEY, value: JSON.stringify({ ...plan, ticked: [...plan.ticked, kind] }) });
+    });
   } catch { /* the plan is a guide, never a block */ }
 }

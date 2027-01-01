@@ -104,7 +104,7 @@ export default function Today() {
       {recent.length > 0 && <Link className="h-due" to="/play/review" state={{newest:true}}><Icon name="lupa" size={28}/><strong className="grow">{t("analyze.review")}</strong><Ico name="fwd"/></Link>}
       <FirstUseTip feature="learning" />
       <div className="h-grid overhaul-home">
-        {lessonCard}
+        {!(next?.kind==="fix" && wrong>0 || next?.kind==="review" && due>0) && lessonCard}
         {puzzleCard}
         {prefs.homePlay && <div className="h-play">
           <h2>{t('pl.online')}</h2>

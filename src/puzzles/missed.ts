@@ -31,8 +31,13 @@ export async function saveMissed(p: PuzzleItem): Promise<void> {
 export async function loadMissed(limit = MISSED_LIMIT): Promise<PuzzleItem[]> {
   const ids = missedIds(await db.puzzleLog.toArray(), limit);
   if (!ids.length) return [];
-  const rows = await db.puzzles.bulkGet(ids);
-  return rows
-    .filter((r): r is PuzzleRow => !!r)
-    .map((r) => ({ id: r.id, fen: r.fen, solution: r.solution, rating: r.rating, themes: r.themes, popularity: r.popularity, nbPlays: r.nbPlays, gameUrl: r.gameUrl }));
+  const [rows,log,cards]=await Promise.all([db.puzzles.bulkGet(ids),db.puzzleLog.toArray(),db.reviewCards.toArray()]);
+  return ids.flatMap((id,i)=>{
+    const r=rows[i];
+    if(r)return [{id:r.id,fen:r.fen,solution:r.solution,rating:r.rating,themes:r.themes,popularity:r.popularity,nbPlays:r.nbPlays,gameUrl:r.gameUrl}];
+    // Fresh account devices sync the mistake log and review position, not the full puzzle cache.
+    const last=log.filter(r=>r.puzzleId===id&&r.positionKey).sort((a,b)=>b.at.localeCompare(a.at))[0];
+    const card=cards.find(c=>c.unitId==='puzzle'&&last?.positionKey===c.fen.split(' ').slice(0,4).join(' ')+'|'+c.line.join(' '));
+    return card?[{id,fen:card.fen,solution:card.line,rating:0,themes:last?.themes??[],popularity:0,nbPlays:0,gameUrl:''}]:[];
+  });
 }

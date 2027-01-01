@@ -4,7 +4,7 @@ import { levelForSelf, repairStartLevel, setSelfRating } from '../../src/rating/
 
 const store = vi.hoisted(() => ({ row: undefined as { startLevel?: number } | undefined }));
 vi.mock('../../src/progress/db', () => ({
-  db: { settings: { get: async () => store.row, put: async (r: { startLevel?: number }) => { store.row = r; } } },
+  db: { transaction: async (_mode: unknown, _table: unknown, fn: () => Promise<unknown>) => fn(), settings: { get: async () => store.row, put: async (r: { startLevel?: number }) => { store.row = r; } } },
 }));
 
 const level = async () => store.row?.startLevel;

@@ -17,6 +17,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../progress/db';
 import { Confirm } from '../ui/Confirm';
 import { LeaveGuard } from '../ui/LeaveGuard';
+import { FirstUseTip } from '../ui/FirstUseTip';
 import { Icon, type IconName } from '../app/Icon';
 import { GameOver } from './GameOver';
 import { pickStyled, styleOf, thinkDelay } from '../engine/style';
@@ -31,7 +32,7 @@ import { updateSettings } from '../progress/settings';
 import { scoreToCp, toWhite } from '../engine/score';
 import { classify, winLoss, type MoveClass } from '../engine/review';
 import { useFitBoard } from '../ui/useFitBoard';
-import { setLastGame } from '../engine/lastGame';
+import { getLastGame, setLastGame, type FinishedGame } from '../engine/lastGame';
 import { saveGame } from '../games/store';
 import { Act, BoardCtls, Ctl, MoveStrip, OptRow, Turn, MoveList, OpeningRow, PlayerBar, fenAt, lastMarks, fmtClock, useOpeningName, LowTime } from './gameParts';
 import { seeMove, type Seen } from '../chess/comment';
@@ -115,6 +116,7 @@ function Setup({ bot, variant, start, colour, control, options, onBot, onVariant
       head={<div className="side-title"><TopBack to="/play" title={t('bs.title', { name: t(nameKey(bot)) })} /></div>}
       foot={<button type="button" className="btn" onClick={onStart}>{t('game.start')}</button>}
     >
+      <FirstUseTip feature="bot"/>
       <Segmented label={t('bs.group')} value={group} onChange={pickGroup} options={(['sheru', ...BOT_GROUPS] as const).map((g) => ({ value: g, label: t(`bs.group.${g}`) }))} />
       <div className="bot-row" role="group" aria-label={t('pl.bots')}>
         {group === 'sheru' ? (
@@ -181,6 +183,7 @@ function Game({ bot, variant, you, control, start, options, onNew, onRematch }: 
   const clocks = useRef({ w: baseMs, b: baseMs });
   const lastTick = useRef(0);
   const ended = useRef(false);
+  const saving = useRef<Promise<number|undefined> | null>(null);
   const [engineState, setEngineState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [fen, setFen] = useState(() => new Chess(start).fen());
   const [sans, setSans] = useState<string[]>([]);
@@ -229,11 +232,12 @@ function Game({ bot, variant, you, control, start, options, onNew, onRematch }: 
     setThinking(false);
     setOver(o);
     const result = o.winner === 'w' ? '1-0' : o.winner === 'b' ? '0-1' : '1/2-1/2';
-    setLastGame({ moves: [...ucis.current], you, botId: bot.id, botRating: bot.rating, result, times: timed ? [...times.current] : undefined, start });
+    const finished:FinishedGame={moves:[...ucis.current],you,botId:bot.id,botRating:bot.rating,result,times:timed?[...times.current]:undefined,start};
+    setLastGame(finished);
     // a variant game is not ordinary chess: it stays out of the history and moves no rating
     if (!plain) return;
     if (bot.id === 'mirror') mirrorResult(bot.rating, o.winner === null ? 'drew' : o.winner === you ? 'won' : 'lost');
-    if (!start) void saveGame({ moves: [...ucis.current], you, botId: bot.id, botRating: bot.rating, result, reason: o.reason === 'time' ? 'timeout' : o.reason === 'material' ? 'insufficient' : (o.reason as GameRow['reason']), tc: control, ...(timed && { times: [...times.current] }) });
+    if (!start) saving.current=saveGame({ moves: [...ucis.current], you, botId: bot.id, botRating: bot.rating, result, reason: o.reason === 'time' ? 'timeout' : o.reason === 'material' ? 'insufficient' : (o.reason as GameRow['reason']), tc: control, ...(timed && { times: [...times.current] }) }).then(id=>{if(id!==undefined&&getLastGame()===finished)setLastGame({...finished,historyId:id});return id;});
     void track('game_done', 'bot');
   }, [you, bot.id, bot.rating, control, start, timed, plain]);
 
@@ -412,14 +416,17 @@ function Game({ bot, variant, you, control, start, options, onNew, onRematch }: 
   }
 
   async function askHint() {
-    if (!myTurn || !engine.current) return;
+    if (!myTurn) return;
+    if (!engine.current) {setNote(t('overhaul.hintUnavailable'));return;}
     const id = ++searchId.current;
     let lines;
     try { lines = await engine.current.search(chess.current.fen(), { movetime: 350, options: FULL_STRENGTH }); } catch { if (id === searchId.current) setNote(t('overhaul.hintUnavailable')); return; }
-    if (id !== searchId.current || !lines[0]) return;
+    if (id !== searchId.current) return;
+    if(!lines[0]){setNote(t("overhaul.hintUnavailable"));return;}
     const m = parseUci(lines[0].uci);
     const probe = new Chess(chess.current.fen());
     const mv = playUci(probe, lines[0].uci);
+    if(!mv){setNote(t("overhaul.hintUnavailable"));return;}
     setHint({ from: m.from, to: m.to });
     setNote(t('game.hintShown', { san: mv?.san ?? lines[0].uci }));
   }
@@ -451,7 +458,7 @@ function Game({ bot, variant, you, control, start, options, onNew, onRematch }: 
   }
 
   function review() {
-    navigate('/play/review');
+    void Promise.resolve(saving.current).then(()=>navigate('/play/review'));
   }
 
   /** Leaving before both have moved is just leaving; after that it is a loss, asked about first unless you turned that off. */

@@ -31,7 +31,7 @@ import { nameAt } from '../openings/data';
 import { useOpenings } from '../openings/useOpenings';
 import type { SideNote } from '../progress/db';
 import { readScan, saveReview } from '../coach/scan';
-import { noteKey , toFinished, useGames } from '../games/past';
+import { instanceKey, noteKey , toFinished, useGames } from '../games/past';
 
 const FULL = { UCI_LimitStrength: false, 'Skill Level': 20 } as const;
 const LOOK = { nodes: 100_000, movetime: 500, multiPv: 2 }; // a fixed amount of work, so a second review agrees with the first
@@ -120,14 +120,17 @@ export default function GameReview() {
   const { t } = useTranslation();
   // "Review your last game" asks for the newest one in the history, not whichever was opened last in this tab
   const wantNewest = !!(useLocation().state as { newest?: boolean } | null)?.newest;
-  const [game, setGame] = useState<FinishedGame | null>(() => (wantNewest ? null : getLastGame()));
+  const [query] = useSearchParams();
+  const requested=query.get("game");
+  const [game, setGame] = useState<FinishedGame | null>(() => (wantNewest || requested ? null : getLastGame()));
   const reviewing = !!game && game !== SAMPLE_GAME;
   useEffect(() => { if (reviewing) void grantEventStamp('first-review').then(announceStamps); }, [reviewing]);
   // a fresh visit has no "last game" in this tab: take the newest one from the history
   const newest = useGames();
   if (!game && !newest) return <Waiting />;
   if (!game && newest) {
-    const found = newest[0] ? toFinished(newest[0]) : getLastGame();
+    const row = requested ? newest.find(g=>instanceKey(g.id)===requested) : newest[0];
+    const found = row ? toFinished(row) : requested ? null : getLastGame();
     if (found) { setLastGame(found); setGame(found); }
   }
   if (!game) {

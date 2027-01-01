@@ -7,7 +7,7 @@ import { scoreToCp, toWhite, winPercent, type Score } from '../engine/score';
 import { db, type NoteRow, type Scan, type Slip } from '../progress/db';
 import { speedOf } from './mistakes';
 import type { FinishedGame } from '../engine/lastGame';
-import { noteKey, pastGames } from '../games/past';
+import { instanceKey, noteKey, pastGames } from '../games/past';
 import { outcomeOf } from '../games/store';
 import type { ImportedGame } from '../games/importer';
 
@@ -50,8 +50,11 @@ export const scanOf = (g: { at: string; you: Colour; result: Scan['result'] }, f
   ({ v: 2, at: g.at, you: g.you, result: g.result, slips: found.slips, ...(found.top >= WINNING && g.result !== 'won' && { lostWin: true }) });
 
 /** The game in your history that this finished one is, if it is one you played from the normal start. */
-export const ownGame = <T extends { moves: string[] }>(game: FinishedGame, games: T[]): T | undefined =>
-  (game.start || game.botId === 'import' ? undefined : games.find((g) => noteKey(g.moves) === noteKey(game.moves)));
+export const ownGame = <T extends { moves: string[]; id?:string|number; you?:Colour }>(game: FinishedGame, games: T[]): T | undefined => {
+  if(game.start || game.botId==='import')return undefined;
+  if(game.historyId!==undefined)return games.find(g=>g.id===game.historyId);
+  return games.find(g=>(!g.you||g.you===game.you)&&noteKey(g.moves)===noteKey(game.moves));
+};
 
 /** Keeps a finished review. The coach learns from it only when the game is in your own history: not the sample,
  *  an imported game (already kept under its own id), or one set up from another position. */
@@ -60,7 +63,8 @@ export async function saveReview(game: FinishedGame, marks: Pick<NoteRow, 'w' | 
   const mine = ownGame(game, await pastGames());
   if (!mine) return db.transaction('rw', db.notes, async () => { await db.notes.put({ ...(await db.notes.get(key)), key, ...marks }); });
   const result = mine.result === '1/2-1/2' ? 'drew' : (mine.result === '1-0') === (mine.you === 'w') ? 'won' : 'lost';
-  await saveScan(key, scanOf({ at: mine.at, you: mine.you, result }, readScan(mine.moves, mine.you, raw, mine.times)), marks);
+  await db.transaction("rw",db.notes,async()=>{await db.notes.put({...(await db.notes.get(key)),key,...marks});});
+  await saveScan(instanceKey(mine.id), scanOf({ at: mine.at, you: mine.you, result }, readScan(mine.moves, mine.you, raw, mine.times)), marks);
 }
 
 /** Keeps what was found about one game, beside its review, without forgetting which mistakes you have already fixed. */
@@ -121,8 +125,8 @@ function read(jobs: () => Promise<Job[]>, onStep: (r: Reading | null) => void): 
 export const readMyGames = (onStep: (r: Reading | null) => void): (() => void) => read(async () => {
   const [games, notes] = await Promise.all([pastGames(), db.notes.toArray()]);
   const known = new Set(notes.filter((n) => n.scan?.v === 2).map((n) => n.key));
-  return games.filter((g) => g.moves.length >= 16 && !known.has(noteKey(g.moves))).slice(0, MOST)
-    .map((g) => ({ key: noteKey(g.moves), at: g.at, moves: g.moves, you: g.you, result: outcomeOf(g), times: g.times }));
+  return games.filter((g) => g.moves.length >= 4 && !known.has(instanceKey(g.id))).slice(0, MOST)
+    .map((g) => ({ key: instanceKey(g.id), at: g.at, moves: g.moves, you: g.you, result: outcomeOf(g), times: g.times }));
 }, onStep);
 
 /** Games from Chess.com, Lichess or a file: read once, and only what was found is kept. */
@@ -131,10 +135,15 @@ export const readImported = (games: ImportedGame[], from: NonNullable<Scan['from
   const todo: ImportedGame[] = []; // the latest MOST: a whole history would take days, and replaying it all would freeze the screen
   for (const g of games) {
     if (todo.length === MOST) break;
-    if (g.you && g.result !== '*' && !known.has(`x:${g.id}`) && g.moves.length >= 16) todo.push(g);
+    if (g.you && g.result !== '*' && !known.has(`x:${from}:${g.id}:${g.you}`) && g.moves.length >= 4) todo.push(g);
   }
-  return todo.map((g) => ({ key: `x:${g.id}`, at: g.date || '2000-01-01', moves: g.moves, you: g.you!, result: g.result === '1/2-1/2' ? 'drew' : (g.result === '1-0') === (g.you === 'w') ? 'won' : 'lost',
+  return todo.map((g) => ({ key: `x:${from}:${g.id}:${g.you}`, at: g.date || '2000-01-01', moves: g.moves, you: g.you!, result: g.result === '1/2-1/2' ? 'drew' : (g.result === '1-0') === (g.you === 'w') ? 'won' : 'lost',
       extra: { from, opp: g.you === 'w' ? g.black : g.white, speed: speedOf(g.tc) } }));
 }, onStep);
 
-export const loadScans = async (): Promise<Scan[]> => (await db.notes.toArray()).flatMap((n) => (n.scan ? [n.scan] : []));
+export const loadScans = async (): Promise<Scan[]> => {
+  const notes=await db.notes.toArray();
+  const modern=notes.filter(n=>n.scan&&(n.key.startsWith('local:')||n.key.startsWith('online:')||/^x:[^:]+:.*:[wb]$/.test(n.key)));
+  const used=new Set(modern.map(n=>n.scan!.at+'|'+n.scan!.you));
+  return [...modern,...notes.filter(n=>n.scan&&!modern.includes(n)&&!used.has(n.scan.at+'|'+n.scan.you))].map(n=>n.scan!);
+};

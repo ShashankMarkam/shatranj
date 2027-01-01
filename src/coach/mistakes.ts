@@ -1,5 +1,5 @@
 import { db, type Scan, type Slip } from '../progress/db';
-import { noteKey, pastGames } from '../games/past';
+import { instanceKey, noteKey, pastGames } from '../games/past';
 import { areasOf, type Area } from './diagnose';
 import { scoreToCp, winPercent } from '../engine/score';
 
@@ -53,14 +53,15 @@ export function letGo(games: MistakeGame[]): DrillItem[] {
 /** Every game Sheru has read that still has a mistake to show. Games deleted from the history are left out. */
 export async function loadMistakes(): Promise<MistakeGame[]> {
   const [notes, games] = await Promise.all([db.notes.toArray(), pastGames()]);
-  const mine = new Map(games.map((g) => [noteKey(g.moves), g]));
+  const mine = new Map(games.flatMap(g=>[[noteKey(g.moves),g],[instanceKey(g.id),g]] as const));
+  const modern = new Set(notes.filter(n=>n.scan&&(n.key.startsWith("local:")||n.key.startsWith("online:"))).map(n=>n.key));
   return notes.flatMap((n): MistakeGame[] => {
     const s = n.scan;
     if (s?.v !== 2 || !s.slips.length) return [];
     const base = { key: n.key, at: s.at, you: s.you, result: s.result, slips: s.slips, lostWin: s.lostWin };
     if (s.from) return [{ ...base, source: s.from, speed: s.speed, name: s.opp ?? '?' }];
     const g = mine.get(n.key);
-    if (!g) return [];
+    if (!g || (n.key!==instanceKey(g.id) && modern.has(instanceKey(g.id)))) return [];
     return [{ ...base, source: g.speed ? 'online' : 'bot', speed: g.speed ?? speedOf(g.tc, true), name: g.speed ? g.name || g.botId : g.botId }];
   }).sort((a, b) => b.at.localeCompare(a.at));
 }

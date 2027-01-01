@@ -26,6 +26,7 @@ export interface PastGame extends Omit<GameRow, 'id'> {
 }
 
 /** The name a review is kept under: the same moves always get the same marks, whoever played them. */
+export const instanceKey = (id: string | number):string => typeof id==="number" ? "local:"+id : "online:"+id;
 export const noteKey = (moves: string[]): string => moves.join('');
 
 /** Every finished game, newest first: bot games from this device and your online games. */
@@ -58,13 +59,13 @@ export function useGames(): PastGame[] | undefined {
 }
 
 /** A past game in the shape the review reads. */
-export const toFinished = (g: PastGame): FinishedGame => ({ moves: g.moves, you: g.you, botId: g.botId, botRating: g.botRating, result: g.result, times: g.times, ...(g.speed && { opponent: g.name || g.botId }) });
+export const toFinished = (g: PastGame): FinishedGame => ({ historyId:g.id, moves: g.moves, you: g.you, botId: g.botId, botRating: g.botRating, result: g.result, times: g.times, ...(g.speed && { opponent: g.name || g.botId }) });
 
 export function useOpenReview(): (g: PastGame) => void {
   const navigate = useNavigate();
   return (g) => {
     setLastGame(toFinished(g));
-    navigate('/play/review');
+    navigate('/play/review?game='+encodeURIComponent(instanceKey(g.id)));
   };
 }
 

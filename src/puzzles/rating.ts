@@ -36,7 +36,7 @@ let lastStats: PuzzleStats | undefined; // shown at once when the next page open
 /** Your puzzle rating, streak and last ten results, kept up to date as you play. */
 export function usePuzzleStats(): PuzzleStats | undefined {
   return useLiveQuery(async () => {
-    const rows = await db.puzzleLog.orderBy('at').reverse().limit(200).toArray();
+    const rows = await db.puzzleLog.orderBy('at').reverse().filter(r=>!r.review && (!r.outcome || r.outcome==='clean' || r.outcome==='missed')).limit(200).toArray();
     const rated = rows.find((r) => r.ratingAfter != null);
     const set = rated ? undefined : await db.settings.get('main');
     let streak = 0;

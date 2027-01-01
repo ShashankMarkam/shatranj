@@ -129,7 +129,7 @@ export function Session({ backTo, title, set, onMore, backLabel, review = false 
     setWhy(reason);
     setTries(n);
     setShake((s) => s + 1);
-    if (n === 1) { setFeedback('tryAgain'); return; }
+    if (n === 1) { log(false,"missed"); setFeedback('tryAgain'); return; }
     giveUp();
   }
   function giveUp() {

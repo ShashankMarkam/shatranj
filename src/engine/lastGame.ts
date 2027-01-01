@@ -1,5 +1,6 @@
 /** The most recent finished game, kept for this tab only, so a review survives a reload. */
 export interface FinishedGame {
+  historyId?: string | number;
   /** UCI moves from the starting position. */
   moves: string[];
   /** The side the human played. */
