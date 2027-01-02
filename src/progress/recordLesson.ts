@@ -36,7 +36,7 @@ export async function addDailyActivity(add: { xp?: number; lessons?: number; puz
     const old = parts[device] ?? {xp:0,lessons:0,puzzles:0,reviews:0};
     parts[device]={xp:old.xp+(add.xp??0),lessons:old.lessons+(add.lessons??0),puzzles:old.puzzles+(add.puzzles??0),reviews:(old.reviews??0)+(add.reviews??0)};
     const tally=totals(baseline,parts);
-    const goalMet = tally.lessons + Math.floor(tally.puzzles / 10) >= goal;
+    const goalMet = tally.lessons + Math.floor(tally.puzzles / 10) + Math.floor((tally.reviews ?? 0) / 10) >= goal;
     goalJustMet = goalMet && !day?.goalMet;
     await db.daily.put({date:today,...tally,baseline,parts,goalMet});
     // judged on the tally just written, so two finishes at once cannot both miss the day's threshold

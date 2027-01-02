@@ -9,11 +9,13 @@ export async function readSnapshot(): Promise<Snapshot> {
     db.openingRep.toArray(), db.openingCards.toArray(), db.rating.get('main'), db.settings.get('main'), db.reviewCards.toArray(),
   ]);
   const openingMarks = await loadMarks();
+  const kept = (await db.meta.get('seen-puzzles'))?.value.split(' ');
+  const seen = [...new Set([...(kept ?? []), ...log.map((r) => r.puzzleId)])].sort();
   return {
     v: 1, progress, units, daily, streak: streak ?? null, badges,
     puzzleLog: log.map((r) => ({ puzzleId: r.puzzleId, at: r.at, correct: r.correct, ratingAfter: r.ratingAfter, delta: r.delta, ...(r.themes && { themes: r.themes }), ...(r.positionKey && {positionKey:r.positionKey}), ...(r.outcome && {outcome:r.outcome}), ...(r.review !== undefined && {review:r.review}) })),
-    openingRep, openingCards, ...(Object.keys(openingMarks).length > 0 && { openingMarks }), reviewCards, rating: rating ?? null,
-    profile: settings ? { onboarded: settings.onboarded, startLevel: settings.startLevel, dailyGoal: settings.dailyGoal, displayName: settings.displayName, username: settings.username, avatar: settings.avatar, flair: settings.flair, profileAt: settings.profileAt } : null,
+    ...(seen.length > 0 && { seen }), openingRep, openingCards, ...(Object.keys(openingMarks).length > 0 && { openingMarks }), reviewCards, rating: rating ?? null,
+    profile: settings ? { onboarded: settings.onboarded, startLevel: settings.startLevel, dailyGoal: settings.dailyGoal, displayName: settings.displayName, username: settings.username, avatar: settings.avatar, flair: settings.flair, profileAt: settings.profileAt, ...(settings.goalAt && { goalAt: settings.goalAt }) } : null,
   };
 }
 
@@ -27,6 +29,7 @@ async function putChanged<T>(table: { toArray(): Promise<T[]>; bulkPut(rows: T[]
 export async function applySnapshot(s: Snapshot): Promise<void> {
   await db.transaction('rw', db.tables, async () => {
     s = merge(await readSnapshot(),s); // preserve local activity recorded while the network request was in flight
+    if (s.seen?.length) await db.meta.put({ key: 'seen-puzzles', value: s.seen.join(' ') });
     await putChanged(db.progress, s.progress, (r) => r.lessonId);
     await putChanged(db.units, s.units, (r) => r.unitId);
     await putChanged(db.daily, s.daily, (r) => r.date);
@@ -49,7 +52,8 @@ export async function applySnapshot(s: Snapshot): Promise<void> {
       // a brand-new device skips onboarding because the cloud already knows the level and goal
       const setup = p.onboarded && !local?.onboarded ? { onboarded: true, startLevel: p.startLevel, dailyGoal: p.dailyGoal } : {};
       const edit = (p.profileAt ?? '') > (local?.profileAt ?? '') ? { displayName: p.displayName, username: p.username, avatar: p.avatar, flair: p.flair, profileAt: p.profileAt } : {};
-      if (Object.keys(setup).length || Object.keys(edit).length) await updateSettings({ ...setup, ...edit });
+      const goal = p.goalAt && p.goalAt > (local?.goalAt ?? '') ? { startLevel: p.startLevel, dailyGoal: p.dailyGoal, goalAt: p.goalAt } : {};
+      if (Object.keys(setup).length || Object.keys(edit).length || Object.keys(goal).length) await updateSettings({ ...setup, ...edit, ...goal });
     }
   });
 }

@@ -88,7 +88,8 @@ export async function solvedIds(): Promise<Set<string>> {
 }
 export async function seenIds(): Promise<Set<string>> {
   const rows = await db.puzzleLog.toArray().catch(()=>[]);
-  return new Set(rows.flatMap(r=>[r.puzzleId,...(r.positionKey?[r.positionKey]:[])]));
+  const synced = (await db.meta.get('seen-puzzles').catch(()=>undefined))?.value.split(' ') ?? []; // tried on another device
+  return new Set([...synced, ...rows.flatMap(r=>[r.puzzleId,...(r.positionKey?[r.positionKey]:[])])]);
 }
 
 /** Record only a fresh attempt toward rating; a deliberate mistake replay is un-rated. */

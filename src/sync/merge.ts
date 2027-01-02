@@ -15,10 +15,12 @@ export interface Snapshot {
   openingRep: OpeningRepRow[];
   openingCards: Card[];
   openingMarks?: Marks;
+  /** Ids of every puzzle ever tried. Never trimmed, so a new device does not offer them as new. */
+  seen?: string[];
   reviewCards?: ReviewCard[];
   rating: RatingRow | null;
   /** Only used to skip onboarding on a new device. */
-  profile: { onboarded: boolean; startLevel: number | null; dailyGoal: 1 | 3 | 5; displayName?: string; username?: string; avatar?: string; flair?: string; profileAt?: string } | null;
+  profile: { onboarded: boolean; startLevel: number | null; dailyGoal: 1 | 3 | 5; displayName?: string; username?: string; avatar?: string; flair?: string; profileAt?: string; goalAt?: string } | null;
 }
 
 export const EMPTY: Snapshot = { v: 1, progress: [], units: [], daily: [], streak: null, badges: [], puzzleLog: [], openingRep: [], openingCards: [], rating: null, profile: null };
@@ -54,8 +56,10 @@ export function mergeDay(x: DailyRow, y: DailyRow): DailyRow {
 
 
 export function merge(a: Snapshot, b: Snapshot): Snapshot {
-  const streak = !a.streak || !b.streak ? (a.streak ?? b.streak) : mergeStreak(a.streak, b.streak);
+  const daily = byKey(a.daily, b.daily, (r) => r.date, mergeDay);
+  const streak = !a.streak || !b.streak ? (a.streak ?? b.streak) : recount(mergeStreak(a.streak, b.streak), daily);
   const marks = mergeMarks(a.openingMarks, b.openingMarks);
+  const seen = [...new Set([...(a.seen ?? []), ...(b.seen ?? [])])].sort();
   return {
     v: 1,
     progress: byKey(a.progress, b.progress, (r) => r.lessonId, (x, y) => ({ ...tie(x,y), completedAt: x.completedAt <= y.completedAt ? x.completedAt : y.completedAt, perfect:x.perfect || y.perfect, mistakes:Math.min(x.mistakes,y.mistakes), xp:Math.max(x.xp,y.xp) })),
@@ -64,12 +68,13 @@ export function merge(a: Snapshot, b: Snapshot): Snapshot {
       const best = Math.max(x.testBest ?? -1, y.testBest ?? -1);
       return best >= 0 ? { ...win, testBest: best } : win;
     }),
-    daily: byKey(a.daily, b.daily, (r) => r.date, mergeDay),
+    daily,
     streak,
     badges: byKey(a.badges, b.badges, (r) => r.id, (x, y) => (x.earnedAt <= y.earnedAt ? x : y)),
     // keyed by "time|puzzle", so the key order is time order and the newest LOG_CAP entries are the last ones
     puzzleLog: byKey(a.puzzleLog, b.puzzleLog, (r) => `${r.at}|${r.puzzleId}`, (x,y) => tie(x,y)).slice(-LOG_CAP),
     ...(Object.keys(marks).length > 0 && { openingMarks: marks }),
+    ...(seen.length > 0 && { seen }),
     openingRep: byKey(a.openingRep, b.openingRep, (r) => r.famId, (x, y) => (x.addedAt === y.addedAt ? tie(x, y) : later(x.addedAt, y.addedAt) ? x : y)).filter((r) => !marks[`fam:${r.famId}`]?.gone),
     openingCards: byKey(a.openingCards, b.openingCards, (r) => r.id, (x, y) => (x.reps === y.reps ? tie(x, y) : x.reps > y.reps ? x : y)).filter((r) => !marks[r.id]?.gone),
     ...((a.reviewCards || b.reviewCards) && { reviewCards: byKey(a.reviewCards ?? [],b.reviewCards ?? [],r=>r.id,(x,y) => x.reps+x.lapses === y.reps+y.lapses ? tie(x,y) : x.reps+x.lapses > y.reps+y.lapses ? x : y) }),
@@ -81,14 +86,29 @@ export function merge(a: Snapshot, b: Snapshot): Snapshot {
 /** Level and goal: this device wins once it is set up. Name, username and picture: the newest edit wins. */
 function mergeProfile(a: Snapshot['profile'], b: Snapshot['profile']): Snapshot['profile'] {
   if (!a || !b) return a ?? b;
-  const setup = a.onboarded ? a : b.onboarded ? b : a;
+  const setup = a.goalAt !== b.goalAt ? (later(a.goalAt, b.goalAt) ? a : b) : a.onboarded ? a : b.onboarded ? b : a;
   const edit = later(a.profileAt, b.profileAt) ? a : b;
-  return { onboarded: setup.onboarded, startLevel: setup.startLevel, dailyGoal: setup.dailyGoal, displayName: edit.displayName, username: edit.username, avatar: edit.avatar, flair: edit.flair, profileAt: edit.profileAt };
+  return { onboarded: setup.onboarded, startLevel: setup.startLevel, dailyGoal: setup.dailyGoal, displayName: edit.displayName, username: edit.username, avatar: edit.avatar, flair: edit.flair, profileAt: edit.profileAt, ...((a.goalAt || b.goalAt) && { goalAt: setup.goalAt }) };
 }
 
 function mergeStreak(x: StreakRow, y: StreakRow): StreakRow {
   const win = x.lastActiveDate === y.lastActiveDate ? (x.current === y.current ? tie(x, y) : x.current > y.current ? x : y) : later(x.lastActiveDate, y.lastActiveDate) ? x : y;
   return { ...win, best: Math.max(x.best, y.best), freezeUsedDates: [...new Set([...x.freezeUsedDates, ...y.freezeUsedDates])].sort() };
+}
+
+/** The run of practice days ending at the last active one, from the merged days. It only ever raises the counter. */
+function recount(s: StreakRow, daily: DailyRow[]): StreakRow {
+  if (!s.lastActiveDate) return s;
+  const days = new Map(daily.map((d) => [d.date, d]));
+  const frozen = new Set(s.freezeUsedDates);
+  let run = 0;
+  for (let at = Date.parse(s.lastActiveDate); ; at -= 86_400_000) {
+    const date = new Date(at).toISOString().slice(0, 10);
+    const d = days.get(date);
+    if (d && (d.lessons > 0 || d.puzzles >= 5 || (d.reviews ?? 0) >= 3)) run++;
+    else if (!frozen.has(date)) break;
+  }
+  return run > s.current ? { ...s, current: run, best: Math.max(s.best, run) } : s;
 }
 
 /** Key-order-independent text, so two snapshots can be compared for "did anything change". */

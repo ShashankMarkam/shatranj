@@ -113,3 +113,19 @@ describe('declining a challenge', () => {
     expect(declineInvite(g, 'b', 1).state).toMatchObject({ status: 'ended', result: null, reason: 'aborted' });
   });
 });
+
+describe('sync across two devices', () => {
+  it('keeps every tried puzzle, adds up streak days and takes the newest goal', async () => {
+    const { merge, EMPTY } = await import('../../src/sync/merge');
+    const day = (date: string) => ({ date, xp: 10, lessons: 1, puzzles: 0, goalMet: true });
+    const streak = { key: 'main' as const, current: 1, best: 1, lastActiveDate: '2027-01-02', freezes: 0, freezeUsedDates: [] };
+    const profile = { onboarded: true, startLevel: 1, dailyGoal: 1 as const };
+    const a = { ...EMPTY, seen: ['p1'], daily: [day('2027-01-01')], streak: { ...streak, lastActiveDate: '2027-01-01' }, profile: { ...profile, goalAt: '2027-01-01' } };
+    const b = { ...EMPTY, seen: ['p2'], daily: [day('2027-01-02')], streak, profile: { ...profile, dailyGoal: 5 as const, goalAt: '2027-01-02' } };
+    for (const m of [merge(a, b), merge(b, a)]) {
+      expect(m.seen).toEqual(['p1', 'p2']);
+      expect(m.streak).toMatchObject({ current: 2, best: 2 });
+      expect(m.profile?.dailyGoal).toBe(5);
+    }
+  });
+});

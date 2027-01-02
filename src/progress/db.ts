@@ -53,6 +53,8 @@ export interface SettingsRow {
   /** Small picture worn beside the name (src/profile/flairs.ts); empty for none. */
   flair?: string;
   profileAt?: string;
+  /** When the level or daily goal was last chosen, so the newest choice wins across devices. */
+  goalAt?: string;
   persisted?: boolean;
   /** Colour each square named in a lesson's text, and the same square on the board. */
   chat?: boolean;

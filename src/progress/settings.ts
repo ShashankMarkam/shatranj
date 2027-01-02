@@ -15,6 +15,7 @@ export async function updateSettings(patch: Partial<Omit<SettingsRow, 'key'>>): 
     analyticsOptIn: false,
     ...existing,
     ...patch,
+    ...(('dailyGoal' in patch || 'startLevel' in patch) && !('goalAt' in patch) && { goalAt: new Date().toISOString() }),
   });
   });
 }
