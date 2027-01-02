@@ -113,8 +113,6 @@ const INNER = [
   'M32 58C23 58 17 51 18 45C18 41 19 39 21 36C23 41 27 43 30 40C34 34 29 30 31 23C35 30 42 34 41 43C43 45 46 41 47 38C48 51 41 58 32 58Z',
   'M32 58C23 58 18 50 18 43C19 40 22 36 25 34C22 39 25 42 28 41C32 37 28 28 37 23C35 31 44 32 43 41C43 44 44 43 45 40C47 51 42 58 32 58Z',
 ];
-/** Bits of fire that break off and rise. */
-const SPARKS = [['M17 18c-4-3-3-9 3-11-3 4 1 6-3 11z', '0s'], ['M27 11c-3-3-2-7 0-9-1 4 4 4 0 9z', '0.45s']] as const;
 
 /** Mount once near the app root: defines the hand-drawn wobble filter the icons use. */
 export function SketchDefs() {
@@ -141,12 +139,6 @@ function Flame({ size, days = 100 }: { size: number; days?: number }) {
       <g filter="url(#sketch)" stroke="var(--text)" strokeWidth="2.5" strokeLinejoin="round">
         <path d={OUTER[0]} fill={`url(#flame-${tier})`}>{flicker(OUTER)}</path>
         <path d={INNER[0]} fill="#fff" fillOpacity="0.6" stroke="none">{flicker(INNER)}</path>
-        {moves && SPARKS.map(([d, begin]) => (
-          <path key={d} d={d} fill={`url(#flame-${tier})`} strokeWidth="1.5" opacity="0">
-            <animate attributeName="opacity" dur="0.9s" begin={begin} repeatCount="indefinite" values="0;1;0" />
-            <animateTransform attributeName="transform" type="translate" dur="0.9s" begin={begin} repeatCount="indefinite" values="0 4;0 -3" />
-          </path>
-        ))}
       </g>
     </svg>
   );

@@ -77,7 +77,8 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 /* Home: ways to play beside three things to do, then games on the left and today's extras on the right */
 .home { max-width: 1160px; margin-inline: auto; width: 100%; }
 .h-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.h-head a.h-streak { display: flex; flex: none; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; border-radius: var(--r-s); text-decoration: none; color: var(--text); font-size: calc(var(--fs-xl) * 1.9); font-weight: 700; line-height: 1; } /* digits as tall as the flame */
+.h-head a.h-streak { display: flex; flex: none; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; border-radius: var(--r-s); text-decoration: none; color: var(--text); font-size: calc(var(--fs-xl) * 1.14); font-weight: 700; line-height: 1; } /* digits as tall as the flame */
+.h-head a.h-me { min-height: 44px; font-size: calc(var(--fs-xl) * 1.14); line-height: 1.2; } /* the name stands as tall as the streak */
 .h-streak:has(.flame-grey) strong { color: var(--text-2); }
 .h-streak:has(.flame-red) strong { color: #d81b55; }
 .h-streak:has(.flame-purple) strong { color: #8b3fe0; }
