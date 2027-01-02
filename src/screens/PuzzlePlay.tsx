@@ -171,7 +171,7 @@ export function Session({ backTo, title, set, onMore, backLabel, review = false 
           <span className="streak-n"><Icon name="flame" size={18} width={4} /> {stats?.streak ?? 0}</span>
         </span>
       </div>
-      {review && <div className="review-origin"><Icon name="eye" size={20}/>{t('overhaul.previouslyMissed')}</div>}
+      {review && <p className="muted small center">{t('overhaul.previouslyMissed')}</p>}
       <PuzzleSays white={whiteToMove} feedback={feedback} said={said} why={why} idea={ideaOf(p.themes)} fen={p.fen} line={p.solution} />
       <Puzzle key={p.id} exercise={ex} status={status} shake={shake} onRight={onRight} onWrong={onWrong} onIllegal={() => setFeedback('illegal')}
         onHint={(hint) => { setHelped(true); setSaid(hint); setFeedback('hint'); }}

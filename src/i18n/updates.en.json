@@ -1,4 +1,6 @@
 {
+  "update.1-2-1.title": "Layout put back, and a cleaner Learn page",
+  "update.1-2-1.1": "Pages are back to their earlier layout, and Learn no longer has a board beside it.",
   "update.1-1-26.title": "Bigger boards in lessons and puzzles",
   "update.1-1-26.1": "On computers the board now starts level with the panel beside it, so it can be larger.",
   "update.1-1-25.title": "Tidier on computers",
@@ -558,7 +560,7 @@
   "update.0-86-0.1": "The board fills the width, and the photos, Sheru and the comments line up with it.",
   "update.0-86-0.2": "The move now stands beside the player who made it.",
   "update.1-2-0.title": "Fixes all over the app",
-  "update.1-2-0.1": "The next thing to do is easier to see: reviews first, and your week and plan on one page.",
+  "update.1-2-0.1": "Hints, reviews and training steps now count what you really did.",
   "update.1-2-0.2": "Fewer repeated puzzles, and openings you remove now stay removed.",
   "update.1-2-0.3": "Fixes to online games, ratings, account deletion, saved progress and imported games."
 }

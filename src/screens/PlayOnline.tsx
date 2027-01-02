@@ -6,7 +6,6 @@ import { TIME_CONTROLS, isDaily, speedOf } from '../live/game';
 import { provisional } from '../live/glicko';
 import { RequireAccount } from './RequireAccount';
 import { Ico } from '../ui/Ico';
-import { Icon } from '../app/Icon';
 import { Toggle } from '../ui/Toggle';
 import { SheruSays } from '../ui/bits';
 import { TimeGrid } from './TimeGrid';
@@ -65,7 +64,7 @@ function OnlineBody() {
     return (
       <>
         <div className="card seek" role="status">
-          <span className="overhaul-search" aria-hidden="true"><span/><span/><Icon name="people" size={54}/></span>
+          <span className="spinner" aria-hidden="true" />
           <strong className="h3">{t('qm.near', { n: near })}</strong>
           <span className="muted small num">{TIME_CONTROLS[tc].base / 60}+{TIME_CONTROLS[tc].inc} · {t(rated ? 'live.rated' : 'live.casual')} · {t('online.waited', { count: secs })}</span>
           <span className="muted tiny">{t('online.widening')}</span>

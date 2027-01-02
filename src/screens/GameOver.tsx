@@ -35,11 +35,11 @@ export function GameOver({ title, sub, outcome, rating, onReview, onRematch, rem
       <h1 className="display">{title}</h1>
       <p className="muted">{sub}</p>
       {rating}
-      {onReview && <button type="button" className="btn btn-ico go-review-primary" onClick={onReview}><Ico name="search" /><span>{t('go.review')}</span></button>}
       <button type="button" className="link-btn small go-see" onClick={onBoard}>{t('go.board')}</button>
       {children}
       <CoachNext />
       <div className="pg-foot">
+        {onReview && <button type="button" className="btn btn-ico" onClick={onReview}><Ico name="search" /><span>{t('go.review')}</span></button>}
         <div className="foot-row">
           <button type="button" className="btn secondary" onClick={onNew}>{t('go.new')}</button>
           <button type="button" className="btn secondary" disabled={rematchOff} onClick={onRematch}>{rematchLabel}</button>

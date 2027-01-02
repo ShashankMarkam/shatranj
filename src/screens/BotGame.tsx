@@ -123,7 +123,7 @@ function Setup({ bot, variant, start, colour, control, options, onBot, onVariant
             <button type="button" aria-pressed={bot.id === 'mirror'} title={t('bot.mirror.style')} onClick={() => onBot({ bot: 'mirror' })}><span className="bot-pc"><Piece code="wN" size={38} /></span><strong>{t('bot.mirror')}</strong><span className="muted small">{mirrorRating(self.rating)}</span></button>
           </>
         ) : ROSTER.filter((b) => b.group === group).map((b) => (
-          <button key={b.id} type="button" aria-pressed={b.id === bot.id} title={t(`bot.${b.id}.style`)} onClick={() => onBot({ bot: b.id })}><span className="bot-pc"><Piece code={b.piece} size={38} /></span><strong>{t(`bot.${b.id}`)}</strong><span className="muted small">{b.rating}</span><span className="bot-personality tiny">{t(`bot.${b.id}.style`)}</span></button>
+          <button key={b.id} type="button" aria-pressed={b.id === bot.id} title={t(`bot.${b.id}.style`)} onClick={() => onBot({ bot: b.id })}><span className="bot-pc"><Piece code={b.piece} size={38} /></span><strong>{t(`bot.${b.id}`)}</strong><span className="muted small">{b.rating}</span></button>
         ))}
       </div>
       {isSheru && (

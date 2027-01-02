@@ -11,17 +11,16 @@ import { today } from '../progress/clock';
 import { addMonths, goalProgress } from '../progress/goal';
 import { useSelfRating } from '../rating/self';
 
-const MINUTES = [5, 10, 20, 30, 45, 70] as const;
+const HOURS = [2, 4, 6, 8] as const;
 /** Weekly plan: how many hours you have, and one rating goal with a date. The plan follows what you really do. */
-export default function WeeklyPlan({ embedded = false }: { embedded?: boolean }) {
+export default function WeeklyPlan() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const self = useSelfRating();
   const s = useSettings();
   const goal = s?.goal ?? null;
   const [hoursDraft, setHours] = useState<number | null>(null);
-  const minutes = hoursDraft ?? s?.dailyMinutes ?? Math.round((s?.weeklyHours ?? 4)*60/7);
-  const hours = Math.round(minutes*7/6)/10;
+  const hours = hoursDraft ?? s?.weeklyHours ?? 4;
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<number | null>(null);
   const [months, setMonths] = useState<3 | 6 | 12>(6);
@@ -29,13 +28,13 @@ export default function WeeklyPlan({ embedded = false }: { embedded?: boolean })
   const fmt = (iso: string) => showDate(iso, i18n.language);
   const gp = goal ? goalProgress(goal, self.rating, new Date()) : null;
   return (
-    <div className={embedded ? "stack weekly-plan-inline" : "pg"}>
-      {embedded ? <h2 id="weekly-plan">{t("plan.title")}</h2> : <TopBack to="/me" title={t('plan.title')} />}
+    <div className="pg">
+      <TopBack to="/me" title={t('plan.title')} />
       <div className="two-up">
       <div className="stack">
       <div className="field">
-        <span className="field-label">{t('plan1.howLong')}</span>
-        <Segmented label={t('plan1.howLong')} value={minutes} onChange={setHours} options={MINUTES.map(m=>({value:m,label:String(m)}))} />
+        <span className="field-label">{t('plan.hours')}</span>
+        <Segmented label={t('plan.hours')} value={hours} onChange={setHours} options={HOURS.map((h) => ({ value: h, label: h === 8 ? '8+' : String(h) }))} />
       </div>
       <div className="field">
         <span className="field-label">{t('plan.goal')}</span>
@@ -51,14 +50,14 @@ export default function WeeklyPlan({ embedded = false }: { embedded?: boolean })
       <div className="stack">
       <div className="card" style={{ display: 'grid', gap: 4 }}>
         <span className="muted small">{t('plan.with', { count: hours })}</span>
-        <strong style={{ fontSize: 'var(--fs-m)' }}>{t('plan.perDay', { n: minutes })}</strong>
+        <strong style={{ fontSize: 'var(--fs-m)' }}>{t('plan.perDay', { n: Math.round((hours * 60) / 7) })}</strong>
         <span className="muted tiny">{t('plan.fits')}</span>
       </div>
       <Link className="small" to="/learn">{t('h.training')} ›</Link>
       </div>
       </div>
       <div className="pg-foot">
-        <button type="button" className="btn btn-ico" onClick={() => void updateSettings({ weeklyHours: hours, dailyMinutes: minutes }).then(() => { setHours(null); if (!embedded) navigate("/me/week"); })}><Ico name="save" /><span>{t('plan.save')}</span></button>
+        <button type="button" className="btn btn-ico" onClick={() => void updateSettings({ weeklyHours: hours, dailyMinutes: Math.round((hours * 60) / 7) }).then(() => navigate('/'))}><Ico name="save" /><span>{t('plan.save')}</span></button>
       </div>
       {editing && (
         <Sheet title={t('plan.goal')} onClose={() => setEditing(false)}>

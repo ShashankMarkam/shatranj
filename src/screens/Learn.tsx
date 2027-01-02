@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../app/Icon';
@@ -17,25 +17,19 @@ type Tab = (typeof TABS)[number];
 export default function Learn() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
-  const tab: Tab = TABS.find((x) => x === params.get('tab')) ?? 'today';
+  const [tab, setTab] = useState<Tab>(TABS.find((x) => x === params.get('tab')) ?? 'today');
   const coach = useCoach();
   const reading = useReading();
-  const go = (x: Tab) => { setParams(x === 'today' ? {} : { tab: x }, { replace: true }); };
+  const go = (x: Tab) => { setTab(x); setParams(x === 'today' ? {} : { tab: x }, { replace: true }); };
   const today = useCoachToday(coach, reading, () => go('course'));
   const course = useCourse();
   const report = useCoachReport(coach, reading);
   const view = tab === 'course' ? course : tab === 'report' ? report : today;
-  // one board for all three tabs: it stays put when you switch, and changes only when you look at another level
-  const fen = (tab === 'course' && course.fen) || today.fen;
-  const to = (tab === 'course' ? course.to : today.to) ?? course.to;
   useEffect(() => { document.querySelector('.learn .side-body')?.scrollTo(0, 0); }, [tab]);
   return (
     <section className="learn" aria-labelledby="screen-title">
-      {tab === "report" ? <div className="pg learn-report-view"><h1 id="screen-title" className="side-title"><Icon name="cap" size={28}/>{t("tab.learn")}</h1><Segmented<Tab> swipe label={t("tab.learn")} value={tab} onChange={go} options={TABS.map(x=>({value:x,label:t(`coach.tab.${x}`)}))}/><div>{view.foot}</div>{view.body}</div> : <Stage
-        fen={fen}
-        flip={fen.split(' ')[1] === 'b'}
-        to={to}
-        label={tab === 'course' ? course.label : today.label}
+      <Stage
+        solo
         head={<>
           <h1 id="screen-title" className="side-title"><Icon name="cap" size={28} /><span>{t('tab.learn')}<Scribble /></span></h1>
           <div className="learn-tabs"><Segmented<Tab> swipe label={t('tab.learn')} value={tab} onChange={go} options={TABS.map((x) => ({ value: x, label: t(`coach.tab.${x}`) }))} /></div>
@@ -44,7 +38,7 @@ export default function Learn() {
         foot={view.foot}
       >
         {view.body}
-      </Stage>}
+      </Stage>
       {tab === 'course' && course.sheets}
     </section>
   );

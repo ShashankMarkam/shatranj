@@ -29,18 +29,18 @@ export function Bubble({ children, live }: { children: ReactNode; live?: boolean
 }
 
 /** The frame of every main page on a wide screen: a board on the left, one panel on the right. A phone shows the panel alone. */
-export function Stage({ fen = START_BOARD, flip, to, label, top, bottom, head, foot, children }: {
-  fen?: string; flip?: boolean; /** Makes the board a link. */ to?: string; label: string;
+export function Stage({ fen = START_BOARD, flip, to, label, top, bottom, head, foot, solo, children }: {
+  fen?: string; flip?: boolean; /** Makes the board a link. */ to?: string; label?: string; /** No board: the panel alone, in the middle. */ solo?: boolean;
   top?: ReactNode; bottom?: ReactNode; head?: ReactNode; foot?: ReactNode; children: ReactNode;
 }) {
-  const board = <MiniBoard board={fen.split(' ')[0]} flip={flip} label={label} />;
+  const board = <MiniBoard board={fen.split(' ')[0]} flip={flip} label={label ?? ''} />;
   return (
-    <div className="stage-wrap"><div className={`stage${top || bottom ? ' tags' : ''}`}>
-      <div className="stage-board">
+    <div className="stage-wrap"><div className={`stage${top || bottom ? ' tags' : ''}${solo ? ' solo' : ''}`}>
+      {!solo && <div className="stage-board">
         {top}
         {to ? <Link to={to} aria-label={label}>{board}</Link> : board}
         {bottom}
-      </div>
+      </div>}
       <div className="side">
         {head && <div className="side-head">{head}</div>}
         <div className="side-body">{children}</div>
