@@ -92,7 +92,9 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 .h-info { display: flex; align-items: flex-start; gap: 10px; min-width: 0; align-self: start; }
 .h-info .grow { display: grid; gap: 2px; min-width: 0; line-height: 1.25; }
 .h-card .h-cta { min-height: 44px; padding: 8px 4px; font-size: var(--fs-s); }
-.h-low, .h-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; }
+.h-low, .h-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
+.h-col { align-content: stretch; } .h-col > .h-box { align-content: center; }
+body:has(.home) .topbar .streak { display: none; } /* home already says the streak, in words */
 .h-box { display: grid; gap: 12px; padding: 14px; text-decoration: none; color: var(--text); }
 .h-match, .h-row { display: flex; align-items: center; gap: 12px; }
 .h-match .btn { width: auto; }
@@ -103,7 +105,11 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 .h-hist .grow { display: grid; min-width: 0; }
 .h-hist strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .h-all { justify-self: center; font-size: var(--fs-s); font-weight: 600; }
-.h-daily { display: block; width: min(100%, 320px); justify-self: center; }
+.h-today { justify-items: center; align-content: center; }
+.h-today > * { width: min(100%, 280px); }
+.h-today h2 { font-size: var(--fs-l); line-height: 1.2; }
+.h-today .h-cta { min-height: 44px; }
+.h-daily { display: block; }
 .h-daily .miniboard { width: 100%; }
 .h-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .h-days > span { display: grid; justify-items: center; gap: 4px; }
@@ -118,8 +124,9 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
   .h-card .miniboard { grid-row: auto; }
 }
 @media (min-width: 900px) {
-  .h-hero { grid-template-columns: minmax(220px, 1.1fr) repeat(3, minmax(0, 1fr)); }
-  .h-play { grid-column: auto; }
+  .h-hero { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .h-play { grid-column: auto; padding-inline: 8px; }
+  .h-play .qm { grid-template-columns: 1fr 1fr; }
   .h-ways { grid-template-columns: 1fr; }
   .h-low { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .h-low > :nth-child(n + 3) { grid-column: 1 / -1; }
 }

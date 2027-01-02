@@ -150,10 +150,10 @@ export default function Today() {
           </Link>
           <Link className="card h-box h-row" to="/play/leaderboard"><Icon name="chart" size={32} /><strong className="grow">{t('h.board')}</strong><Ico name="fwd" /></Link>
         </div>
-        <section className="card h-box">
-          <h2>{t('train.daily.title')}</h2>
+        <section className="card h-box h-today">
+          <div className="h-row"><Icon name="puzzle" size={40} /><span><h2>{t('train.daily.title')}</h2>{daily && <span className="muted">{t(daily.fen.split(' ')[1] === 'b' ? 'editor.blackMoves' : 'editor.whiteMoves')}</span>}</span></div>
           <Link className="h-daily" to="/train/puzzle" aria-label={t('train.daily.title')}><MiniBoard board={(daily?.fen ?? START_BOARD).split(' ')[0]} flip={daily?.fen.split(' ')[1] === 'b'} /></Link>
-          <Link className="btn" to="/train/puzzle">{dailyDone ? t('td.done') : t('h.puzzles')}</Link>
+          <Link className="btn secondary h-cta" to="/train/puzzle">{dailyDone ? t('td.done') : t('h.puzzles')}</Link>
         </section>
         {prefs.homeRecent && recent.length > 0 && (
           <section className="card h-box">
