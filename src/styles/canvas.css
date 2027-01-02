@@ -779,6 +779,8 @@ button.stat { padding: 0; border: 0; background: none; cursor: pointer; }
   .desk .segmented > .seg { padding-inline: 4px; white-space: nowrap; }
   .desk .two-up, .desk .grid-wide { grid-template-columns: minmax(0, 1fr); }
   @media (max-height: 699px) { .desk > .pg { gap: 7px; } .covers > .panel-row.panel-row { min-height: 38px; padding-block: 2px; } }
+  /* the panel adds nothing to the row's height, so it ends level with the board and scrolls inside */
+  @media (min-width: 900px) and (min-height: 481px) { .desk:not(:has(> .split)):has(> .desk-board) > .stack { contain: size; } }
   /* 2. settings: the list stays, the page changes */
   .set > * { row-gap: 8px; min-height: 0 !important; }
   .set { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 24px; align-items: start; }
