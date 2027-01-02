@@ -111,7 +111,8 @@ export class Engine {
       const lines = [...byPv.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => v).filter((l, i, all) => all.findIndex((x) => x.uci === l.uci) === i);
       const bestUci = best.split(' ')[1];
       if (!lines.length && bestUci && bestUci !== '(none)') throw new Error('engine returned no evaluated line');
-      return lines;
+      // the move the engine settled on comes first, whatever the last rounds reported
+      return [...lines].sort((a, b) => Number(b.uci === bestUci) - Number(a.uci === bestUci));
     });
   }
 

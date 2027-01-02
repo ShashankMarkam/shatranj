@@ -20,7 +20,7 @@ function FamRun({ famId }: { famId: string }) {
   const [failed, setFailed] = useState(false);
   const [round, setRound] = useState(0);
   const back = `/train/openings/${famId}`, title = data?.famById.get(famId)?.name ?? '';
-  const rating = stats?.rating, known = famId in tactics;
+  const rating = stats?.rating, known = Object.hasOwn(tactics, famId);
 
   useEffect(() => {
     if (rating === undefined || !known || set || failed) return; // the set stays the same while the rating moves

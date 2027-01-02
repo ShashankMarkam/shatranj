@@ -7,8 +7,11 @@ import { scoreToCp, winPercent } from '../engine/score';
 export function speedOf(tc: string | undefined, minutes = false): string | undefined {
   const m = /^(\d+)(?:\+(\d+))?$/.exec(tc ?? '');
   if (!m) return undefined;
-  const total = Number(m[1]) * (minutes ? 60 : 1) + 40 * Number(m[2] ?? 0);
-  return total < 180 ? 'bullet' : total < 600 ? 'blitz' : total < 1800 ? 'rapid' : 'classical';
+  // the same cut-offs as online play, so one time control has one name everywhere
+  const base = Number(m[1]) * (minutes ? 60 : 1);
+  if (base >= 86400) return 'daily';
+  const total = base + 40 * Number(m[2] ?? 0);
+  return total < 180 ? 'bullet' : total < 480 ? 'blitz' : total < 1500 ? 'rapid' : 'classical';
 }
 
 export const SOURCES = ['bot', 'online', 'lichess', 'chesscom', 'pgn'] as const;

@@ -165,6 +165,8 @@ export interface GameRow {
   tc: string;
   /** Seconds each ply took, White's first. Only bot games record it (for the clock trainer). */
   times?: number[];
+  /** A hint or a take-back was used: kept in history, but it moves no bot rating. */
+  assisted?: boolean;
   /** Starred by the player: kept however old it gets. */
   fav?: boolean;
   /** How it ended; missing on games saved before this was stored. */

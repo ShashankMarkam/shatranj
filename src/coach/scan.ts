@@ -71,8 +71,10 @@ export async function saveReview(game: FinishedGame, marks: Pick<NoteRow, 'w' | 
 export async function saveScan(key: string, scan: Scan, review?: Pick<NoteRow, 'w' | 'b'>): Promise<void> {
   await db.transaction('rw', db.notes, async () => {
     const old = await db.notes.get(key);
-    const fixed = new Set(old?.scan?.slips.filter((s) => s.fixed).map((s) => s.ply));
-    await db.notes.put({ ...old, ...review, key, scan: { ...scan, at: old?.scan?.at ?? scan.at, slips: scan.slips.map((s) => (fixed.has(s.ply) ? { ...s, fixed: true } : s)) } });
+    // fixed means this move in this position, not whatever a newer reading finds at the same ply
+    const sign = (s: Slip) => `${s.ply}|${s.fen}|${s.played}`;
+    const fixed = new Set(old?.scan?.slips.filter((s) => s.fixed).map(sign));
+    await db.notes.put({ ...old, ...review, key, scan: { ...scan, at: old?.scan?.at ?? scan.at, slips: scan.slips.map((s) => (fixed.has(sign(s)) ? { ...s, fixed: true } : s)) } });
   });
 }
 
@@ -86,9 +88,10 @@ async function check(e: Engine, moves: string[], stop: () => boolean): Promise<C
     else {
       const turn = c.turn();
       const lines = (await e.search(c.fen(), LOOK)).map((l) => ({ uci: l.uci, pv: l.pv, score: toWhite(l.score, turn) as Score }));
-      out.push({ score: lines[0]?.score ?? { cp: 0 }, lines });
+      if (!lines.length) throw new Error('engine gave nothing'); // never grade a position as level by default
+      out.push({ score: lines[0].score, lines });
     }
-    if (i < moves.length && !playUci(c, moves[i])) break;
+    if (i < moves.length && !playUci(c, moves[i])) throw new Error(`illegal move at ply ${i}`);
   }
   return out;
 }
@@ -109,9 +112,11 @@ function read(jobs: () => Promise<Job[]>, onStep: (r: Reading | null) => void): 
       for (let i = 0; i < todo.length; i++) {
         onStep({ done: i, of: todo.length });
         const g = todo[i];
-        const seen = await check(engine, g.moves, () => stopped);
-        if (!seen) return;
-        await saveScan(g.key, { ...scanOf(g, readScan(g.moves, g.you, seen, g.times)), ...g.extra });
+        try {
+          const seen = await check(engine, g.moves, () => stopped);
+          if (!seen) return;
+          await saveScan(g.key, { ...scanOf(g, readScan(g.moves, g.you, seen, g.times)), ...g.extra });
+        } catch { /* a game that cannot be read is tried again next visit; the others carry on */ }
       }
     } catch { /* no engine on this device: the coach works from puzzles and lessons alone */ } finally {
       engine?.destroy();

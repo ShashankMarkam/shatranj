@@ -9,6 +9,7 @@ import { TopBack } from '../ui/TopBack';
 import { Segmented } from '../ui/Segmented';
 import { BOT_GROUPS, ROSTER, mirrorRating, mirrorResult, type BotGroup } from '../engine/roster';
 import { VARIANTS, deadDraw, fogged, isVariant, variantMoves, variantWin, type Variant } from '../engine/variants';
+import { cannotMate } from '../live/game';
 import { Engine } from '../engine/engine';
 import { SHERU_LEVELS, botConfig, sheruLevel, sheruRating } from '../engine/bots';
 import { CONTROLS, isControl, loadBotOptions, repertoireLines, repertoireMove, saveBotOptions, type BotOptions, type Control } from '../engine/botGame';
@@ -235,13 +236,32 @@ function Game({ bot, variant, you, control, start, options, onNew, onRematch }: 
     // a variant game is not ordinary chess: it stays out of the history and moves no rating
     if (!plain) return;
     if (bot.id === 'mirror') mirrorResult(bot.rating, o.winner === null ? 'drew' : o.winner === you ? 'won' : 'lost');
-    if (!start) saving.current=saveGame({ moves: [...ucis.current], you, botId: bot.id, botRating: bot.rating, result, reason: o.reason === 'time' ? 'timeout' : o.reason === 'material' ? 'insufficient' : (o.reason as GameRow['reason']), tc: control, ...(timed && { times: [...times.current] }) }).then(id=>{if(id!==undefined&&getLastGame()===finished)setLastGame({...finished,historyId:id});return id;});
+    if (!start) saving.current=saveGame({ moves: [...ucis.current], you, botId: bot.id, botRating: bot.rating, result, reason: o.reason === 'time' ? 'timeout' : o.reason === 'material' ? 'insufficient' : (o.reason as GameRow['reason']), tc: control, ...(timed && { times: [...times.current] }), ...(assisted.current && { assisted: true }) }).then(id=>{if(id!==undefined&&getLastGame()===finished)setLastGame({...finished,historyId:id});return id;});
     void track('game_done', 'bot');
   }, [you, bot.id, bot.rating, control, start, timed, plain]);
+
+  const assisted = useRef(false);
+  const flag = useCallback((who: 'w' | 'b') => {
+    clocks.current[who] = 0;
+    const other = who === 'w' ? 'b' : 'w';
+    // Flag fall is a draw if the side with time left could never mate.
+    const bare = new Chess(chess.current.fen());
+    bare.setTurn(other);
+    const drawn = variant === 'standard' ? cannotMate(chess.current, other) : deadDraw(variant, bare);
+    finish(drawn ? { winner: null, reason: 'material' } : { winner: other, reason: 'time' });
+    setView({ w: clocks.current.w, b: clocks.current.b });
+  }, [finish, variant]);
 
   const applyMove = useCallback((uci: string) => {
     const c = chess.current;
     const mover = c.turn();
+    // the clock pays for exactly the time used, not for the last tick it happened to draw
+    if (control !== 'none' && ucis.current.length >= 2) {
+      const now = performance.now();
+      clocks.current[mover] -= now - lastTick.current;
+      lastTick.current = now;
+      if (clocks.current[mover] <= 0) { flag(mover); return true; }
+    }
     const seen = seeMove(c.fen(), uci);
     const m = playUci(c, uci);
     if (!m) return false;
@@ -269,7 +289,7 @@ function Game({ bot, variant, you, control, start, options, onNew, onRematch }: 
     else if (c.isThreefoldRepetition()) finish({ winner: null, reason: 'repetition' });
     else if (c.isDrawByFiftyMoves()) finish({ winner: null, reason: 'fifty' });
     return true;
-  }, [control, finish, setWarn, t, you, variant, fog]);
+  }, [control, finish, flag, setWarn, t, you, variant, fog]);
 
   // Start the engine; stop it when the screen closes.
   useEffect(() => {
@@ -316,9 +336,13 @@ function Game({ bot, variant, you, control, start, options, onNew, onRematch }: 
       timer = setTimeout(() => {
         if (id !== searchId.current) return;
         setThinking(false);
-        if (uci) applyMove(uci);
+        if (uci && applyMove(uci)) return;
+        // nothing usable came back: any legal move is better than a game stuck on the bot's turn
+        const legal = chess.current.moves({ verbose: true });
+        const m = legal[Math.floor(Math.random() * legal.length)];
+        if (m) applyMove(m.from + m.to + (m.promotion ?? ''));
       }, Math.max(0, wait - (performance.now() - started)));
-    }, () => setEngineState('failed'));
+    }, () => { if (id === searchId.current) setEngineState('failed'); }); // an old search must not fail the new one
     return () => clearTimeout(timer);
   }, [engineState, maiaState, fen, over, bots, cfg, applyMove, bot.id, timed, variant]);
 
@@ -330,20 +354,13 @@ function Game({ bot, variant, you, control, start, options, onNew, onRematch }: 
       if (ucis.current.length >= 2 && !ended.current) {
         const who = chess.current.turn();
         clocks.current[who] -= now - lastTick.current;
-        if (clocks.current[who] <= 0) {
-          clocks.current[who] = 0;
-          const other = who === 'w' ? 'b' : 'w';
-          // Flag fall is a draw if the other side could never mate.
-          const bare = new Chess(chess.current.fen());
-          bare.setTurn(other);
-          finish(deadDraw(variant, bare) ? { winner: null, reason: 'material' } : { winner: other, reason: 'time' });
-        }
+        if (clocks.current[who] <= 0) flag(who);
       }
       lastTick.current = now;
       setView({ w: clocks.current.w, b: clocks.current.b });
     }, 200);
     return () => clearInterval(iv);
-  }, [over, finish, timed, variant]);
+  }, [over, flag, timed]);
 
   const myTurn = !over && turn === you && engineState === 'ready';
   const gameRoot = useRef<HTMLDivElement>(null);
@@ -409,7 +426,7 @@ function Game({ bot, variant, you, control, start, options, onNew, onRematch }: 
   }
   function checkMove(uci: string) {
     const loose = nudgeOn && plain ? looseAfter(chess.current.fen(), uci) : null;
-    if (loose) setWarn({ uci, loose });
+    if (loose) { assisted.current = true; setWarn({ uci, loose }); }
     else applyMove(uci);
   }
 
@@ -425,6 +442,7 @@ function Game({ bot, variant, you, control, start, options, onNew, onRematch }: 
     const probe = new Chess(chess.current.fen());
     const mv = playUci(probe, lines[0].uci);
     if(!mv){setNote(t("overhaul.hintUnavailable"));return;}
+    assisted.current = true;
     setHint({ from: m.from, to: m.to });
     setNote(t('game.hintShown', { san: mv?.san ?? lines[0].uci }));
   }
@@ -446,6 +464,7 @@ function Game({ bot, variant, you, control, start, options, onNew, onRematch }: 
     const n = c.turn() === you ? 2 : 1;
     if (over || ucis.current.length < n) return;
     searchId.current++;
+    assisted.current = true;
     for (let i = 0; i < n; i++) { c.undo(); ucis.current.pop(); times.current.pop(); }
     setThinking(false); setHint(null); setNote(null); setWarn(null); setTip(null); setMineSeen(null); setTheirSeen(null); setAt(null);
     setSans((x) => x.slice(0, -n));

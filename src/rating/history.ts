@@ -12,12 +12,12 @@ export async function logRating(mode: string, key: string, rating: number): Prom
 }
 
 /** Bot games, oldest first, each with an Elo estimate before and after it: starts at 800 and moves by the bot's rating. Stays on this device. */
-export function ratedBots<T extends { at: string; botRating: number; result: string; you: 'w' | 'b' }>(games: T[]): (T & { from: number; to: number })[] {
+export function ratedBots<T extends { at: string; botRating: number; result: string; you: 'w' | 'b'; assisted?: boolean }>(games: T[]): (T & { from: number; to: number })[] {
   let r = 800;
   return [...games].sort((a, b) => a.at.localeCompare(b.at)).map((g) => {
     const score = g.result === '1/2-1/2' ? 0.5 : (g.result === '1-0') === (g.you === 'w') ? 1 : 0;
     const from = r;
-    r = Math.round(r + 32 * (score - expected(r, g.botRating)));
+    if (!g.assisted) r = Math.round(r + 32 * (score - expected(r, g.botRating)));
     return { ...g, from, to: r };
   });
 }

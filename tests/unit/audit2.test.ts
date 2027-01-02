@@ -25,3 +25,23 @@ describe('coach solve step', () => {
     expect(doneSteps(plan as never, { ...base, puzzles: 5, themes: { defensiveMove: 5 } })).toEqual([true]);
   });
 });
+
+describe('bots and import', () => {
+  it('gives assisted games no rating change', async () => {
+    const { ratedBots } = await import('../../src/rating/history');
+    const [g] = ratedBots([{ at: '1', botRating: 1500, result: '1-0', you: 'w' as const, assisted: true }]);
+    expect(g.to).toBe(g.from);
+  });
+  it('keeps two untimed games between the same players apart, and splits files without Event tags', async () => {
+    const { listGame, splitPgn } = await import('../../src/games/importer');
+    const pgn = (moves: string) => `[White "a"]\n[Black "b"]\n[Date "2027.01.01"]\n\n${moves} *`;
+    const one = pgn('1. e4 e5 2. Nf3 Nc6 3. Bb5'), two = pgn('1. d4 d5 2. c4 e6 3. Nc3');
+    expect(splitPgn(`${one}\n\n${two}`)).toHaveLength(2);
+    expect(listGame(one, '')!.id).not.toBe(listGame(two, '')!.id);
+  });
+  it('names a time control as online play does', async () => {
+    const { speedOf } = await import('../../src/coach/mistakes');
+    expect(speedOf('480+0')).toBe('rapid');
+    expect(speedOf('86400+0')).toBe('daily');
+  });
+});

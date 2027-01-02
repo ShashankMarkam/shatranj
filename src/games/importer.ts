@@ -28,7 +28,7 @@ export const validUser = (u: string) => /^[A-Za-z0-9_-]{2,30}$/.test(u.trim());
 
 /** A pasted or downloaded PGN file holds one or many games; each starts at its [Event tag. */
 export const splitPgn = (text: string): string[] =>
-  text.replace(/\r/g, '').split(/\n\s*\n(?=\[Event )/).map((s) => s.trim()).filter(Boolean);
+  text.replace(/\r/g, '').split(/\n\s*\n(?=\[[A-Za-z]+ ")/).map((s) => s.trim()).filter(Boolean);
 
 const elo = (v: string | undefined) => (v && /^\d{3,4}$/.test(v) ? Number(v) : null);
 
@@ -80,7 +80,7 @@ export function listGame(pgn: string, username: string): ImportedGame | null {
   const me = username.trim().toLowerCase();
   let moves: string[] | undefined;
   return {
-    id: h.Link ?? (h.Site?.startsWith('http') ? h.Site : `${h.White}-${h.Black}-${h.UTCDate ?? h.Date ?? ''}-${h.UTCTime ?? ''}`),
+    id: h.Link ?? (h.Site?.startsWith('http') ? h.Site : `${h.White}-${h.Black}-${h.UTCDate ?? h.Date ?? ''}-${h.UTCTime ?? text.replace(/\s+/g, '')}`), // with no time of day, the moves tell two games apart
     white: h.White,
     black: h.Black,
     whiteElo: elo(h.WhiteElo),
