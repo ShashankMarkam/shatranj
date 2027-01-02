@@ -76,7 +76,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 
 /* Home: ways to play beside three things to do, then games on the left and today's extras on the right */
 .home { max-width: 1160px; margin-inline: auto; width: 100%; }
-.h-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; }
+.h-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .h-play, .h-card { min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--surface); }
 .h-play { display: flex; flex-direction: column; gap: 8px; }
 .h-play h2, .h-box h2 { margin: 0; font-size: var(--fs-m); }

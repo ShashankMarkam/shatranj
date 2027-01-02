@@ -17,13 +17,12 @@ import { useStats } from '../progress/useStats';
 import { usePuzzleStats } from '../puzzles/rating';
 import { loadPlacement, type PuzzleItem } from '../puzzles/store';
 import { dailyChoice } from '../puzzles/daily';
-import { dueCount } from '../review/queue';
 import { loadMistakes, toFix } from '../coach/mistakes';
 import { useSelfRating } from '../rating/self';
 import { Avatar } from '../profile/profile';
 import { MiniBoard } from '../openings/MiniBoard';
 import { SHERU_IMG, START_BOARD } from '../ui/Stage';
-import { Icon, type IconName } from '../app/Icon';
+import { Icon } from '../app/Icon';
 import { Ico } from '../ui/Ico';
 import { QUICK, tcLabel } from './quick';
 
@@ -64,7 +63,6 @@ export default function Today() {
   const coach = useCoach();
   const stepName = useStepName();
   const [stepBoard, setStepBoard] = useState(lastStepBoard);
-  const due = useKeptQuery('home.due', dueCount) ?? 0;
   const wrong = useKeptQuery('home.wrong', async () => { const list = toFix(await loadMistakes()); return { n: list.length, fen: list[0]?.slip.fen }; });
   const recent = useGames()?.slice(0, 5) ?? [];
   const { signedIn } = useAccount();
@@ -94,8 +92,6 @@ export default function Today() {
     />
   );
   const behind = coach?.done.filter(Boolean).length ?? 0;
-  // what waits for you, unless the training card below already starts with it
-  const waiting = ([['review', due, 'eye', '/train/review']] as [string, number, IconName, string][]).filter(([kind, n]) => n > 0 && !!coach && next?.kind !== kind);
   const lessonCard = (
     <Card
       to={to ?? '/learn'} fen={stepBoard} art={<Icon name={next ? stepIcon(next) : 'cap'} size={36} />} title={next?.kind === 'lesson' ? t(`unit.${next.what!.slice(0, 6)}.title`) : next ? stepName(next) : t('h.training')} done={!!coach && !next} cta={t(!next ? 'h.training' : behind ? 'learn.continue' : 'coach.start')}
@@ -106,10 +102,7 @@ export default function Today() {
   return (
     <section className="home" aria-labelledby="screen-title">
       <h1 id="screen-title" className="sr-only">{t('app.name')}</h1>
-      {waiting.length > 0 && <div className="h-dues">
-        {waiting.map(([kind, n, icon, to]) => <Link key={kind} className="h-due" to={to}><Icon name={icon} size={26} /><strong>{t(`h.${kind}`, { count: n })}</strong><Ico name="fwd" /></Link>)}
-      </div>}
-      <div className="panel h-hero">
+      <div className="h-hero">
         {prefs.homePlay && <div className="h-play">
           <h2>{t('pl.online')}</h2>
           <div className="qm" role="group" aria-label={t('live.time')}>
