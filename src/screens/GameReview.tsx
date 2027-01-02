@@ -286,7 +286,7 @@ function Review({ game }: { game: FinishedGame }) {
     setMode((m) => (m?.kind === 'try' && m.i === i && m.state === 'checking' && m.uci === uci ? { ...m, state: loss === null ? 'shown' : loss < OK_LOSS ? 'right' : 'wrong' } : m));
   }
 
-  const startDrill = () => void navigate('/analyze/mistakes/drill', { state: { items: slips.map((slip) => ({ key: noteKey(game.moves), you, slip })) } });
+  const startDrill = () => void navigate('/analyze/mistakes/drill', { state: { items: slips.map((slip) => ({ key: noteKey(game.moves, game.start), you, slip })) } });
   const nextMoment = moments.find((p) => p > ply);
 
   // ---------- the board ----------

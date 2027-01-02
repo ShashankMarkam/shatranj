@@ -73,7 +73,8 @@ export function inLevel(items: PuzzleItem[], level: number): PuzzleItem[] {
 export const positionKey = (p: PuzzleItem) => p.fen.split(' ').slice(0,4).join(' ') + '|' + p.solution.join(' ');
 export function freshOnly(items: readonly PuzzleItem[], seen: Set<string>): PuzzleItem[] {
   const unique = new Set<string>(), ids = new Set<string>();
-  return items.filter(p=>{const k=positionKey(p); if(seen.has(p.id)||seen.has(k)||unique.has(k)||ids.has(p.id)) return false; unique.add(k);ids.add(p.id);return true;});
+  const boards = new Set([...seen].map((k) => k.split('|')[0]));
+  return items.filter(p=>{const k=positionKey(p).split('|')[0]; if(seen.has(p.id)||boards.has(k)||unique.has(k)||ids.has(p.id)) return false; unique.add(k);ids.add(p.id);return true;});
 }
 /** Standard practice draws unseen puzzles only. Misses are handled by the review queue. */
 export function pickSession(items: PuzzleItem[], seen: Set<string>, size = 10): PuzzleItem[] {

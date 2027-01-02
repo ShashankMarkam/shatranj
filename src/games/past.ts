@@ -27,7 +27,7 @@ export interface PastGame extends Omit<GameRow, 'id'> {
 
 /** The name a review is kept under: the same moves always get the same marks, whoever played them. */
 export const instanceKey = (id: string | number):string => typeof id==="number" ? "local:"+id : "online:"+id;
-export const noteKey = (moves: string[]): string => moves.join('');
+export const noteKey = (moves: string[], start?: string): string => (start && !start.startsWith('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w') ? `${start}|` : '') + moves.join('');
 
 /** Every finished game, newest first: bot games from this device and your online games. */
 export async function pastGames(): Promise<PastGame[]> {

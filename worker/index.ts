@@ -72,11 +72,13 @@ export class Game {
     await this.ctx.storage.setAlarm(now + RETRY_MS); // if anything below fails, the game is still woken; replaced when all goes well
     const s = state.status === 'ended' ? await this.settle(state, now).catch((e: unknown) => (console.error('rating update failed', s0(state), e), state)) : state;
     await this.ctx.storage.put('g', s);
-    await this.track(s);
+    if (s.status !== 'ended') await this.track(s);
     const msg = JSON.stringify({ t: 'state', g: view(s, now) });
     for (const ws of this.ctx.getWebSockets()) { try { ws.send(msg); } catch { /* stale connection */ } }
     if (s.status === 'ended') {
-      await this.ctx.storage.setAlarm((await this.keep(s)) ? (s.endedAt ?? now) + KEEP_MS : now + RETRY_MS);
+      const kept = await this.keep(s);
+      if (kept) await this.track(s);
+      await this.ctx.storage.setAlarm(kept ? (s.endedAt ?? now) + KEEP_MS : now + RETRY_MS);
     } else {
       const w = nextWake(s, now);
       if (w !== null) await this.ctx.storage.setAlarm(w);
@@ -315,6 +317,7 @@ export class Game {
         await this.ctx.storage.setAlarm(now + Math.min(RETRY_MS * 2 ** failed, 60 * 60_000));
         return;
       }
+      await this.track(s);
       for (const ws of this.ctx.getWebSockets()) ws.close(1000, 'game over');
       await this.ctx.storage.deleteAll();
     }

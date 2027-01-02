@@ -59,7 +59,7 @@ export const ownGame = <T extends { moves: string[]; id?:string|number; you?:Col
 /** Keeps a finished review. The coach learns from it only when the game is in your own history: not the sample,
  *  an imported game (already kept under its own id), or one set up from another position. */
 export async function saveReview(game: FinishedGame, marks: Pick<NoteRow, 'w' | 'b'>, raw: Checked[]): Promise<void> {
-  const key = noteKey(game.moves);
+  const key = noteKey(game.moves, game.start);
   const mine = ownGame(game, await pastGames());
   if (!mine) return db.transaction('rw', db.notes, async () => { await db.notes.put({ ...(await db.notes.get(key)), key, ...marks }); });
   const result = mine.result === '1/2-1/2' ? 'drew' : (mine.result === '1-0') === (mine.you === 'w') ? 'won' : 'lost';
