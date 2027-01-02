@@ -145,6 +145,11 @@ main .page.train .big-tiles a[href^='/train/level/'] { border-color: var(--brand
   main .page.train .big-tiles a > svg { width: 68px; height: 68px; }
   main .page.train .big-tiles strong { font-size: var(--fs-m); }
 }
+@media (min-width: 640px) and (max-height: 480px) {
+  main .page.train .parts > section.on > .big-tiles { grid-auto-rows: minmax(68px, 1fr); gap: 8px; }
+  main .page.train .big-tiles a { min-height: 68px !important; padding: 6px; gap: 4px; aspect-ratio: auto; }
+  main .page.train .big-tiles a > svg { width: 32px; height: 32px; } main .page.train .big-tiles strong { font-size: var(--fs-s); }
+}
 @media (max-width: 639px) and (max-height: 660px) {
   main .page.train .parts > section.on > .big-tiles { grid-auto-rows: minmax(88px, 1fr); gap: 8px; }
   main .page.train .big-tiles a { min-height: 88px !important; gap: 4px; }
@@ -156,6 +161,9 @@ main .page.train .big-tiles a[href^='/train/level/'] { border-color: var(--brand
 
 /* Learn: bringing in your games is an extra, not a lesson step, so it has its own look */
 
+/* one kind of heading at every size: words and the pen line, as on Train */
+main .side-title > .hicon { display: none; }
+
 /* settings tiles in a grid have no list lines */
 @media (min-width: 640px) { .me-set .card-rows > * + *::before { content: none; } }
 
@@ -166,8 +174,6 @@ main .page.train .big-tiles a[href^='/train/level/'] { border-color: var(--brand
   .sidenav .sidenav-item:hover:not([aria-current='page']) { background: var(--a-fill); }
   .sidenav .sidenav-item[aria-current='page'] { color: var(--link) !important; }
   .sidenav[data-gl]::after { box-shadow: none; }
-  /* one kind of heading: words and the pen line, as on Train */
-  main .side-title > .hicon { display: none; }
   /* a switch is only as wide as it needs to be */
   .page > .segmented, .me-page .segmented { width: 100%; max-width: 420px; }
   .me-set > .stack > .list-rows > *, .me-set .card-rows > * { border-color: transparent; border-radius: var(--r-s); box-shadow: var(--a-shadow); }
@@ -178,6 +184,18 @@ main .page.train .big-tiles a[href^='/train/level/'] { border-color: var(--brand
   /* rows in the panel: flat, with a soft highlight under the pointer */
   .stage .side-body .list-rows > *, .analyze .stage .an-tiles > a { border-color: transparent; border-radius: var(--r-s); background: transparent; box-shadow: none; }
   .stage .side-body .list-rows > :hover, .analyze .stage .an-tiles > a:hover { background: var(--a-fill); }
+}
+
+/* a narrow computer window: the menu becomes a slim strip with each name under its picture, and the board gets the room */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .has-side { --menu: 88px; }
+  .has-side.has-side > .column, .has-side.has-side .app-main .column { padding-inline: 24px; }
+  .sidenav { gap: 2px; padding: 14px 6px; scrollbar-width: none; }
+  .sidenav-top { justify-content: center; margin-bottom: 6px; } .sidenav-brand { padding: 0; } .sidenav-brand > img { width: 40px; height: 40px; }
+  .sidenav-brand > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sidenav .sidenav-item { flex-direction: column; justify-content: center; gap: 3px; min-height: 56px; padding: 5px 2px; font-size: var(--fs-xs); line-height: 1.15; text-align: center; white-space: normal; }
+  .sidenav .stats { flex-direction: column; gap: 0; margin-top: 6px; padding: 6px 0 0; } .sidenav .stat { min-height: 34px; }
+  .sidenav[data-gl]::after { border-radius: var(--r); }
 }
 
 /* computer: Famous games sits in a white panel, so its search bar is white too, not a grey block */

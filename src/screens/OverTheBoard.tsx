@@ -42,7 +42,7 @@ export default function OverTheBoard() {
   };
   const status = path.mate ? t('otb.mate') : path.over ? t('otb.draw') : t(path.turn === 'w' ? 'otb.white' : 'otb.black');
   return (
-    <div className="game" style={{ ['--chrome' as string]: '330px' }} ref={root}>
+    <div className="game" style={{ ['--chrome' as string]: '320px' }} ref={root}>
       <LeaveGuard when={moves.length > 1} allow="/play/review" title={t('go.leave')} body={t('otb.leave')} stay={t('go.stay')} leave={t('go.leaveYes')} />
       <TopBack to="/play" title={t('otb.title')} />
       <div className="game-grid">

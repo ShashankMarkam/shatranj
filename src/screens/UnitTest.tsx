@@ -72,7 +72,7 @@ export default function UnitTest() {
       {covers.length > 0 && (
         <>
           <p className="eyebrow">{t('utest.covers')}</p>
-          <div className="panel">{covers.map((k) => <div key={k} className="panel-row" style={{ minHeight: 46, paddingBlock: 6 }}><Ico name="check" size={18} /><span className="grow small">{t(k)}</span></div>)}</div>
+          <div className="panel covers">{covers.map((k) => <div key={k} className="panel-row"><Ico name="check" size={18} /><span className="grow small">{t(k)}</span></div>)}</div>
         </>
       )}
       <div className="pg-foot">
