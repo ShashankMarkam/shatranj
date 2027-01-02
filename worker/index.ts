@@ -5,7 +5,7 @@ import { validGameAccount, type D1Like } from '../functions/_lib/auth';
 import { loadRating, settleRating } from '../functions/_lib/ratings';
 import { takeback, abort, applyMove, declineDraw, isAllowedTc, isChatPhrase, isDaily, turnOf, join, declineInvite, newGame, nextWake, offerDraw, pgn, resign, roleOf, speedOf, tick, view, type Color, type GameState, type Seat } from '../src/live/game';
 import { provisional, ratingFromHeader, stakes } from '../src/live/glicko';
-import { LobbyCore, type Match } from '../src/live/lobby';
+import { LobbyCore } from '../src/live/lobby';
 
 interface Env {
   GAME: DurableObjectNamespace;
@@ -49,8 +49,24 @@ export class Game {
   private serialized<T>(fn:()=>Promise<T>):Promise<T> { const run=this.serialTail.then(fn,fn); this.serialTail=run.catch(()=>undefined); return run; }
   private load = () => this.ctx.storage.get<GameState>('g');
 
+  /** Note which live game both players are in. Never stops the game if it fails. */
+  private async seatPlayers(s: GameState, now: number): Promise<void> {
+    if (s.status !== 'playing' || s.moves.length > 0 || isDaily(s.tc) || !s.white || !s.black) return;
+    try {
+      for (const p of [s.white, s.black]) await this.env.DB.prepare('INSERT INTO live_seats (sub, game_id, at) VALUES (?, ?, ?) ON CONFLICT(sub) DO UPDATE SET game_id = excluded.game_id, at = excluded.at').bind(p.sub, s.id, now).run();
+    } catch { /* only the double-game check misses it */ }
+  }
+
+  /** Is this player already playing some other live game? */
+  private async busy(sub: string, id: string): Promise<boolean> {
+    const r = await this.env.DB.prepare('SELECT game_id FROM live_seats WHERE sub = ?').bind(sub).first<{ game_id: string }>();
+    if (!r || r.game_id === id) return false;
+    return ((await (await this.env.GAME.get(this.env.GAME.idFromName(r.game_id)).fetch('https://game/status')).json()) as { playing?: boolean }).playing === true;
+  }
+
   /** Save, tell everyone, and set the next alarm. */
   private async commit(state: GameState, now: number): Promise<void> {
+    await this.seatPlayers(state, now);
     // a database hiccup must never lose the move that ended the game: without new ratings the result is still saved
     await this.ctx.storage.put('g', state);
     await this.ctx.storage.setAlarm(now + RETRY_MS); // if anything below fails, the game is still woken; replaced when all goes well
@@ -173,6 +189,7 @@ export class Game {
       if (!loaded) return new Response('gone', { status: 404 });
       if (!(await validGameAccount(this.env.DB, seat.sub, loaded.createdAt))) return new Response('deleted', { status: 403 });
       if (!roleOf(loaded, seat.sub)) {
+        if (!isDaily(loaded.tc) && (await this.busy(seat.sub, loaded.id))) return new Response('busy', { status: 423 });
         if (loaded.invitedSub && loaded.invitedSub !== seat.sub) return new Response('private', { status: 409 });
         const opponent = loaded.white ?? loaded.black;
         if (opponent && !(await this.eligible(seat.sub, opponent.sub, loaded.rated, now))) return new Response('not eligible', { status: 403 });
@@ -307,21 +324,12 @@ export class Game {
 /** One room where quick-pairing players wait. All the logic is in LobbyCore; this only wires it to the game objects and the database. */
 export class Lobby {
   private core: LobbyCore;
-  private ctx: DurableObjectState;
-  async alarm(): Promise<void> {
-    const kept = await this.ctx.storage.list<Match>({ prefix: 'm:' });
-    const old = [...kept].filter(([, m]) => Date.now() - m.at >= 86_400_000).map(([k]) => k);
-    for (let i = 0; i < old.length; i += 128) await this.ctx.storage.delete(old.slice(i, i + 128));
-    if (old.length < kept.size) await this.ctx.storage.setAlarm(Date.now() + 86_400_000);
-  }
-  constructor(ctx: DurableObjectState, env: Env) {
-    this.ctx = ctx;
+  constructor(_ctx: DurableObjectState, env: Env) {
     this.core = new LobbyCore({
       playing: async (id) => ((await (await env.GAME.get(env.GAME.idFromName(id)).fetch('https://game/status')).json()) as { playing?: boolean }).playing === true,
-      // shortcut: kept a day at most (no live game lasts longer), so a deleted account's id does not stay behind
-      save: async (sub, m) => { await ctx.storage.put(`m:${sub}`, m); if ((await ctx.storage.getAlarm()) === null) await ctx.storage.setAlarm(Date.now() + 86_400_000); },
-      drop: (sub) => ctx.storage.delete(`m:${sub}`),
-      load: (sub) => ctx.storage.get<Match>(`m:${sub}`),
+      // written by the game itself when it starts (see commit), so every room and every challenge sees it
+      load: async (sub) => { const r = await env.DB.prepare('SELECT game_id, at FROM live_seats WHERE sub = ?').bind(sub).first<{ game_id: string; at: number }>(); return r ? { id: r.game_id, at: r.at } : undefined; },
+      drop: (sub) => env.DB.prepare('DELETE FROM live_seats WHERE sub = ?').bind(sub).run(),
       newId: randomId,
       coin: () => crypto.getRandomValues(new Uint8Array(1))[0] % 2 === 0,
       blockedAmong: async (subs) => {

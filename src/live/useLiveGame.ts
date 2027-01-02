@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Color, GameView } from './game';
 
-export type Link = 'connecting' | 'open' | 'lost' | 'unauthorized' | 'noUsername' | 'off' | 'gone' | 'full';
-const WHY: Record<number, Link> = { 401: 'unauthorized', 403: 'noUsername', 503: 'off', 404: 'gone', 409: 'full' };
+export type Link = 'connecting' | 'open' | 'lost' | 'unauthorized' | 'noUsername' | 'off' | 'gone' | 'full' | 'busy';
+const WHY: Record<number, Link> = { 401: 'unauthorized', 403: 'noUsername', 503: 'off', 404: 'gone', 409: 'full', 423: 'busy' };
 
 /** One live game over a WebSocket. A pre-flight request says why a connection is refused; after that it reconnects by itself. */
 export function useLiveGame(id: string) {
