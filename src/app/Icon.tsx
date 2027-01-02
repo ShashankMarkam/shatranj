@@ -4,7 +4,7 @@ const PATHS = {
   home: { spot: '#F2B04C', d: ['M14 30v26h36V30L32 14z'], line: ['M6 32L32 9l26 23', 'M26 56V40h12v16'] },
   cap: { spot: '#EDA9B9', d: ['M32 10L60 23 32 36 4 23z'], line: ['M17 30v15c8 8 22 8 30 0V30', 'M56 25v19', 'M56 44a3 3 0 1 0 .1 0z'] },
   puzzle: { spot: '#9DB596', d: ['M8 20h14c-4-7 0-13 7-13s11 6 7 13h14v13c7-4 13 0 13 7s-6 11-13 7v11H8V44c7 4 13 0 13-6s-6-10-13-6z'], line: [] },
-  flame: { spot: '#E4793A', d: ['M34 5c2 12 16 17 16 34a18 19 0 0 1-36 0c0-9 5-13 8-18 1 5 3 8 6 9 4-7 2-16 6-25z'], line: ['M32 36c6 6 9 9 9 14a9 9 0 0 1-18 0c0-5 4-7 9-14z'] },
+  bullet: { spot: '#E4793A', d: ['M34 5c2 12 16 17 16 34a18 19 0 0 1-36 0c0-9 5-13 8-18 1 5 3 8 6 9 4-7 2-16 6-25z'], line: ['M32 36c6 6 9 9 9 14a9 9 0 0 1-18 0c0-5 4-7 9-14z'] },
   chart: { spot: '#C7D8EC', d: ['M12 34h10v20H12z', 'M27 22h10v32H27z', 'M42 10h10v44H42z'], line: ['M6 56h52'] },
   calendar: { spot: '#C7D8EC', d: ['M8 14h48v42H8z'], line: ['M8 27h48', 'M20 7v13M44 7v13', 'M19 38h6M30 38h6M41 38h6M19 47h6M30 47h6'] },
   heart: { spot: '#EE7F6A', d: ['M32 55C12 42 6 32 8 22c3-13 19-15 24-3 5-12 21-10 24 3 2 10-4 20-24 33z'], line: [] },
@@ -97,13 +97,15 @@ const PATHS = {
   info: { spot: '#C7D8EC', d: ['M32 6a26 26 0 1 0 .1 0z'], line: ['M32 29v17M32 18v1'] },
 } as const;
 
-export type IconName = keyof typeof PATHS;
+/** `flame` is the streak's own mark, drawn apart from the washed icons: see `Flame`. */
+export type IconName = keyof typeof PATHS | 'flame';
 
 /** Mount once near the app root: defines the hand-drawn wobble filter the icons use. */
 export function SketchDefs() {
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
       <defs>
+        <radialGradient id="flame-light" cx="50%" cy="72%" r="56%"><stop offset="45%" stopColor="#d396dc" /><stop offset="100%" stopColor="#9a2fb4" /></radialGradient>
         <filter id="sketch" x="-8%" y="-8%" width="116%" height="116%">
           <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3" result="n" />
           <feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G" />
@@ -113,8 +115,21 @@ export function SketchDefs() {
   );
 }
 
+/** The streak flame: purple, lit from inside, with a darker flame in its heart, inked by hand. */
+function Flame({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false" className="hicon">
+      <g filter="url(#sketch)" stroke="var(--text)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M26 2c13 0 23 10 19 26 1 6 7 5 9 0 4 4 6 10 6 15 0 12-12 20-28 20S4 53 4 40c0-9 3-16 8-20-1 5 0 9 2 11 0-10 15-14 12-23-1-3-3-4-3-6z" fill="url(#flame-light)" />
+        <path d="M36 24c-6 4-11 13-9 22 1 3-2 3-4-2-2 3-3 5-3 8 0 7 5 11 12 11s12-5 12-11c0-8-10-12-8-28z" fill="#9a2fb4" />
+      </g>
+    </svg>
+  );
+}
+
 /** `draw` makes the ink lines draw themselves in once, like a pen, then the colour wash fades up. */
 export function Icon({ name, size = 24, width = 3, draw = false, box = '0 0 64 64' }: { name: IconName; size?: number; width?: number; draw?: boolean; box?: string }) {
+  if (name === 'flame') return <Flame size={size} />;
   const p = PATHS[name];
   const ink = [...p.d, ...p.line];
   return (

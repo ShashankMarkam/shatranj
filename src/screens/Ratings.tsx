@@ -19,7 +19,7 @@ import { useOpenings } from '../openings/useOpenings';
 import { useAccount } from '../sync/account';
 import { THEME_ICON } from '../puzzles/themes';
 
-const MODES: [RatingMode, IconName][] = [['rapid', 'clock'], ['blitz', 'bolt'], ['bullet', 'flame'], ['classical', 'hourglass'], ['daily', 'calendar'], ['bots', 'bot'], ['puzzle', 'goti']];
+const MODES: [RatingMode, IconName][] = [['rapid', 'clock'], ['blitz', 'bolt'], ['bullet', 'bullet'], ['classical', 'hourglass'], ['daily', 'calendar'], ['bots', 'bot'], ['puzzle', 'goti']];
 const PERIODS = [7, 30, 90, 365, 0] as const;
 type Period = (typeof PERIODS)[number];
 const THEMES = new Set(Object.keys(THEME_ICON).filter((k) => !(PARTS as readonly string[]).includes(k)));
