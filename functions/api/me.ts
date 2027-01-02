@@ -15,6 +15,15 @@ const USERNAME = /^[a-z0-9_]{3,20}$/;
 const RESERVED = new Set(['admin', 'administrator', 'shatranj', 'support', 'staff', 'moderator', 'mod', 'system', 'root', 'help', 'official', 'guest', 'bot', 'null', 'undefined']);
 // an icon name, or a small JPEG data URL from the photo cropper (about 10 KB; 40 KB is the ceiling)
 const AVATAR = /^(?:[a-z0-9_-]{1,24}|data:image\/jpeg;base64,[A-Za-z0-9+/=]{1,40000})$/;
+/** A photo must really be a JPEG, not just text that looks like one. */
+function realPhoto(avatar: string): boolean {
+  if (!avatar.startsWith('data:')) return true;
+  try {
+    return atob(avatar.slice(avatar.indexOf(',') + 1)).startsWith('\xff\xd8\xff');
+  } catch {
+    return false;
+  }
+}
 const FLAIR = /^[a-z]{0,16}$/;
 const NAME_MAX = 30;
 
@@ -51,7 +60,7 @@ export async function onRequestPut({ request, env }: Ctx): Promise<Response> {
   // an app from before flairs sends none: keep what is saved
   const flair = typeof b.flair === 'string' ? b.flair : null;
   if (!USERNAME.test(username) || RESERVED.has(username)) return reply({ error: 'username' }, 400);
-  if (displayName.length > NAME_MAX || (avatar !== '' && !AVATAR.test(avatar)) || !FLAIR.test(flair ?? '')) return reply({ error: 'invalid' }, 400);
+  if (displayName.length > NAME_MAX || (avatar !== '' && !(AVATAR.test(avatar) && realPhoto(avatar))) || !FLAIR.test(flair ?? '')) return reply({ error: 'invalid' }, 400);
   const now = Date.now();
   try {
     await env.DB.prepare(
@@ -76,7 +85,6 @@ export async function onRequestDelete({ request, env }: Ctx): Promise<Response> 
   if (prior && prior.pending !== 1 && !(await readSession(request, env.SESSION_SECRET, undefined, env.DB))) return reply({ error: 'unauthorized' }, 401);
   const hash = await subjectHash(sub);
   await env.DB.prepare('INSERT INTO account_revocations (subject_hash,revoked_at,pending) VALUES (?,?,1) ON CONFLICT(subject_hash) DO UPDATE SET revoked_at=MAX(revoked_at,excluded.revoked_at),pending=1').bind(hash,Date.now()).run();
-  const me = await env.DB.prepare('SELECT username, display_name, avatar, flair FROM players WHERE sub = ?').bind(sub).first<Row>();
   await env.DB.prepare('DELETE FROM sync WHERE sub = ?').bind(sub).run();
   await env.DB.prepare('DELETE FROM friendships WHERE low = ? OR high = ?').bind(sub, sub).run();
   await env.DB.prepare('DELETE FROM challenges WHERE from_sub = ? OR to_sub = ?').bind(sub, sub).run();
@@ -86,14 +94,12 @@ export async function onRequestDelete({ request, env }: Ctx): Promise<Response> 
   await env.DB.prepare('DELETE FROM live_games WHERE white = ? OR black = ?').bind(sub, sub).run();
   await env.DB.prepare('DELETE FROM races WHERE a = ? OR b = ?').bind(sub, sub).run();
   await env.DB.prepare('DELETE FROM reports WHERE reporter = ? OR reported = ?').bind(sub, sub).run();
+  // The PGN names the players too, as they were called when it was played: done first, while the rows are still linked.
+  await env.DB.prepare("UPDATE games SET pgn = REPLACE(pgn, '[White \"' || white_username || '\"]', '[White \"deleted\"]') WHERE white_sub = ?").bind(sub).run();
+  await env.DB.prepare("UPDATE games SET pgn = REPLACE(pgn, '[Black \"' || black_username || '\"]', '[Black \"deleted\"]') WHERE black_sub = ?").bind(sub).run();
   // A finished game also belongs to the opponent's history, so it stays, with this player made anonymous.
   await env.DB.prepare("UPDATE games SET white_sub = NULL, white_username = 'deleted', white_name = '' WHERE white_sub = ?").bind(sub).run();
   await env.DB.prepare("UPDATE games SET black_sub = NULL, black_username = 'deleted', black_name = '' WHERE black_sub = ?").bind(sub).run();
-  if (me) {
-    // the PGN text names the players too
-    await env.DB.prepare("UPDATE games SET pgn = REPLACE(pgn, '[White \"' || ? || '\"]', '[White \"deleted\"]') WHERE white_username = 'deleted'").bind(me.username).run();
-    await env.DB.prepare("UPDATE games SET pgn = REPLACE(pgn, '[Black \"' || ? || '\"]', '[Black \"deleted\"]') WHERE black_username = 'deleted'").bind(me.username).run();
-  }
   // Last, on purpose: if anything above fails, the username is still known and trying again finishes the job.
   await env.DB.prepare('DELETE FROM players WHERE sub = ?').bind(sub).run();
   await env.DB.prepare('UPDATE account_revocations SET pending=0 WHERE subject_hash=?').bind(hash).run();

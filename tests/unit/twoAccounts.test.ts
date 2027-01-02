@@ -5,12 +5,12 @@ afterEach(() => localStorage.clear());
 
 describe('two accounts on one device', () => {
   it('gives each their own database, and never deletes one', () => {
-    expect(claim('aa', deviceDb())).toBe(false); // the first keeps what was done as a guest
+    expect(claim('aa', deviceDb())).toBe('same'); // the first keeps what was done as a guest
     localStorage.setItem('shatranj-endgames-done', '["x"]');
-    expect(claim('bb', deviceDb())).toBe(true);
+    expect(claim('bb', deviceDb())).toBe('reload');
     expect(deviceDb()).toBe(`${FIRST_DB}-bb`);
     expect(localStorage.getItem('shatranj-endgames-done')).toBeNull();
-    expect(claim('aa', deviceDb())).toBe(true);
+    expect(claim('aa', deviceDb())).toBe('reload');
     expect(deviceDb()).toBe(FIRST_DB);
     expect(localStorage.getItem('shatranj-endgames-done')).toBe('["x"]');
     expect(allDbs()).toEqual([FIRST_DB, `${FIRST_DB}-bb`]);
@@ -23,14 +23,14 @@ describe('two accounts on one device', () => {
     expect(deviceDb()).not.toBe(FIRST_DB);
     expect(localStorage.getItem('shatranj-endgames-done')).toBeNull();
     expect(park()).toBeNull();
-    expect(claim('aa', deviceDb())).toBe(true);
+    expect(claim('aa', deviceDb())).toBe('reload');
     expect(deviceDb()).toBe(FIRST_DB);
     expect(localStorage.getItem('shatranj-endgames-done')).toBe('["x"]');
   });
   it('never hands one account to the next, and lets a new one keep its guest work', () => {
     claim('aa', deviceDb());
     const guest = park()!;
-    expect(claim('bb', deviceDb())).toBe(false);
+    expect(claim('bb', deviceDb())).toBe('same');
     expect(deviceDb()).toBe(guest);
     expect(park()).not.toBe(guest);
   });
@@ -43,7 +43,7 @@ describe('two accounts on one device', () => {
   it('reloads a tab that still has the other account open', () => {
     claim('aa', deviceDb());
     claim('bb', deviceDb());
-    expect(claim('bb', FIRST_DB)).toBe(true);
-    expect(claim('bb', deviceDb())).toBe(false);
+    expect(claim('bb', FIRST_DB)).toBe('reload');
+    expect(claim('bb', deviceDb())).toBe('same');
   });
 });

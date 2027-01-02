@@ -5,7 +5,7 @@ import { Ico } from '../ui/Ico';
 import { Sheet } from '../ui/Sheet';
 import { GoogleButton } from './GoogleButton';
 import { RESET_WORD, resetAll, resetConfirmed } from '../progress/reset';
-import { accountsEnabled, deleteCloudCopy, leave, signOut, syncNow, useAccount } from '../sync/account';
+import { accountsEnabled, deleteCloudCopy, leave, signOut, stopSync, syncNow, useAccount } from '../sync/account';
 
 const DELETE_WORD = 'DELETE';
 
@@ -44,7 +44,7 @@ export default function AccountSettings() {
         <Sheet title={t('me.reset')} onClose={() => !busy && setResetting(false)}>
           <p className="muted">{t('reset.warn')} {signedIn && t('ac.reset.cloud')}</p>
           <label className="field"><span className="field-label">{t('reset.type', { word: RESET_WORD })}</span><input className="input" value={typed} onChange={(e) => setTyped(e.target.value)} {...field} /></label>
-          <button type="button" className="btn danger btn-ico" disabled={!resetConfirmed(typed) || busy} onClick={() => { setBusy(true); void signOut().then(resetAll).then(() => { window.location.href = '/'; }); }}><Ico name="trash" /><span>{t('reset.confirm')}</span></button>
+          <button type="button" className="btn danger btn-ico" disabled={!resetConfirmed(typed) || busy} onClick={() => { setBusy(true); void stopSync().then(signOut).then(resetAll).then(() => { window.location.href = '/'; }); }}><Ico name="trash" /><span>{t('reset.confirm')}</span></button>
           <button type="button" className="btn secondary btn-ico" disabled={busy} onClick={() => setResetting(false)}><span>{t('common.cancel')}</span></button>
         </Sheet>
       )}

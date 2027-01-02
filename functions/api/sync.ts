@@ -42,6 +42,8 @@ export async function onRequestPut({ request, env }: Ctx): Promise<Response> {
     return reply({ error: 'invalid' }, 400);
   }
   if (typeof data !== 'object' || data === null || (data as { v?: unknown }).v !== 1) return reply({ error: 'invalid' }, 400);
+  const rows = (x: unknown) => x === undefined || (Array.isArray(x) && x.every((r) => !!r && typeof r === 'object'));
+  if (!['progress', 'units', 'daily', 'badges', 'puzzleLog', 'openingRep', 'openingCards', 'reviewCards'].every((k) => rows((data as Record<string, unknown>)[k]))) return reply({ error: 'invalid' }, 400);
   const revision = request.headers.get('X-Sync-Revision');
   if (revision !== null) {
     const expected = Number(revision);

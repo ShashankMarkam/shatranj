@@ -17,6 +17,8 @@ export async function recordUnitTest(unitId: string, score: number, passed: bool
     const unit = findUnit(unitId);
     if (!unit) return { xp: 0, firstPass: false };
     const before = await loadPath();
+    // one transaction: two tabs must not both see a first pass, and a pass never lands half saved
+    const { xp, alreadyFinished } = await db.transaction('rw', [db.units, db.daily, db.streak, db.settings], async () => {
     const prior = await db.units.get(unitId);
     const alreadyFinished = prior?.status === 'done' || prior?.status === 'testedOut' || before.statuses.get(unitId) === 'done' || before.statuses.get(unitId) === 'testedOut';
     const testBest = Math.max(prior?.testBest ?? 0, score);
@@ -28,7 +30,10 @@ export async function recordUnitTest(unitId: string, score: number, passed: bool
         const row = await db.units.get(id);
         const status = testOut ? 'testedOut' : 'done';
         // Never downgrade a unit that is already finished.
-        if (row?.status === 'done' || row?.status === 'testedOut') continue;
+        if (row?.status === 'done' || row?.status === 'testedOut') {
+          if (id === unitId && testBest > (row.testBest ?? -1)) await db.units.put({ ...row, testBest });
+          continue;
+        }
         await db.units.put({ unitId: id, level: u.level, status, testBest: id === unitId ? testBest : row?.testBest });
       }
       if (!alreadyFinished) {
@@ -38,6 +43,8 @@ export async function recordUnitTest(unitId: string, score: number, passed: bool
     } else {
       await db.units.put({ unitId, level: unit.level, status: prior?.status ?? 'open', testBest });
     }
+    return { xp, alreadyFinished };
+    });
     const change = passed ? await diffPath(before, await loadPath()) : {};
     return { xp, firstPass: passed && !alreadyFinished, ...change };
   } catch {

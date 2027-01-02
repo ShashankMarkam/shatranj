@@ -48,8 +48,9 @@ async function openFor(name: string): Promise<void> {
 function normalise(x: unknown): Snapshot {
   const o = x as Partial<Snapshot> | null;
   if (!o || o.v !== 1) return EMPTY;
-  const arr = <T,>(v: T[] | undefined): T[] => (Array.isArray(v) ? v : []);
-  return { ...EMPTY, ...o, progress: arr(o.progress), units: arr(o.units), daily: arr(o.daily), badges: arr(o.badges), puzzleLog: arr(o.puzzleLog), openingRep: arr(o.openingRep), openingCards: arr(o.openingCards), reviewCards: arr(o.reviewCards) };
+  // a row without its key would stop every later merge, so it is left out
+  const arr = <T,>(v: T[] | undefined, ...keys: string[]): T[] => (Array.isArray(v) ? v.filter((r) => !!r && typeof r === 'object' && keys.every((k) => typeof (r as Record<string, unknown>)[k] === 'string')) : []);
+  return { ...EMPTY, ...o, progress: arr(o.progress, 'lessonId'), units: arr(o.units, 'unitId'), daily: arr(o.daily, 'date'), badges: arr(o.badges, 'id'), puzzleLog: arr(o.puzzleLog, 'at', 'puzzleId'), openingRep: arr(o.openingRep, 'famId'), openingCards: arr(o.openingCards, 'id'), reviewCards: arr(o.reviewCards, 'id') };
 }
 
 /** The server takes up to 900,000 characters. A long puzzle history gives way first, oldest entries first,
@@ -74,7 +75,8 @@ let deleting = false;
 let current: Promise<void> = Promise.resolve();
 /** Pull the cloud copy, merge it with this device, save the result on both sides. Merging only ever adds. */
 export function syncNow(): Promise<void> {
-  if (!state.signedIn || running || deleting) return Promise.resolve();
+  if (!state.signedIn || deleting) return Promise.resolve();
+  if (running) { soon(); return current; } // what changed meanwhile is saved by the next round
   current = sync();
   return current;
 }
@@ -88,7 +90,9 @@ async function sync(): Promise<void> {
     if (!res.ok) return set({ status: 'error' });
     const { data, owner, updatedAt } = (await res.json()) as { data: unknown; owner?: string; updatedAt?: number };
     // Someone else's account: open their own progress before anything is read from, or written to, this one.
-    if (owner && claim(owner, db.name)) {
+    const whose = owner ? claim(owner, db.name) : 'same';
+    if (whose === 'failed') return set({ status: 'error' });
+    if (whose === 'reload') {
       await openFor(deviceDb()).catch(() => undefined);
       return window.location.reload();
     }
@@ -223,6 +227,16 @@ export async function deleteCloudCopy(): Promise<boolean> {
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined;
+function soon(): void {
+  clearTimeout(timer);
+  timer = setTimeout(() => void syncNow(), 4000);
+}
+/** Before the device is erased: no new save starts, and the one under way finishes. The page reloads afterwards. */
+export async function stopSync(): Promise<void> {
+  deleting = true;
+  clearTimeout(timer);
+  await current;
+}
 /** Sync at start, a few seconds after any local change, and when the tab is hidden. */
 export function startAutoSync(): void {
   if (!accountsEnabled) return;
@@ -232,9 +246,6 @@ export function startAutoSync(): void {
   if (note === '!') set({ failed: true });
   if (note !== undefined && note !== '!') void signedInAs(decodeURIComponent(note) || null);
   else void (state.signedIn ? syncNow() : showGuest()); // signed out earlier with the account's data still showing
-  Dexie.on('storagemutated', () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => void syncNow(), 4000);
-  });
+  Dexie.on('storagemutated', soon);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void syncNow(); });
 }

@@ -225,7 +225,7 @@ describe('reports', () => {
     const w = world();
     const post = async (sub: string, body: unknown) => reportPost({ request: await req(sub, 'POST', '/api/report', body), env: w.env });
     expect((await post('a', { username: 'dev', reason: 'cheating', gameId: 'abcdefgh1234' })).status).toBe(200);
-    expect(w.raw.prepare('SELECT reporter, reported, reason, game_id AS g FROM reports').get()).toMatchObject({ reporter: 'a', reported: 'b', reason: 'cheating', g: 'abcdefgh1234' });
+    expect(w.raw.prepare('SELECT reporter, reported, reason, game_id AS g FROM reports').get()).toMatchObject({ reporter: 'a', reported: 'b', reason: 'cheating', g: null }); // no such game between them, so it is not attached
     expect((await post('a', { username: 'dev', reason: 'smells' })).status).toBe(400);
     expect((await post('a', { username: 'nobody', reason: 'abuse' })).status).toBe(404);
     expect((await post('a', { username: 'anaya', reason: 'abuse' })).status).toBe(400);

@@ -43,8 +43,9 @@ export const allDbs = (): string[] => {
   return [...new Set([FIRST_DB, ...Object.values(o.dbs), ...(o.guest ? [o.guest] : [])])];
 };
 
-/** Make `id` the owner of what is on screen. True when the app has to reload to open that account's own database. */
-export function claim(id: string, open: string): boolean {
+/** Make `id` the owner of what is on screen. `same`: the open database is theirs. `reload`: theirs must be opened first.
+ *  `failed`: it could not be recorded, so nothing of theirs may be merged with what is open. */
+export function claim(id: string, open: string): 'same' | 'reload' | 'failed' {
   const o = read();
   const from = o.current ?? (o.guest ? 'guest' : undefined);
   o.current = id;
@@ -58,10 +59,14 @@ export function claim(id: string, open: string): boolean {
   try {
     if (from && from !== id && !took) swap(from, id);
   } catch {
-    return false; // nothing could be remembered, so reloading would not help
+    return 'failed'; // nothing could be remembered, so reloading would not help
   }
-  return write(o) && o.dbs[id] !== open;
+  if (!write(o)) return 'failed';
+  return o.dbs[id] === open ? 'same' : 'reload';
 }
+
+/** The databases that belong to an account. */
+export const accountDbs = (): string[] => Object.values(read().dbs);
 
 /** Signing out: put the account's data away (kept for the next sign-in) and give the device a guest's own database.
  *  Returns that database's name, or null when no account's data was on screen. */

@@ -38,6 +38,7 @@ export function syncOnline(): Promise<void> {
         const d = (await res.json()) as { games: Sent[]; cursor: string; more: boolean; gone: string[] };
         if (mine !== run || !Array.isArray(d.games)) return;
         await db.transaction('rw', db.online, db.meta, async () => {
+          if (mine !== run) return; // signed out while waiting for the database
           await db.online.bulkPut(d.games.map(rowOf));
           await db.online.where('id').anyOf(d.gone).modify({ botId: 'deleted', name: '' });
           await db.meta.put({ key: CURSOR, value: d.cursor });
@@ -45,7 +46,7 @@ export function syncOnline(): Promise<void> {
         });
         ({ cursor, more } = d);
       }
-    } catch { /* offline */ } finally { busy = null; }
+    } catch { /* offline */ } finally { if (mine === run) busy = null; }
   })();
   return busy;
 }

@@ -74,8 +74,7 @@ export async function saveGrade(card: ReviewCard, mistakes: number): Promise<voi
 export async function recordReview(): Promise<void> {
   try {
     const { addDailyActivity } = await import('../progress/recordLesson');
-    const day = await db.daily.get(today());
-    await addDailyActivity({ reviews: 1 }, (day?.reviews ?? 0) + 1 >= REVIEWS_FOR_STREAK);
+    await addDailyActivity({ reviews: 1 }, (day) => (day.reviews ?? 0) >= REVIEWS_FOR_STREAK);
     void checkStamps();
   } catch { /* ignore */ }
 }

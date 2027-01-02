@@ -1,5 +1,5 @@
 import { totals } from '../sync/merge';
-import { db } from './db';
+import { db, type ActivityCounts } from './db';
 import { today as getToday } from './clock';
 import { nextStreak } from './streak';
 import { lessonXp } from './xp';
@@ -21,7 +21,7 @@ export interface Recorded extends PathChange {
 const EMPTY: Recorded = { xp: 0, replay: false, newStamps: [], goalJustMet: false };
 
 /** Add today's activity to the daily row and the streak. `counts` is false for activity that must not extend the streak. */
-export async function addDailyActivity(add: { xp?: number; lessons?: number; puzzles?: number; reviews?: number }, countsForStreak: boolean): Promise<{ goalJustMet: boolean }> {
+export async function addDailyActivity(add: { xp?: number; lessons?: number; puzzles?: number; reviews?: number }, countsForStreak: boolean | ((day: ActivityCounts) => boolean)): Promise<{ goalJustMet: boolean }> {
   const today = getToday();
   const settings = await db.settings.get('main');
   const goal = settings?.dailyGoal ?? 1;
@@ -39,7 +39,8 @@ export async function addDailyActivity(add: { xp?: number; lessons?: number; puz
     const goalMet = tally.lessons + Math.floor(tally.puzzles / 10) >= goal;
     goalJustMet = goalMet && !day?.goalMet;
     await db.daily.put({date:today,...tally,baseline,parts,goalMet});
-    if (countsForStreak) {
+    // judged on the tally just written, so two finishes at once cannot both miss the day's threshold
+    if (typeof countsForStreak === 'function' ? countsForStreak(tally) : countsForStreak) {
       const prev = await db.streak.get('main');
       await db.streak.put({ key: 'main', ...nextStreak(prev, today) });
     }

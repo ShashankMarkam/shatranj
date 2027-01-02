@@ -12,6 +12,6 @@ export async function track(name: EventName, key = ''): Promise<void> {
     if (!features.analytics) return;
     if (!(await db.settings.get('main'))?.analyticsOptIn) return;
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-    await fetch('/api/events', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, key }), keepalive: true });
+    await fetch('/api/events', { method: 'POST', credentials: 'omit', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, key }), keepalive: true });
   } catch { /* counting must never break the app */ }
 }

@@ -55,6 +55,7 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
   } catch {
     return reply({ error: 'invalid' }, 400);
   }
+  if (!b || typeof b !== 'object') return reply({ error: 'invalid' }, 400);
   const club = Number(b.club) || 0;
   const role = await roleIn(env.DB, club, sub);
   if (!role) return reply({ error: 'forbidden' }, 403);

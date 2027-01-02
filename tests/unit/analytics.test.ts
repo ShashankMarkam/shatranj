@@ -62,7 +62,8 @@ describe('track', () => {
     const [url, init] = vi.mocked(fetch).mock.calls[0];
     expect(url).toBe('/api/events');
     expect(JSON.parse(String(init?.body))).toEqual({ name: 'lesson_done', key: 'L1-U01-01' });
-    expect(Object.keys(init ?? {}).sort()).toEqual(['body', 'headers', 'keepalive', 'method']);
+    expect(Object.keys(init ?? {}).sort()).toEqual(['body', 'credentials', 'headers', 'keepalive', 'method']);
+    expect(init?.credentials).toBe('omit'); // not even the sign-in cookie
   });
   it('never throws when the network fails', async () => {
     saved.optIn = true;

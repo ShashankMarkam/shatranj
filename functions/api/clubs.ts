@@ -114,6 +114,7 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
   } catch {
     return reply({ error: 'invalid' }, 400);
   }
+  if (!b || typeof b !== 'object') return reply({ error: 'invalid' }, 400);
   if (!(await env.DB.prepare('SELECT 1 AS x FROM players WHERE sub = ?').bind(sub).first())) return reply({ error: 'noUsername' }, 403);
   const now = Date.now();
   const full = async (who: string) => (await count(env, 'SELECT COUNT(*) AS n FROM club_members WHERE sub = ?', who)) >= MAX_JOINED;

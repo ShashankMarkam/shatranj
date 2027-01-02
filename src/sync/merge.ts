@@ -70,10 +70,10 @@ export function merge(a: Snapshot, b: Snapshot): Snapshot {
     // keyed by "time|puzzle", so the key order is time order and the newest LOG_CAP entries are the last ones
     puzzleLog: byKey(a.puzzleLog, b.puzzleLog, (r) => `${r.at}|${r.puzzleId}`, (x,y) => tie(x,y)).slice(-LOG_CAP),
     ...(Object.keys(marks).length > 0 && { openingMarks: marks }),
-    openingRep: byKey(a.openingRep, b.openingRep, (r) => r.famId, (x, y) => (later(x.addedAt, y.addedAt) ? x : y)).filter((r) => !marks[`fam:${r.famId}`]?.gone),
-    openingCards: byKey(a.openingCards, b.openingCards, (r) => r.id, (x, y) => (x.reps >= y.reps ? x : y)).filter((r) => !marks[r.id]?.gone),
+    openingRep: byKey(a.openingRep, b.openingRep, (r) => r.famId, (x, y) => (x.addedAt === y.addedAt ? tie(x, y) : later(x.addedAt, y.addedAt) ? x : y)).filter((r) => !marks[`fam:${r.famId}`]?.gone),
+    openingCards: byKey(a.openingCards, b.openingCards, (r) => r.id, (x, y) => (x.reps === y.reps ? tie(x, y) : x.reps > y.reps ? x : y)).filter((r) => !marks[r.id]?.gone),
     ...((a.reviewCards || b.reviewCards) && { reviewCards: byKey(a.reviewCards ?? [],b.reviewCards ?? [],r=>r.id,(x,y) => x.reps+x.lapses === y.reps+y.lapses ? tie(x,y) : x.reps+x.lapses > y.reps+y.lapses ? x : y) }),
-    rating: !a.rating || !b.rating ? (a.rating ?? b.rating) : later(a.rating.readAt, b.rating.readAt) ? a.rating : b.rating,
+    rating: !a.rating || !b.rating ? (a.rating ?? b.rating) : a.rating.readAt === b.rating.readAt ? tie(a.rating, b.rating) : later(a.rating.readAt, b.rating.readAt) ? a.rating : b.rating,
     profile: mergeProfile(a.profile, b.profile),
   };
 }
@@ -87,7 +87,7 @@ function mergeProfile(a: Snapshot['profile'], b: Snapshot['profile']): Snapshot[
 }
 
 function mergeStreak(x: StreakRow, y: StreakRow): StreakRow {
-  const win = later(x.lastActiveDate, y.lastActiveDate) && (x.lastActiveDate !== y.lastActiveDate || x.current >= y.current) ? x : y;
+  const win = x.lastActiveDate === y.lastActiveDate ? (x.current === y.current ? tie(x, y) : x.current > y.current ? x : y) : later(x.lastActiveDate, y.lastActiveDate) ? x : y;
   return { ...win, best: Math.max(x.best, y.best), freezeUsedDates: [...new Set([...x.freezeUsedDates, ...y.freezeUsedDates])].sort() };
 }
 

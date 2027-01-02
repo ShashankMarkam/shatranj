@@ -15,6 +15,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: A
   } catch {
     return reply({ error: 'invalid' }, 400);
   }
+  if (!b || typeof b !== 'object') return reply({ error: 'invalid' }, 400);
   const reason = typeof b.reason === 'string' ? b.reason : '';
   const game = typeof b.gameId === 'string' && /^[a-z0-9]{8,24}$/.test(b.gameId) ? b.gameId : null;
   const postId = Number(b.postId) || 0;
@@ -24,9 +25,11 @@ export async function onRequestPost({ request, env }: { request: Request; env: A
   const other = postId ? post : await env.DB.prepare('SELECT sub FROM players WHERE username = ?').bind((b.username as string).trim().toLowerCase()).first<{ sub: string }>();
   if (!other) return reply({ error: 'notFound' }, 404);
   if (other.sub === sub) return reply({ error: 'self' }, 400);
+  // a game is evidence only when both of them played it
+  const shared = game && (await env.DB.prepare('SELECT 1 AS x FROM games WHERE id = ?1 AND ((white_sub = ?2 AND black_sub = ?3) OR (white_sub = ?3 AND black_sub = ?2)) UNION SELECT 1 FROM live_games WHERE id = ?1 AND ((white = ?2 AND black = ?3) OR (white = ?3 AND black = ?2))').bind(game, sub, other.sub).first()) ? game : null;
   const now = Date.now();
   const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM reports WHERE reporter = ? AND created_at > ?').bind(sub, now - 86_400_000).first<{ n: number }>();
   if ((n?.n ?? 0) >= PER_DAY) return reply({ error: 'tooMany' }, 429);
-  await env.DB.prepare('INSERT INTO reports (reporter, reported, game_id, reason, created_at, note) VALUES (?, ?, ?, ?, ?, ?)').bind(sub, other.sub, game, reason, now, post ? `${post.title} ${post.body}`.trim() : null).run();
+  await env.DB.prepare('INSERT INTO reports (reporter, reported, game_id, reason, created_at, note) VALUES (?, ?, ?, ?, ?, ?)').bind(sub, other.sub, shared, reason, now, post ? `${post.title} ${post.body}`.trim() : null).run();
   return reply({ ok: true });
 }

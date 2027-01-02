@@ -95,6 +95,7 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
   } catch {
     return reply({ error: 'invalid' }, 400);
   }
+  if (!b || typeof b !== 'object') return reply({ error: 'invalid' }, 400);
   if (b.action === 'dismiss') {
     if (typeof b.gameId !== 'string') return reply({ error: 'invalid' }, 400);
     await env.DB.prepare('DELETE FROM challenges WHERE game_id = ? AND to_sub = ?').bind(b.gameId, sub).run();
