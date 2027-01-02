@@ -85,6 +85,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 .review-origin { display:flex; gap:8px; align-items:center; border-left:3px solid var(--brand); padding:8px; color:var(--text); font-size:var(--fs-s); }
 .weekly-plan-inline { border-top:1px solid var(--a-line); padding-top:18px; }
 .me-stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.pg-foot.still { position:static; background:none; } /* a long page: the share buttons wait at its end instead of covering the plan */
 .me-stats > a { min-width:0; }
 .me-stats > a span { overflow-wrap:anywhere; }
 :root:root .me-set .card-rows { border:1px solid var(--a-line); border-radius:var(--r-m); padding:5px; }
@@ -105,5 +106,4 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 @media (max-width:380px) { .topbar .stats { gap:2px; } .topbar .stat { min-width:32px; } }
 @media (prefers-reduced-motion: reduce) { .overhaul-search > span { animation:none; opacity:.35; } :root:root :is(.h-due-priority,.btn,.h-card) { transition:none; } }
 
-:root:root .me-stats a > .best-streak { grid-row:3; grid-column:1/-1; font-size:var(--fs-xs,11px); }
 @media(max-width:639px) { .me-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .me-stats > a:first-child { grid-column:1/-1; } }

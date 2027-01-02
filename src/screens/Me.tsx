@@ -64,7 +64,7 @@ export default function Me() {
       <>
       <div className="me-stats">
         {([['me.streak', stats.streak, 'flame', '/me/streak'], ['me.xp', stats.xp, 'sparkle', '/me/stamps'], ['me.lessons', stats.lessons, 'kitaab', '/learn']] as const).map(([k, v, icon, to]) => (
-          <Link key={k} to={to}><span className="me-stat-ico"><Icon name={icon} size={30} /></span><span>{t(k)}</span><b className="num">{v}</b>{k === "me.streak" && <span className="tiny muted best-streak">{t("me.bestStreak")}: {stats.best}</span>}</Link>
+          <Link key={k} to={to}><span className="me-stat-ico"><Icon name={icon} size={30} /></span><span>{t(k)}{k === 'me.streak' && ` · ${t('me.bestStreak')} ${stats.best}`}</span><b className="num">{v}</b></Link>
         ))}
       </div>
       <div className="big-tiles low" style={{ ['--n' as string]: 6 }}>
