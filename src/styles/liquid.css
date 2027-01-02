@@ -130,4 +130,4 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
   .h-low { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .h-low > :nth-child(n + 3) { grid-column: 1 / -1; }
 }
 /* no rule under the tabs: the panel reads as one piece */
-main .side > .side-head:has(.segmented, [role="tablist"]) { border-bottom: 0; }
+main .side > .side-head:has(.side-tabs, .learn-tabs) { border-bottom: 0; }
