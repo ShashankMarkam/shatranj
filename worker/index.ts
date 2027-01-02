@@ -268,6 +268,9 @@ export class Game {
     const now = Date.now();
     const t = tick(s, now);
     if (t !== s) return this.commit(t, now);
+    // woken with nothing to do (the safety alarm from commit): set the real next one again
+    const wake = s.status === 'ended' ? null : nextWake(s, now);
+    if (wake !== null) await this.ctx.storage.setAlarm(wake);
     if (s.status === 'ended') {
       // never throw away a game the database has not taken yet; wait longer each time, up to an hour
       if (!(await this.keep(s))) {

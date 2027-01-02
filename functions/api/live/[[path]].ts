@@ -68,7 +68,8 @@ export async function onRequest({ request, env, params }: Ctx): Promise<Response
     if (!res.ok) return reply({ error: 'create' }, 502);
     if (friend) {
       const now = Date.now();
-      await env.DB.prepare('DELETE FROM challenges WHERE created_at < ?').bind(now - 60 * 60_000).run();
+      // a daily invitation lasts as long as the game waits, a live one an hour
+      await env.DB.prepare('DELETE FROM challenges WHERE created_at < CASE WHEN tc_base >= 86400 THEN ? ELSE ? END').bind(now - 3 * 86_400_000, now - 60 * 60_000).run();
       await env.DB.prepare('INSERT INTO challenges (game_id, from_sub, to_sub, tc_base, tc_inc, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, sub, friend, b.base, b.inc, now).run();
     }
     return reply({ id });
