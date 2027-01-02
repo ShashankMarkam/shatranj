@@ -11318,6 +11318,8 @@
   "pt.safe": "यह सुरक्षित लगी।",
   "coach.step.fix_one": "{{count}} गलती सुधारें",
   "coach.step.fix_other": "{{count}} गलतियाँ सुधारें",
+  "h.fixNow": "सुधारें",
+  "h.mistakes": "गलतियाँ",
   "h.fix_one": "{{count}} सुधारनी है",
   "h.fix_other": "{{count}} सुधारनी हैं",
   "h.review_one": "{{count}} दोहराना है",

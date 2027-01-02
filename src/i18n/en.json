@@ -5666,6 +5666,8 @@
   "pt.safe": "It looked safe.",
   "coach.step.fix_one": "Fix {{count}} mistake",
   "coach.step.fix_other": "Fix {{count}} mistakes",
+  "h.fixNow": "Fix them",
+  "h.mistakes": "Mistakes",
   "h.fix_one": "{{count}} to fix",
   "h.fix_other": "{{count}} to fix",
   "h.review_one": "{{count}} to review",

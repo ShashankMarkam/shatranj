@@ -20,7 +20,6 @@ import { dailyChoice } from '../puzzles/daily';
 import { dueCount } from '../review/queue';
 import { loadMistakes, toFix } from '../coach/mistakes';
 import { useSelfRating } from '../rating/self';
-import { SHERU_LEVELS, sheruRating } from '../engine/bots';
 import { Avatar } from '../profile/profile';
 import { MiniBoard } from '../openings/MiniBoard';
 import { SHERU_IMG, START_BOARD } from '../ui/Stage';
@@ -53,7 +52,7 @@ function Card({ to, fen, art, title, stat, cta, done }: { to: string; fen: strin
   );
 }
 
-/** Home: ways to play beside a puzzle, your lesson and a bot; below, your games, a friend, today's puzzle and your week. */
+/** Home: ways to play beside your mistakes, a puzzle and your lesson; below, your games, a friend, today's puzzle and your week. */
 export default function Today() {
   const { t, i18n } = useTranslation();
   const review = useOpenReview();
@@ -66,8 +65,7 @@ export default function Today() {
   const stepName = useStepName();
   const [stepBoard, setStepBoard] = useState(lastStepBoard);
   const due = useKeptQuery('home.due', dueCount) ?? 0;
-  const wrong = useKeptQuery('home.wrong', async () => toFix(await loadMistakes()).length) ?? 0;
-  const gamesToday = useKeptQuery('home.played', () => db.games.where('at').aboveOrEqual(new Date(`${todayDate()}T00:00:00`).toISOString()).count()) ?? 0;
+  const wrong = useKeptQuery('home.wrong', async () => { const list = toFix(await loadMistakes()); return { n: list.length, fen: list[0]?.slip.fen }; });
   const recent = useGames()?.slice(0, 5) ?? [];
   const { signedIn } = useAccount();
   const friend = useInbox(signedIn)?.friends?.[0];
@@ -97,7 +95,7 @@ export default function Today() {
   );
   const behind = coach?.done.filter(Boolean).length ?? 0;
   // what waits for you, unless the training card below already starts with it
-  const waiting = ([['fix', wrong, 'alert', '/analyze/mistakes'], ['review', due, 'eye', '/train/review']] as [string, number, IconName, string][]).filter(([kind, n]) => n > 0 && !!coach && next?.kind !== kind);
+  const waiting = ([['review', due, 'eye', '/train/review']] as [string, number, IconName, string][]).filter(([kind, n]) => n > 0 && !!coach && next?.kind !== kind);
   const lessonCard = (
     <Card
       to={to ?? '/learn'} fen={stepBoard} art={<Icon name={next ? stepIcon(next) : 'cap'} size={36} />} title={next?.kind === 'lesson' ? t(`unit.${next.what!.slice(0, 6)}.title`) : next ? stepName(next) : t('h.training')} done={!!coach && !next} cta={t(!next ? 'h.training' : behind ? 'learn.continue' : 'coach.start')}
@@ -125,9 +123,9 @@ export default function Today() {
             <Link className="big-row" to="/play/friend"><Icon name="people" size={28} />{t('pl.friend')}</Link>
           </div>
         </div>}
+        <Card to="/analyze/mistakes" fen={wrong?.fen ?? START_BOARD} art={<Icon name="alert" size={36} />} title={t('h.mistakes')} stat={wrong && <span className="h-num"><b className="num">{t('h.fix', { count: wrong.n })}</b></span>} done={wrong?.n === 0} cta={t('h.fixNow')} />
         {puzzleCard}
         {lessonCard}
-        <Card to="/play/game?bot=rohan" fen="r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w" art={<img className="sheru-av" src={SHERU_IMG} alt="" width="36" height="36" />} title={t('bot.sheru')} stat={<span className="h-num"><b className="num">{sheruRating(1)}–{sheruRating(SHERU_LEVELS)}</b></span>} done={gamesToday > 0} cta={t('pl.bots')} />
       </div>
       <div className="h-low">
         <div className="h-col">
