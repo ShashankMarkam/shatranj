@@ -54,7 +54,8 @@ export function readImbalances(fen: string): Finding[] {
       && !theirs.some((e) => Math.abs(e.file - n.file) === 1 && prog(o, n.row) > prog(o, e.row)));
     if (outpost) add('squares', c, 'imb.say.outpost', { sq: sq(outpost) }, [sq(outpost)]);
 
-    if (pawns.filter((p) => prog(c, p.row) >= 4).length > theirs.filter((p) => prog(o, p.row) >= 4).length) add('space', c, 'imb.say.space');
+    // a passed runner holds no ground: it is reported as a passed pawn, not as room for the pieces
+    if (pawns.filter((p) => prog(c, p.row) >= 4 && !passed.includes(p)).length > theirs.filter((p) => prog(o, p.row) >= 4).length) add('space', c, 'imb.say.space');
 
     // King cover is only a target while the other side still has a queen.
     const king = of(c, 'k')[0];

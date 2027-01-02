@@ -15,7 +15,7 @@ export interface Loose {
 
 /**
  * After you play `uci`, can the other side win material at once? Returns the worst case, or null.
- * It counts one capture and one recapture only: a quick sanity check, not a search.
+ * It plays out the captures on that one square only: a quick sanity check, not a search.
  */
 export function looseAfter(fen: string, uci: string): Loose | null {
   const c = new Chess(fen);
@@ -23,15 +23,26 @@ export function looseAfter(fen: string, uci: string): Loose | null {
   return worstCapture(c);
 }
 
-/** The most the side to move can win with one capture, counting one recapture. */
+/** What the side to move can still win by taking on `square`, each side free to stop capturing. */
+export function exchange(c: Chess, square: string): number {
+  let best = 0;
+  for (const m of c.moves({ verbose: true })) {
+    if (m.to !== square || !m.captured) continue;
+    const after = new Chess(c.fen());
+    after.move({ from: m.from, to: m.to, promotion: m.promotion });
+    best = Math.max(best, VALUE[m.captured] - exchange(after, square));
+  }
+  return best;
+}
+
+/** The most the side to move can win by starting one capture, counting the recaptures on that square. */
 export function worstCapture(c: Chess): Loose | null {
   let worst: Loose | null = null;
   for (const m of c.moves({ verbose: true })) {
     if (!m.captured || m.captured === 'k') continue;
     const after = new Chess(c.fen());
     after.move({ from: m.from, to: m.to, promotion: m.promotion });
-    const recapture = after.moves({ verbose: true }).some((r) => r.to === m.to && r.captured);
-    const gain = VALUE[m.captured] - (recapture ? VALUE[m.piece] : 0);
+    const gain = VALUE[m.captured] - exchange(after, m.to);
     if (gain >= 1 && (!worst || gain > worst.gain)) worst = { piece: m.captured, square: m.to, attacker: m.piece, gain };
   }
   return worst;

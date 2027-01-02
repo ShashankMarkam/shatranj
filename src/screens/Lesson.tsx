@@ -201,7 +201,7 @@ function LessonPlayer({ lessonId, exercises, titleKey }: { lessonId: string; exe
         <p className="eyebrow">{t(titleKey)} · {item.copy ? t('lesson.again') : index === 0 ? t('lesson.together') : t('lesson.you')}</p>
       </div>
       <div className="prompt ask" aria-live="polite">
-        <Bubble><p className={feedback === 'none' ? undefined : 'said'}>{feedbackText && <strong className={`fb-${feedback}`}>{feedbackText} </strong>}{status === 'active' ? <Explained text={t(ex.promptKey)} /> : <Explained text={`${ex.type === 'puzzle' ? story(ex.fen, ex.line) : ''} ${t(ex.explainKey)}`.trim()} />}</p></Bubble>
+        <Bubble><p className={feedback === 'none' ? undefined : 'said'}>{feedbackText && <strong className={`fb-${feedback}`}>{feedbackText} </strong>}{status === 'active' ? (ex.type === 'tapSquare' ? t(ex.promptKey) : <Explained text={t(ex.promptKey)} />) : <Explained text={`${ex.type === 'puzzle' ? story(ex.fen, ex.line) : ''} ${t(ex.explainKey)}`.trim()} />}</p></Bubble>
       </div>
 
       <ExerciseView

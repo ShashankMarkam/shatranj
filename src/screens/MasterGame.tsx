@@ -217,7 +217,7 @@ function Viewer({ game, home }: { game: Game; home: string }) {
     says = (
       <>
         <span className="visually-hidden">{label(at)}</span>
-        <p>{told ?? <><b>{t('lib.idea', { name: player })}</b> {rest}</>}</p>
+        <p>{told ?? (missed || opening ? rest : <><b>{t('lib.idea', { name: player })}</b> {rest}</>)}</p>
         {own && text?.words?.[own.at] && (phone
           ? <button type="button" className="link-btn small" onClick={() => setQuote(true)}>{t('lib.own', { name: shortName(own.by) })} ›</button>
           : words)}

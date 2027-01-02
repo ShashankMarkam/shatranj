@@ -14,7 +14,8 @@ export function useThinking() {
     slip: (fen: string, played: string, best: string, reply?: string): string => {
       const r = reasonFor(fen, played, best);
       if (reply && r.key !== 'mate' && r.key !== 'hang' && r.key !== 'allowsFork') return t('slip.allows', { reply, san: r.params.san });
-      return t(`slip.${r.key}`, { ...r.params, piece: name(r.params.piece), attacker: name(r.params.attacker), what: what(r.extra) });
+      // a "gain" read from the position is not proof (a capture may just be retaken), so only the move is named
+      return t(`slip.${r.key === 'gains' ? 'generic' : r.key}`, { ...r.params, piece: name(r.params.piece) });
     },
   };
 }

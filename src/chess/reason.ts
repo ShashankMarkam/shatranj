@@ -1,5 +1,5 @@
 import { Chess, type Move, type PieceSymbol, type Square } from 'chess.js';
-import { VALUE, looseAfter } from './nudge';
+import { VALUE, exchange, looseAfter } from './nudge';
 import { readImbalances, type Finding } from './imbalances';
 import { playUci } from './moves';
 
@@ -46,8 +46,8 @@ export const THEME_OF: Partial<Record<Reason['key'], string>> = { mate: 'mateIn1
 /** The name of the mistake as a label. A lost pawn is not called a piece. */
 export const momentKey = (key: string, piece?: string): string => (key === 'hang' && piece === 'p' ? 'hangPawn' : key);
 
-/** What the capture `m`, already played on `c`, wins at once after one recapture. */
-export const netGain = (c: Chess, m: Move): number => (m.captured ? VALUE[m.captured] - (c.moves({ verbose: true }).some((r) => r.to === m.to && r.captured) ? VALUE[m.piece] : 0) : 0);
+/** What the capture `m`, already played on `c`, wins after the recaptures on that square. */
+export const netGain = (c: Chess, m: Move): number => (m.captured ? VALUE[m.captured] - exchange(c, m.to) : 0);
 
 /** Your piece the other side now takes for a gain: their real reply when the engine gave one, else the best single capture. */
 function lost(fen: string, played: string, reply?: string): { piece: PieceSymbol; square: string; attacker: PieceSymbol } | null {

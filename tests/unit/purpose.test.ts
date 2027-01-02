@@ -21,6 +21,7 @@ describe('what a move is for', () => {
     expect(keys(after('f3', 'e5', 'g4'), 'd8h4')).toEqual(['mate']);
   });
   it('tells a trade from a gift, and names a capture first', () => {
+    expect(keys(after('e4', 'e5', 'Nf3', 'Nc6', 'd4'), 'e5d4')[0]).toBe('swap');
     const trade = after('e4', 'e5', 'Nf3', 'Nc6', 'Bb5', 'Nf6', 'd3', 'd6');
     expect(keys(trade, 'b5c6', { next: 'b7c6' })[0]).toBe('trade');
     expect(keys(after('e4', 'd5', 'Bd3'), 'd5e4', { next: 'd3e4' })).not.toContain('offer');

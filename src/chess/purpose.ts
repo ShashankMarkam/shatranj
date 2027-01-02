@@ -55,11 +55,11 @@ export function purposeOf(fen: string, uci: string, { took, next, later, slip }:
   else if (recapture) say('takeBack', { taken: m.captured! });
   // a plain trade or capture is named first; then the ideas a puzzle would be about
   const back = c.isAttacked(m.to, foe) && c.moves({ verbose: true }).some((r) => r.to === m.to);
-  if (m.captured && !recapture && back && VALUE[m.captured] === VALUE[m.piece]) say('trade', { taken: m.captured });
+  if (m.captured && !recapture && back && VALUE[m.captured] === VALUE[m.piece]) say(m.captured === m.piece ? 'swap' : 'trade', { taken: m.captured });
   const gift = beat?.key === 'offer' && (slip || m.piece === 'p' || recapture);
   const big = beat && !gift && ['double', 'discovered', 'fork', 'offer', 'free'].includes(beat.key) && !((recapture || checker) && beat.key === 'free');
   if (big) say(beat.key, beat.params);
-  if (m.captured && !out.some((o) => ['takeBack', 'takeChecker', 'trade', 'free', 'offer'].includes(o.key))) say('take', { taken: m.captured });
+  if (m.captured && !out.some((o) => ['takeBack', 'takeChecker', 'trade', 'swap', 'free', 'offer'].includes(o.key))) say('take', { taken: m.captured });
   if (beat && ['pin', 'skewer', 'promote', 'threat', 'attack', 'runner'].includes(beat.key) && !(m.captured && beat.key === 'attack')) say(beat.key, beat.params);
   const held = 'brq'.includes(m.piece) && !out.some((o) => o.key === 'pin') ? inFrontOfQueen(c, m.to) : null;
   if (held && !back) say('pin', { front: held, back: 'q' });

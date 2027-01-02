@@ -1,4 +1,6 @@
 {
+  "update.1-5-6.title": "Clearer help from Sheru",
+  "update.1-5-6.1": "Sheru now spots pieces that can be won in longer swaps and writes clearer lines; tap-the-square questions no longer show the answer, and an opening button fits on small phones.",
   "update.1-5-5.title": "Tidier side panels",
   "update.1-5-5.1": "On wider screens, side panels with lists now end level with the board.",
   "update.1-5-4.title": "Screens fit better",

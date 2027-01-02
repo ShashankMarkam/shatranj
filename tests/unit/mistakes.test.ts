@@ -3,7 +3,7 @@ import { Chess } from 'chess.js';
 import { momentKey, reasonFor } from '../../src/chess/reason';
 import { playUci } from '../../src/chess/moves';
 import { filterMistakes, letGo, speedOf, toFix, type MistakeGame } from '../../src/coach/mistakes';
-import { pointOf, refute } from '../../src/coach/explain';
+import { danger, pointOf, refute } from '../../src/coach/explain';
 import { ownGame, readScan } from '../../src/coach/scan';
 
 const after = (moves: string) => { const c = new Chess(); for (const u of moves.split(' ')) playUci(c, u); return c.fen(); };
@@ -42,6 +42,9 @@ describe('careful wording', () => {
 });
 
 describe('explaining', () => {
+  it('sees a piece that only a longer exchange wins', () => {
+    expect(danger('r3kb1r/pp1q4/2n5/2p1p1N1/P1NpP1n1/1P1P1QK1/1BP2P2/R3R3 b kq - 0 18')).toMatchObject({ piece: 'n', square: 'g4', attacker: 'q' });
+  });
   it('says what a good move does and why a bad one fails', () => {
     expect(pointOf(after('e2e4 e7e5 g1f3 b8c6 f1c4 g8f6'), 'e1g1')[0].key).toBe('castle');
     expect(refute(after('e2e4 d7d5'), 'g1f3', 'd5e4')).toMatchObject({ key: 'takes', piece: 'p' });

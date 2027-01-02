@@ -359,6 +359,7 @@ body > .sr-only { top: 0; } /* at the end of the page it would add a pixel of sc
 .trainer-line { margin: 0; font-size: var(--step-1); overflow-wrap: anywhere; }
 .trainer-btns { display: flex; align-items: center; gap: var(--space); }
 .trainer-btns .btn { flex: 1; }
+.trainer-btns .btn.btn-ico { min-width: 0; height: auto; min-height: 56px; padding-inline: 12px; white-space: normal; }
 .trainer-slips { flex: none; margin-left: auto; }
 .explain-panel.practice { border-top-color: var(--brand); }
 @media (min-width: 640px) { .op-grid { grid-template-columns: repeat(3, 1fr); } }
