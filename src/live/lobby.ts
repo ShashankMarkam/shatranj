@@ -11,7 +11,8 @@ export interface Seek {
   rating: number;
   searchId?: string;
 }
-export type SeekReply = { status: 'waiting' } | { status: 'matched'; id: string };
+/** `held`: a game the player was already in, not one this search made. */
+export type SeekReply = { status: 'waiting' } | { status: 'matched'; id: string; held?: true };
 interface Entry extends Seeker {
   seat: Seat;
   last: number;
@@ -27,7 +28,7 @@ export interface LobbyDeps {
   playing?(id: string): Promise<boolean>;
   save?(sub: string, m: Match): Promise<void>;
   load?(sub: string): Promise<Match | undefined>;
-  drop?(sub: string): Promise<unknown>;
+  drop?(sub: string, id: string): Promise<unknown>;
 }
 export interface Match { id: string; at: number; searchId?: string }
 export const STALE_MS = 8_000;
@@ -60,15 +61,18 @@ export class LobbyCore {
     for (const [k, m] of this.matches) if (now - m.at > MATCH_KEEP_MS) this.matches.delete(k);
     const sub = s.seat.sub;
     const found = this.matches.get(sub);
-    const held = this.last.get(sub) ?? (await this.d.load?.(sub));
+    const held = (await this.d.load?.(sub)) ?? this.last.get(sub); // the saved seat is the newer one
     if (found && found.searchId === s.searchId) {
       return { status: 'matched', id: found.id };
     }
     // a second tab or a restarted search must not put one player into two games at once
     if (held) {
-      if (await this.d.playing?.(held.id)) return { status: 'matched', id: held.id };
+      if (await this.d.playing?.(held.id)) {
+        this.seekers.delete(sub);
+        return { status: 'matched', id: held.id, held: true };
+      }
       this.last.delete(sub);
-      await this.d.drop?.(sub);
+      await this.d.drop?.(sub, held.id);
     }
     const prev = this.seekers.get(sub);
     const same = prev && prev.base === s.base && prev.inc === s.inc && prev.rated === s.rated && prev.searchId === s.searchId;

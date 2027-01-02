@@ -761,7 +761,7 @@
   "live.link.noUsername": "Choose a username first, so your friend knows who they are playing.",
   "live.link.gone": "This game does not exist or has ended.",
   "live.link.full": "This game already has two players.",
-  "live.link.busy": "Finish your other game first.",
+  "live.link.busy": "A player is in another game. Try again after it ends.",
   "live.link.off": "Live play is not switched on yet. Please check back soon.",
   "friends.title": "Friends",
   "friends.find": "Find a player",

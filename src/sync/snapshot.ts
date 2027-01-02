@@ -50,7 +50,7 @@ export async function applySnapshot(s: Snapshot): Promise<void> {
     const p = s.profile;
     if (p) {
       // a brand-new device skips onboarding because the cloud already knows the level and goal
-      const setup = p.onboarded && !local?.onboarded ? { onboarded: true, startLevel: p.startLevel, dailyGoal: p.dailyGoal } : {};
+      const setup = p.onboarded && !local?.onboarded ? { onboarded: true, startLevel: p.startLevel, dailyGoal: p.dailyGoal, goalAt: p.goalAt } : {};
       const edit = (p.profileAt ?? '') > (local?.profileAt ?? '') ? { displayName: p.displayName, username: p.username, avatar: p.avatar, flair: p.flair, profileAt: p.profileAt } : {};
       const goal = p.goalAt && p.goalAt > (local?.goalAt ?? '') ? { startLevel: p.startLevel, dailyGoal: p.dailyGoal, goalAt: p.goalAt } : {};
       if (Object.keys(setup).length || Object.keys(edit).length || Object.keys(goal).length) await updateSettings({ ...setup, ...edit, ...goal });

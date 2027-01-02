@@ -98,10 +98,11 @@ export async function logPuzzle(puzzleId:string,correct:boolean,puzzle?:PuzzleIt
   try {
     const outcome=options.outcome ?? (correct?'clean':'missed');
     if(puzzle && outcome==='missed') await saveMissed(puzzle);
-    return await db.transaction('rw',[db.puzzleLog,db.settings],async()=>{
+    return await db.transaction('rw',[db.puzzleLog,db.settings,db.meta],async()=>{
       const key=puzzle?positionKey(puzzle):undefined;
       const previous = await db.puzzleLog.filter(r=>r.puzzleId===puzzleId || (!!key&&r.positionKey===key)).first();
-      const review=options.review===true || !!previous;
+      const elsewhere = (await db.meta.get('seen-puzzles'))?.value.split(' ').includes(puzzleId);
+      const review=options.review===true || !!previous || !!elsewhere;
       const change=puzzle && !review && (outcome==='clean'||outcome==='missed')?await rateAttempt(puzzle.rating,correct):null;
       await db.puzzleLog.add({puzzleId,at:new Date().toISOString(),correct,outcome,review,...(key&&{positionKey:key}),...(puzzle&&{themes:skillThemes(puzzle.themes)}),...(change?{ratingAfter:change.rating,delta:change.delta}:{})});
       return change;

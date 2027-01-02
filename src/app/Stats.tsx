@@ -42,7 +42,7 @@ function useTodayStats() {
     return {
       streak: displayStreak(streak, day),
       xp: daily.reduce((sum, d) => sum + d.xp, 0),
-      done: (daily.find((d) => d.date === day)?.lessons ?? 0) + Math.floor((daily.find((d) => d.date === day)?.puzzles ?? 0) / 10),
+      done: (daily.find((d) => d.date === day)?.lessons ?? 0) + Math.floor((daily.find((d) => d.date === day)?.puzzles ?? 0) / 10) + Math.floor((daily.find((d) => d.date === day)?.reviews ?? 0) / 10),
       goal: settings?.dailyGoal ?? 1,
     };
   }, [tick]);

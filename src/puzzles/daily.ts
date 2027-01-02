@@ -23,9 +23,9 @@ export function pickDaily(pool: readonly PuzzleItem[], date: string, seen = new 
 export async function dailyChoice(pool: readonly PuzzleItem[], date: string, persist = false): Promise<PuzzleItem | null> {
   const key = 'daily-puzzle:' + date;
   const read = async () => {
-    const [kept, log] = await Promise.all([db.meta.get(key),db.puzzleLog.toArray()]);
+    const [kept, log, synced] = await Promise.all([db.meta.get(key),db.puzzleLog.toArray(),db.meta.get('seen-puzzles')]);
     if (kept) { try { return JSON.parse(kept.value) as PuzzleItem; } catch { /* rebuild */ } }
-    const seen = new Set(log.flatMap(r=>[r.puzzleId,...(r.positionKey?[r.positionKey]:[])]));
+    const seen = new Set([...(synced?.value.split(' ') ?? []), ...log.flatMap(r=>[r.puzzleId,...(r.positionKey?[r.positionKey]:[])])]);
     const puzzle = pickDaily(pool, date, seen);
     if (puzzle && persist) await db.meta.put({key,value:JSON.stringify(puzzle)});
     return puzzle;

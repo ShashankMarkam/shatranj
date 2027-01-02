@@ -153,11 +153,13 @@ export class Game {
     await this.ctx.storage.put('archived', true);
   }
 
-  fetch(request: Request): Promise<Response> { return this.serialized(()=>this.handleFetch(request)); }
+  fetch(request: Request): Promise<Response> {
+    if (new URL(request.url).pathname === '/status') return this.load().then((g) => Response.json({ playing: !!g && g.status !== 'ended' && !isDaily(g.tc) }));
+    return this.serialized(()=>this.handleFetch(request));
+  }
   private async handleFetch(request: Request): Promise<Response> {
     const action = new URL(request.url).pathname.slice(1);
     const seat = seatFrom(request);
-    if (action === 'status') { const g = await this.load(); return Response.json({ playing: !!g && g.status !== 'ended' && !isDaily(g.tc) }); }
     if (!seat) return new Response('no player', { status: 400 });
     const now = Date.now();
     const ratings = request.headers.get('x-ratings');
@@ -191,7 +193,8 @@ export class Game {
       if (!loaded) return new Response('gone', { status: 404 });
       if (!(await validGameAccount(this.env.DB, seat.sub, loaded.createdAt))) return new Response('deleted', { status: 403 });
       if (!roleOf(loaded, seat.sub)) {
-        if (!isDaily(loaded.tc) && (await this.busy(seat.sub, loaded.id))) return new Response('busy', { status: 423 });
+        const seated = (loaded.white ?? loaded.black)?.sub;
+        if (!isDaily(loaded.tc) && ((await this.busy(seat.sub, loaded.id)) || (seated && (await this.busy(seated, loaded.id))))) return new Response('busy', { status: 423 });
         if (loaded.invitedSub && loaded.invitedSub !== seat.sub) return new Response('private', { status: 409 });
         const opponent = loaded.white ?? loaded.black;
         if (opponent && !(await this.eligible(seat.sub, opponent.sub, loaded.rated, now))) return new Response('not eligible', { status: 403 });
@@ -280,6 +283,7 @@ export class Game {
     await this.ctx.storage.put('rematch', asked);
     const send = (o: unknown) => this.ctx.getWebSockets().forEach((w) => { try { w.send(JSON.stringify(o)); } catch { /* stale connection */ } });
     if (asked.length < 2) return send({ t: 'rematch', by: sub === s.white.sub ? 'w' : 'b' });
+    if (!isDaily(s.tc) && ((await this.busy(s.white.sub, s.id)) || (await this.busy(s.black.sub, s.id)))) return send({ t: 'error', error: 'busy' });
     const pending = await this.ctx.storage.get<string>('rematchPending');
     const id = pending ?? randomId();
     await this.ctx.storage.put('rematchPending', id);
@@ -332,7 +336,7 @@ export class Lobby {
       playing: async (id) => ((await (await env.GAME.get(env.GAME.idFromName(id)).fetch('https://game/status')).json()) as { playing?: boolean }).playing === true,
       // written by the game itself when it starts (see commit), so every room and every challenge sees it
       load: async (sub) => { const r = await env.DB.prepare('SELECT game_id, at FROM live_seats WHERE sub = ?').bind(sub).first<{ game_id: string; at: number }>(); return r ? { id: r.game_id, at: r.at } : undefined; },
-      drop: (sub) => env.DB.prepare('DELETE FROM live_seats WHERE sub = ?').bind(sub).run(),
+      drop: (sub, id) => env.DB.prepare('DELETE FROM live_seats WHERE sub = ? AND game_id = ?').bind(sub, id).run(),
       newId: randomId,
       coin: () => crypto.getRandomValues(new Uint8Array(1))[0] % 2 === 0,
       blockedAmong: async (subs) => {
@@ -349,6 +353,11 @@ export class Lobby {
         // someone may have been banned or have left since they joined the queue
         const found = (await env.DB.prepare('SELECT rated_ban_until FROM players WHERE sub IN (?, ?)').bind(a.sub, b.sub).all<{ rated_ban_until: number }>()).results;
         if (found.length !== 2 || (rated && found.some((p) => p.rated_ban_until > Date.now()))) return false;
+        // someone waiting here may have just started a challenge
+        for (const p of [a, b]) {
+          const seat = await env.DB.prepare('SELECT game_id FROM live_seats WHERE sub = ?').bind(p.sub).first<{ game_id: string }>();
+          if (seat && ((await (await env.GAME.get(env.GAME.idFromName(seat.game_id)).fetch('https://game/status')).json()) as { playing?: boolean }).playing) return false;
+        }
         return (
           await env.GAME.get(env.GAME.idFromName(id)).fetch('https://game/create', {
             method: 'POST',

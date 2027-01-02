@@ -97,8 +97,8 @@ export async function onRequest({ request, env, params }: Ctx): Promise<Response
     const res = await env.LIVE.fetch('https://live/lobby/seek', { method: 'POST', headers, body: send });
     if (!res.ok) return reply({ error: 'seek' }, res.status === 400 ? 400 : 502);
     if (!arena) return new Response(res.body, { headers: { 'Content-Type': 'application/json' } });
-    const out = (await res.json()) as { status?: string; id?: string };
-    if (out.status === 'matched' && out.id) await env.DB.prepare('INSERT OR IGNORE INTO club_arena_games (arena_id, game_id) VALUES (?, ?)').bind(arena, out.id).run();
+    const out = (await res.json()) as { status?: string; id?: string; held?: boolean };
+    if (out.status === 'matched' && out.id && !out.held) await env.DB.prepare('INSERT OR IGNORE INTO club_arena_games (arena_id, game_id) VALUES (?, ?)').bind(arena, out.id).run();
     return reply(out);
   }
 

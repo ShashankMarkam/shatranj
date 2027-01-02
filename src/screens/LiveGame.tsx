@@ -263,7 +263,7 @@ export default function LiveGame() {
               <div className="side-body">
                 {link === 'lost' ? <p className="status bad" role="status">{t('live.lostTitle')} {t('live.lostClock')}</p>
                   : heldMove ? <ConfirmMove onNo={held.drop} onYes={() => { held.drop(); send({ t: 'move', uci: heldMove }); }} />
-                  : <Turn white={turn === 'w'} className={error ? 'bad' : playing ? 'quiet' : ''}>{error ? t(error === 'notSent' ? 'live.notSent' : 'live.errMove') : status}</Turn>}
+                  : <Turn white={turn === 'w'} className={error ? 'bad' : playing ? 'quiet' : ''}>{error ? t(error === 'notSent' ? 'live.notSent' : error === 'busy' ? 'live.link.busy' : 'live.errMove') : status}</Turn>}
                 {premove && premoveOn && <button type="button" className="chip" onClick={() => setPremove(null)}>{t('live.cancelPremove')}</button>}
                 {waiting ? (
             <div className="panel-card">

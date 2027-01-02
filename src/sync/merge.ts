@@ -88,7 +88,7 @@ function mergeProfile(a: Snapshot['profile'], b: Snapshot['profile']): Snapshot[
   if (!a || !b) return a ?? b;
   const setup = a.goalAt !== b.goalAt ? (later(a.goalAt, b.goalAt) ? a : b) : a.onboarded ? a : b.onboarded ? b : a;
   const edit = later(a.profileAt, b.profileAt) ? a : b;
-  return { onboarded: setup.onboarded, startLevel: setup.startLevel, dailyGoal: setup.dailyGoal, displayName: edit.displayName, username: edit.username, avatar: edit.avatar, flair: edit.flair, profileAt: edit.profileAt, ...((a.goalAt || b.goalAt) && { goalAt: setup.goalAt }) };
+  return { onboarded: a.onboarded || b.onboarded, startLevel: setup.startLevel ?? a.startLevel ?? b.startLevel, dailyGoal: setup.dailyGoal, displayName: edit.displayName, username: edit.username, avatar: edit.avatar, flair: edit.flair, profileAt: edit.profileAt, ...((a.goalAt || b.goalAt) && { goalAt: setup.goalAt }) };
 }
 
 function mergeStreak(x: StreakRow, y: StreakRow): StreakRow {

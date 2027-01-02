@@ -70,7 +70,7 @@ describe('one live game at a time', () => {
     await first.seek(seek('a', '1'), 0);
     await first.seek(seek('b', '1'), 1);
     const restarted = new LobbyCore(deps);
-    expect(await restarted.seek(seek('a', '2'), 100_000)).toEqual({ status: 'matched', id: 'g1' });
+    expect(await restarted.seek(seek('a', '2'), 100_000)).toEqual({ status: 'matched', id: 'g1', held: true });
     on = false;
     expect(await restarted.seek(seek('a', '3'), 100_001)).toEqual({ status: 'waiting' });
   });
