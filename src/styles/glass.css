@@ -155,7 +155,6 @@ main .page.train .big-tiles a[href^='/train/level/'] { border-color: var(--brand
 .topbar .brand, .sidenav-brand { font-size: var(--fs-xl); letter-spacing: -.02em; }
 
 /* Learn: bringing in your games is an extra, not a lesson step, so it has its own look */
-main .learn .h-due.bring { margin-top: 8px; border: 1.5px dashed var(--brand); background: color-mix(in srgb, var(--brand) 9%, var(--surface)); color: var(--link); box-shadow: none; }
 
 /* settings tiles in a grid have no list lines */
 @media (min-width: 640px) { .me-set .card-rows > * + *::before { content: none; } }

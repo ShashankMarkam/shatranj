@@ -6,7 +6,6 @@ import { Ico } from '../ui/Ico';
 import { Bubble, START_BOARD } from '../ui/Stage';
 import { Waiting } from '../ui/Waiting';
 import { minutesOf, type Coach } from '../coach/steps';
-import { MIN_GAMES } from '../coach/diagnose';
 import type { Reading } from '../coach/scan';
 import { stepFen, stepIcon, useCoachSays, useStepName } from '../coach/words';
 
@@ -46,7 +45,6 @@ export function useCoachToday(coach: Coach | undefined, reading: Reading | null,
               </li>
             ))}
           </ol>
-          {coach.diagnosis.games < MIN_GAMES && <Link className="h-due bring" to="/play/import"><Icon name="tray" size={26} /><strong>{t('coach.import')}</strong><Ico name="fwd" /></Link>}
           {reading && <p className="muted small coach-reading" role="status">{t('coach.reading', { n: reading.done + 1, of: reading.of })}</p>}
         </>
       )}
