@@ -168,14 +168,19 @@ async function start(env: Env, m: Match): Promise<boolean> {
     const [w, bl] = aWhite ? [a[i], b[i]] : [b[i], a[i]];
     const seat = (p: typeof w) => ({ sub: p.sub, username: p.username, displayName: p.display_name, avatar: p.avatar, flair: p.flair });
     const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]).join('');
+    // the board is written down first: a game must never exist that the match does not know about
+    try {
+    await db.prepare('INSERT INTO club_match_games (match_id, board, game_id, white_club) VALUES (?, ?, ?, ?)').bind(m.id, i + 1, id, aWhite ? m.club_a : m.club_b).run();
     const res = await env.LIVE.fetch(`https://live/game/${id}/create`, {
       method: 'POST',
       headers: { 'x-sub': w.sub, 'x-username': w.username, 'x-name': encodeURIComponent(w.display_name), 'x-avatar': w.avatar, 'x-flair': w.flair },
       body: JSON.stringify({ id, base: m.base, inc: 0, side: 'w', rated: false, opponent: seat(bl) }),
     });
-    if (!res.ok) continue;
+    if (!res.ok) throw new Error('create');
     made++;
-    await db.prepare('INSERT INTO club_match_games (match_id, board, game_id, white_club) VALUES (?, ?, ?, ?)').bind(m.id, i + 1, id, aWhite ? m.club_a : m.club_b).run();
+    } catch {
+      await db.prepare('DELETE FROM club_match_games WHERE game_id = ?').bind(id).run().catch(() => undefined);
+    }
   }
   if (!made) await db.prepare("UPDATE club_matches SET status = 'open' WHERE id = ?").bind(m.id).run();
   return made > 0;

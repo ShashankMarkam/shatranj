@@ -33,6 +33,9 @@ export const splitPgn = (text: string): string[] =>
 const elo = (v: string | undefined) => (v && /^\d{3,4}$/.test(v) ? Number(v) : null);
 
 /** One PGN game. Variants, set-up positions and games shorter than four plies are skipped (null). */
+/** The game's date, or nothing: a PGN without one says "????.??.??". */
+const day = (h: Record<string, string | null | undefined>): string => { const d = (h.UTCDate ?? h.Date ?? '').replace(/\./g, '-'); return /^\d{4}-\d\d-\d\d$/.test(d) ? d : ''; };
+
 export function parseGame(pgn: string, username = ''): ImportedGame | null {
   try {
     const c = new Chess();
@@ -51,7 +54,7 @@ export function parseGame(pgn: string, username = ''): ImportedGame | null {
       whiteElo: elo(h.WhiteElo),
       blackElo: elo(h.BlackElo),
       result: ['1-0', '0-1', '1/2-1/2'].includes(h.Result ?? '') ? (h.Result as string) : '*',
-      date: (h.UTCDate ?? h.Date ?? '').replace(/\./g, '-'),
+      date: day(h),
       moves,
       turns: Math.ceil(moves.length / 2),
       tc: h.TimeControl,
@@ -83,7 +86,7 @@ export function listGame(pgn: string, username: string): ImportedGame | null {
     whiteElo: elo(h.WhiteElo),
     blackElo: elo(h.BlackElo),
     result: ['1-0', '0-1', '1/2-1/2'].includes(h.Result ?? '') ? h.Result : '*',
-    date: (h.UTCDate ?? h.Date ?? '').replace(/\./g, '-'),
+    date: day(h),
     tc: h.TimeControl,
     turns,
     you: me && h.White.toLowerCase() === me ? 'w' : me && h.Black.toLowerCase() === me ? 'b' : null,

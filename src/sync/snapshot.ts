@@ -1,4 +1,5 @@
 import { db } from '../progress/db';
+import { loadMarks, saveMarks } from '../openings/gone';
 import { updateSettings } from '../progress/settings';
 import { merge, stable, type Snapshot } from './merge';
 
@@ -7,10 +8,11 @@ export async function readSnapshot(): Promise<Snapshot> {
     db.progress.toArray(), db.units.toArray(), db.daily.toArray(), db.streak.get('main'), db.badges.toArray(), db.puzzleLog.toArray(),
     db.openingRep.toArray(), db.openingCards.toArray(), db.rating.get('main'), db.settings.get('main'), db.reviewCards.toArray(),
   ]);
+  const openingMarks = await loadMarks();
   return {
     v: 1, progress, units, daily, streak: streak ?? null, badges,
     puzzleLog: log.map((r) => ({ puzzleId: r.puzzleId, at: r.at, correct: r.correct, ratingAfter: r.ratingAfter, delta: r.delta, ...(r.themes && { themes: r.themes }), ...(r.positionKey && {positionKey:r.positionKey}), ...(r.outcome && {outcome:r.outcome}), ...(r.review !== undefined && {review:r.review}) })),
-    openingRep, openingCards, reviewCards, rating: rating ?? null,
+    openingRep, openingCards, ...(Object.keys(openingMarks).length > 0 && { openingMarks }), reviewCards, rating: rating ?? null,
     profile: settings ? { onboarded: settings.onboarded, startLevel: settings.startLevel, dailyGoal: settings.dailyGoal, displayName: settings.displayName, username: settings.username, avatar: settings.avatar, flair: settings.flair, profileAt: settings.profileAt } : null,
   };
 }
@@ -29,6 +31,10 @@ export async function applySnapshot(s: Snapshot): Promise<void> {
     await putChanged(db.units, s.units, (r) => r.unitId);
     await putChanged(db.daily, s.daily, (r) => r.date);
     await putChanged(db.badges, s.badges, (r) => r.id);
+    const marks = s.openingMarks ?? {};
+    await saveMarks(marks);
+    await db.openingCards.bulkDelete(Object.keys(marks).filter((k) => marks[k].gone && !k.startsWith('fam:')));
+    await db.openingRep.bulkDelete(Object.keys(marks).filter((k) => marks[k].gone && k.startsWith('fam:')).map((k) => k.slice(4)));
     await putChanged(db.openingRep, s.openingRep, (r) => r.famId);
     if (s.reviewCards) await putChanged(db.reviewCards,s.reviewCards,r=>r.id);
     await putChanged(db.openingCards, s.openingCards, (r) => r.id);

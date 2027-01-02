@@ -165,6 +165,7 @@ export function Board({
   }
 
   function submitTyped() {
+    if (pendingPromo) return;
     const u = parseTyped(fen, typed);
     if (!u) {
       setSay({ fen, text: t('board.typedBad') });
@@ -178,6 +179,7 @@ export function Board({
 
   function readAloud() {
     const by = piecesBySide(fen);
+    for (const c of ['w', 'b'] as const) by[c] = by[c].filter((p) => !fog?.includes(p.square as Square)); // what the fog hides is not read out
     const side = (c: 'w' | 'b') => t('board.readSide', { side: t(c === 'w' ? 'board.sideW' : 'board.sideB'), list: by[c].map((p) => `${t(`piece.${p.type}`)} ${p.square}`).join(', ') });
     setSay({ fen, text: `${side('w')} ${side('b')}` });
   }
@@ -206,7 +208,7 @@ export function Board({
   }
 
   function label(sq: Square): string {
-    const piece = position.get(sq as never);
+    const piece = fog?.includes(sq) ? undefined : position.get(sq as never);
     if (!piece) return t('board.squareEmpty', { square: sq });
     const name = t(`piece.${piece.type}`);
     return t('board.squarePiece', {
@@ -281,7 +283,7 @@ export function Board({
             if (file < 0 || file > 7 || rank < 1 || rank > 8) return;
             const next = `${'abcdefgh'[file]}${rank}`;
             setStop(next); // also here, because a focus event is not sent while the window is in the background
-            document.querySelector<HTMLElement>(`[data-testid="sq-${next}"]`)?.focus();
+            e.currentTarget.closest('.board-wrap')?.querySelector<HTMLElement>(`[data-testid="sq-${next}"]`)?.focus();
           }}
         >
           {arrows.filter((a) => a.from === square).map((a) => <ArrowSvg key={a.from + a.to} arrow={a} flip={orientation === 'black' ? -1 : 1} />)}

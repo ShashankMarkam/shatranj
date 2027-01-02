@@ -1,6 +1,7 @@
 import type { ActivityCounts, BadgeRow, DailyRow, OpeningRepRow, ProgressRow, PuzzleLogRow, RatingRow, StreakRow, UnitRow } from '../progress/db';
 import type { ReviewCard } from '../review/queue';
 import type { Card } from '../openings/srs';
+import { mergeMarks, type Marks } from '../openings/gone';
 
 /** What goes to the cloud. Device-only things (language, theme, sound, the puzzle cache, the dev clock) stay out. */
 export interface Snapshot {
@@ -13,6 +14,7 @@ export interface Snapshot {
   puzzleLog: Omit<PuzzleLogRow, 'seq'>[];
   openingRep: OpeningRepRow[];
   openingCards: Card[];
+  openingMarks?: Marks;
   reviewCards?: ReviewCard[];
   rating: RatingRow | null;
   /** Only used to skip onboarding on a new device. */
@@ -53,6 +55,7 @@ export function mergeDay(x: DailyRow, y: DailyRow): DailyRow {
 
 export function merge(a: Snapshot, b: Snapshot): Snapshot {
   const streak = !a.streak || !b.streak ? (a.streak ?? b.streak) : mergeStreak(a.streak, b.streak);
+  const marks = mergeMarks(a.openingMarks, b.openingMarks);
   return {
     v: 1,
     progress: byKey(a.progress, b.progress, (r) => r.lessonId, (x, y) => ({ ...tie(x,y), completedAt: x.completedAt <= y.completedAt ? x.completedAt : y.completedAt, perfect:x.perfect || y.perfect, mistakes:Math.min(x.mistakes,y.mistakes), xp:Math.max(x.xp,y.xp) })),
@@ -66,8 +69,9 @@ export function merge(a: Snapshot, b: Snapshot): Snapshot {
     badges: byKey(a.badges, b.badges, (r) => r.id, (x, y) => (x.earnedAt <= y.earnedAt ? x : y)),
     // keyed by "time|puzzle", so the key order is time order and the newest LOG_CAP entries are the last ones
     puzzleLog: byKey(a.puzzleLog, b.puzzleLog, (r) => `${r.at}|${r.puzzleId}`, (x,y) => tie(x,y)).slice(-LOG_CAP),
-    openingRep: byKey(a.openingRep, b.openingRep, (r) => r.famId, (x, y) => (later(x.addedAt, y.addedAt) ? x : y)),
-    openingCards: byKey(a.openingCards, b.openingCards, (r) => r.id, (x, y) => (x.reps >= y.reps ? x : y)),
+    ...(Object.keys(marks).length > 0 && { openingMarks: marks }),
+    openingRep: byKey(a.openingRep, b.openingRep, (r) => r.famId, (x, y) => (later(x.addedAt, y.addedAt) ? x : y)).filter((r) => !marks[`fam:${r.famId}`]?.gone),
+    openingCards: byKey(a.openingCards, b.openingCards, (r) => r.id, (x, y) => (x.reps >= y.reps ? x : y)).filter((r) => !marks[r.id]?.gone),
     ...((a.reviewCards || b.reviewCards) && { reviewCards: byKey(a.reviewCards ?? [],b.reviewCards ?? [],r=>r.id,(x,y) => x.reps+x.lapses === y.reps+y.lapses ? tie(x,y) : x.reps+x.lapses > y.reps+y.lapses ? x : y) }),
     rating: !a.rating || !b.rating ? (a.rating ?? b.rating) : later(a.rating.readAt, b.rating.readAt) ? a.rating : b.rating,
     profile: mergeProfile(a.profile, b.profile),

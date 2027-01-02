@@ -1,3 +1,4 @@
+import { mark } from './gone';
 import { checkStamps } from '../stamps/award';
 import { db } from '../progress/db';
 import { today } from '../progress/clock';
@@ -13,24 +14,32 @@ export function essentialLines(fam: OpeningFamily): OpeningLine[] {
 
 export async function addLines(fam: OpeningFamily, side: Side, lines: OpeningLine[]): Promise<void> {
   const day = today();
-  await db.transaction('rw', db.openingRep, db.openingCards, async () => {
+  await db.transaction('rw', db.openingRep, db.openingCards, db.meta, async () => {
     const rep = await db.openingRep.get(fam.id);
     if (!rep) await db.openingRep.put({ famId: fam.id, side, addedAt: day });
     const have = new Set((await db.openingCards.where('famId').equals(fam.id).toArray()).map((c) => c.id));
     const fresh = lines.filter((l) => !have.has(l.id)).map((l) => newCard(l.id, fam.id, rep?.side ?? side, day));
-    if (fresh.length) await db.openingCards.bulkAdd(fresh);
+    if (fresh.length) {
+      await db.openingCards.bulkAdd(fresh);
+      await mark([`fam:${fam.id}`, ...fresh.map((c) => c.id)], false);
+    }
   });
 }
 
 export async function removeLine(famId: string, lineId: string): Promise<void> {
-  await db.transaction('rw', db.openingRep, db.openingCards, async () => {
+  await db.transaction('rw', db.openingRep, db.openingCards, db.meta, async () => {
+    await mark([lineId], true);
     await db.openingCards.delete(lineId);
-    if ((await db.openingCards.where('famId').equals(famId).count()) === 0) await db.openingRep.delete(famId);
+    if ((await db.openingCards.where('famId').equals(famId).count()) === 0) {
+      await mark([`fam:${famId}`], true);
+      await db.openingRep.delete(famId);
+    }
   });
 }
 
 export async function removeFamily(famId: string): Promise<void> {
-  await db.transaction('rw', db.openingRep, db.openingCards, async () => {
+  await db.transaction('rw', db.openingRep, db.openingCards, db.meta, async () => {
+    await mark([`fam:${famId}`, ...(await db.openingCards.where('famId').equals(famId).primaryKeys())], true);
     await db.openingCards.where('famId').equals(famId).delete();
     await db.openingRep.delete(famId);
   });
