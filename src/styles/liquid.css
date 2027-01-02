@@ -126,7 +126,9 @@ body:has(.home) .topbar .streak { display: none; } /* home already says the stre
 @media (min-width: 900px) {
   .h-hero { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .h-play { grid-column: auto; padding-inline: 8px; }
+  .h-card { grid-template-rows: repeat(3, auto); align-content: space-evenly; } /* any spare height is shared out, never one hole */
   .h-play .qm { grid-template-columns: 1fr 1fr; }
-  .h-ways { grid-template-columns: 1fr; }
+  /* two tiles a row, so this column is no taller than the three cards beside it */
+  .h-play .h-ways .big-row { flex-direction: column; justify-content: center; gap: 4px; min-height: 64px; padding: 6px 2px; white-space: normal; text-align: center; line-height: 1.2; }
   .h-low { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .h-low > :nth-child(n + 3) { grid-column: 1 / -1; }
 }
