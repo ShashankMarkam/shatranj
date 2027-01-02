@@ -48,7 +48,7 @@ export function diagnose(scans: Scan[]): Diagnosis {
   const found = AREAS.map((area) => ({ area, games: count(area), of: latest.length }))
     .filter((f) => enough && f.games >= 2)
     .sort((a, b) => b.games * WEIGHT[b.area] - a.games * WEIGHT[a.area]);
-  const best = latest.length >= 5 ? [...AREAS].filter((a) => a !== 'rush').sort((a, b) => count(a) - count(b))[0] : null;
+  const best = latest.length >= 5 ? [...AREAS].filter((a) => a !== 'rush' && a !== 'endgame' && a !== 'convert').sort((a, b) => count(a) - count(b))[0] : null;
   return { games: latest.length, found, good: best && count(best) / latest.length <= 0.2 ? best : null };
 }
 

@@ -28,7 +28,7 @@ const SELECT = `SELECT x.id AS id, x.kind AS kind, x.title AS title, x.body AS b
 const out = (r: Row) => ({ id: r.id, kind: r.kind, title: r.title, body: r.body, at: r.at, replies: r.replies, mine: r.mine === 1, username: r.username, displayName: r.display_name, avatar: r.avatar, flair: r.flair });
 
 export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
-  const sub = await readSession(request, env.SESSION_SECRET);
+  const sub = await readSession(request, env.SESSION_SECRET, undefined, env.DB);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   const q = new URL(request.url).searchParams;
   const club = Number(q.get('club')) || 0;
@@ -47,7 +47,7 @@ export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
 
 export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
   if (!sameOrigin(request)) return reply({ error: 'origin' }, 403);
-  const sub = await readSession(request, env.SESSION_SECRET);
+  const sub = await readSession(request, env.SESSION_SECRET, undefined, env.DB);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   let b: { club?: unknown; kind?: unknown; title?: unknown; body?: unknown; parent?: unknown; delete?: unknown };
   try {

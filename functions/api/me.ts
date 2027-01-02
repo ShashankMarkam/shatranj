@@ -2,7 +2,7 @@
 // PUT /api/me    -> claim or change your username, display name, avatar and flair (usernames are unique)
 // DELETE /api/me -> delete your account: the public record and the cloud copy; finished online games stay for the opponent but lose your link to them
 // Public by design (Shashank's decision, 2026-12-12): other players see the username, display name and avatar.
-import { readSession, reply, sameOrigin, type AuthEnv } from '../_lib/auth';
+import { readSession, revocationFor, subjectHash, cookieHeader, reply, sameOrigin, type AuthEnv } from '../_lib/auth';
 import { ratingRows } from '../_lib/ratings';
 import { forgetClubPlayer } from '../_lib/clubs';
 
@@ -27,7 +27,7 @@ interface Row {
 const publicRow = (r: Row | null) => (r ? { username: r.username, displayName: r.display_name, avatar: r.avatar, flair: r.flair } : null);
 
 export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
-  const sub = await readSession(request, env.SESSION_SECRET);
+  const sub = await readSession(request, env.SESSION_SECRET, undefined, env.DB);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   const player = publicRow(await env.DB.prepare('SELECT username, display_name, avatar, flair FROM players WHERE sub = ?').bind(sub).first<Row>());
   const ratings = (await ratingRows(env.DB, sub)).map((r) => ({ speed: r.speed, rating: Math.round(r.rating), rd: Math.round(r.rd), games: r.games }));
@@ -36,7 +36,7 @@ export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
 
 export async function onRequestPut({ request, env }: Ctx): Promise<Response> {
   if (!sameOrigin(request)) return reply({ error: 'origin' }, 403);
-  const sub = await readSession(request, env.SESSION_SECRET);
+  const sub = await readSession(request, env.SESSION_SECRET, undefined, env.DB);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   let b: { username?: unknown; displayName?: unknown; avatar?: unknown; flair?: unknown };
   try {
@@ -44,6 +44,7 @@ export async function onRequestPut({ request, env }: Ctx): Promise<Response> {
   } catch {
     return reply({ error: 'invalid' }, 400);
   }
+  if (!b || typeof b !== 'object') return reply({ error: 'invalid' }, 400);
   const username = typeof b.username === 'string' ? b.username.trim().toLowerCase() : '';
   const displayName = typeof b.displayName === 'string' ? b.displayName.trim() : '';
   const avatar = typeof b.avatar === 'string' ? b.avatar : '';
@@ -68,8 +69,13 @@ export async function onRequestPut({ request, env }: Ctx): Promise<Response> {
 
 export async function onRequestDelete({ request, env }: Ctx): Promise<Response> {
   if (!sameOrigin(request)) return reply({ error: 'origin' }, 403);
+  // A revoked token can only finish its own *pending* deletion; it cannot touch a newly created account.
   const sub = await readSession(request, env.SESSION_SECRET);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
+  const prior = await revocationFor(env.DB, sub);
+  if (prior && prior.pending !== 1 && !(await readSession(request, env.SESSION_SECRET, undefined, env.DB))) return reply({ error: 'unauthorized' }, 401);
+  const hash = await subjectHash(sub);
+  await env.DB.prepare('INSERT INTO account_revocations (subject_hash,revoked_at,pending) VALUES (?,?,1) ON CONFLICT(subject_hash) DO UPDATE SET revoked_at=MAX(revoked_at,excluded.revoked_at),pending=1').bind(hash,Date.now()).run();
   const me = await env.DB.prepare('SELECT username, display_name, avatar, flair FROM players WHERE sub = ?').bind(sub).first<Row>();
   await env.DB.prepare('DELETE FROM sync WHERE sub = ?').bind(sub).run();
   await env.DB.prepare('DELETE FROM friendships WHERE low = ? OR high = ?').bind(sub, sub).run();
@@ -90,5 +96,6 @@ export async function onRequestDelete({ request, env }: Ctx): Promise<Response> 
   }
   // Last, on purpose: if anything above fails, the username is still known and trying again finishes the job.
   await env.DB.prepare('DELETE FROM players WHERE sub = ?').bind(sub).run();
-  return reply({ ok: true });
+  await env.DB.prepare('UPDATE account_revocations SET pending=0 WHERE subject_hash=?').bind(hash).run();
+  return reply({ ok: true }, 200, { 'Set-Cookie': cookieHeader('', 0) });
 }

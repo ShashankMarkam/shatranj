@@ -28,7 +28,7 @@ describe('missed puzzles', () => {
   });
 });
 
-const pool: PuzzleItem[] = Array.from({ length: 50 }, (_, i) => ({ id: `Z${String(i).padStart(2, '0')}`, fen: 'x', solution: [], rating: 800, themes: [], popularity: 1, nbPlays: 1, gameUrl: '' }));
+const pool: PuzzleItem[] = Array.from({ length: 50 }, (_, i) => ({ id: `Z${String(i).padStart(2, '0')}`, fen: String(i), solution: [], rating: 800, themes: [], popularity: 1, nbPlays: 1, gameUrl: '' }));
 describe('daily puzzle', () => {
   it('is the same for one date whatever the pool order, and usually differs between dates', () => {
     const a = pickDaily(pool, '2026-12-11');

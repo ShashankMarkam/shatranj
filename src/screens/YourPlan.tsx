@@ -40,24 +40,24 @@ export default function YourPlan() {
         <div className="yp-card">
           <div className="yp-head">
             <span className="yp-badge"><img src={PIECE[stage.key]} alt="" style={{ width: 30, height: 30, display: 'block' }} /></span>
-            <span className="grow"><strong className="yp-num num">{t('pres.range', { lo, hi })}</strong><span className="muted small">{t('plan1.stage', { n: stage.id, name })}</span></span>
+            <span className="grow"><strong className="yp-num num">{settings?.placementProvisional ? t("overhaul.provisional") : t('pres.range', { lo, hi })}</strong><span className="muted small">{t('plan1.stage', { n: stage.id, name })}</span></span>
           </div>
-          <div className="yp-body">
+          {!settings?.placementProvisional && <div className="yp-body">
             <span className="yp-range" role="img" aria-label={t('plan1.rangeAlt', { lo, hi, name, from: stage.lo, to: stage.hi === Infinity ? '' : stage.hi })}>
               <i style={{ left: `${left}%`, width: `${width}%` }} /><b style={{ left: `${left}%`, width: `${width}%` }} />
             </span>
             <span className="row-between muted tiny num"><span>{stage.lo}</span><span>{stage.hi === Infinity ? '+' : stage.hi}</span></span>
-          </div>
+          </div>}
         </div>
         <div className="field">
           <span className="field-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-2)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'block', flex: 'none' }}><line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" /></svg>
             {t('plan1.howLong')}
           </span>
-          <Segmented label={t('plan1.howLong')} value={goal} onChange={(g) => void updateSettings({ dailyGoal: g })} options={MINUTES.map((m) => ({ value: m.goal, label: t('plan1.min', { n: m.min }) }))} />
+          <Segmented label={t('plan1.howLong')} value={goal} onChange={(g) => void updateSettings({ dailyGoal: g, dailyMinutes: MINUTES.find(m => m.goal === g)!.min })} options={MINUTES.map((m) => ({ value: m.goal, label: t('plan1.min', { n: m.min }) }))} />
         </div>
         <div className="stack cv-foot" style={{ marginTop: 'auto', width: '100%' }}>
-          <button type="button" className="btn btn-ico" onClick={() => navigate('/', { replace: true })}>
+          <button type="button" className="btn btn-ico" onClick={() => void updateSettings({ dailyMinutes: MINUTES.find(m=>m.goal===goal)?.min ?? 10 }).then(() => navigate('/learn', { replace: true }))}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="m9 15 2 2 4-4" /></svg>
             <span>{t('plan1.first')}</span>
           </button>

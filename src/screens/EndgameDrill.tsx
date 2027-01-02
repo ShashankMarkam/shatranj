@@ -20,7 +20,7 @@ export default function EndgameDrill() {
       key={drill.id}
       task={{ ...drill, title: t(`endgame.${drill.id}.title`), idea: t(`endgame.${drill.id}.idea`) }}
       back={`/train/endgames?group=${drill.group}`}
-      onWon={() => { markDone(drill.id); void finishStep('drill'); }}
+      onWon={() => { markDone(drill.id); void finishStep('drill',drill.id); }}
       extra={<CoachNext />}
       next={next ? <Link className="btn btn-ico" to={`/train/endgames/${next.id}`}><Ico name="next" /><span>{t(`endgame.${next.id}.title`)}</span></Link>
         : <Link className="btn btn-ico" to="/train/endgames"><Ico name="list" /><span>{t('endgames.title')}</span></Link>}

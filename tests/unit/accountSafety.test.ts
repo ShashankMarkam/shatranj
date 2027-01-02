@@ -22,7 +22,7 @@ describe('deleting an account', () => {
     const headers: Record<string, string> = { origin, cookie: `sh_session=${await makeSession('s', 'u1')}` };
     const request = { url: `${origin}/api/me`, headers: { get: (k: string) => headers[k.toLowerCase()] ?? null } } as unknown as Request;
     expect((await onRequestDelete({ request, env: { DB, SESSION_SECRET: 's' } })).status).toBe(200);
-    expect(ran[ran.length - 1]).toBe('DELETE FROM players WHERE sub = ?');
+    expect(ran.filter(q => q.startsWith('DELETE FROM')).at(-1)).toBe('DELETE FROM players WHERE sub = ?');
   });
 });
 

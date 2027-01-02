@@ -23,7 +23,7 @@ describe('tactics from an opening', () => {
     }
   });
   it('picks the unsolved ones closest to your rating, easiest first', () => {
-    const items = [800, 1000, 1190, 1210, 1400, 2000].map((rating) => ({ id: String(rating), rating }) as PuzzleItem);
+    const items = [800, 1000, 1190, 1210, 1400, 2000].map((rating) => ({ id: String(rating), rating, fen: String(rating), solution: [], themes: [], popularity: 0, nbPlays: 0, gameUrl: "" }) as PuzzleItem);
     expect(nearest(items, new Set(['1210']), 1200, 3).map((p) => p.rating)).toEqual([1000, 1190, 1400]);
     expect(nearest(items, new Set(), 1200, 2).map((p) => p.rating)).toEqual([1190, 1210]);
   });

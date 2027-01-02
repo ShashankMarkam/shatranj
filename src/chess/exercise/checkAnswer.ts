@@ -50,8 +50,7 @@ export function checkPuzzleMove(
   const c = new Chess(fenBefore);
   if (!playUci(c, norm(uci))) return 'illegal';
   if (norm(uci) === norm(ex.line[ply] ?? '')) return 'right';
-  const isLast = ply === ex.line.length - 1;
-  if (isLast && ex.acceptAltMates && c.isCheckmate()) return 'right';
+  if (ex.acceptAltMates && c.isCheckmate()) return 'right';
   return 'wrong';
 }
 

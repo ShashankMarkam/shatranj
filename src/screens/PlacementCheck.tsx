@@ -93,15 +93,16 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
   if (skipCheck) return <div className="fit-screen"><Wait /></div>;
 
   const p: PuzzleItem | null = mode === 'six' ? six[index] ?? null : ten;
+  const actualLevel = p ? Number(Object.keys(pool).find(k => pool[Number(k)]?.some(q=>q.id===p.id))) || level : level;
   const back = <TopBack to="/start" title={t('screen.check.title')} />;
 
   async function finish(level: number) {
-    await updateSettings({ startLevel: level, ...(mode === 'six' && level === mapped ? {} : { selfRating: ratingOfLevel(level), selfSite: 'other' as const }), onboarded: true });
+    await updateSettings({ startLevel: level, placementProvisional:false, ...(mode === 'six' && level === mapped ? {} : { selfRating: ratingOfLevel(level), selfSite: 'other' as const }), onboarded: true });
     navigate(`/start/result?l=${level}&s=${right}&t=${total}`, { replace: true });
   }
   async function skip() {
     const lv = mode === 'six' ? mapped : 1;
-    await updateSettings({ startLevel: lv, ...(mode === 'six' ? {} : { selfRating: ratingOfLevel(lv), selfSite: 'other' as const }), onboarded: true });
+    await updateSettings({ startLevel: lv, placementProvisional:mode==="ten", ...(mode === 'six' ? {} : { selfRating: ratingOfLevel(lv), selfSite: 'other' as const }), onboarded: true });
     navigate(`/start/plan?l=${lv}`, { replace: true });
   }
 
@@ -117,7 +118,7 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCanContinue(true), 500);
     if (ok) setRight((r) => r + 1);
-    if (mode === 'ten') setAsked((a) => [...a, level]);
+    if (mode === 'ten') setAsked((a) => [...a, nextLevel(actualLevel, ok)]);
   }
   function next() {
     const n = index + 1;
@@ -128,7 +129,7 @@ function Run({ mode, pool, mapped }: { mode: Mode; pool: PlacementPool; mapped: 
       return;
     }
     if (mode === 'ten') {
-      const lv = nextLevel(level, wasRight);
+      const lv = nextLevel(actualLevel, wasRight);
       const usedNow = new Set(used).add(p!.id);
       setUsed(usedNow);
       setLevel(lv);

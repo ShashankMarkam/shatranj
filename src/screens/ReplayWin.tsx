@@ -25,7 +25,7 @@ export default function ReplayWin() {
       key={key}
       task={{ fen: slip.fen!, you, goal: 'keep', title: t('win.title'), idea: t('win.last', { san: sanOf(slip.fen!, slip.played!) }), won: t('win.done') }}
       back="/analyze/mistakes"
-      onWon={() => { void markFixed(slip.fen!, slip.played!).catch(() => undefined); void finishStep('drill'); }}
+      onWon={() => { void markFixed(slip.fen!, slip.played!).catch(() => undefined); void finishStep('drill','win'); }}
       next={<Link className="btn btn-ico" to={next ? `/analyze/win?g=${encodeURIComponent(next.key)}` : '/analyze/mistakes'}><Ico name="next" /><span>{t(next ? 'win.next' : 'mk.title')}</span></Link>}
     />
   );

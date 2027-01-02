@@ -43,8 +43,8 @@ export default defineConfig({
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/free(\/|$)/, /^\/sitemap\.xml$/, /^\/robots\.txt$/],
         runtimeCaching: [
-          { urlPattern: ({ url }) => url.pathname.startsWith('/puzzles/'), handler: 'CacheFirst', options: { cacheName: 'puzzles', cacheableResponse: { statuses: [200] } } },
-          { urlPattern: ({ url }) => url.pathname.startsWith('/library/'), handler: 'CacheFirst', options: { cacheName: 'library', cacheableResponse: { statuses: [200] } } },
+          { urlPattern: ({ url }) => url.pathname.startsWith('/puzzles/'), handler: 'CacheFirst', options: { cacheName: 'puzzles-v2', cacheableResponse: { statuses: [200] }, expiration: {maxEntries:16,maxAgeSeconds:30*86400,purgeOnQuotaError:true} } },
+          { urlPattern: ({ url }) => url.pathname.startsWith('/library/'), handler: 'CacheFirst', options: { cacheName: 'library-v2', cacheableResponse: { statuses: [200] }, expiration: {maxEntries:30,maxAgeSeconds:30*86400,purgeOnQuotaError:true} } },
           // the human-like bot networks (about 1.3 MB each) are saved the first time a bot uses one
           { urlPattern: ({ url }) => /^\/engine\/maia-\d+\.pb\.gz$/.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'maia', cacheableResponse: { statuses: [200] } } },
         ],

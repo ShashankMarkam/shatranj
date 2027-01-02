@@ -38,6 +38,8 @@ export interface GameState {
   ratingChange: RatingChange | null;
   /** what a win, draw or loss is worth, set when a rated game starts */
   stakes?: { w: Stake; b: Stake };
+  /** A private challenge can only be accepted by this account. */
+  invitedSub?: string;
 }
 
 export const TIME_CONTROLS: TimeControl[] = [
@@ -82,7 +84,7 @@ const other = (c: Color): Color => (c === 'w' ? 'b' : 'w');
 /** The second player takes the open seat. Opening your own invite again is fine; a third person, or the creator's other tab, is not a new player. */
 export function join(s: GameState, seat: Seat, now: number): Outcome {
   if (roleOf(s, seat.sub)) return ok(s);
-  if (s.status !== 'waiting') return no(s, 'full');
+  if (s.status !== 'waiting' || (s.invitedSub && seat.sub !== s.invitedSub)) return no(s, 'full');
   const next = { ...s, white: s.white ?? seat, black: s.black ?? seat, status: 'playing' as const, startedAt: now, abortAt: now + firstMoveMs(s.tc) };
   return ok(next);
 }
@@ -181,7 +183,7 @@ export function cannotMate(game: Chess, winner: Color): boolean {
   const pieces = game.board().flat().filter((p) => p && p.type !== 'k') as { type: string; color: Color }[];
   const mine = pieces.filter((p) => p.color === winner);
   const theirs = pieces.filter((p) => p.color !== winner);
-  return theirs.length === 0 && (mine.length === 0 || (mine.length === 1 && (mine[0].type === 'n' || mine[0].type === 'b')));
+  return mine.length === 0 || (theirs.length === 0 && mine.length === 1 && (mine[0].type === 'n' || mine[0].type === 'b'));
 }
 
 /** Apply anything the clock has decided: an aborted start, a forgotten invite, a flag. Returns the same object when nothing changed. */
@@ -225,6 +227,8 @@ export interface GameView {
   ratingChange: RatingChange | null;
   /** undefined for casual games, or when the server is older than this feature */
   stakes?: { w: Stake; b: Stake };
+  /** A private challenge can only be accepted by this account. */
+  invitedSub?: string;
   serverNow: number;
 }
 

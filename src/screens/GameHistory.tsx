@@ -90,7 +90,7 @@ export default function GameHistory() {
         </div>
       ) : (
         <>
-          <Segmented<Kind> label={t('hist.filter')} value={kind} onChange={(k) => { setKind(k); setF({ ...f, speed: '', opening: '' }); setLimit(STEP); }}
+          <Segmented<Kind> swipe label={t('hist.filter')} value={kind} onChange={(k) => { setKind(k); setF({ ...f, speed: '', opening: '' }); setLimit(STEP); }}
             options={[{ value: 'all', label: t('hist.all') }, { value: 'online', label: t('hist.online') }, { value: 'bots', label: t('ratings.m.bots') }, { value: 'fav', label: t('hist.starred') }]} />
           <div className="find">
             <input className="input" type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(STEP); }} placeholder={t('hist.search')} aria-label={t('hist.search')} />

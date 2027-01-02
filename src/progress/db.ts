@@ -64,6 +64,8 @@ export interface SettingsRow {
   squareColours?: boolean;
   /** Hours a week the player plans to practise, a rating goal with a date, and the highest stage exam passed. */
   weeklyHours?: number;
+  dailyMinutes?: number;
+  placementProvisional?: boolean;
   goal?: { target: number; by: string; from: number; setOn?: string };
   stagePassed?: number;
 }
@@ -96,6 +98,7 @@ export interface UnitRow {
   testBest?: number;
 }
 
+export interface ActivityCounts { xp: number; lessons: number; puzzles: number; reviews?: number }
 export interface DailyRow {
   date: string; // YYYY-MM-DD, local
   xp: number;
@@ -104,6 +107,9 @@ export interface DailyRow {
   /** Cards from the review queue reviewed today. */
   reviews?: number;
   goalMet: boolean;
+  /** Legacy aggregate is retained once; per-device monotone counters dedupe independent work. */
+  baseline?: ActivityCounts;
+  parts?: Record<string, ActivityCounts>;
 }
 
 export interface StreakRow {
@@ -135,6 +141,9 @@ export interface PuzzleRow {
 export interface PuzzleLogRow {
   seq?: number;
   puzzleId: string;
+  positionKey?: string;
+  outcome?: 'clean' | 'missed' | 'assisted' | 'revealed';
+  review?: boolean;
   at: string;
   correct: boolean;
   /** Your puzzle rating after this attempt, and the change it caused. */

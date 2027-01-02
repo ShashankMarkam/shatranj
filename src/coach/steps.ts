@@ -17,15 +17,16 @@ export interface Step { kind: StepKind; to: string; /** How many it takes (cards
 /** Today's session: made once a day and then kept, so it does not change under you while you train. */
 export interface Plan {
   date: string;
+  budgetMinutes?: number;
   level: number;
   focus: Area | null;
   steps: Step[];
   /** What was already done when the plan was made. */
-  base: { lessons: number; puzzles: number; reviews: number; games: number };
+  base: Counts;
   /** Steps finished that leave no count behind. */
   ticked: StepKind[];
 }
-export interface Counts { lessons: number; puzzles: number; reviews: number; games: number }
+export interface Counts { lessons: number; puzzles: number; reviews: number; games: number; lessonIds?: string[] }
 
 const MINUTES: Record<StepKind, number> = { review: 4, fix: 5, lesson: 5, solve: 6, master: 8, drill: 6, play: 12 };
 /** Your own mistakes in one session. */
@@ -88,7 +89,7 @@ export function makePlan(f: Facts): Plan {
   const steps: Step[] = [];
   if (f.due > 0) steps.push({ kind: 'review', to: '/train/review', need: Math.min(f.due, 8) });
   if (f.fix > 0) steps.push({ kind: 'fix', to: `/analyze/mistakes/drill${f.focus ? `?area=${f.focus}` : ''}`, need: Math.min(f.fix, FIX_A_DAY), ...(f.focus && { what: f.focus }) });
-  if (f.lesson) steps.push({ kind: 'lesson', to: `/lesson/${f.lesson}`, what: f.lesson, need: f.level === 1 ? 2 : 1 });
+  if (f.lesson) steps.push({ kind: 'lesson', to: `/lesson/${f.lesson}`, what: f.lesson, need: 1 });
   if (f.level > 1) {
     const theme = THEMES[area][n % THEMES[area].length];
     const mine = area === 'opening' && f.openings[n % f.openings.length]; // better: shots from the openings you play
@@ -105,18 +106,21 @@ export function makePlan(f: Facts): Plan {
   else if (drill && f.level > 1 && (area === 'endgame' || area === 'convert')) steps.push({ kind: 'drill', to: `/train/endgames/${drill}`, what: drill });
   else if (f.level > 1 || !f.lesson || f.lesson >= 'L1-U07') steps.push({ kind: 'play', to: '/play/game' });
   // short on time: the longer parts take turns, day by day; a session is never less than two things
-  let kept = steps;
-  for (const kind of n % 2 ? ['solve', 'master', 'review'] : ['master', 'solve', 'review']) {
-    if (minutesOf(kept) > f.minutes && kept.length > 2) kept = kept.filter((s) => s.kind !== kind);
+  // Prioritize fixing and understanding mistakes, then fit the remaining work into the budget.
+  const kept: Step[] = [];
+  for (const s of steps) {
+    if (minutesOf(kept) + MINUTES[s.kind] <= f.minutes) kept.push(s);
   }
-  return { date: f.date, level: f.level, focus: f.focus, steps: kept, base: f.base, ticked: [] };
+  // An indivisible activity can be slightly longer than the requested budget.
+  if (!kept.length && steps.length) kept.push(steps[0]);
+  return { date: f.date, budgetMinutes:f.minutes, level: f.level, focus: f.focus, steps: kept, base: f.base, ticked: [] };
 }
 
 /** Which steps are behind you, from what has been done since the plan was made. */
 export function doneSteps(p: Plan, now: Counts): boolean[] {
   return p.steps.map((s) => {
     if (s.kind === 'master' || s.kind === 'drill' || s.kind === 'fix') return p.ticked.includes(s.kind);
-    if (s.kind === 'lesson') return now.lessons - p.base.lessons >= (s.need ?? 1);
+    if (s.kind === 'lesson') return now.lessonIds && s.what ? now.lessonIds.includes(s.what) && !p.base.lessonIds?.includes(s.what) : now.lessons - p.base.lessons >= (s.need ?? 1);
     if (s.kind === 'play') return now.games > p.base.games;
     return now[s.kind === 'solve' ? 'puzzles' : 'reviews'] - p.base[s.kind === 'solve' ? 'puzzles' : 'reviews'] >= (s.need ?? 1);
   });
@@ -125,8 +129,8 @@ export function doneSteps(p: Plan, now: Counts): boolean[] {
 const KEY = 'coach:plan';
 async function countsNow(day: string): Promise<Counts> {
   const since = new Date(`${day}T00:00:00`).toISOString();
-  const [d, bots, online] = await Promise.all([db.daily.get(day), db.games.where('at').aboveOrEqual(since).count(), db.online.where('at').aboveOrEqual(since).count()]);
-  return { lessons: d?.lessons ?? 0, puzzles: d?.puzzles ?? 0, reviews: d?.reviews ?? 0, games: bots + online };
+  const [d, bots, online, lessons] = await Promise.all([db.daily.get(day), db.games.where('at').aboveOrEqual(since).count(), db.online.where('at').aboveOrEqual(since).count(), db.progress.filter(r=>r.completedAt>=since).toArray()]);
+  return { lessons: d?.lessons ?? 0, puzzles: d?.puzzles ?? 0, reviews: d?.reviews ?? 0, games: bots + online, lessonIds:lessons.map(r=>r.lessonId) };
 }
 
 export interface Coach { plan: Plan; done: boolean[]; /** The first step still to do. */ next: Step | null; diagnosis: ReturnType<typeof diagnose>; skill: ReturnType<typeof areaOfSkills>; focus: Area | null; lesson: string | null }
@@ -143,30 +147,38 @@ export async function loadCoach(): Promise<Coach> {
   const focus = diagnosis.found[0]?.area ?? skill?.area ?? null;
   const unitId = currentUnitId(ALL_UNITS, path.statuses, path.startLevel);
   const lesson = ALL_UNITS.find((u) => u.id === unitId)?.lessonIds.find((id) => !path.completedLessons.has(id)) ?? null;
+  const budgetMinutes=settings?.dailyMinutes ?? Math.round(((settings?.weeklyHours ?? 4)*60)/7);
   let plan: Plan | null = null;
-  try { const p = JSON.parse(kept?.value ?? 'null') as Plan | null; if (p?.date === date && p.level === level && (p.focus === focus || doneSteps(p, now).some(Boolean))) plan = p; // new games can change the focus, until you have started
+  try { const p = JSON.parse(kept?.value ?? 'null') as Plan | null; if (p?.date === date && p.level === level && ((p.focus === focus && p.budgetMinutes===budgetMinutes) || doneSteps(p, now).some(Boolean))) plan = p; // new games can change the focus, until you have started
     } catch { /* made again below */ }
   if (!plan) {
     const { doneDrills } = await import('../endgames/done');
     const mine = focus === 'opening' ? (await db.openingRep.toArray()).filter((r) => r.famId in tactics) : [];
     const names = mine.length ? await loadOpenings().catch(() => null) : null;
     const openings = mine.flatMap((r) => { const name = names?.famById.get(r.famId)?.name; return name ? [{ id: r.famId, name }] : []; });
-    plan = makePlan({ date, level, lesson, due, openings, fix: toFix(wrong).length, wins: letGo(wrong).filter((x) => !x.slip.fixed).length, focus, minutes: Math.round(((settings?.weeklyHours ?? 4) * 60) / 7), guessed: new Set(meta.map((m) => m.key.slice(6))), drills: doneDrills(), base: now });
+    plan = makePlan({ date, level, lesson, due, openings, fix: toFix(wrong).length, wins: letGo(wrong).filter((x) => !x.slip.fixed).length, focus, minutes: budgetMinutes, guessed: new Set(meta.map((m) => m.key.slice(6))), drills: doneDrills(), base: now });
   }
   const done = doneSteps(plan, now);
   return { plan, done, next: plan.steps.find((_, i) => !done[i]) ?? null, diagnosis, skill, focus, lesson };
 }
 /** Keeps the plan `loadCoach` made. Apart from reading, because a live query may not write. */
 export async function keepPlan(plan: Plan): Promise<void> {
-  const kept = await db.meta.get(KEY);
-  if (!kept || !kept.value.includes(`"date":"${plan.date}","level":${plan.level},"focus":${JSON.stringify(plan.focus)},`)) await db.meta.put({ key: KEY, value: JSON.stringify(plan) });
+  await db.transaction("rw",db.meta,async()=>{
+    const kept=await db.meta.get(KEY);
+    let current:Plan|null=null;
+    try{current=JSON.parse(kept?.value??"null") as Plan|null;}catch{/* repair */}
+    if(current?.date===plan.date&&current.level===plan.level&&current.ticked.length>plan.ticked.length)return;
+    if(kept?.value!==JSON.stringify(plan))await db.meta.put({key:KEY,value:JSON.stringify(plan)});
+  });
 }
 
 /** A screen says its part is done. Nothing happens when today's plan has no such step. Never throws. */
-export async function finishStep(kind: 'master' | 'drill' | 'fix'): Promise<void> {
+export async function finishStep(kind: 'master' | 'drill' | 'fix', what?:string): Promise<void> {
   try {
+    await db.transaction("rw",db.meta,async()=>{
     const kept = await db.meta.get(KEY);
     const plan = JSON.parse(kept?.value ?? 'null') as Plan | null;
-    if (plan?.date === today() && !plan.ticked.includes(kind)) await db.meta.put({ key: KEY, value: JSON.stringify({ ...plan, ticked: [...plan.ticked, kind] }) });
+    if (plan?.date === today() && !plan.ticked.includes(kind) && plan.steps.some(s=>s.kind===kind && (kind==='fix' || s.what===what))) await db.meta.put({ key: KEY, value: JSON.stringify({ ...plan, ticked: [...plan.ticked, kind] }) });
+    });
   } catch { /* the plan is a guide, never a block */ }
 }

@@ -152,7 +152,7 @@ export default function LiveGame() {
   function reviewIt() {
     if (!g) return;
     const opp = seatOf(them);
-    setLastGame({ moves: [...g.moves], you: you ?? 'w', botId: opp?.username ?? 'online', botRating: opp?.rating ?? 0, result: g.result ?? '*', opponent: opp?.displayName || opp?.username });
+    setLastGame({ historyId:g.id, moves: [...g.moves], you: you ?? 'w', botId: opp?.username ?? 'online', botRating: opp?.rating ?? 0, result: g.result ?? '*', opponent: opp?.displayName || opp?.username });
     navigate('/play/review');
   }
   const premoveOn = playing === true && !myTurn && !!you && prefs.premove;

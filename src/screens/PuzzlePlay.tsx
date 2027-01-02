@@ -9,7 +9,7 @@ import { Ico } from '../ui/Ico';
 import { Ctl } from './gameParts';
 import { useFitBoard } from '../ui/useFitBoard';
 import { TopBack } from '../ui/TopBack';
-import { inLevel, loadTheme, logPuzzle, pickSession, solvedIds, type PuzzleItem } from '../puzzles/store';
+import { inLevel, loadTheme, logPuzzle, pickSession, seenIds, type PuzzleItem } from '../puzzles/store';
 import { RatingCount } from '../ui/ResultArt';
 import { recordPuzzleSolved } from '../progress/recordPuzzle';
 import { usePuzzleStats } from '../puzzles/rating';
@@ -35,7 +35,7 @@ export default function PuzzlePlay() {
 
   useEffect(() => {
     let live = true;
-    Promise.all([loadTheme(theme), solvedIds()])
+    Promise.all([loadTheme(theme), seenIds()])
       .then(([items, solved]) => { if (live) setSet(pickSession(inLevel(items, Number(level)), solved)); })
       .catch(() => live && setFailed(true));
     return () => { live = false; };
@@ -47,7 +47,7 @@ export default function PuzzlePlay() {
   return <Session key={`${theme}-${level}-${round}`} backTo={`/train/${theme}`} title={t(`ptheme.${theme}`)} set={set} onMore={() => { setSet(null); setRound((r) => r + 1); }} />;
 }
 
-export function Session({ backTo, title, set, onMore, backLabel }: { backTo: string; title: string; set: PuzzleItem[]; onMore?: () => void; backLabel?: string }) {
+export function Session({ backTo, title, set, onMore, backLabel, review = false }: { backTo: string; title: string; set: PuzzleItem[]; onMore?: () => void; backLabel?: string; review?: boolean }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [index, setIndex] = useState(0);
@@ -66,6 +66,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
   const [saved, setSaved] = useState(false);
   const stats = usePuzzleStats();
   const timer = useRef<number | undefined>(undefined);
+  const recorded = useRef(new Set<string>());
   const root = useRef<HTMLDivElement>(null);
   useFitBoard(root);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -74,7 +75,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
     return (
       <div className="fit-screen">
         <TopBack to={backTo} title={title} />
-        <p className="muted">{t('train.noneAtLevel')}</p>
+        <p className="muted">{t('overhaul.noFresh')}</p><button className="btn" type="button" onClick={()=>navigate('/train')}>{t('puzzle.backTrain')}</button>
       </div>
     );
   }
@@ -109,29 +110,29 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCanContinue(true), 600);
   }
-  function log(ok: boolean) {
-    void logPuzzle(p.id, ok, p).then((c) => { setChange(c); if (c) setGain((g) => g + c.delta); });
+  function log(ok: boolean, outcome:'clean'|'missed'|'assisted'|'revealed') {
+    if(recorded.current.has(p.id)) return;
+    recorded.current.add(p.id);
+    void logPuzzle(p.id,ok,p,{review,outcome}).then((c)=>{setChange(c);if(c){setGain(g=>g+c.delta);if(outcome==="clean" && !review)void recordPuzzleSolved();}});
+    if (outcome==='missed') { void addPositionCard(p.fen,p.solution,'puzzle');setSaved(true); }
   }
   function onRight() {
     const clean = tries === 0 && !helped;
-    if (clean) setFirstTry((n) => n + 1);
-    log(clean);
-    if (tries === 0) void recordPuzzleSolved();
-    playSound(tries === 0 ? 'right' : 'wrong');
-    resolve('solved', 'right');
+    if(clean) setFirstTry(n=>n+1);
+    log(clean,clean?'clean':tries>0?'missed':'assisted');
+    playSound(clean?'right':'wrong');
+    resolve('solved','right');
   }
   function onWrong(reason?: Why | null) {
     const n = tries + 1;
     setWhy(reason);
     setTries(n);
     setShake((s) => s + 1);
-    if (n === 1) { setFeedback('tryAgain'); return; }
+    if (n === 1) { log(false,"missed"); setFeedback('tryAgain'); return; }
     giveUp();
   }
   function giveUp() {
-    log(false);
-    void addPositionCard(p.fen, p.solution, 'puzzle');
-    setSaved(true);
+    log(false,tries>0?'missed':'revealed');
     playSound('wrong');
     resolve('revealed', 'answer');
   }
@@ -170,6 +171,7 @@ export function Session({ backTo, title, set, onMore, backLabel }: { backTo: str
           <span className="streak-n"><Icon name="flame" size={18} width={4} /> {stats?.streak ?? 0}</span>
         </span>
       </div>
+      {review && <div className="review-origin"><Icon name="eye" size={20}/>{t('overhaul.previouslyMissed')}</div>}
       <PuzzleSays white={whiteToMove} feedback={feedback} said={said} why={why} idea={ideaOf(p.themes)} fen={p.fen} line={p.solution} />
       <Puzzle key={p.id} exercise={ex} status={status} shake={shake} onRight={onRight} onWrong={onWrong} onIllegal={() => setFeedback('illegal')}
         onHint={(hint) => { setHelped(true); setSaid(hint); setFeedback('hint'); }}

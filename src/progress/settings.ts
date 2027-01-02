@@ -3,6 +3,7 @@ import { db, type SettingsRow } from './db';
 
 /** Merge changes into the single settings row, creating it with defaults if needed. */
 export async function updateSettings(patch: Partial<Omit<SettingsRow, 'key'>>): Promise<void> {
+  await db.transaction("rw",db.settings,async()=>{
   const existing = await db.settings.get('main');
   await db.settings.put({
     key: 'main',
@@ -14,6 +15,7 @@ export async function updateSettings(patch: Partial<Omit<SettingsRow, 'key'>>): 
     analyticsOptIn: false,
     ...existing,
     ...patch,
+  });
   });
 }
 

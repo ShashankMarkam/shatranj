@@ -67,3 +67,21 @@ describe('sync merge', () => {
     expect(stable(merge(a, b))).toBe(stable(merge(b, a)));
   });
 });
+
+describe('concurrent progress fixes', () => {
+  it('preserves review counts and independent device totals', () => {
+    const baseline={xp:0,lessons:0,puzzles:0,reviews:0};
+    const a=snap({daily:[{date:'d',xp:10,lessons:1,puzzles:0,reviews:3,goalMet:false,baseline,parts:{a:{xp:10,lessons:1,puzzles:0,reviews:3}}}]});
+    const b=snap({daily:[{date:'d',xp:15,lessons:1,puzzles:0,reviews:2,goalMet:false,baseline,parts:{b:{xp:15,lessons:1,puzzles:0,reviews:2}}}]});
+    const m=merge(a,b);
+    expect(m.daily[0]).toMatchObject({xp:25,lessons:2,reviews:5});
+    expect(stable(m)).toBe(stable(merge(b,a)));
+    expect(stable(m)).toBe(stable(merge(m,a)));
+  });
+  it('keeps best progress even when original completion dates tie',()=>{
+    const a=snap({progress:[{...prog('a','today'),perfect:false,mistakes:3}]});
+    const b=snap({progress:[prog('a','today',30)]});
+    expect(merge(a,b).progress[0]).toMatchObject({perfect:true,mistakes:0,xp:30});
+    expect(stable(merge(a,b))).toBe(stable(merge(b,a)));
+  });
+});

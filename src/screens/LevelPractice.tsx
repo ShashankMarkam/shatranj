@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { loadPlacement, pickSession, solvedIds, type PuzzleItem } from '../puzzles/store';
+import { loadPlacement, pickSession, seenIds, type PuzzleItem } from '../puzzles/store';
 import { Session } from './PuzzlePlay';
 import { LoadFailed, Loading } from '../ui/Loading';
 
@@ -16,7 +16,7 @@ export default function LevelPractice() {
 
   useEffect(() => {
     let live = true;
-    Promise.all([loadPlacement(), solvedIds()])
+    Promise.all([loadPlacement(), seenIds()])
       .then(([pool, solved]) => { if (live) setSet(pickSession(pool[Number(level)] ?? [], solved)); })
       .catch(() => live && setFailed(true));
     return () => { live = false; };

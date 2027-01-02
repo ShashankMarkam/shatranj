@@ -17,7 +17,7 @@ const view = (r: Race, sub: string, opponent: string) => {
 };
 
 export async function onRequestGet({ request, env }: { request: Request; env: AuthEnv }): Promise<Response> {
-  const sub = await readSession(request, env.SESSION_SECRET);
+  const sub = await readSession(request, env.SESSION_SECRET, undefined, env.DB);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   const id = Number(new URL(request.url).searchParams.get('id'));
   const rows = (
@@ -35,7 +35,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: Au
 
 export async function onRequestPost({ request, env }: { request: Request; env: AuthEnv }): Promise<Response> {
   if (!sameOrigin(request)) return reply({ error: 'forbidden' }, 403);
-  const sub = await readSession(request, env.SESSION_SECRET);
+  const sub = await readSession(request, env.SESSION_SECRET, undefined, env.DB);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   const b = (await request.json().catch(() => null)) as { to?: unknown; id?: unknown; score?: unknown } | null;
   if (!b) return reply({ error: 'invalid' }, 400);
@@ -61,6 +61,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: A
   if (!race) return reply({ error: 'notFound' }, 404);
   const meA = race.a === sub;
   if ((meA ? race.a_score : race.b_score) !== null) return reply({ error: 'already' }, 409);
-  await env.DB.prepare(`UPDATE races SET ${meA ? 'a_score' : 'b_score'} = ? WHERE id = ?`).bind(score, b.id).run();
-  return reply({ ok: true });
+  const column = meA ? 'a_score' : 'b_score';
+  const saved = await env.DB.prepare(`UPDATE races SET ${column} = ? WHERE id = ? AND ${column} IS NULL RETURNING id`).bind(score, b.id).first();
+  return saved ? reply({ ok: true }) : reply({ error: 'already' }, 409);
 }

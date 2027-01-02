@@ -1,4 +1,5 @@
-import type { BadgeRow, DailyRow, OpeningRepRow, ProgressRow, PuzzleLogRow, RatingRow, StreakRow, UnitRow } from '../progress/db';
+import type { ActivityCounts, BadgeRow, DailyRow, OpeningRepRow, ProgressRow, PuzzleLogRow, RatingRow, StreakRow, UnitRow } from '../progress/db';
+import type { ReviewCard } from '../review/queue';
 import type { Card } from '../openings/srs';
 
 /** What goes to the cloud. Device-only things (language, theme, sound, the puzzle cache, the dev clock) stay out. */
@@ -12,6 +13,7 @@ export interface Snapshot {
   puzzleLog: Omit<PuzzleLogRow, 'seq'>[];
   openingRep: OpeningRepRow[];
   openingCards: Card[];
+  reviewCards?: ReviewCard[];
   rating: RatingRow | null;
   /** Only used to skip onboarding on a new device. */
   profile: { onboarded: boolean; startLevel: number | null; dailyGoal: 1 | 3 | 5; displayName?: string; username?: string; avatar?: string; flair?: string; profileAt?: string } | null;
@@ -33,24 +35,40 @@ function byKey<T>(a: T[], b: T[], key: (x: T) => string, pick: (x: T, y: T) => T
 
 const RANK: Record<UnitRow['status'], number> = { locked: 0, open: 1, done: 2, testedOut: 2 };
 const later = (x: string | null | undefined, y: string | null | undefined) => (x ?? '') >= (y ?? '');
+const tie = <T,>(x: T, y: T): T => stable(x) >= stable(y) ? x : y;
+const fields = (x?: ActivityCounts): ActivityCounts => ({ xp:x?.xp ?? 0, lessons:x?.lessons ?? 0, puzzles:x?.puzzles ?? 0, ...(x?.reviews !== undefined && {reviews:x.reviews}) });
+const maxCounts = (x: ActivityCounts, y: ActivityCounts): ActivityCounts => ({ xp:Math.max(x.xp,y.xp), lessons:Math.max(x.lessons,y.lessons), puzzles:Math.max(x.puzzles,y.puzzles), ...((x.reviews !== undefined || y.reviews !== undefined) && {reviews:Math.max(x.reviews ?? 0,y.reviews ?? 0)}) });
+export function totals(base: ActivityCounts, parts: Record<string,ActivityCounts>): ActivityCounts {
+  return Object.values(parts).reduce((a,p) => ({xp:a.xp+p.xp,lessons:a.lessons+p.lessons,puzzles:a.puzzles+p.puzzles,reviews:(a.reviews??0)+(p.reviews??0)}),fields(base));
+}
+export function mergeDay(x: DailyRow, y: DailyRow): DailyRow {
+  if (!x.parts && !y.parts) return {date:x.date,...maxCounts(x,y),goalMet:x.goalMet||y.goalMet};
+  // A legacy version may only know the aggregate; don't count a copy twice.
+  const baseline=maxCounts(x.baseline ?? (x.parts ? fields() : fields(x)), y.baseline ?? (y.parts ? fields() : fields(y)));
+  const parts:Record<string,ActivityCounts>={...x.parts};
+  for(const [id,c] of Object.entries(y.parts ?? {})) parts[id]=parts[id] ? maxCounts(parts[id],c) : c;
+  return {date:x.date,...totals(baseline,parts),baseline,parts,goalMet:x.goalMet||y.goalMet};
+}
+
 
 export function merge(a: Snapshot, b: Snapshot): Snapshot {
   const streak = !a.streak || !b.streak ? (a.streak ?? b.streak) : mergeStreak(a.streak, b.streak);
   return {
     v: 1,
-    progress: byKey(a.progress, b.progress, (r) => r.lessonId, (x, y) => (later(x.completedAt, y.completedAt) ? x : y)),
+    progress: byKey(a.progress, b.progress, (r) => r.lessonId, (x, y) => ({ ...tie(x,y), completedAt: x.completedAt <= y.completedAt ? x.completedAt : y.completedAt, perfect:x.perfect || y.perfect, mistakes:Math.min(x.mistakes,y.mistakes), xp:Math.max(x.xp,y.xp) })),
     units: byKey(a.units, b.units, (r) => r.unitId, (x, y) => {
-      const win = RANK[x.status] >= RANK[y.status] ? x : y;
+      const win = RANK[x.status] === RANK[y.status] ? tie(x,y) : RANK[x.status] > RANK[y.status] ? x : y;
       const best = Math.max(x.testBest ?? -1, y.testBest ?? -1);
       return best >= 0 ? { ...win, testBest: best } : win;
     }),
-    daily: byKey(a.daily, b.daily, (r) => r.date, (x, y) => ({ date: x.date, xp: Math.max(x.xp, y.xp), lessons: Math.max(x.lessons, y.lessons), puzzles: Math.max(x.puzzles, y.puzzles), goalMet: x.goalMet || y.goalMet })),
+    daily: byKey(a.daily, b.daily, (r) => r.date, mergeDay),
     streak,
     badges: byKey(a.badges, b.badges, (r) => r.id, (x, y) => (x.earnedAt <= y.earnedAt ? x : y)),
     // keyed by "time|puzzle", so the key order is time order and the newest LOG_CAP entries are the last ones
-    puzzleLog: byKey(a.puzzleLog, b.puzzleLog, (r) => `${r.at}|${r.puzzleId}`, (x) => x).slice(-LOG_CAP),
+    puzzleLog: byKey(a.puzzleLog, b.puzzleLog, (r) => `${r.at}|${r.puzzleId}`, (x,y) => tie(x,y)).slice(-LOG_CAP),
     openingRep: byKey(a.openingRep, b.openingRep, (r) => r.famId, (x, y) => (later(x.addedAt, y.addedAt) ? x : y)),
     openingCards: byKey(a.openingCards, b.openingCards, (r) => r.id, (x, y) => (x.reps >= y.reps ? x : y)),
+    ...((a.reviewCards || b.reviewCards) && { reviewCards: byKey(a.reviewCards ?? [],b.reviewCards ?? [],r=>r.id,(x,y) => x.reps+x.lapses === y.reps+y.lapses ? tie(x,y) : x.reps+x.lapses > y.reps+y.lapses ? x : y) }),
     rating: !a.rating || !b.rating ? (a.rating ?? b.rating) : later(a.rating.readAt, b.rating.readAt) ? a.rating : b.rating,
     profile: mergeProfile(a.profile, b.profile),
   };

@@ -71,7 +71,7 @@ const parts = (uci: string) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), ..
 const replay = (moves: string[]) => { const c = new Chess(); for (const m of moves) c.move(parts(m)); return c; };
 
 export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
-  const sub = await readSession(request, env.SESSION_SECRET);
+  const sub = await readSession(request, env.SESSION_SECRET, undefined, env.DB);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   const q = new URL(request.url).searchParams;
   const me = Number(q.get('club')) || 0;
@@ -183,7 +183,7 @@ async function start(env: Env, m: Match): Promise<boolean> {
 
 export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
   if (!sameOrigin(request)) return reply({ error: 'origin' }, 403);
-  const sub = await readSession(request, env.SESSION_SECRET);
+  const sub = await readSession(request, env.SESSION_SECRET, undefined, env.DB);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   let b: Record<string, unknown>;
   try {
@@ -191,6 +191,7 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
   } catch {
     return reply({ error: 'invalid' }, 400);
   }
+  if (!b || typeof b !== 'object') return reply({ error: 'invalid' }, 400);
   const db = env.DB;
   const me = Number(b.club) || 0;
   const role: Role = await roleIn(db, me, sub);

@@ -35,7 +35,7 @@ interface Member { sub: string; username: string; display_name: string; avatar: 
 const person = (m: { username: string; display_name: string; avatar: string; flair: string }) => ({ username: m.username, displayName: m.display_name, avatar: m.avatar, flair: m.flair });
 
 export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
-  const sub = await readSession(request, env.SESSION_SECRET);
+  const sub = await readSession(request, env.SESSION_SECRET, undefined, env.DB);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   const q = new URL(request.url).searchParams;
   return q.has('id') ? detail(env, sub, Number(q.get('id'))) : list(env, sub, q);
@@ -106,7 +106,7 @@ function profile(b: Body) {
 
 export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
   if (!sameOrigin(request)) return reply({ error: 'origin' }, 403);
-  const sub = await readSession(request, env.SESSION_SECRET);
+  const sub = await readSession(request, env.SESSION_SECRET, undefined, env.DB);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   let b: Body;
   try {

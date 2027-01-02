@@ -96,6 +96,7 @@ describe('clocks', () => {
   });
   it('calls a timeout a draw only when the winner could never mate', () => {
     const w = (fen: string) => cannotMate(new Chess(fen), 'w');
+    expect(w('7k/8/8/8/8/8/5q2/K7 w - - 0 1')).toBe(true);
     expect(w('8/8/8/8/8/8/8/K1k4N w - - 0 1')).toBe(true); // king and knight against a bare king
     expect(w('8/8/8/8/8/8/8/K1k4B w - - 0 1')).toBe(true);
     expect(w('8/8/8/8/8/8/8/K1k4R w - - 0 1')).toBe(false); // a rook can mate

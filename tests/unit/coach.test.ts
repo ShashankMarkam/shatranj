@@ -43,7 +43,7 @@ describe('a unit put to use', () => {
 });
 
 describe('a session', () => {
-  it('gives a beginner two lessons and the mini-game of the piece, and nothing harder', () => {
+  it('gives a beginner one lesson and the mini-game of the piece, and nothing harder', () => {
     expect(makePlan(facts({ level: 1, lesson: 'L1-U02-01' })).steps.map((s) => s.kind)).toEqual(['lesson', 'drill']);
     expect(makePlan(facts({ level: 1, lesson: 'L1-U01-01' })).steps.map((s) => s.kind)).toEqual(['lesson']);
   });
@@ -52,7 +52,7 @@ describe('a session', () => {
     expect(own).toEqual({ kind: 'solve', to: '/train/openings/italian-game/tactics', need: 5, what: 'italian-game', name: 'Italian Game' });
   });
   it('starts with what is due and ends with playing', () => {
-    const p = makePlan(facts({ due: 20 }));
+    const p = makePlan(facts({ due: 20, minutes: 60 }));
     expect(p.steps[0]).toMatchObject({ kind: 'review', need: 8 });
     expect(['play', 'drill']).toContain(p.steps.at(-1)!.kind);
   });

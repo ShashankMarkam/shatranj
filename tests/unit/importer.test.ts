@@ -48,8 +48,8 @@ describe('every Chess.com game', () => {
     const months = ['2020/01', '2023/06', '2026/12'];
     const month = (m: string) => Array.from({ length: 15 }, (_, i) => G1.replace('[Result', `[Link "${m}-${i}"]\n[Result`)).join('\n\n');
     vi.stubGlobal('fetch', async (url: string) => (url.endsWith('archives')
-      ? Response.json({ archives: months.map((m) => `x/${m}`) })
-      : new Response(month(url.slice(2, 9)))));
+      ? Response.json({ archives: months.map((m) => `https://api.chess.com/pub/player/bob/games/${m}`) })
+      : new Response(month(url.split("/").slice(-3,-1).join("/")))));
     const sizes: number[] = [];
     const all = await fetchGames('chesscom', 'Bob', (some) => sizes.push(some.length));
     expect(all).toHaveLength(45);
@@ -62,7 +62,7 @@ describe('every Chess.com game', () => {
   it('puts the newest game first, in whatever order the file has them', async () => {
     const at = (day: string, time: string) => `[Event "E"]\n[White "Bob"]\n[Black "Al"]\n[Result "1-0"]\n[UTCDate "2026.12.${day}"]\n[UTCTime "${time}"]\n[Link "${day} ${time}"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 1-0`;
     vi.stubGlobal('fetch', async (url: string) => (url.endsWith('archives')
-      ? Response.json({ archives: ['x/2026/12'] })
+      ? Response.json({ archives: ['https://api.chess.com/pub/player/bob/games/2026/12'] })
       : new Response([at('03', '10:00:00'), at('21', '09:00:00'), at('21', '18:30:00'), at('01', '10:00:00')].join('\n\n'))));
     expect((await fetchGames('chesscom', 'Bob')).map((g) => g.id)).toEqual(['21 18:30:00', '21 09:00:00', '03 10:00:00', '01 10:00:00']);
   });
@@ -116,7 +116,7 @@ describe('a shaky connection', () => {
     vi.stubGlobal('fetch', async (url: string) => {
       seen[url] = (seen[url] ?? 0) + 1;
       if (bad(url, seen[url])) throw new TypeError('Failed to fetch');
-      return url.endsWith('archives') ? Response.json({ archives: ['m/1', 'm/2', 'm/3'] }) : new Response(pgn(url));
+      return url.endsWith('archives') ? Response.json({ archives: ['https://api.chess.com/pub/player/bob/games/2026/01', 'https://api.chess.com/pub/player/bob/games/2026/02', 'https://api.chess.com/pub/player/bob/games/2026/03'] }) : new Response(pgn(url));
     });
   };
   const run = async () => {
@@ -127,12 +127,12 @@ describe('a shaky connection', () => {
     return { error: await done, last };
   };
   it('tries a failed download again', async () => {
-    stub((url, tries) => url === 'm/2/pgn' && tries < 3);
-    expect(await run()).toEqual({ error: '', last: ['m/3/pgn', 'm/2/pgn', 'm/1/pgn'] });
+    stub((url, tries) => url === 'https://api.chess.com/pub/player/bob/games/2026/02/pgn' && tries < 3);
+    expect(await run()).toEqual({ error: '', last: ['https://api.chess.com/pub/player/bob/games/2026/03/pgn', 'https://api.chess.com/pub/player/bob/games/2026/02/pgn', 'https://api.chess.com/pub/player/bob/games/2026/01/pgn'] });
   });
   it('keeps the other months when one never loads, and says so', async () => {
-    stub((url) => url === 'm/2/pgn');
-    expect(await run()).toEqual({ error: 'partial', last: ['m/3/pgn', 'm/1/pgn'] });
+    stub((url) => url === 'https://api.chess.com/pub/player/bob/games/2026/02/pgn');
+    expect(await run()).toEqual({ error: 'partial', last: ['https://api.chess.com/pub/player/bob/games/2026/03/pgn', 'https://api.chess.com/pub/player/bob/games/2026/01/pgn'] });
   });
   it('reports a network error when nothing loads', async () => {
     stub(() => true);
@@ -164,8 +164,8 @@ describe('games kept from last time', () => {
     const game = (id: string) => `[Event "Live"]\n[Link "${id}"]\n[CurrentPosition "x"]\n[White "Bob"]\n[Black "Al"]\n[Result "1-0"]\n\n1. e4 {[%clk 0:09:59]} 1... e5 {[%clk 0:09:58]} 2. Nf3 {good} 2... Nc6 1-0`;
     vi.stubGlobal('fetch', async (url: string) => {
       asked.push(url);
-      if (url.endsWith('archives')) return Response.json({ archives: ['g/2026/10', 'g/2026/11', 'g/2026/12'] });
-      return new Response(url.includes('/12/') ? Array.from({ length: december }, (_, i) => game(`dec${i}`)).join('\n\n') : game(url.slice(2, 9)));
+      if (url.endsWith('archives')) return Response.json({ archives: ['https://api.chess.com/pub/player/bob/games/2026/10', 'https://api.chess.com/pub/player/bob/games/2026/11', 'https://api.chess.com/pub/player/bob/games/2026/12'] });
+      return new Response(url.includes('/12/') ? Array.from({ length: december }, (_, i) => game(`dec${i}`)).join('\n\n') : game(url.split("/").slice(-3,-1).join("/")));
     });
     const { rows, keep } = memory();
     expect((await fetchGames('chesscom', 'Bob', undefined, undefined, keep)).map((g) => g.id)).toEqual(['dec0', '2026/11', '2026/10']);

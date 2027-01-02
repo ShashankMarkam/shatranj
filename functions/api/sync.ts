@@ -18,7 +18,7 @@ async function ownerId(sub: string): Promise<string> {
 }
 
 export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
-  const sub = await readSession(request, env.SESSION_SECRET);
+  const sub = await readSession(request, env.SESSION_SECRET, undefined, env.DB);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   await touchPlayer(env.DB, sub);
   const row = await env.DB.prepare('SELECT data, updated_at FROM sync WHERE sub = ?').bind(sub).first<{ data: string; updated_at: number }>();
@@ -28,13 +28,13 @@ export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
 
 export async function onRequestPut({ request, env }: Ctx): Promise<Response> {
   if (!sameOrigin(request)) return reply({ error: 'origin' }, 403);
-  const sub = await readSession(request, env.SESSION_SECRET);
+  const sub = await readSession(request, env.SESSION_SECRET, undefined, env.DB);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   // another tab may have signed in as someone else since this device read the cloud copy
   const meant = request.headers.get('X-Owner');
   if (meant && meant !== (await ownerId(sub))) return reply({ error: 'owner' }, 409);
   const text = await request.text();
-  if (text.length > MAX_BYTES) return reply({ error: 'tooLarge' }, 413);
+  if (new TextEncoder().encode(text).length > MAX_BYTES) return reply({ error: 'tooLarge' }, 413);
   let data: unknown;
   try {
     data = JSON.parse(text);
@@ -42,6 +42,16 @@ export async function onRequestPut({ request, env }: Ctx): Promise<Response> {
     return reply({ error: 'invalid' }, 400);
   }
   if (typeof data !== 'object' || data === null || (data as { v?: unknown }).v !== 1) return reply({ error: 'invalid' }, 400);
+  const revision = request.headers.get('X-Sync-Revision');
+  if (revision !== null) {
+    const expected = Number(revision);
+    if (!Number.isSafeInteger(expected) || expected < 0) return reply({error:'invalid'},400);
+    const now = Math.max(Date.now(),expected+1);
+    const saved = expected === 0
+      ? await env.DB.prepare('INSERT INTO sync (sub,data,updated_at,created_at) VALUES (?,?,?,?) ON CONFLICT(sub) DO NOTHING RETURNING updated_at').bind(sub,text,now,now).first()
+      : await env.DB.prepare('UPDATE sync SET data=?,updated_at=? WHERE sub=? AND updated_at=? RETURNING updated_at').bind(text,now,sub,expected).first();
+    return saved ? reply({ok:true,updatedAt:now}) : reply({error:'conflict'},409);
+  }
   await env.DB.prepare('INSERT INTO sync (sub, data, updated_at, created_at) VALUES (?1, ?2, ?3, ?3) ON CONFLICT(sub) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at')
     .bind(sub, text, Date.now())
     .run();
@@ -50,7 +60,7 @@ export async function onRequestPut({ request, env }: Ctx): Promise<Response> {
 
 export async function onRequestDelete({ request, env }: Ctx): Promise<Response> {
   if (!sameOrigin(request)) return reply({ error: 'origin' }, 403);
-  const sub = await readSession(request, env.SESSION_SECRET);
+  const sub = await readSession(request, env.SESSION_SECRET, undefined, env.DB);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   await env.DB.prepare('DELETE FROM sync WHERE sub = ?').bind(sub).run();
   return reply({ ok: true });

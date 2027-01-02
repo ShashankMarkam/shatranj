@@ -36,7 +36,7 @@ let lastStats: PuzzleStats | undefined; // shown at once when the next page open
 /** Your puzzle rating, streak and last ten results, kept up to date as you play. */
 export function usePuzzleStats(): PuzzleStats | undefined {
   return useLiveQuery(async () => {
-    const rows = await db.puzzleLog.orderBy('seq').reverse().limit(200).toArray();
+    const rows = await db.puzzleLog.orderBy('at').reverse().filter(r=>!r.review && (!r.outcome || r.outcome==='clean' || r.outcome==='missed')).limit(200).toArray();
     const rated = rows.find((r) => r.ratingAfter != null);
     const set = rated ? undefined : await db.settings.get('main');
     let streak = 0;
@@ -51,7 +51,7 @@ export function usePuzzleStats(): PuzzleStats | undefined {
 /** Record one finished puzzle: updates the rating and returns the change. */
 export async function rateAttempt(puzzleRating: number, solved: boolean): Promise<{ rating: number; delta: number }> {
   const rated = await db.puzzleLog.filter((r) => r.ratingAfter != null).toArray();
-  const last = rated.sort((x, y) => (x.seq ?? 0) - (y.seq ?? 0)).at(-1);
+  const last = rated.sort((x, y) => x.at.localeCompare(y.at) || (x.seq ?? 0) - (y.seq ?? 0)).at(-1);
   const set = last ? undefined : await db.settings.get('main');
   return nextRating(last?.ratingAfter ?? startRating(set?.startLevel ?? null, set?.selfRating), puzzleRating, solved, rated.length);
 }

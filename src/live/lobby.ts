@@ -9,11 +9,13 @@ export interface Seek {
   inc: number;
   rated: boolean;
   rating: number;
+  searchId?: string;
 }
 export type SeekReply = { status: 'waiting' } | { status: 'matched'; id: string };
 interface Entry extends Seeker {
   seat: Seat;
   last: number;
+  searchId?: string;
 }
 export interface LobbyDeps {
   /** "a|b" for every pair among these players where either has blocked the other */
@@ -27,26 +29,35 @@ const MATCH_KEEP_MS = 60_000;
 
 export class LobbyCore {
   private seekers = new Map<string, Entry>();
-  private matches = new Map<string, { id: string; at: number }>();
+  private matches = new Map<string, { id: string; at: number; searchId?: string }>();
+  private chain: Promise<unknown> = Promise.resolve();
   constructor(private d: LobbyDeps) {}
 
-  cancel(sub: string): void {
-    this.seekers.delete(sub);
-    this.matches.delete(sub);
+  private serial<T>(fn: () => Promise<T>): Promise<T> {
+    const next = this.chain.then(fn, fn);
+    this.chain = next.catch(() => undefined);
+    return next;
   }
 
-  async seek(s: Seek, now: number): Promise<SeekReply> {
+  cancel(sub: string, searchId?: string): Promise<SeekReply | undefined> {
+    return this.serial(async () => { const m=this.matches.get(sub); if(m && m.searchId===searchId) return {status:"matched",id:m.id}; if(this.seekers.get(sub)?.searchId===searchId) this.seekers.delete(sub); });
+  }
+
+  seek(s: Seek, now: number): Promise<SeekReply> {
+    return this.serial(() => this.seekOne(s, now));
+  }
+
+  private async seekOne(s: Seek, now: number): Promise<SeekReply> {
     for (const [k, v] of this.seekers) if (now - v.last > STALE_MS) this.seekers.delete(k);
     for (const [k, m] of this.matches) if (now - m.at > MATCH_KEEP_MS) this.matches.delete(k);
     const sub = s.seat.sub;
     const found = this.matches.get(sub);
-    if (found) {
-      this.matches.delete(sub);
+    if (found && found.searchId === s.searchId) {
       return { status: 'matched', id: found.id };
     }
     const prev = this.seekers.get(sub);
-    const same = prev && prev.base === s.base && prev.inc === s.inc && prev.rated === s.rated;
-    this.seekers.set(sub, { sub, base: s.base, inc: s.inc, rated: s.rated, rating: s.rating, since: same ? prev.since : now, seat: s.seat, last: now });
+    const same = prev && prev.base === s.base && prev.inc === s.inc && prev.rated === s.rated && prev.searchId === s.searchId;
+    this.seekers.set(sub, { sub, base: s.base, inc: s.inc, rated: s.rated, rating: s.rating, since: same ? prev.since : now, seat: s.seat, last: now, searchId:s.searchId });
     const all = [...this.seekers.values()];
     if (all.length < 2) return { status: 'waiting' };
     const blocks = await this.d.blockedAmong(all.map((x) => x.sub));
@@ -57,10 +68,9 @@ export class LobbyCore {
     if (!(await this.d.create(id, a.seat, b.seat, this.d.coin() ? 'w' : 'b', a.base, a.inc, a.rated))) return { status: 'waiting' };
     for (const x of [a, b]) {
       this.seekers.delete(x.sub);
-      this.matches.set(x.sub, { id, at: now });
+      this.matches.set(x.sub, { id, at: now, searchId:x.searchId });
     }
     // the player who triggered the match hears at once; the other one on their next poll
-    this.matches.delete(sub);
     return pair.some((x) => x.sub === sub) ? { status: 'matched', id } : { status: 'waiting' };
   }
 }

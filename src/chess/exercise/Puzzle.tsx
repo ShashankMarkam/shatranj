@@ -59,7 +59,7 @@ export function Puzzle({ exercise: ex, status, shake, onRight, onWrong, onIllega
       }, 700);
       return;
     }
-    if (puzzleDone(ex, s.ply)) {
+    if (puzzleDone(ex, s.ply) || new Chess(after).isCheckmate()) {
       setS({ ply: s.ply + 1, fen: after, last: { uci, ok: true }, reply: s.reply });
       onRight();
       return;

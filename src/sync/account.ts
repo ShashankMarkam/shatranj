@@ -30,8 +30,8 @@ function set(next: Partial<State>): void {
 }
 export const useAccount = (): State => useSyncExternalStore((l) => (listeners.add(l), () => listeners.delete(l)), () => state);
 
-const api = async (path: string, method: string, body?: unknown, owner?: string): Promise<Response> =>
-  fetch(path, { method, headers: body === undefined ? undefined : { 'Content-Type': 'application/json', ...(owner && { 'X-Owner': owner }) }, body: body === undefined ? undefined : JSON.stringify(body) });
+const api = async (path: string, method: string, body?: unknown, owner?: string, revision?: string): Promise<Response> =>
+  fetch(path, { method, headers: body === undefined ? undefined : { 'Content-Type': 'application/json', ...(owner && { 'X-Owner': owner }), ...(revision !== undefined && { 'X-Sync-Revision': revision }) }, body: body === undefined ? undefined : JSON.stringify(body) });
 
 /** This device's language, board and sound choices go along to another account's database; nothing personal does. */
 async function openFor(name: string): Promise<void> {
@@ -49,7 +49,7 @@ function normalise(x: unknown): Snapshot {
   const o = x as Partial<Snapshot> | null;
   if (!o || o.v !== 1) return EMPTY;
   const arr = <T,>(v: T[] | undefined): T[] => (Array.isArray(v) ? v : []);
-  return { ...EMPTY, ...o, progress: arr(o.progress), units: arr(o.units), daily: arr(o.daily), badges: arr(o.badges), puzzleLog: arr(o.puzzleLog), openingRep: arr(o.openingRep), openingCards: arr(o.openingCards) };
+  return { ...EMPTY, ...o, progress: arr(o.progress), units: arr(o.units), daily: arr(o.daily), badges: arr(o.badges), puzzleLog: arr(o.puzzleLog), openingRep: arr(o.openingRep), openingCards: arr(o.openingCards), reviewCards: arr(o.reviewCards) };
 }
 
 /** The server takes up to 900,000 characters. A long puzzle history gives way first, oldest entries first,
@@ -57,7 +57,7 @@ function normalise(x: unknown): Snapshot {
 const ROOM = 850_000;
 export function fitToServer(s: Snapshot): Snapshot {
   let out = s;
-  while (out.puzzleLog.length && JSON.stringify(out).length > ROOM) out = { ...out, puzzleLog: out.puzzleLog.slice(Math.ceil(out.puzzleLog.length / 10)) };
+  while (out.puzzleLog.length && new TextEncoder().encode(JSON.stringify(out)).length > ROOM) out = { ...out, puzzleLog: out.puzzleLog.slice(Math.ceil(out.puzzleLog.length / 10)) };
   return out;
 }
 
@@ -82,10 +82,11 @@ async function sync(): Promise<void> {
   running = true;
   set({ status: 'syncing' });
   try {
+    for (let tries=0; tries<4; tries++) {
     const res = await api('/api/sync', 'GET');
     if (res.status === 401) return set({ status: 'expired' });
     if (!res.ok) return set({ status: 'error' });
-    const { data, owner } = (await res.json()) as { data: unknown; owner?: string };
+    const { data, owner, updatedAt } = (await res.json()) as { data: unknown; owner?: string; updatedAt?: number };
     // Someone else's account: open their own progress before anything is read from, or written to, this one.
     if (owner && claim(owner, db.name)) {
       await openFor(deviceDb()).catch(() => undefined);
@@ -99,9 +100,11 @@ async function sync(): Promise<void> {
     const remote = normalise(data);
     const merged = merge(await readSnapshot(), remote);
     await applySnapshot(merged);
-    const changed = stable(merged) !== stable(remote);
+    const latest = merge(await readSnapshot(),merged);
+    const changed = stable(latest) !== stable(remote);
     if (changed) {
-      const put = await api('/api/sync', 'PUT', fitToServer(merged), owner);
+      const put = await api('/api/sync', 'PUT', fitToServer(latest), owner, String(updatedAt ?? 0));
+      if (put.status === 409) continue;
       if (put.status === 401) return set({ status: 'expired' });
       if (!put.ok) return set({ status: 'error' });
     }
@@ -110,6 +113,9 @@ async function sync(): Promise<void> {
     set({ status: 'ok' });
     // the name starts as Google's first name (kept on this device and in your synced profile), and is editable
     if (state.name && (await db.settings.get('main'))?.displayName === undefined) await saveProfile({ name: state.name });
+    return;
+    }
+    set({status:'error'});
   } catch {
     set({ status: 'error' });
   } finally {

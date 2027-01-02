@@ -114,7 +114,11 @@ async function get(url: string, signal?: AbortSignal, headers?: Record<string, s
       clearTimeout(timer);
       if (whole) signal?.removeEventListener('abort', cancel); // a stream keeps it, so leaving the screen still stops the download
     }
-    await new Promise((done) => setTimeout(done, wait * (0.75 + Math.random() / 2)));
+    await new Promise<void>((resolve,reject)=>{
+      const cancel=()=>{clearTimeout(timer);signal?.removeEventListener('abort',cancel);reject(new DOMException('Aborted','AbortError'));};
+      const timer=setTimeout(()=>{signal?.removeEventListener('abort',cancel);resolve();},wait*(0.75+Math.random()/2));
+      if(signal?.aborted)cancel();else signal?.addEventListener('abort',cancel,{once:true});
+    });
   }
 }
 
@@ -175,6 +179,7 @@ export async function fetchGames(site: Exclude<Site, 'pgn'>, username: string, o
   /** Kept games, newest part first, with a pause after each part: ten thousand games would freeze a phone for seconds. */
   const readBack = async (rows: ImportRow[], add: (row: ImportRow) => void) => {
     for (const [i, row] of rows.sort((x, y) => y.key.localeCompare(x.key)).entries()) {
+      signal?.throwIfAborted();
       add(row);
       if (!i || i === rows.length - 1) onSome?.(list());
       await new Promise((r) => setTimeout(r));
@@ -186,7 +191,7 @@ export async function fetchGames(site: Exclude<Site, 'pgn'>, username: string, o
       let front: ImportedGame[] = [];
       const back: ImportedGame[] = [], known = new Set<string>();
       list = () => [...front, ...back];
-      await readBack(stretches, (r) => { for (const g of read(splitPgn(r.pgn))) { back.push(g); known.add(g.id); } });
+      await readBack(stretches, (r) => { for (const g of read(splitPgn(r.pgn))) { if(!known.has(g.id)){back.push(g); known.add(g.id);} } });
       const save = async (pgns: string[]) => { for (let i = 0; i < pgns.length; i += BATCH) { const some = pgns.slice(i, i + BATCH); await put(`${String(startOf(some[0])).padStart(14, '0')}/${startOf(some.at(-1)!)}`, some.map(slim).join('\n\n')); } };
       /** One download. What comes in at the back is saved on the way; new games at the front only once there is no gap behind them. */
       const pull = async (range: string, atFront: boolean) => {
@@ -220,7 +225,7 @@ export async function fetchGames(site: Exclude<Site, 'pgn'>, username: string, o
       return list();
     }
     const months = new Map<string, ImportedGame[]>();
-    list = () => [...months].sort((x, y) => y[0].localeCompare(x[0])).flatMap(([, g]) => g);
+    list = () => { const seen=new Set<string>(); return [...months].sort((x,y)=>y[0].localeCompare(x[0])).flatMap(([,g])=>g).filter(g=>{if(seen.has(g.id))return false;seen.add(g.id);return true;}); };
     await readBack(old, (r) => months.set(r.key.slice(who.length + 1), read(newestFirst(splitPgn(r.pgn)))));
     const a = await get(`https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}/games/archives`, signal);
     if (a.status === 404) throw new Error('notfound');
@@ -228,7 +233,9 @@ export async function fetchGames(site: Exclude<Site, 'pgn'>, username: string, o
     const archives: string[] = ((await a.json()) as { archives?: string[] }).archives ?? [];
     let lost = 0;
     let inRow = 0; // three months lost in a row means the connection is gone: stop asking
-    for (const url of [...archives].reverse()) {
+    for (const url of [...new Set(archives)].reverse()) {
+      signal?.throwIfAborted();
+      if(typeof url!=='string'||!/^https:\/\/api\.chess\.com\/pub\/player\/[^/]+\/games\/\d{4}\/\d{2}$/.test(url)){lost++;continue;}
       const month = url.split('/').slice(-2).join('/');
       const had = old.find((r) => r.key === `${who}/${month}`);
       if (had && closed(month, had.at)) continue;

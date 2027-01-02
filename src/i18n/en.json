@@ -6029,5 +6029,22 @@
   "openings.tab.learn": "Learn it",
   "openings.tab.lines": "Lines ({{n}})",
   "openings.traps": "Traps",
-  "openings.model": "Games"
+  "openings.model": "Games",
+  "overhaul.noFresh": "You have tried every puzzle in this set. Try another theme or revisit your mistakes.",
+  "overhaul.previouslyMissed": "You missed this puzzle before — try it again from memory.",
+  "overhaul.hintUnavailable": "The engine could not finish the hint. Try again.",
+  "overhaul.fixNow": "Work on your mistakes",
+  "overhaul.importGames": "Import games",
+  "overhaul.weekAndPlan": "Week & training plan",
+  "overhaul.help": "How this works",
+  "overhaul.gotIt": "Got it",
+  "overhaul.tip.report": "Import or play games to uncover patterns in your mistakes. Choose an area to practice, then compare your progress over time.",
+  "overhaul.tip.puzzle": "Find the best move for the side to play. A hint or reveal is practice, not a rated solve. Missed puzzles return in Mistakes.",
+  "overhaul.tip.learning": "Start with your daily training, revisit mistakes and due reviews, then play a game to apply what you learned.",
+  "overhaul.tip.analysis": "Step through moves and compare engine lines. Focus on why a move works, not just the evaluation.",
+  "overhaul.tip.settings": "Adjust the board, language, accessibility and training goal here. Your choices are saved.",
+  "overhaul.tip.review": "Review the turning points, work out a better move, then practice the same idea in your next game.",
+  "overhaul.tip.bot": "Choose an opponent with the style and skill you want to practice against.",
+  "overhaul.dailyDone": "You already attempted this daily puzzle. Practice your mistakes or choose a new puzzle.",
+  "overhaul.provisional": "Starting level (not assessed)"
 }

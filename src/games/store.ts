@@ -31,14 +31,15 @@ export function toPgn<T extends Omit<GameRow, 'id'>>(games: T[], you: string, na
 }
 
 /** Save a finished bot game on this device only (CLAUDE.md rule 7). Games with fewer than 2 moves are not worth keeping. */
-export async function saveGame(g: Omit<GameRow, 'id' | 'at'>): Promise<void> {
+export async function saveGame(g: Omit<GameRow, 'id' | 'at'>): Promise<number | undefined> {
   if (g.moves.length < 2) return;
   try {
-    await db.games.add({ ...g, at: new Date().toISOString() });
+    const id = await db.games.add({ ...g, at: new Date().toISOString() });
     // starred games are never dropped
     const extra = (await db.games.count()) - KEEP_GAMES;
     if (extra > 0) await db.games.bulkDelete(await db.games.orderBy('at').filter((x) => !x.fav).limit(extra).primaryKeys());
     void checkStamps();
+    return id;
   } catch {
     /* history is a nicety; never block the game */
   }

@@ -24,12 +24,14 @@ export default function Review() {
   const { t } = useTranslation();
   const [set, setSet] = useState<ReviewCard[] | null>(null);
   const [round, setRound] = useState(0);
+  const [failed,setFailed]=useState(false);
   useEffect(() => {
     let live = true;
-    void dueCards().then((c) => live && setSet(c));
+    void dueCards().then((c) => {if(live){setSet(c);setFailed(false);}},()=>{if(live)setFailed(true);});
     return () => { live = false; };
   }, [round]);
   const title = t('review.title');
+  if(failed) return <div className="pg"><TopBack to="/train" title={title}/><p role="alert">{t('train.loadError')}</p><button className="btn" onClick={()=>{setFailed(false);setRound(r=>r+1);}}>{t('train.retry')}</button></div>;
   if (!set) return <Loading to="/train" title={title} />;
   if (set.length === 0) {
     return (
@@ -47,6 +49,7 @@ function Cards({ set, onMore }: { set: ReviewCard[]; onMore: () => void }) {
   const navigate = useNavigate();
   const [index, setIndex] = useState(0);
   const [tries, setTries] = useState(0);
+  const [helped,setHelped]=useState(false);
   const [status, setStatus] = useState<ExerciseStatus>('active');
   const [feedback, setFeedback] = useState<PuzzleFeedback>('none');
   const [said, setSaid] = useState(''); // the hint, or the other side's reply
@@ -86,8 +89,8 @@ function Cards({ set, onMore }: { set: ReviewCard[]; onMore: () => void }) {
     timer.current = window.setTimeout(() => setCanContinue(true), 600);
   }
   function onRight() {
-    if (tries === 0) setClean((n) => n + 1);
-    void saveGrade(card, tries).then(recordReview);
+    if (tries === 0 && !helped) setClean((n) => n + 1);
+    void saveGrade(card, tries+(helped?1:0)).then(recordReview);
     playSound(tries === 0 ? 'right' : 'wrong');
     resolve('solved', 'right');
   }
@@ -107,7 +110,7 @@ function Cards({ set, onMore }: { set: ReviewCard[]; onMore: () => void }) {
   function next() {
     if (index + 1 >= set.length) { setFinished(true); return; }
     setIndex(index + 1);
-    setTries(0);
+    setTries(0); setHelped(false);
     setStatus('active');
     setFeedback('none');
     setShake(0);
@@ -129,7 +132,7 @@ function Cards({ set, onMore }: { set: ReviewCard[]; onMore: () => void }) {
       </div>
       <PuzzleSays white={whiteToMove} feedback={feedback} said={said} why={why} fen={card.fen} line={card.line} />
       <Puzzle key={card.id} exercise={ex} status={status} shake={shake} onRight={onRight} onWrong={onWrong} onIllegal={() => setFeedback('illegal')}
-        onHint={(hint) => { setTries((n) => Math.max(1, n)); setSaid(hint); setFeedback('hint'); }}
+        onHint={(hint) => { setHelped(true); setTries((n) => Math.max(1, n)); setSaid(hint); setFeedback('hint'); }}
         onStep={(reply) => { setSaid(reply); setFeedback('step'); }}
         tools={<Ctl icon="last" label={t('puzzle.showAnswer')} onClick={reveal} />}
         look={false}

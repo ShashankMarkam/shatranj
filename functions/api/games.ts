@@ -45,7 +45,7 @@ async function past(db: D1Like, sub: string, cursor: string): Promise<Response> 
 }
 
 export async function onRequestGet({ request, env }: { request: Request; env: AuthEnv }): Promise<Response> {
-  const sub = await readSession(request, env.SESSION_SECRET);
+  const sub = await readSession(request, env.SESSION_SECRET, undefined, env.DB);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   const cursor = new URL(request.url).searchParams.get('past');
   if (cursor !== null) return past(env.DB, sub, cursor);

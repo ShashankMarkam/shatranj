@@ -1,16 +1,16 @@
 import { db } from '../progress/db';
 import { updateSettings } from '../progress/settings';
-import { stable, type Snapshot } from './merge';
+import { merge, stable, type Snapshot } from './merge';
 
 export async function readSnapshot(): Promise<Snapshot> {
-  const [progress, units, daily, streak, badges, log, openingRep, openingCards, rating, settings] = await Promise.all([
+  const [progress, units, daily, streak, badges, log, openingRep, openingCards, rating, settings, reviewCards] = await Promise.all([
     db.progress.toArray(), db.units.toArray(), db.daily.toArray(), db.streak.get('main'), db.badges.toArray(), db.puzzleLog.toArray(),
-    db.openingRep.toArray(), db.openingCards.toArray(), db.rating.get('main'), db.settings.get('main'),
+    db.openingRep.toArray(), db.openingCards.toArray(), db.rating.get('main'), db.settings.get('main'), db.reviewCards.toArray(),
   ]);
   return {
     v: 1, progress, units, daily, streak: streak ?? null, badges,
-    puzzleLog: log.map((r) => ({ puzzleId: r.puzzleId, at: r.at, correct: r.correct, ratingAfter: r.ratingAfter, delta: r.delta, ...(r.themes && { themes: r.themes }) })),
-    openingRep, openingCards, rating: rating ?? null,
+    puzzleLog: log.map((r) => ({ puzzleId: r.puzzleId, at: r.at, correct: r.correct, ratingAfter: r.ratingAfter, delta: r.delta, ...(r.themes && { themes: r.themes }), ...(r.positionKey && {positionKey:r.positionKey}), ...(r.outcome && {outcome:r.outcome}), ...(r.review !== undefined && {review:r.review}) })),
+    openingRep, openingCards, reviewCards, rating: rating ?? null,
     profile: settings ? { onboarded: settings.onboarded, startLevel: settings.startLevel, dailyGoal: settings.dailyGoal, displayName: settings.displayName, username: settings.username, avatar: settings.avatar, flair: settings.flair, profileAt: settings.profileAt } : null,
   };
 }
@@ -24,11 +24,13 @@ async function putChanged<T>(table: { toArray(): Promise<T[]>; bulkPut(rows: T[]
 
 export async function applySnapshot(s: Snapshot): Promise<void> {
   await db.transaction('rw', db.tables, async () => {
+    s = merge(await readSnapshot(),s); // preserve local activity recorded while the network request was in flight
     await putChanged(db.progress, s.progress, (r) => r.lessonId);
     await putChanged(db.units, s.units, (r) => r.unitId);
     await putChanged(db.daily, s.daily, (r) => r.date);
     await putChanged(db.badges, s.badges, (r) => r.id);
     await putChanged(db.openingRep, s.openingRep, (r) => r.famId);
+    if (s.reviewCards) await putChanged(db.reviewCards,s.reviewCards,r=>r.id);
     await putChanged(db.openingCards, s.openingCards, (r) => r.id);
     if (s.streak) await putChanged(db.streak, [s.streak], (r) => r.key);
     if (s.rating) await putChanged(db.rating, [s.rating], (r) => r.key);

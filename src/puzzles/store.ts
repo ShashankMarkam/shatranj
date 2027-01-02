@@ -52,12 +52,14 @@ export function loadIndex(): Promise<PuzzleIndex> {
 /** A theme's puzzles, or an opening's when the id is `opening-<family>`. */
 export function loadTheme(id: string): Promise<PuzzleItem[]> {
   let p = themeCache.get(id);
+  if (p) { themeCache.delete(id); themeCache.set(id,p); }
   if (!p) {
     p = getJson<PuzzleItem[]>(id.startsWith('opening-') ? `${id}.json` : `theme-${id}.json`).catch((e) => {
       themeCache.delete(id);
       throw e;
     });
     themeCache.set(id, p);
+    while(themeCache.size > 8) themeCache.delete(themeCache.keys().next().value!);
   }
   return p;
 }
@@ -68,36 +70,41 @@ export function inLevel(items: PuzzleItem[], level: number): PuzzleItem[] {
   return items.filter((p) => p.rating >= band[0] && p.rating <= band[1]);
 }
 
-/** Next puzzles to play: ones not solved first-try yet (easiest first), then the rest. */
-export function pickSession(items: PuzzleItem[], solved: Set<string>, size = 10): PuzzleItem[] {
-  const sorted = [...items].sort((a, b) => a.rating - b.rating || a.id.localeCompare(b.id));
-  const fresh = sorted.filter((p) => !solved.has(p.id));
-  const seen = sorted.filter((p) => solved.has(p.id));
-  return [...fresh, ...seen].slice(0, size);
+export const positionKey = (p: PuzzleItem) => p.fen.split(' ').slice(0,4).join(' ') + '|' + p.solution.join(' ');
+export function freshOnly(items: readonly PuzzleItem[], seen: Set<string>): PuzzleItem[] {
+  const unique = new Set<string>(), ids = new Set<string>();
+  return items.filter(p=>{const k=positionKey(p); if(seen.has(p.id)||seen.has(k)||unique.has(k)||ids.has(p.id)) return false; unique.add(k);ids.add(p.id);return true;});
 }
-
-/** The puzzles closest to a rating, ones not solved yet first, served easiest first. */
-export function nearest(items: PuzzleItem[], solved: Set<string>, rating: number, size = 10): PuzzleItem[] {
-  const far = (p: PuzzleItem) => (solved.has(p.id) ? 1e5 : 0) + Math.abs(p.rating - rating);
-  return [...items].sort((a, b) => far(a) - far(b)).slice(0, size).sort((a, b) => a.rating - b.rating);
+/** Standard practice draws unseen puzzles only. Misses are handled by the review queue. */
+export function pickSession(items: PuzzleItem[], seen: Set<string>, size = 10): PuzzleItem[] {
+  return freshOnly([...items].sort((a,b)=>a.rating-b.rating||a.id.localeCompare(b.id)),seen).slice(0,size);
 }
-
-/** Ids of puzzles the player has solved on the first try. */
+export function nearest(items: PuzzleItem[], seen: Set<string>, rating: number, size = 10): PuzzleItem[] {
+  return freshOnly([...items].sort((a,b)=>Math.abs(a.rating-rating)-Math.abs(b.rating-rating)),seen).slice(0,size).sort((a,b)=>a.rating-b.rating);
+}
 export async function solvedIds(): Promise<Set<string>> {
-  const rows = await db.puzzleLog.toArray().catch(() => []);
-  return new Set(rows.filter((r) => r.correct).map((r) => r.puzzleId));
+  const rows = await db.puzzleLog.toArray().catch(()=>[]);
+  return new Set(rows.filter(r=>r.correct).flatMap(r=>[r.puzzleId,...(r.positionKey?[r.positionKey]:[])]));
+}
+export async function seenIds(): Promise<Set<string>> {
+  const rows = await db.puzzleLog.toArray().catch(()=>[]);
+  return new Set(rows.flatMap(r=>[r.puzzleId,...(r.positionKey?[r.positionKey]:[])]));
 }
 
-/** Record an attempt and update the puzzle rating. Pass the puzzle when it was missed so it can be replayed from Practice. */
-export async function logPuzzle(puzzleId: string, correct: boolean, puzzle?: PuzzleItem): Promise<{ rating: number; delta: number } | null> {
+/** Record only a fresh attempt toward rating; a deliberate mistake replay is un-rated. */
+export async function logPuzzle(puzzleId:string,correct:boolean,puzzle?:PuzzleItem,options:{review?:boolean;outcome?:'clean'|'missed'|'assisted'|'revealed'}={}):Promise<{rating:number;delta:number}|null> {
   try {
-    if (puzzle && !correct) await saveMissed(puzzle);
-    const change = puzzle ? await rateAttempt(puzzle.rating, correct) : null;
-    await db.puzzleLog.add({ puzzleId, at: new Date().toISOString(), correct, ...(puzzle && { themes: skillThemes(puzzle.themes) }), ...(change ? { ratingAfter: change.rating, delta: change.delta } : {}) });
-    return change;
-  } catch {
-    return null; /* progress is a nicety; never block the puzzle */
-  }
+    const outcome=options.outcome ?? (correct?'clean':'missed');
+    if(puzzle && outcome==='missed') await saveMissed(puzzle);
+    return await db.transaction('rw',[db.puzzleLog,db.settings],async()=>{
+      const key=puzzle?positionKey(puzzle):undefined;
+      const previous = await db.puzzleLog.filter(r=>r.puzzleId===puzzleId || (!!key&&r.positionKey===key)).first();
+      const review=options.review===true || !!previous;
+      const change=puzzle && !review && (outcome==='clean'||outcome==='missed')?await rateAttempt(puzzle.rating,correct):null;
+      await db.puzzleLog.add({puzzleId,at:new Date().toISOString(),correct,outcome,review,...(key&&{positionKey:key}),...(puzzle&&{themes:skillThemes(puzzle.themes)}),...(change?{ratingAfter:change.rating,delta:change.delta}:{})});
+      return change;
+    });
+  } catch { return null; }
 }
 
 let placementPromise: Promise<Record<number, PuzzleItem[]>> | null = null;
