@@ -13,7 +13,7 @@ describe('skill map', () => {
     expect(of(s, 'openings').pct).toBeNull();
   });
   it('keeps only the themes it needs', () => {
-    expect(skillThemes(['fork', 'middlegame', 'crushing', 'long'])).toEqual(['fork', 'long']);
+    expect(skillThemes(['fork', 'middlegame', 'crushing', 'long', 'castling'])).toEqual(['fork', 'middlegame', 'crushing', 'long']);
   });
   it('looks only at the last 30 answers', () => {
     expect(of(skillsOf([...rows('fork', 0, 40), ...rows('fork', 30, 0)], []), 'forks').pct).toBe(100);

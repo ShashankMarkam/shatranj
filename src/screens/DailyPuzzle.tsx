@@ -21,7 +21,9 @@ export default function DailyPuzzle() {
   const [params] = useSearchParams();
   const asked = params.get('date') ?? '';
   // only a real past day: a made-up or future one falls back to today
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked <= today() ? asked : today();
+  const day = new Date(`${asked}T00:00:00Z`);
+  const real = /^\d{4}-\d{2}-\d{2}$/.test(asked) && !Number.isNaN(day.getTime()) && day.toISOString().startsWith(asked); // not 31 February
+  const date = real && asked <= today() ? asked : today();
   return <DailyRun key={date} date={date} />;
 }
 

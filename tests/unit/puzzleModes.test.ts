@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { comboBonus, loadBest, runOrder, saveBest } from '../../src/puzzles/modes';
 import type { PuzzleItem } from '../../src/puzzles/store';
 
-const item = (id: string, rating: number): PuzzleItem => ({ id, fen: '', solution: [], rating, themes: [], popularity: 0, nbPlays: 0, gameUrl: '' });
+const item = (id: string, rating: number): PuzzleItem => ({ id, fen: id, solution: [], rating, themes: [], popularity: 0, nbPlays: 0, gameUrl: '' });
 
 describe('puzzle modes', () => {
   it('gives extra time at the combo steps only', () => {

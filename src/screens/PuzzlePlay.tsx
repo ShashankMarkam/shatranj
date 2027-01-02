@@ -15,7 +15,7 @@ import { recordPuzzleSolved } from '../progress/recordPuzzle';
 import { usePuzzleStats } from '../puzzles/rating';
 import { playSound } from '../sound/sound';
 import { Icon } from '../app/Icon';
-import { addPositionCard } from '../review/queue';
+import { addPositionCard, gradePuzzleCard } from '../review/queue';
 import { ideaOf } from '../puzzles/idea';
 import { ALL_THEME_IDS } from '../puzzles/themes';
 import { Finish } from '../ui/Finish';
@@ -28,6 +28,10 @@ import { LoadFailed, Loading } from '../ui/Loading';
 /** Plays a set of up to 10 puzzles from one theme and level. */
 export default function PuzzlePlay() {
   const { theme = '', level = '1' } = useParams();
+  return <ThemeRun key={`${theme}-${level}`} theme={theme} level={level} />; // another address starts clean
+}
+
+function ThemeRun({ theme, level }: { theme: string; level: string }) {
   const { t } = useTranslation();
   const [set, setSet] = useState<PuzzleItem[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -114,7 +118,9 @@ export function Session({ backTo, title, set, onMore, backLabel, review = false 
     if(recorded.current.has(p.id)) return;
     recorded.current.add(p.id);
     void logPuzzle(p.id,ok,p,{review,outcome}).then((c)=>{setChange(c);if(c){setGain(g=>g+c.delta);if(outcome==="clean" && !review)void recordPuzzleSolved();}});
-    if (outcome==='missed') { void addPositionCard(p.fen,p.solution,'puzzle');setSaved(true); }
+    // anything not solved on your own comes back in review
+    if (outcome!=='clean') { void addPositionCard(p.fen,p.solution,'puzzle');setSaved(true); }
+    else if (review) void gradePuzzleCard(p.fen);
   }
   function onRight() {
     const clean = tries === 0 && !helped;

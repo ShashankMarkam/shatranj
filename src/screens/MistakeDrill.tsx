@@ -67,7 +67,8 @@ function Drill({ items }: { items: DrillItem[] }) {
   useEffect(() => () => { engine.current?.destroy(); engine.current = null; }, []);
 
   const over = at >= items.length;
-  useEffect(() => { if (over) void finishStep('fix'); }, [over]);
+  // the step is done only by solving as many as it asked for, not by reaching the end
+  useEffect(() => { if (over && done.size >= Math.min(FIX_A_DAY, items.length)) void finishStep('fix'); }, [over, done, items.length]);
   const item = items[Math.min(at, items.length - 1)];
   const slip = item.slip;
   const fen = slip.fen!;
@@ -140,8 +141,8 @@ function Drill({ items }: { items: DrillItem[] }) {
   useEffect(() => {
     if (over || done.has(at) || !(fine || (state.kind === 'right' && !shownAt.current.has(at)))) return;
     setDone(new Set(done).add(at));
-    void markFixed(fen, played).catch(() => undefined);
-  }, [state, fine, over, done, at, fen, played]);
+    if (fine || hint === 0) void markFixed(fen, played).catch(() => undefined); // after a hint it stays on your list
+  }, [state, fine, over, done, at, fen, played, hint]);
 
   const line = show ? (show.head === 'bad' ? [played, ...(ready?.reply ?? [])] : best.pv).slice(0, 6) : [];
   const fens = [fen];

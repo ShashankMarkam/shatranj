@@ -15,3 +15,13 @@ describe('audit fixes', () => {
     expect(summariseWeek(['2027-01-01'], [], log as never, []).accNow).toBe(100);
   });
 });
+
+describe('coach solve step', () => {
+  it('is done only by puzzles of the set theme', async () => {
+    const { doneSteps } = await import('../../src/coach/steps');
+    const base = { lessons: 0, puzzles: 0, reviews: 0, games: 0, themes: {} };
+    const plan = { date: 'd', level: 2, focus: null, ticked: [], base, steps: [{ kind: 'solve', to: '/', what: 'defensiveMove', need: 5 }] };
+    expect(doneSteps(plan as never, { ...base, puzzles: 9, themes: { mate: 9 } })).toEqual([false]);
+    expect(doneSteps(plan as never, { ...base, puzzles: 5, themes: { defensiveMove: 5 } })).toEqual([true]);
+  });
+});

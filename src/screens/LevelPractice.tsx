@@ -8,6 +8,10 @@ import { LoadFailed, Loading } from '../ui/Loading';
 /** Practice puzzles for one level, drawn from that level's placement puzzles. */
 export default function LevelPractice() {
   const { level = '1' } = useParams();
+  return <LevelRun key={level} level={level} />;
+}
+
+function LevelRun({ level }: { level: string }) {
   const { t } = useTranslation();
   const [set, setSet] = useState<PuzzleItem[] | null>(null);
   const [failed, setFailed] = useState(false);

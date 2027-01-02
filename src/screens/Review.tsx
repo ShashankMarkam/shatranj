@@ -10,7 +10,7 @@ import { useFitBoard } from '../ui/useFitBoard';
 import { TopBack } from '../ui/TopBack';
 import { Empty } from '../ui/Empty';
 import { Ico } from '../ui/Ico';
-import { dueCards, isSource, recordReview, saveGrade, type ReviewCard } from '../review/queue';
+import { dueCards, isSource, recordReview, saveGrade, clearMissed, type ReviewCard } from '../review/queue';
 import { playSound } from '../sound/sound';
 import { Finish } from '../ui/Finish';
 import { StampArt } from '../stamps/StampArt';
@@ -91,6 +91,7 @@ function Cards({ set, onMore }: { set: ReviewCard[]; onMore: () => void }) {
   function onRight() {
     if (tries === 0 && !helped) setClean((n) => n + 1);
     void saveGrade(card, tries+(helped?1:0)).then(recordReview);
+    if (tries === 0 && !helped && card.unitId === 'puzzle') void clearMissed(card);
     playSound(tries === 0 ? 'right' : 'wrong');
     resolve('solved', 'right');
   }
@@ -103,7 +104,7 @@ function Cards({ set, onMore }: { set: ReviewCard[]; onMore: () => void }) {
     reveal();
   }
   function reveal() {
-    void saveGrade(card, 2).then(recordReview);
+    void saveGrade(card, 3); // shown the answer: it starts again, and does not count as a review
     playSound('wrong');
     resolve('revealed', 'answer');
   }

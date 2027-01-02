@@ -67,7 +67,29 @@ export async function dueCards(limit = REVIEW_BATCH): Promise<ReviewCard[]> {
 export const dueCount = (): Promise<number> => db.reviewCards.where('due').belowOrEqual(today()).count();
 
 export async function saveGrade(card: ReviewCard, mistakes: number): Promise<void> {
-  try { await db.reviewCards.put(gradeCard(card, mistakes, today())); } catch { /* ignore */ }
+  try {
+    // graded on the card as it is now: another tab may have missed it since this one was shown
+    await db.transaction('rw', db.reviewCards, async () => {
+      await db.reviewCards.put(gradeCard((await db.reviewCards.get(card.id)) ?? card, mistakes, today()));
+    });
+  } catch { /* ignore */ }
+}
+
+/** A puzzle solved on your own in review is no longer one you missed. */
+export async function clearMissed(card: ReviewCard): Promise<void> {
+  try {
+    const key = `${card.fen.split(' ').slice(0, 4).join(' ')}|${card.line.join(' ')}`;
+    const last = (await db.puzzleLog.filter((r) => r.positionKey === key).toArray()).pop();
+    if (last && !last.correct) await db.puzzleLog.add({ puzzleId: last.puzzleId, positionKey: key, at: new Date().toISOString(), correct: true, outcome: 'clean', review: true, ...(last.themes && { themes: last.themes }) });
+  } catch { /* ignore */ }
+}
+
+/** A missed puzzle replayed cleanly: its review card moves up too. */
+export async function gradePuzzleCard(fen: string): Promise<void> {
+  try {
+    const card = await db.reviewCards.get(`p:${fen}`);
+    if (card) await saveGrade(card, 0);
+  } catch { /* ignore */ }
 }
 
 /** One card reviewed: counts toward today, and the third one of the day keeps the streak. Never throws. */

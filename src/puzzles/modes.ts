@@ -1,4 +1,4 @@
-import type { PuzzleItem } from './store';
+import { freshOnly, type PuzzleItem } from './store';
 
 export const MODES = ['storm', 'rush', 'survival', 'streak'] as const;
 export type Mode = (typeof MODES)[number];
@@ -22,7 +22,7 @@ export function comboBonus(combo: number): number {
 
 /** Every puzzle in the pool, easiest first from about 300 below `rating`, shuffled inside runs of 8 so repeats differ. */
 export function runOrder(pool: Record<number, PuzzleItem[]>, rating: number, rand: () => number = Math.random): PuzzleItem[] {
-  const all = Object.values(pool).flat().sort((a, b) => a.rating - b.rating || a.id.localeCompare(b.id));
+  const all = freshOnly(Object.values(pool).flat(), new Set()).sort((a, b) => a.rating - b.rating || a.id.localeCompare(b.id));
   const from = Math.max(0, all.findIndex((p) => p.rating >= rating - 300));
   const ordered = [...all.slice(from), ...all.slice(0, from)];
   for (let i = 0; i < ordered.length; i += 8) {

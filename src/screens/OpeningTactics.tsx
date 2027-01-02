@@ -10,6 +10,10 @@ import { Session } from './PuzzlePlay';
 /** Ten puzzles from real games of one opening, near the player's own puzzle rating. */
 export default function OpeningTactics() {
   const { famId = '' } = useParams();
+  return <FamRun key={famId} famId={famId} />;
+}
+
+function FamRun({ famId }: { famId: string }) {
   const { data } = useOpenings();
   const stats = usePuzzleStats();
   const [set, setSet] = useState<PuzzleItem[] | null>(null);

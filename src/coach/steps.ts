@@ -26,7 +26,7 @@ export interface Plan {
   /** Steps finished that leave no count behind. */
   ticked: StepKind[];
 }
-export interface Counts { lessons: number; puzzles: number; reviews: number; games: number; lessonIds?: string[] }
+export interface Counts { lessons: number; puzzles: number; reviews: number; games: number; lessonIds?: string[]; /** Puzzles solved on your own today, by theme. */ themes?: Record<string, number> }
 
 const MINUTES: Record<StepKind, number> = { review: 4, fix: 5, lesson: 5, solve: 6, master: 8, drill: 6, play: 12 };
 /** Your own mistakes in one session. */
@@ -122,6 +122,8 @@ export function doneSteps(p: Plan, now: Counts): boolean[] {
     if (s.kind === 'master' || s.kind === 'drill' || s.kind === 'fix') return p.ticked.includes(s.kind);
     if (s.kind === 'lesson') return now.lessonIds && s.what ? now.lessonIds.includes(s.what) && !p.base.lessonIds?.includes(s.what) : now.lessons - p.base.lessons >= (s.need ?? 1);
     if (s.kind === 'play') return now.games > p.base.games;
+    // a themed step counts only that theme; an opening's puzzles carry no tag of their own
+    if (s.kind === 'solve' && s.what && !s.name && now.themes && p.base.themes) return (now.themes[s.what] ?? 0) - (p.base.themes[s.what] ?? 0) >= (s.need ?? 1);
     return now[s.kind === 'solve' ? 'puzzles' : 'reviews'] - p.base[s.kind === 'solve' ? 'puzzles' : 'reviews'] >= (s.need ?? 1);
   });
 }
@@ -129,8 +131,10 @@ export function doneSteps(p: Plan, now: Counts): boolean[] {
 const KEY = 'coach:plan';
 async function countsNow(day: string): Promise<Counts> {
   const since = new Date(`${day}T00:00:00`).toISOString();
-  const [d, bots, online, lessons] = await Promise.all([db.daily.get(day), db.games.where('at').aboveOrEqual(since).count(), db.online.where('at').aboveOrEqual(since).count(), db.progress.filter(r=>r.completedAt>=since).toArray()]);
-  return { lessons: d?.lessons ?? 0, puzzles: d?.puzzles ?? 0, reviews: d?.reviews ?? 0, games: bots + online, lessonIds:lessons.map(r=>r.lessonId) };
+  const [d, bots, online, lessons, solved] = await Promise.all([db.daily.get(day), db.games.where('at').aboveOrEqual(since).count(), db.online.where('at').aboveOrEqual(since).count(), db.progress.filter(r=>r.completedAt>=since).toArray(), db.puzzleLog.where('at').aboveOrEqual(since).filter(r=>r.correct && !r.review).toArray()]);
+  const themes: Record<string, number> = {};
+  for (const r of solved) for (const th of r.themes ?? []) themes[th] = (themes[th] ?? 0) + 1;
+  return { lessons: d?.lessons ?? 0, puzzles: d?.puzzles ?? 0, reviews: d?.reviews ?? 0, games: bots + online, lessonIds:lessons.map(r=>r.lessonId), themes };
 }
 
 export interface Coach { plan: Plan; done: boolean[]; /** The first step still to do. */ next: Step | null; diagnosis: ReturnType<typeof diagnose>; skill: ReturnType<typeof areaOfSkills>; focus: Area | null; lesson: string | null }
@@ -167,8 +171,10 @@ export async function keepPlan(plan: Plan): Promise<void> {
     const kept=await db.meta.get(KEY);
     let current:Plan|null=null;
     try{current=JSON.parse(kept?.value??"null") as Plan|null;}catch{/* repair */}
-    if(current?.date===plan.date&&current.level===plan.level&&current.ticked.length>plan.ticked.length)return;
-    if(kept?.value!==JSON.stringify(plan))await db.meta.put({key:KEY,value:JSON.stringify(plan)});
+    // what either tab has finished today stays finished
+    const ticked=current?.date===plan.date&&current.level===plan.level?[...new Set([...plan.ticked,...current.ticked])]:plan.ticked;
+    const next=JSON.stringify({...plan,ticked});
+    if(kept?.value!==next)await db.meta.put({key:KEY,value:next});
   });
 }
 

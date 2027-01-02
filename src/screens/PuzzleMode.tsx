@@ -110,6 +110,8 @@ export default function PuzzleMode() {
     setPhase('run');
   }
   function advance() {
+    // every puzzle once: a run that uses them all up ends, it does not start over
+    if (index + 1 >= (order?.length ?? 0)) return finish(solvedRef.current);
     setIndex((i) => i + 1);
     setStatus('active');
     setShake(0);
@@ -145,7 +147,7 @@ export default function PuzzleMode() {
   }
 
   const title = t(`modes.${mode}.title`);
-  const p = order?.[index % (order?.length || 1)];
+  const p = order?.[index];
 
   if (failed) return <LoadFailed to={back} title={title} />;
   if (!order || !p) return <Loading to={back} title={title} />;
