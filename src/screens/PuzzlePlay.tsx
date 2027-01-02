@@ -168,7 +168,7 @@ export function Session({ backTo, title, set, onMore, backLabel, review = false 
             const r = (stats?.recent ?? [])[i - (10 - (stats?.recent.length ?? 0))];
             return <i key={i} className={r === undefined ? '' : r ? 'ok' : 'miss'} />;
           })}
-          <span className="streak-n"><Icon name="flame" size={18} width={4} /> {stats?.streak ?? 0}</span>
+          <span className="streak-n"><Icon name="flame" days={stats?.streak ?? 0} size={18} /> {stats?.streak ?? 0}</span>
         </span>
       </div>
       {review && <p className="muted small center">{t('overhaul.previouslyMissed')}</p>}

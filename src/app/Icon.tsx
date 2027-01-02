@@ -100,12 +100,28 @@ const PATHS = {
 /** `flame` is the streak's own mark, drawn apart from the washed icons: see `Flame`. */
 export type IconName = keyof typeof PATHS | 'flame';
 
+/** The streak flame's colours, top to bottom: grey for a young streak, red-orange from a week, purple from a hundred days. */
+const FLAME_COLOURS = { grey: ['#8f8f96', '#dcdce0'], red: ['#ff2158', '#ffc247'], purple: ['#6a1be0', '#e287f5'] } as const;
+/** Three drawings of each shape with the same commands, so one melts into the next and the flame flickers. */
+const OUTER = [
+  'M32 62C16 62 6 52 6 39C6 31 10 26 15 21C15 27 18 31 22 31C28 24 20 14 36 2C36 14 50 20 46 33C49 37 54 33 54 27C57 31 58 35 58 40C58 53 47 62 32 62Z',
+  'M32 62C16 62 7 52 7 40C7 33 9 28 12 23C15 29 19 32 23 30C28 22 22 15 31 3C35 13 49 22 46 34C50 37 55 32 58 27C58 32 57 36 57 41C57 53 46 62 32 62Z',
+  'M32 62C17 62 6 51 6 39C6 32 11 25 17 22C14 28 17 32 21 31C27 25 24 13 39 4C37 15 51 19 47 32C48 37 52 34 52 26C56 30 59 34 58 40C57 53 47 62 32 62Z',
+];
+const INNER = [
+  'M32 58C23 58 18 51 19 44C19 40 21 37 23 35C23 40 26 42 29 41C33 36 27 29 34 22C34 30 43 33 42 42C43 44 45 42 46 39C47 51 42 58 32 58Z',
+  'M32 58C23 58 17 51 18 45C18 41 19 39 21 36C23 41 27 43 30 40C34 34 29 30 31 23C35 30 42 34 41 43C43 45 46 41 47 38C48 51 41 58 32 58Z',
+  'M32 58C23 58 18 50 18 43C19 40 22 36 25 34C22 39 25 42 28 41C32 37 28 28 37 23C35 31 44 32 43 41C43 44 44 43 45 40C47 51 42 58 32 58Z',
+];
+/** Bits of fire that break off and rise. */
+const SPARKS = [['M17 18c-4-3-3-9 3-11-3 4 1 6-3 11z', '0s'], ['M27 11c-3-3-2-7 0-9-1 4 4 4 0 9z', '0.45s']] as const;
+
 /** Mount once near the app root: defines the hand-drawn wobble filter the icons use. */
 export function SketchDefs() {
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
       <defs>
-        <radialGradient id="flame-light" cx="50%" cy="72%" r="56%"><stop offset="45%" stopColor="#d396dc" /><stop offset="100%" stopColor="#9a2fb4" /></radialGradient>
+        {Object.entries(FLAME_COLOURS).map(([tier, [top, bottom]]) => <linearGradient key={tier} id={`flame-${tier}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={top} /><stop offset="100%" stopColor={bottom} /></linearGradient>)}
         <filter id="sketch" x="-8%" y="-8%" width="116%" height="116%">
           <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3" result="n" />
           <feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G" />
@@ -115,21 +131,30 @@ export function SketchDefs() {
   );
 }
 
-/** The streak flame: purple, lit from inside, with a darker flame in its heart, inked by hand. */
-function Flame({ size }: { size: number }) {
+/** The streak flame, flickering and inked by hand. It holds still for people who ask for less motion. */
+function Flame({ size, days = 100 }: { size: number; days?: number }) {
+  const tier = days >= 100 ? 'purple' : days >= 7 ? 'red' : 'grey';
+  const moves = !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const flicker = (frames: string[]) => moves && <animate attributeName="d" dur="0.9s" repeatCount="indefinite" values={[...frames, frames[0]].join(';')} />;
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false" className="hicon">
-      <g filter="url(#sketch)" stroke="var(--text)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M26 2c13 0 23 10 19 26 1 6 7 5 9 0 4 4 6 10 6 15 0 12-12 20-28 20S4 53 4 40c0-9 3-16 8-20-1 5 0 9 2 11 0-10 15-14 12-23-1-3-3-4-3-6z" fill="url(#flame-light)" />
-        <path d="M36 24c-6 4-11 13-9 22 1 3-2 3-4-2-2 3-3 5-3 8 0 7 5 11 12 11s12-5 12-11c0-8-10-12-8-28z" fill="#9a2fb4" />
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false" className={`hicon flame-${tier}`}>
+      <g filter="url(#sketch)" stroke="var(--text)" strokeWidth="2.5" strokeLinejoin="round">
+        <path d={OUTER[0]} fill={`url(#flame-${tier})`}>{flicker(OUTER)}</path>
+        <path d={INNER[0]} fill="#fff" fillOpacity="0.6" stroke="none">{flicker(INNER)}</path>
+        {moves && SPARKS.map(([d, begin]) => (
+          <path key={d} d={d} fill={`url(#flame-${tier})`} strokeWidth="1.5" opacity="0">
+            <animate attributeName="opacity" dur="0.9s" begin={begin} repeatCount="indefinite" values="0;1;0" />
+            <animateTransform attributeName="transform" type="translate" dur="0.9s" begin={begin} repeatCount="indefinite" values="0 4;0 -3" />
+          </path>
+        ))}
       </g>
     </svg>
   );
 }
 
 /** `draw` makes the ink lines draw themselves in once, like a pen, then the colour wash fades up. */
-export function Icon({ name, size = 24, width = 3, draw = false, box = '0 0 64 64' }: { name: IconName; size?: number; width?: number; draw?: boolean; box?: string }) {
-  if (name === 'flame') return <Flame size={size} />;
+export function Icon({ name, size = 24, width = 3, draw = false, box = '0 0 64 64', days }: { name: IconName; size?: number; width?: number; draw?: boolean; box?: string; days?: number }) {
+  if (name === 'flame') return <Flame size={size} days={days} />;
   const p = PATHS[name];
   const ink = [...p.d, ...p.line];
   return (

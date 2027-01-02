@@ -11,7 +11,6 @@ import { replayIntro } from '../ui/Splash';
 import { Sheet } from '../ui/Sheet';
 import { STAMPS } from '../stamps/catalog';
 import { StampArt } from '../stamps/StampArt';
-import { DebugClock } from '../ui/DebugClock';
 import { useStats } from '../progress/useStats';
 import { updateSettings, useSettings } from '../progress/settings';
 import { RatingRow } from '../ui/RatingRow';
@@ -64,7 +63,7 @@ export default function Me() {
       <>
       <div className="me-stats">
         {([['me.streak', stats.streak, 'flame', '/me/streak'], ['me.bestStreak', stats.best, 'crown', '/me/streak'], ['me.xp', stats.xp, 'sparkle', '/me/stamps'], ['me.lessons', stats.lessons, 'kitaab', '/learn']] as const).map(([k, v, icon, to]) => (
-          <Link key={k} to={to}><span className="me-stat-ico"><Icon name={icon} size={30} /></span><span>{t(k)}</span><b className="num">{v}</b></Link>
+          <Link key={k} to={to}><span className="me-stat-ico"><Icon name={icon} days={v} size={30} /></span><span>{t(k)}</span><b className="num">{v}</b></Link>
         ))}
       </div>
       <div className="big-tiles low" style={{ ['--n' as string]: 6 }}>
@@ -121,7 +120,6 @@ export default function Me() {
         </Sheet>
       )}
       {settings?.persisted === false && <p className="muted small center" role="note">{t('me.persistNote')}</p>}
-      <DebugClock />
     </section>
   );
 }

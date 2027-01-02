@@ -100,7 +100,7 @@ export default function Today() {
     <Card
       to={`/train/level/${self.level}`} fen={pool[1]?.fen ?? START_BOARD} art={<Icon name="puzzle" size={36} />}
       title={t('h.puzzle')} cta={t('h.puzzles')}
-      stat={puzzles && <span className="h-num"><b className="num">{puzzles.rating}</b>{puzzles.streak > 0 && <><Icon name="flame" size={18} /><b className="num">{puzzles.streak}</b></>}</span>}
+      stat={puzzles && <span className="h-num"><b className="num">{puzzles.rating}</b>{puzzles.streak > 0 && <><Icon name="flame" days={puzzles.streak} size={18} /><b className="num">{puzzles.streak}</b></>}</span>}
     />
   );
   const behind = coach?.done.filter(Boolean).length ?? 0;
@@ -118,7 +118,7 @@ export default function Today() {
       <h1 id="screen-title" className="sr-only">{t('app.name')}</h1>
       <div className="h-head">
         <Link className="h-me" to="/me"><Avatar avatar={profile.avatar} size={44} /><span className="h-who"><strong>{profile.name || t('me.guest')} <Flair id={profile.flair} size={18} /></strong>{day?.goalMet && <span className="muted small">{t('h.met')}</span>}</span></Link>
-        <Link className={glow ? 'h-streak glow' : 'h-streak'} to="/me/streak" aria-label={t('h.dayStreak', { count: stats.streak })} title={t('h.dayStreak', { count: stats.streak })}><Icon name="flame" size={36} /><strong className="num">{stats.streak}</strong></Link>
+        <Link className={glow ? 'h-streak glow' : 'h-streak'} to="/me/streak" aria-label={t('h.dayStreak', { count: stats.streak })} title={t('h.dayStreak', { count: stats.streak })}><Icon name="flame" days={stats.streak} size={40} /><strong className="num">{stats.streak}</strong></Link>
       </div>
       {waiting.length > 0 && <div className="h-dues">
         {waiting.map(([kind, n, icon, to]) => <Link key={kind} className="h-due" to={to}><Icon name={icon} size={26} /><strong>{t(`h.${kind}`, { count: n })}</strong><Ico name="fwd" /></Link>)}
@@ -150,7 +150,7 @@ export default function Today() {
               : <Link className="btn secondary" to="/play/friends">{t('friends.find')}</Link>}
           </section>
           <Link className="card h-box h-week" to="/me/streak">
-            <span className="h-row"><Icon name="flame" size={32} /><strong>{t('h.dayStreak', { count: stats.streak })}</strong></span>
+            <span className="h-row"><Icon name="flame" days={stats.streak} size={32} /><strong>{t('h.dayStreak', { count: stats.streak })}</strong></span>
             <span className="h-days">{DAYS.map((d, i) => <span key={d}><small className="muted">{t(`day.${d}`)}</small><i className={kept[i] ? 'on' : week[i] === todayDate() ? 'now' : ''} /></span>)}</span>
           </Link>
           <Link className="card h-box h-row" to="/play/leaderboard"><Icon name="chart" size={32} /><strong className="grow">{t('h.board')}</strong><Ico name="fwd" /></Link>
