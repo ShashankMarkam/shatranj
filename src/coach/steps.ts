@@ -133,7 +133,8 @@ export function doneSteps(p: Plan, now: Counts): boolean[] {
 const KEY = 'coach:plan';
 async function countsNow(day: string): Promise<Counts> {
   const since = new Date(`${day}T00:00:00`).toISOString();
-  const [d, bots, online, lessons, solved] = await Promise.all([db.daily.get(day), db.games.where('at').aboveOrEqual(since).count(), db.online.where('at').aboveOrEqual(since).count(), db.progress.filter(r=>r.completedAt>=since).toArray(), db.puzzleLog.where('at').aboveOrEqual(since).filter(r=>r.correct && !r.review).toArray()]);
+  const [d, bots, online, lessons, solved] = await Promise.all([db.daily.get(day), // the plan's "play a game" step needs a real game: at least five moves each, not one abandoned at once
+    db.games.where('at').aboveOrEqual(since).filter((g) => g.moves.length >= 10).count(), db.online.where('at').aboveOrEqual(since).filter((g) => g.moves.length >= 10).count(), db.progress.filter(r=>r.completedAt>=since).toArray(), db.puzzleLog.where('at').aboveOrEqual(since).filter(r=>r.correct && !r.review).toArray()]);
   const themes: Record<string, number> = {};
   for (const r of solved) for (const th of r.themes ?? []) themes[th] = (themes[th] ?? 0) + 1;
   return { lessons: d?.lessons ?? 0, puzzles: d?.puzzles ?? 0, reviews: d?.reviews ?? 0, games: bots + online, lessonIds:lessons.map(r=>r.lessonId), themes };
