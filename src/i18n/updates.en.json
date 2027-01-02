@@ -1,6 +1,6 @@
 {
   "update.1-5-1.title": "Safer play and sign-out",
-  "update.1-5-1.1": "You can only be in one live game at a time, and a move that could not be sent now says so.",
+  "update.1-5-1.1": "Pressing play again in quick pairing takes you back to your running game, and a move that could not be sent now says so.",
   "update.1-5-1.2": "Signing out now ends that sign-in on our server too, and private clubs no longer show their admins to outsiders.",
   "update.1-5-0.title": "A round of fixes",
   "update.1-5-0.1": "Puzzles you needed help with now come back in review, and the coach counts only the practice it asked for.",

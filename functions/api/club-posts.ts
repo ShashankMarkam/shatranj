@@ -24,7 +24,7 @@ interface Row { id: number; kind: string; title: string; body: string; at: numbe
 const SELECT = `SELECT x.id AS id, x.kind AS kind, x.title AS title, x.body AS body, x.created_at AS at, x.sub = ? AS mine,
   (SELECT COUNT(*) FROM club_posts r WHERE r.parent = x.id) AS replies, p.username AS username, p.display_name AS display_name, ${AVATAR}
   FROM club_posts x JOIN players p ON p.sub = x.sub
-  WHERE x.club_id = ? AND NOT EXISTS (SELECT 1 FROM blocks b, (SELECT ? AS me) m WHERE (b.blocker = m.me AND b.blocked = x.sub) OR (b.blocker = x.sub AND b.blocked = m.me))`;
+  WHERE x.club_id = ? AND NOT EXISTS (SELECT 1 FROM blocks b, (SELECT ? AS me, ? AS moderator) m WHERE (b.blocker = m.me AND b.blocked = x.sub) OR (m.moderator = 0 AND b.blocker = x.sub AND b.blocked = m.me))`;
 const out = (r: Row) => ({ id: r.id, kind: r.kind, title: r.title, body: r.body, at: r.at, replies: r.replies, mine: r.mine === 1, username: r.username, displayName: r.display_name, avatar: r.avatar, flair: r.flair });
 
 export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
@@ -32,16 +32,18 @@ export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   const q = new URL(request.url).searchParams;
   const club = Number(q.get('club')) || 0;
-  if (!(await roleIn(env.DB, club, sub))) return reply({ error: 'forbidden' }, 403);
+  const role = await roleIn(env.DB, club, sub);
+  if (!role) return reply({ error: 'forbidden' }, 403);
+  const moderator = role === 'member' ? 0 : 1;
   const topic = Number(q.get('topic')) || 0;
   if (topic) {
-    const rows = (await env.DB.prepare(`${SELECT} AND (x.id = ? AND x.kind = 'topic' OR x.parent = ?) ORDER BY x.id LIMIT 201`).bind(sub, club, sub, topic, topic).all<Row>()).results;
+    const rows = (await env.DB.prepare(`${SELECT} AND (x.id = ? AND x.kind = 'topic' OR x.parent = ?) ORDER BY x.id LIMIT 201`).bind(sub, club, sub, moderator, topic, topic).all<Row>()).results;
     return rows.some((r) => r.id === topic) ? reply({ posts: rows.map(out) }) : reply({ error: 'gone' }, 404);
   }
   const kind = q.get('kind') ?? 'chat';
   if (!['chat', 'news', 'note', 'topic'].includes(kind)) return reply({ error: 'invalid' }, 400);
   // the newest 60, put back into reading order for chat
-  const rows = (await env.DB.prepare(`${SELECT} AND x.kind = ? AND x.id > ? ORDER BY x.id DESC LIMIT 60`).bind(sub, club, sub, kind, Number(q.get('after')) || 0).all<Row>()).results;
+  const rows = (await env.DB.prepare(`${SELECT} AND x.kind = ? AND x.id > ? ORDER BY x.id DESC LIMIT 60`).bind(sub, club, sub, moderator, kind, Number(q.get('after')) || 0).all<Row>()).results;
   return reply({ posts: (kind === 'chat' ? rows.reverse() : rows).map(out) });
 }
 

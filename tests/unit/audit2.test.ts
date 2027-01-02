@@ -91,3 +91,16 @@ describe('signing out', () => {
     expect(await readSession(request, 's', undefined, db)).toBeNull();
   });
 });
+
+describe('club posts and blocks', () => {
+  it('hides both ways for members, but never hides a post from a moderator who was blocked', async () => {
+    const { DatabaseSync } = await import('node:sqlite');
+    const raw = new DatabaseSync(':memory:');
+    raw.exec('CREATE TABLE blocks (blocker TEXT, blocked TEXT); CREATE TABLE posts (sub TEXT); INSERT INTO posts VALUES (\'author\'); INSERT INTO blocks VALUES (\'author\', \'reader\');');
+    const { readFileSync } = await import('node:fs');
+    const filter = /NOT EXISTS \(SELECT 1 FROM blocks[\s\S]*?m\.me\)\)/.exec(readFileSync('functions/api/club-posts.ts', 'utf8'))![0];
+    const seen = (moderator: number) => raw.prepare(`SELECT * FROM posts x WHERE ${filter}`).all('reader', moderator).length;
+    expect(seen(0)).toBe(0);
+    expect(seen(1)).toBe(1);
+  });
+});

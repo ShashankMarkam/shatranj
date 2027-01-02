@@ -21,6 +21,8 @@ export interface Plan {
   level: number;
   focus: Area | null;
   steps: Step[];
+  /** Whether there were reviews due and mistakes to fix when it was made. */
+  saw?: { due: boolean; fix: boolean };
   /** What was already done when the plan was made. */
   base: Counts;
   /** Steps finished that leave no count behind. */
@@ -113,7 +115,7 @@ export function makePlan(f: Facts): Plan {
   }
   // An indivisible activity can be slightly longer than the requested budget.
   if (!kept.length && steps.length) kept.push(steps[0]);
-  return { date: f.date, budgetMinutes:f.minutes, level: f.level, focus: f.focus, steps: kept, base: f.base, ticked: [] };
+  return { date: f.date, budgetMinutes:f.minutes, level: f.level, focus: f.focus, steps: kept, base: f.base, ticked: [], saw: { due: f.due > 0, fix: f.fix > 0 } };
 }
 
 /** Which steps are behind you, from what has been done since the plan was made. */
@@ -156,7 +158,7 @@ export async function loadCoach(): Promise<Coach> {
   try { const p = JSON.parse(kept?.value ?? 'null') as Plan | null; if (p?.date === date && p.level === level && ((p.focus === focus && p.budgetMinutes===budgetMinutes) || doneSteps(p, now).some(Boolean))) plan = p; // new games can change the focus, until you have started
     } catch { /* made again below */ }
   // not started yet, and something new needs fixing or reviewing since it was made: make it again
-  if (plan && !doneSteps(plan, now).some(Boolean) && ((due > 0 && !plan.steps.some((s) => s.kind === 'review')) || (toFix(wrong).length > 0 && !plan.steps.some((s) => s.kind === 'fix')))) plan = null;
+  if (plan && !doneSteps(plan, now).some(Boolean) && ((due > 0 && plan.saw?.due === false) || (plan.saw?.fix === false && toFix(wrong).length > 0))) plan = null;
   if (!plan) {
     const { doneDrills } = await import('../endgames/done');
     const mine = focus === 'opening' ? (await db.openingRep.toArray()).filter((r) => r.famId in tactics) : [];

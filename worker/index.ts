@@ -298,10 +298,20 @@ export class Game {
 /** One room where quick-pairing players wait. All the logic is in LobbyCore; this only wires it to the game objects and the database. */
 export class Lobby {
   private core: LobbyCore;
+  private ctx: DurableObjectState;
+  async alarm(): Promise<void> {
+    const kept = await this.ctx.storage.list<Match>({ prefix: 'm:' });
+    const old = [...kept].filter(([, m]) => Date.now() - m.at >= 86_400_000).map(([k]) => k);
+    for (let i = 0; i < old.length; i += 128) await this.ctx.storage.delete(old.slice(i, i + 128));
+    if (old.length < kept.size) await this.ctx.storage.setAlarm(Date.now() + 86_400_000);
+  }
   constructor(ctx: DurableObjectState, env: Env) {
+    this.ctx = ctx;
     this.core = new LobbyCore({
       playing: async (id) => ((await (await env.GAME.get(env.GAME.idFromName(id)).fetch('https://game/status')).json()) as { playing?: boolean }).playing === true,
-      save: (sub, m) => ctx.storage.put(`m:${sub}`, m),
+      // shortcut: kept a day at most (no live game lasts longer), so a deleted account's id does not stay behind
+      save: async (sub, m) => { await ctx.storage.put(`m:${sub}`, m); if ((await ctx.storage.getAlarm()) === null) await ctx.storage.setAlarm(Date.now() + 86_400_000); },
+      drop: (sub) => ctx.storage.delete(`m:${sub}`),
       load: (sub) => ctx.storage.get<Match>(`m:${sub}`),
       newId: randomId,
       coin: () => crypto.getRandomValues(new Uint8Array(1))[0] % 2 === 0,

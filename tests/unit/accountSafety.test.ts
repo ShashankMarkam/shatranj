@@ -63,7 +63,7 @@ describe('a finished online game when the database is failing', () => {
       storage: {
         get: async <T,>(k: string) => store.get(k) as T | undefined,
         put: async (k: string, v: unknown) => { store.set(k, v); },
-        setAlarm: async (t: number) => { alarm = t; },
+        getAlarm: async () => null, delete: async () => true, list: async () => new Map(), setAlarm: async (t: number) => { alarm = t; },
         deleteAll: async () => { wiped = true; },
       },
       acceptWebSocket: () => undefined,

@@ -82,7 +82,7 @@ export async function onRequestDelete({ request, env }: Ctx): Promise<Response> 
   const sub = await readSession(request, env.SESSION_SECRET);
   if (!sub) return reply({ error: 'unauthorized' }, 401);
   const prior = await revocationFor(env.DB, sub);
-  if (prior && prior.pending !== 1 && !(await readSession(request, env.SESSION_SECRET, undefined, env.DB))) return reply({ error: 'unauthorized' }, 401);
+  if (prior?.pending !== 1 && !(await readSession(request, env.SESSION_SECRET, undefined, env.DB))) return reply({ error: 'unauthorized' }, 401);
   const hash = await subjectHash(sub);
   await env.DB.prepare('INSERT INTO account_revocations (subject_hash,revoked_at,pending) VALUES (?,?,1) ON CONFLICT(subject_hash) DO UPDATE SET revoked_at=MAX(revoked_at,excluded.revoked_at),pending=1').bind(hash,Date.now()).run();
   await env.DB.prepare('DELETE FROM sync WHERE sub = ?').bind(sub).run();

@@ -27,6 +27,7 @@ export interface LobbyDeps {
   playing?(id: string): Promise<boolean>;
   save?(sub: string, m: Match): Promise<void>;
   load?(sub: string): Promise<Match | undefined>;
+  drop?(sub: string): Promise<unknown>;
 }
 export interface Match { id: string; at: number; searchId?: string }
 export const STALE_MS = 8_000;
@@ -64,7 +65,11 @@ export class LobbyCore {
       return { status: 'matched', id: found.id };
     }
     // a second tab or a restarted search must not put one player into two games at once
-    if (held && (await this.d.playing?.(held.id))) return { status: 'matched', id: held.id };
+    if (held) {
+      if (await this.d.playing?.(held.id)) return { status: 'matched', id: held.id };
+      this.last.delete(sub);
+      await this.d.drop?.(sub);
+    }
     const prev = this.seekers.get(sub);
     const same = prev && prev.base === s.base && prev.inc === s.inc && prev.rated === s.rated && prev.searchId === s.searchId;
     this.seekers.set(sub, { sub, base: s.base, inc: s.inc, rated: s.rated, rating: s.rating, since: same ? prev.since : now, seat: s.seat, last: now, searchId:s.searchId });
