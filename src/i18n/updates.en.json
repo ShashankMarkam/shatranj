@@ -1,4 +1,8 @@
 {
+  "update.1-5-0.title": "A round of fixes",
+  "update.1-5-0.1": "Puzzles you needed help with now come back in review, and the coach counts only the practice it asked for.",
+  "update.1-5-0.2": "Bot clocks are exact, a lone king can no longer win on time, and games with hints or take-backs do not move your bot rating.",
+  "update.1-5-0.3": "Safer accounts: switching, deleting and saving across devices, plus fixes for clubs, friends and races.",
   "update.1-4-2.title": "Your mistakes on home",
   "update.1-4-2.1": "A card for the mistakes you still have to fix now sits first on home, in place of the bot card.",
   "update.1-4-1.title": "A cleaner Learn and Play",

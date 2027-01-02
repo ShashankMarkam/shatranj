@@ -130,7 +130,12 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
       throw e;
     }
     const made = await env.DB.prepare('SELECT id FROM clubs WHERE slug = ?').bind(p.name.toLowerCase()).first<{ id: number }>();
-    await env.DB.prepare('INSERT INTO club_members (club_id, sub, joined_at) VALUES (?, ?, ?)').bind(made!.id, sub, now).run();
+    try {
+      await env.DB.prepare('INSERT INTO club_members (club_id, sub, joined_at) VALUES (?, ?, ?)').bind(made!.id, sub, now).run();
+    } catch (e) {
+      await dropClub(env.DB, made!.id); // a club nobody can run would also keep its name taken
+      throw e;
+    }
     return reply({ id: made!.id });
   }
 
@@ -152,7 +157,7 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
     }
     if (await full(sub)) return reply({ error: 'limit' }, 429);
     if ((await count(env, 'SELECT COUNT(*) AS n FROM club_members WHERE club_id = ?', id)) >= MAX_MEMBERS) return reply({ error: 'full' }, 409);
-    await env.DB.prepare('INSERT OR IGNORE INTO club_members (club_id, sub, joined_at, seen) VALUES (?, ?, ?, (SELECT COALESCE(MAX(id), 0) FROM club_posts WHERE club_id = ?))').bind(id, sub, now, id).run();
+    await env.DB.prepare(`INSERT OR IGNORE INTO club_members (club_id, sub, joined_at, seen) SELECT ?, ?, ?, (SELECT COALESCE(MAX(id), 0) FROM club_posts WHERE club_id = ?) WHERE (SELECT COUNT(*) FROM club_members WHERE club_id = ?) < ${MAX_MEMBERS}`).bind(id, sub, now, id, id).run();
     await env.DB.prepare('DELETE FROM club_requests WHERE club_id = ? AND sub = ?').bind(id, sub).run();
     return reply({ ok: true, id });
   }
@@ -221,7 +226,7 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
     if (b.action === 'approve') {
       if (await full(other.sub)) return reply({ error: 'limit' }, 429);
       if ((await count(env, 'SELECT COUNT(*) AS n FROM club_members WHERE club_id = ?', id)) >= MAX_MEMBERS) return reply({ error: 'full' }, 409);
-      await env.DB.prepare('INSERT OR IGNORE INTO club_members (club_id, sub, joined_at) VALUES (?, ?, ?)').bind(id, other.sub, now).run();
+      await env.DB.prepare(`INSERT OR IGNORE INTO club_members (club_id, sub, joined_at) SELECT ?, ?, ? WHERE (SELECT COUNT(*) FROM club_members WHERE club_id = ?) < ${MAX_MEMBERS}`).bind(id, other.sub, now, id).run();
     }
     await env.DB.prepare('DELETE FROM club_requests WHERE club_id = ? AND sub = ?').bind(id, other.sub).run();
     await logAction(env.DB, id, sub, b.action, other.sub);

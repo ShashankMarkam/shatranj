@@ -73,15 +73,19 @@ export default function PuzzleMode() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const [unsent, setUnsent] = useState<number | null>(null);
+  /** Hand in a race score, and say so if the server did not take it. */
+  function send(score: number) {
+    setUnsent(null);
+    void fetch('/api/races', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: raceId, score }) })
+      .then((r) => { if (!r.ok && r.status !== 409) throw new Error('race'); return fetch(`/api/races?id=${raceId}`); })
+      .then((r) => r.json())
+      .then((j: { race?: RaceView }) => j.race && setRace(j.race))
+      .catch(() => setUnsent(score));
+  }
   function finish(score: number) {
     setPhase('over');
-    if (raceId) {
-      void fetch('/api/races', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: raceId, score }) })
-        .then(() => fetch(`/api/races?id=${raceId}`))
-        .then((r) => r.json())
-        .then((j: { race?: RaceView }) => j.race && setRace(j.race))
-        .catch(() => undefined);
-    }
+    if (raceId) send(score);
     const isBest = saveBest(mode, score);
     void checkStamps();
     setNewBest(isBest);
@@ -164,7 +168,7 @@ export default function PuzzleMode() {
   if (phase !== 'run') {
     const over = phase === 'over';
     const played = race?.mine != null; // a race is one go: already handed in
-    const raceLine = race && (race.result ? t(`race.${race.result}`, { you: race.mine, them: race.theirs, name: `@${race.opponent}` }) : race.waiting || over ? t('race.waiting', { name: `@${race.opponent}` }) : '');
+    const raceLine = race && unsent === null && (race.result ? t(`race.${race.result}`, { you: race.mine, them: race.theirs, name: `@${race.opponent}` }) : race.waiting || over ? t('race.waiting', { name: `@${race.opponent}` }) : '');
     return (
       <div className="pg">
         <TopBack to={back} title={raceId ? title : t('tr.quick')} />
@@ -177,6 +181,7 @@ export default function PuzzleMode() {
             {newBest && !raceId && <p><span className="badge brand">{t('modes.newBest')}</span></p>}
             {over && seen > 0 && <SheruSays><p>{t(`drill.close.${acc >= 85 ? 'sharp' : acc >= 60 ? 'steady' : 'slow'}`)}</p></SheruSays>}
             {raceLine && <p role="status"><strong>{raceLine}</strong></p>}
+            {unsent !== null && <><p role="alert">{t('race.unsent')}</p><button type="button" className="btn secondary" onClick={() => send(unsent)}>{t('train.retry')}</button></>}
           </>
         ) : (
           <>

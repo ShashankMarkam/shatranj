@@ -26,6 +26,9 @@ interface Person {
 const AVATAR = "CASE WHEN substr(p.avatar, 1, 5) = 'data:' THEN '/api/avatar/' || p.username ELSE p.avatar END AS avatar, p.flair AS flair";
 const MAX_PENDING = 50;
 const CHALLENGE_MS = 60 * 60_000;
+const DAILY_MS = 3 * 86_400_000; // as long as a daily game waits for its second player
+// checked in the same statement that writes, so a block made meanwhile wins
+const NOT_BLOCKED = 'NOT EXISTS (SELECT 1 FROM blocks WHERE (blocker = ?1 AND blocked = ?2) OR (blocker = ?2 AND blocked = ?1))';
 const pair = (a: string, b: string): [string, string] => (a < b ? [a, b] : [b, a]);
 const out = (p: Person) => ({ username: p.username, displayName: p.display_name, avatar: p.avatar, flair: p.flair, lastSeen: p.last_seen });
 
@@ -46,9 +49,9 @@ export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
   const challenges = (
     await env.DB.prepare(
       `SELECT c.game_id AS game_id, c.tc_base AS tc_base, c.tc_inc AS tc_inc, p.username AS username, p.display_name AS display_name, ${AVATAR}, p.last_seen AS last_seen
-       FROM challenges c JOIN players p ON p.sub = c.from_sub WHERE c.to_sub = ? AND c.created_at > ? ORDER BY c.created_at DESC LIMIT 10`,
+       FROM challenges c JOIN players p ON p.sub = c.from_sub WHERE c.to_sub = ? AND c.created_at > CASE WHEN c.tc_base >= 86400 THEN ? ELSE ? END ORDER BY c.created_at DESC LIMIT 10`,
     )
-      .bind(sub, now - CHALLENGE_MS)
+      .bind(sub, now - DAILY_MS, now - CHALLENGE_MS)
       .all<Person & { game_id: string; tc_base: number; tc_inc: number }>()
   ).results;
   const blocked = (
@@ -132,7 +135,7 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
   }
   if (b.action === 'accept') {
     if (!row || row.status !== 'pending' || row.requester === sub) return reply({ error: 'noRequest' }, 404);
-    await env.DB.prepare("UPDATE friendships SET status = 'accepted' WHERE low = ? AND high = ?").bind(low, high).run();
+    await env.DB.prepare(`UPDATE friendships SET status = 'accepted' WHERE low = ?1 AND high = ?2 AND ${NOT_BLOCKED}`).bind(low, high).run();
     return reply({ ok: true });
   }
   if (b.action === 'request') {
@@ -145,12 +148,12 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
     if (row?.requester === sub) return reply({ error: 'sent' }, 409);
     if (row) {
       // they already asked you: asking back is the same as accepting
-      await env.DB.prepare("UPDATE friendships SET status = 'accepted' WHERE low = ? AND high = ?").bind(low, high).run();
+      await env.DB.prepare(`UPDATE friendships SET status = 'accepted' WHERE low = ?1 AND high = ?2 AND ${NOT_BLOCKED}`).bind(low, high).run();
       return reply({ ok: true, status: 'accepted' });
     }
     const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM friendships WHERE requester = ? AND status = 'pending'").bind(sub).first<{ n: number }>();
     if ((n?.n ?? 0) >= MAX_PENDING) return reply({ error: 'tooMany' }, 429);
-    await env.DB.prepare("INSERT INTO friendships (low, high, requester, status, created_at) VALUES (?, ?, ?, 'pending', ?)").bind(low, high, sub, Date.now()).run();
+    await env.DB.prepare(`INSERT INTO friendships (low, high, requester, status, created_at) SELECT ?1, ?2, ?3, 'pending', ?4 WHERE ${NOT_BLOCKED} ON CONFLICT DO NOTHING`).bind(low, high, sub, Date.now()).run();
     return reply({ ok: true, status: 'pending' });
   }
   return reply({ error: 'invalid' }, 400);

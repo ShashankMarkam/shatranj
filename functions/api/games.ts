@@ -7,20 +7,21 @@ import type { RatingChange } from '../../src/live/game';
 export const PAGE = 50;
 
 interface Row {
-  id: string; white_sub: string | null; white_username: string; black_username: string; white_name: string; black_name: string;
+  seq: number; id: string; white_sub: string | null; white_username: string; black_username: string; white_name: string; black_name: string;
   tc_base: number; tc_inc: number; result: string; reason: string; pgn: string; ended_at: number; rated: number; rating_change: string | null;
 }
 
 async function past(db: D1Like, sub: string, cursor: string): Promise<Response> {
-  const cut = cursor.indexOf(':');
-  const [at, id] = cut < 0 ? [0, ''] : [Number(cursor.slice(0, cut)) || 0, cursor.slice(cut + 1)];
+  // In the order games reached the archive, not the order they ended: a late save must not fall behind the cursor.
+  // An old-style cursor starts over once. shortcut: rowid is stable while the table is never rebuilt.
+  const after = cursor.startsWith('r') ? Number(cursor.slice(1)) || 0 : 0;
   const rows = (
     await db
       .prepare(
-        `SELECT id, white_sub, white_username, black_username, white_name, black_name, tc_base, tc_inc, result, reason, pgn, ended_at, rated, rating_change
-         FROM games WHERE (white_sub = ? OR black_sub = ?) AND (ended_at > ? OR (ended_at = ? AND id > ?)) ORDER BY ended_at, id LIMIT ?`,
+        `SELECT rowid AS seq, id, white_sub, white_username, black_username, white_name, black_name, tc_base, tc_inc, result, reason, pgn, ended_at, rated, rating_change
+         FROM games WHERE (white_sub = ? OR black_sub = ?) AND rowid > ? ORDER BY rowid LIMIT ?`,
       )
-      .bind(sub, sub, at, at, id, PAGE)
+      .bind(sub, sub, after, PAGE)
       .all<Row>()
   ).results;
   const more = rows.length === PAGE;
@@ -30,7 +31,7 @@ async function past(db: D1Like, sub: string, cursor: string): Promise<Response> 
   ).results.map((r) => r.id);
   return reply({
     more,
-    cursor: last ? `${last.ended_at}:${last.id}` : cursor,
+    cursor: last ? `r${last.seq}` : cursor,
     gone,
     games: rows.map((r) => {
       const white = r.white_sub === sub;

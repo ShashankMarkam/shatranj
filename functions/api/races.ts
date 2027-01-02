@@ -50,8 +50,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: A
     const open = await env.DB.prepare('SELECT COUNT(*) AS n FROM races WHERE (a = ? OR b = ?) AND (a_score IS NULL OR b_score IS NULL)').bind(sub, sub).first<{ n: number }>();
     if ((open?.n ?? 0) >= MAX_OPEN) return reply({ error: 'tooMany' }, 429);
     const seed = Math.floor(Math.random() * 2 ** 31);
-    await env.DB.prepare('INSERT INTO races (a, b, seed, created_at) VALUES (?, ?, ?, ?)').bind(sub, other.sub, seed, Date.now()).run();
-    const made = await env.DB.prepare('SELECT MAX(id) AS id FROM races WHERE a = ? AND b = ?').bind(sub, other.sub).first<{ id: number }>();
+    const made = await env.DB.prepare('INSERT INTO races (a, b, seed, created_at) VALUES (?, ?, ?, ?) RETURNING id').bind(sub, other.sub, seed, Date.now()).first<{ id: number }>();
     return reply({ id: made?.id }, 201);
   }
 

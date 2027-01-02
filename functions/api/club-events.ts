@@ -64,7 +64,7 @@ async function settle(db: D1Like, v: Vote, now: number): Promise<Vote> {
     }
   }
   // only one request wins: the row must still be as it was read
-  const won = await row<{ id: number }>(db, 'UPDATE club_vote_games SET moves = ?, turn_ends = ?, status = ?, result = ? WHERE id = ? AND moves = ? AND turn_ends = ? RETURNING id', next.moves, next.turn_ends, next.status, next.result, v.id, v.moves, v.turn_ends);
+  const won = await row<{ id: number }>(db, 'UPDATE club_vote_games SET moves = ?, turn_ends = ?, status = ?, result = ? WHERE id = ? AND moves = ? AND turn_ends = ? AND status = \'playing\' RETURNING id', next.moves, next.turn_ends, next.status, next.result, v.id, v.moves, v.turn_ends);
   return won ? next : ((await row<Vote>(db, 'SELECT * FROM club_vote_games WHERE id = ?', v.id)) ?? v);
 }
 const parts = (uci: string) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), ...(uci[4] ? { promotion: uci[4] } : {}) });
@@ -279,7 +279,7 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
     if (v.status !== 'playing') return reply({ error: 'gone' }, 404);
     if (b.action === 'resign') {
       if (!runs) return reply({ error: 'forbidden' }, 403);
-      await run("UPDATE club_vote_games SET status = 'ended', result = ? WHERE id = ?", v.club_a === me ? '0-1' : '1-0', id);
+      await run("UPDATE club_vote_games SET status = 'ended', result = ? WHERE id = ? AND status = 'playing'", v.club_a === me ? '0-1' : '1-0', id);
       await logAction(db, me, sub, 'resign.vote');
       return reply({ ok: true });
     }

@@ -50,11 +50,12 @@ export async function onRequestGet({ request, env }: { request: Request; env: Au
          ) g JOIN players p ON p.sub = g.sub
          WHERE (p.accept_requests = 1 OR p.sub = ?)
            AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.blocker = ? AND b.blocked = p.sub) OR (b.blocker = p.sub AND b.blocked = ?))
-         GROUP BY p.sub ORDER BY rating DESC, games, p.username LIMIT 50`,
+         GROUP BY p.sub ORDER BY rating DESC, games, p.username`,
       )
         .bind(sub, since, since, sub, sub, sub)
         .all<Row>()
     ).results;
+    // shortcut: every scorer of the week is read so your own line shows below 50th; rank in SQL if the list grows large
     const mine = rows.find((r) => r.mine === 1);
     let league: string | undefined;
     if (scope === 'week') {
@@ -64,7 +65,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: Au
       ).bind(sub, sub, since - 7 * 86_400_000, since, sub, sub).first<{ n: number | null }>();
       league = leagueOf(last?.n ?? 0);
     }
-    return reply({ minGames: 0, week: true, league, me: mine ? { rating: mine.rating, games: mine.games } : null, players: rows.map((r) => ({ username: r.username, displayName: r.display_name, avatar: r.avatar, flair: r.flair, rating: r.rating, games: r.games, you: r.mine === 1 })) });
+    return reply({ minGames: 0, week: true, league, me: mine ? { rating: mine.rating, games: mine.games } : null, players: rows.slice(0, 50).map((r) => ({ username: r.username, displayName: r.display_name, avatar: r.avatar, flair: r.flair, rating: r.rating, games: r.games, you: r.mine === 1 })) });
   }
   const club = Number(q.get('club')) || 0;
   if (club && !(await env.DB.prepare('SELECT 1 AS x FROM club_members WHERE club_id = ? AND sub = ?').bind(club, sub).first())) return reply({ error: 'forbidden' }, 403);
