@@ -77,8 +77,10 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 /* Home: ways to play beside three things to do, then games on the left and today's extras on the right */
 .home { max-width: 1160px; margin-inline: auto; width: 100%; }
 .h-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.h-streak { display: block; flex: none; border-radius: var(--r-s); }
-.streak-badge { display: block; }
+.h-streak { display: flex; flex: none; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; border-radius: var(--r-s); text-decoration: none; color: var(--text); font-size: var(--fs-l); }
+.h-streak.glow .hicon { animation: streak-glow 1.4s ease-in-out 0.2s 2; transform-origin: 50% 90%; }
+@keyframes streak-glow { 50% { transform: scale(1.18) rotate(-4deg); filter: drop-shadow(0 0 6px #ff9a3c) drop-shadow(0 0 14px #ff7a1a); } }
+@media (prefers-reduced-motion: reduce) { .h-streak.glow .hicon { animation: none; } }
 .h-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; }
 .h-play, .h-card { min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--surface); }
 .h-play { display: flex; flex-direction: column; gap: 8px; }
