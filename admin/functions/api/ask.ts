@@ -34,13 +34,11 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
 
   const figures = totalsOnly(await overview(env, me, days, tz));
   const res = await fetch('https://api.thesys.dev/v1/chat/completions', {
+    signal: AbortSignal.timeout(60_000),
     method: 'POST',
     headers: { Authorization: `Bearer ${env.THESYS_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ model: MODEL, stream: true, messages: [{ role: 'system', content: `${system()}\n\nThe figures, for the last ${days} day(s):\n${JSON.stringify(figures)}` }, { role: 'user', content: question }] }),
-  });
-  if (!res.ok || !res.body) {
-    const why = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
-    return reply({ error: 'upstream', message: why.error?.message }, 502);
-  }
+  }).catch(() => null);
+  if (!res?.ok || !res.body) return reply({ error: 'upstream', message: 'The AI service did not answer. Try again.' }, 502);
   return new Response(res.body, { headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' } });
 }

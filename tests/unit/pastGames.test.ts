@@ -22,9 +22,11 @@ function world() {
       },
     }),
   };
-  const game = (id: string, white: string | null, black: string | null, at: number, change: string | null = null) =>
+  const game = (id: string, white: string | null, black: string | null, at: number, change: string | null = null) => [
+    // a game is only ever saved for players who exist (the database makes any other side anonymous)
+    [white, black].forEach((s) => s && raw.prepare('INSERT OR IGNORE INTO players (sub, username, created_at, updated_at) VALUES (?, ?, 1, 1)').run(s, `u_${s}`)) ,
     raw.prepare('INSERT INTO games (id, white_sub, black_sub, white_username, black_username, white_name, black_name, tc_base, tc_inc, result, reason, pgn, plies, started_at, ended_at, rated, rating_change) VALUES (?, ?, ?, ?, ?, ?, ?, 600, 0, ?, ?, ?, 7, 1, ?, ?, ?)')
-      .run(id, white, black, white ? `u_${white}` : 'deleted', black ? `u_${black}` : 'deleted', white ? white.toUpperCase() : '', black ? black.toUpperCase() : '', '1-0', 'checkmate', PGN, at, change ? 1 : 0, change);
+      .run(id, white, black, white ? `u_${white}` : 'deleted', black ? `u_${black}` : 'deleted', white ? white.toUpperCase() : '', black ? black.toUpperCase() : '', '1-0', 'checkmate', PGN, at, change ? 1 : 0, change)];
   const get = async (sub: string | null, query = '') => {
     const h = new Map(sub ? [['cookie', `sh_session=${await makeSession(SECRET, sub)}`]] : []);
     const request = { url: `https://x.test/api/games${query}`, method: 'GET', headers: { get: (k: string) => h.get(k.toLowerCase()) ?? null } } as unknown as Request;

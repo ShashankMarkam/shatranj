@@ -53,6 +53,7 @@ export class Game {
   private async commit(state: GameState, now: number): Promise<void> {
     // a database hiccup must never lose the move that ended the game: without new ratings the result is still saved
     await this.ctx.storage.put('g', state);
+    await this.ctx.storage.setAlarm(now + RETRY_MS); // if anything below fails, the game is still woken; replaced when all goes well
     const s = state.status === 'ended' ? await this.settle(state, now).catch((e: unknown) => (console.error('rating update failed', s0(state), e), state)) : state;
     await this.ctx.storage.put('g', s);
     await this.track(s);
@@ -169,7 +170,10 @@ export class Game {
       }
       const current = await this.load();
       if (!current) return new Response('gone', { status: 404 });
-      const joined = join(tick(current, now), { ...seat, ...ratingFromHeader(ratings, speedOf(loaded.tc)) }, now);
+      // a flag that fell is saved even when this request only asked whether it may connect
+      const ticked = tick(current, now);
+      if (ticked !== current) await this.commit(ticked, now);
+      const joined = join(ticked, { ...seat, ...ratingFromHeader(ratings, speedOf(loaded.tc)) }, now);
       if (!joined.ok) return new Response('full', { status: 409 });
       // A plain GET (no upgrade) is the browser's pre-flight: 204 means "you may connect", and any other status says why not.
       if (request.headers.get('upgrade') !== 'websocket') return new Response(null, { status: 204 });
@@ -177,7 +181,7 @@ export class Game {
       this.ctx.acceptWebSocket(pair[1]);
       pair[1].serializeAttachment({ sub: seat.sub });
       pair[1].send(JSON.stringify({ t: 'you', c: roleOf(joined.state, seat.sub) }));
-      if (joined.state !== current) await this.commit(joined.state, now);
+      if (joined.state !== ticked) await this.commit(joined.state, now);
       else pair[1].send(JSON.stringify({ t: 'state', g: view(joined.state, now) }));
       return new Response(null, { status: 101, webSocket: pair[0] });
     }

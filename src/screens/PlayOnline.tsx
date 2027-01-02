@@ -25,6 +25,8 @@ function OnlineBody() {
   const [ratings, setRatings] = useState<Row[]>([]);
   const [seeking, setSeeking] = useState(params.get('go') === '1');
   const searchId = useRef(crypto.randomUUID());
+  const onScreen = useRef(true);
+  useEffect(() => { onScreen.current = true; return () => { onScreen.current = false; }; }, []);
   const [secs, setSecs] = useState(0);
   const [error, setError] = useState('');
 
@@ -55,7 +57,10 @@ function OnlineBody() {
     };
     timer = setTimeout(() => void poll(), 0);
     const tick = setInterval(() => setSecs(Math.round((Date.now() - started) / 1000)), 1000);
-    return () => { stop = true; clearTimeout(timer); clearInterval(tick); if (!matched) void Promise.resolve(request).catch(()=>undefined).then(()=>post({ cancel: true, searchId:id })).catch(()=>undefined); };
+    return () => { stop = true; clearTimeout(timer); clearInterval(tick); if (!matched) void Promise.resolve(request).catch(()=>undefined).then(()=>post({ cancel: true, searchId:id }))
+      // an opponent was found just as you cancelled: they are waiting, so go to the game (you can still abort it there)
+      .then(async (r) => { const j = (await r.json().catch(() => null)) as { status?: string; id?: string } | null; if (j?.status === 'matched' && j.id && onScreen.current) navigate(`/g/${j.id}`, { replace: true }); })
+      .catch(()=>undefined); };
   }, [seeking, tc, rated, navigate, t]);
 
   const row = ratings.find((r) => r.speed === speedOf(TIME_CONTROLS[tc]));

@@ -45,3 +45,16 @@ describe('bots and import', () => {
     expect(speedOf('86400+0')).toBe('daily');
   });
 });
+
+describe('account deletion in the database', () => {
+  it('leaves nothing behind for a write that arrives late', async () => {
+    const { DatabaseSync } = await import('node:sqlite');
+    const { readFileSync, readdirSync } = await import('node:fs');
+    const db = new DatabaseSync(':memory:');
+    for (const f of readdirSync('migrations').sort()) db.exec(readFileSync(`migrations/${f}`, 'utf8'));
+    db.exec("INSERT INTO players (sub,username,created_at,updated_at) VALUES ('a','ann',1,1),('b','bo',1,1)");
+    db.exec("DELETE FROM players WHERE sub='a'");
+    db.exec("INSERT INTO games (id,white_sub,black_sub,white_username,black_username,white_name,tc_base,tc_inc,result,reason,pgn,plies,started_at,ended_at) VALUES ('g','a','b','ann','bo','Ann',60,0,'1-0','resign','[White \"ann\"]',2,1,2)");
+    expect(db.prepare('SELECT white_sub, white_username, pgn, black_sub FROM games').get()).toEqual({ white_sub: null, white_username: 'deleted', pgn: '[White "deleted"]', black_sub: 'b' });
+  });
+});
