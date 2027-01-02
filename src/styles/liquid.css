@@ -121,5 +121,5 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
   .h-hero { grid-template-columns: minmax(220px, 1.1fr) repeat(3, minmax(0, 1fr)); }
   .h-play { grid-column: auto; }
   .h-ways { grid-template-columns: 1fr; }
-  .h-low { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+  .h-low { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .h-low > :nth-child(n + 3) { grid-column: 1 / -1; }
 }

@@ -144,34 +144,32 @@ export default function Today() {
               ? <div className="h-match"><Avatar avatar={friend.avatar} size={48} /><strong className="grow">{friend.displayName || friend.username}</strong><Link className="btn compact" to={`/play/friend?to=${encodeURIComponent(friend.username)}`}>{t('friends.challenge')}</Link></div>
               : <Link className="btn secondary" to="/play/friends">{t('friends.find')}</Link>}
           </section>
-          {prefs.homeRecent && recent.length > 0 && (
-            <section className="card h-box">
-              <h2>{t('hist.title')}</h2>
-              <ul className="h-hist">
-                {recent.map((g) => (
-                  <li key={g.id}><button type="button" onClick={() => review(g)}>
-                    <MiniBoard board={finalBoard(g.moves)} flip={g.you === 'b'} />
-                    <span className="grow"><strong>{nameOf(g, t)} {g.botRating > 0 && <span className="muted small num">{g.botRating}</span>}</strong><span className="muted small num">{t('h.moves', { count: Math.ceil(g.moves.length / 2) })} · {showDate(g.at, i18n.language, { day: 'numeric', month: 'short' })}{g.acc?.all != null && ` · ${g.acc.all}%`}</span></span>
-                    <span className={`result-chip ${outcomeOf(g)}`}>{t(`hist.r.${outcomeOf(g)}`)}</span>
-                  </button></li>
-                ))}
-              </ul>
-              <Link className="h-all" to="/play/history">{t('h.allGames')} ›</Link>
-            </section>
-          )}
-        </div>
-        <div className="h-col">
-          <section className="card h-box">
-            <h2>{t('train.daily.title')}</h2>
-            <Link className="h-daily" to="/train/puzzle" aria-label={t('train.daily.title')}><MiniBoard board={(daily?.fen ?? START_BOARD).split(' ')[0]} flip={daily?.fen.split(' ')[1] === 'b'} /></Link>
-            <Link className="btn" to="/train/puzzle">{dailyDone ? t('td.done') : t('h.puzzles')}</Link>
-          </section>
           <Link className="card h-box h-week" to="/me/streak">
             <span className="h-row"><Icon name="flame" size={32} /><strong>{t('h.dayStreak', { count: stats.streak })}</strong></span>
             <span className="h-days">{DAYS.map((d, i) => <span key={d}><small className="muted">{t(`day.${d}`)}</small><i className={kept[i] ? 'on' : week[i] === todayDate() ? 'now' : ''} /></span>)}</span>
           </Link>
           <Link className="card h-box h-row" to="/play/leaderboard"><Icon name="chart" size={32} /><strong className="grow">{t('h.board')}</strong><Ico name="fwd" /></Link>
         </div>
+        <section className="card h-box">
+          <h2>{t('train.daily.title')}</h2>
+          <Link className="h-daily" to="/train/puzzle" aria-label={t('train.daily.title')}><MiniBoard board={(daily?.fen ?? START_BOARD).split(' ')[0]} flip={daily?.fen.split(' ')[1] === 'b'} /></Link>
+          <Link className="btn" to="/train/puzzle">{dailyDone ? t('td.done') : t('h.puzzles')}</Link>
+        </section>
+        {prefs.homeRecent && recent.length > 0 && (
+          <section className="card h-box">
+            <h2>{t('hist.title')}</h2>
+            <ul className="h-hist">
+              {recent.map((g) => (
+                <li key={g.id}><button type="button" onClick={() => review(g)}>
+                  <MiniBoard board={finalBoard(g.moves)} flip={g.you === 'b'} />
+                  <span className="grow"><strong>{nameOf(g, t)} {g.botRating > 0 && <span className="muted small num">{g.botRating}</span>}</strong><span className="muted small num">{t('h.moves', { count: Math.ceil(g.moves.length / 2) })} · {showDate(g.at, i18n.language, { day: 'numeric', month: 'short' })}{g.acc?.all != null && ` · ${g.acc.all}%`}</span></span>
+                  <span className={`result-chip ${outcomeOf(g)}`}>{t(`hist.r.${outcomeOf(g)}`)}</span>
+                </button></li>
+              ))}
+            </ul>
+            <Link className="h-all" to="/play/history">{t('h.allGames')} ›</Link>
+          </section>
+        )}
       </div>
     </section>
   );
