@@ -1,6 +1,6 @@
 // POST /api/session { credential }  -> verifies a Google ID token and sets our own session cookie.
 // DELETE /api/session               -> sign out (clears the cookie).
-import { cookieHeader, makeSession, reply, sameOrigin, verifyGoogleIdToken, type AuthEnv } from '../_lib/auth';
+import { cookieHeader, endSession, makeSession, reply, sameOrigin, verifyGoogleIdToken, type AuthEnv } from '../_lib/auth';
 
 interface Ctx {
   request: Request;
@@ -17,7 +17,8 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
   return reply({ ok: true }, 200, { 'Set-Cookie': cookieHeader(await makeSession(env.SESSION_SECRET, sub), 60 * 60 * 24 * 30) });
 }
 
-export async function onRequestDelete({ request }: Ctx): Promise<Response> {
+export async function onRequestDelete({ request, env }: Ctx): Promise<Response> {
   if (!sameOrigin(request)) return reply({ error: 'origin' }, 403);
+  await endSession(request, env.SESSION_SECRET, env.DB).catch(() => undefined); // the cookie is cleared either way
   return reply({ ok: true }, 200, { 'Set-Cookie': cookieHeader('', 0) });
 }

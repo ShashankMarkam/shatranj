@@ -62,7 +62,7 @@ async function detail(env: AuthEnv, sub: string, id: number): Promise<Response> 
     requested: waiting?.invited === 0,
     invited: waiting?.invited === 1,
     members: open ? shown : [],
-    admins: shown.filter((m) => m.role !== 'member'),
+    admins: open ? shown.filter((m) => m.role !== 'member') : [],
     invite: admin ? c.invite : '',
     requests: admin ? (await env.DB.prepare(`SELECT p.username AS username, p.display_name AS display_name, ${AVATAR}, r.message AS message FROM club_requests r JOIN players p ON p.sub = r.sub WHERE r.club_id = ? AND r.invited = 0 ORDER BY r.created_at LIMIT 50`).bind(id).all<{ username: string; display_name: string; avatar: string; flair: string; message: string }>()).results.map((r) => ({ ...person(r), message: r.message })) : [],
     log: admin ? (await env.DB.prepare('SELECT a.username AS actor, l.action AS action, t.username AS target, l.created_at AS at FROM club_log l LEFT JOIN players a ON a.sub = l.sub LEFT JOIN players t ON t.sub = l.target WHERE l.club_id = ? ORDER BY l.id DESC LIMIT 40').bind(id).all<{ actor: string | null; action: string; target: string | null; at: number }>()).results : [],

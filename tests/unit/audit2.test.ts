@@ -75,3 +75,19 @@ describe('one live game at a time', () => {
     expect(await restarted.seek(seek('a', '3'), 100_001)).toEqual({ status: 'waiting' });
   });
 });
+
+describe('signing out', () => {
+  it('ends that token on the server', async () => {
+    const { DatabaseSync } = await import('node:sqlite');
+    const { readFileSync, readdirSync } = await import('node:fs');
+    const { endSession, makeSession, readSession } = await import('../../functions/_lib/auth');
+    const raw = new DatabaseSync(':memory:');
+    for (const f of readdirSync('migrations').sort()) raw.exec(readFileSync(`migrations/${f}`, 'utf8'));
+    const db = { prepare: (sql: string) => ({ bind: (...v: (string | number)[]) => ({ first: async () => raw.prepare(sql).get(...v) ?? null, all: async () => ({ results: raw.prepare(sql).all(...v) }), run: async () => raw.prepare(sql).run(...v) }) }) } as never;
+    const cookie = `sh_session=${await makeSession('s', 'u1')}`;
+    const request = { headers: { get: () => cookie } } as unknown as Request;
+    expect(await readSession(request, 's', undefined, db)).toBe('u1');
+    await endSession(request, 's', db);
+    expect(await readSession(request, 's', undefined, db)).toBeNull();
+  });
+});

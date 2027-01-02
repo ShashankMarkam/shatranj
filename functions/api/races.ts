@@ -7,6 +7,7 @@ import { readSession, reply, sameOrigin, type AuthEnv } from '../_lib/auth';
 
 const MAX_OPEN = 5;
 const MAX_SCORE = 300;
+const OPEN_MS = 7 * 86_400_000; // an unanswered race stops counting against your limit after a week
 interface Race { id: number; a: string; b: string; seed: number; a_score: number | null; b_score: number | null }
 
 const view = (r: Race, sub: string, opponent: string) => {
@@ -47,7 +48,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: A
     const friends = await env.DB.prepare("SELECT 1 AS x FROM friendships WHERE low = ? AND high = ? AND status = 'accepted'").bind(low, high).first();
     const blocked = await env.DB.prepare('SELECT 1 AS x FROM blocks WHERE (blocker = ? AND blocked = ?) OR (blocker = ? AND blocked = ?)').bind(sub, other.sub, other.sub, sub).first();
     if (!friends || blocked) return reply({ error: 'notFriend' }, 403);
-    const open = await env.DB.prepare('SELECT COUNT(*) AS n FROM races WHERE (a = ? OR b = ?) AND (a_score IS NULL OR b_score IS NULL)').bind(sub, sub).first<{ n: number }>();
+    const open = await env.DB.prepare('SELECT COUNT(*) AS n FROM races WHERE (a = ? OR b = ?) AND (a_score IS NULL OR b_score IS NULL) AND created_at > ?').bind(sub, sub, Date.now() - OPEN_MS).first<{ n: number }>();
     if ((open?.n ?? 0) >= MAX_OPEN) return reply({ error: 'tooMany' }, 429);
     const seed = Math.floor(Math.random() * 2 ** 31);
     const made = await env.DB.prepare('INSERT INTO races (a, b, seed, created_at) VALUES (?, ?, ?, ?) RETURNING id').bind(sub, other.sub, seed, Date.now()).first<{ id: number }>();

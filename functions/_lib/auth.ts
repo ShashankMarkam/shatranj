@@ -93,10 +93,19 @@ export async function readSession(request: Request, secret: string | undefined, 
   for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ sig.charCodeAt(i);
   if (diff !== 0) return null;
   if (db) {
+    if ((await db.prepare('SELECT 1 AS ended FROM ended_sessions WHERE token_hash = ?').bind(await subjectHash(raw!)).first<{ ended: number }>())?.ended) return null;
     const revoked = await revocationFor(db, sub);
     if (revoked && (revoked.pending === 1 || (Number(exp) - SESSION_SECONDS) * 1000 <= revoked.revoked_at)) return null;
   }
   return sub;
+}
+
+/** Signing out: this token stops working everywhere, even if a copy of it is still around. */
+export async function endSession(request: Request, secret: string | undefined, db: D1Like, nowSeconds = Math.floor(Date.now() / 1000)): Promise<void> {
+  const raw = request.headers.get('Cookie')?.split(/;\s*/).find((c) => c.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
+  if (!raw || !(await readSession(request, secret, nowSeconds))) return; // only a genuine token is worth remembering
+  await db.prepare('DELETE FROM ended_sessions WHERE expires < ?').bind(nowSeconds).run();
+  await db.prepare('INSERT OR IGNORE INTO ended_sessions (token_hash, expires) VALUES (?, ?)').bind(await subjectHash(raw), Number(raw.split('.')[1])).run();
 }
 
 export const cookieHeader = (value: string, maxAge: number): string =>

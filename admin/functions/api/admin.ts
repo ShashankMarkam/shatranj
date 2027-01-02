@@ -7,6 +7,7 @@ import { speedOf } from '../../../src/live/game';
 
 export type Env = AuthEnv & { ADMIN_SUBS?: string };
 const DAY = 86_400_000;
+const FIRST_TRY = "COALESCE(json_extract(e.value, '$.review'), 0) != 1 AND COALESCE(json_extract(e.value, '$.outcome'), '') NOT IN ('assisted', 'revealed')";
 export const RANGES = [1, 7, 30, 90, 365]; // 1: today so far, compared with yesterday
 const ONLINE_MS = 10 * 60_000; // last_seen is written at most every five minutes
 const AVATAR = "CASE WHEN substr(p.avatar, 1, 5) = 'data:' THEN '/api/avatar/' || p.username ELSE COALESCE(p.avatar, '') END";
@@ -75,7 +76,7 @@ export async function overview(env: Env, me: string, days: number, tz: number) {
     one<{ now: number; prev: number; kept: number }>(
       `SELECT COALESCE(SUM(a), 0) AS now, COALESCE(SUM(b), 0) AS prev, COALESCE(SUM(a AND b), 0) AS kept FROM (SELECT MAX(day >= ?4) AS a, MAX(day < ?4) AS b FROM (${ACTS}) GROUP BY sub)`, before, today, sinceBefore, from),
     one<{ solved: number; tried: number }>(
-      `SELECT COALESCE(SUM(${field('correct')} = 1), 0) AS solved, COUNT(*) AS tried FROM sync s, ${list('puzzleLog')} WHERE substr(${field('at')}, 1, 10) BETWEEN ? AND ?`, from, today),
+      `SELECT COALESCE(SUM(${field('correct')} = 1), 0) AS solved, COUNT(*) AS tried FROM sync s, ${list('puzzleLog')} WHERE substr(${field('at')}, 1, 10) BETWEEN ? AND ? AND ${FIRST_TRY}`, from, today),
     all<Record<string, string | number | null>>(
       `SELECT COALESCE(p.username, '~' || s.rowid) AS id, p.username AS username, ${NAME} AS name, ${AVATAR} AS avatar, ${JOINED} AS joined, ${SEEN} AS seen,
          COALESCE(p.strikes, 0) AS strikes,
@@ -98,7 +99,7 @@ export async function overview(env: Env, me: string, days: number, tz: number) {
     all<{ id: string; n: number; solved: number }>(
       `SELECT t.value AS id, COUNT(*) AS n, SUM(${field('correct')} = 1) AS solved FROM sync s, ${list('puzzleLog')},
          json_each(CASE WHEN e.type = 'object' AND json_type(e.value, '$.themes') = 'array' THEN json_extract(e.value, '$.themes') ELSE '[]' END) t
-       WHERE t.type = 'text' AND length(t.value) < 24 AND substr(${field('at')}, 1, 10) BETWEEN ? AND ? GROUP BY t.value ORDER BY n DESC LIMIT 60`, from, today),
+       WHERE t.type = 'text' AND length(t.value) < 24 AND substr(${field('at')}, 1, 10) BETWEEN ? AND ? AND ${FIRST_TRY} GROUP BY t.value ORDER BY n DESC LIMIT 60`, from, today),
     all<{ level: number; n: number }>("SELECT CAST(json_extract(data, '$.profile.startLevel') AS INTEGER) AS level, COUNT(*) AS n FROM sync GROUP BY level"),
     all<Record<string, string | number | null>>(
       `SELECT r.id AS id, r.reason AS reason, r.note AS note, r.game_id AS game, r.created_at AS at, COALESCE(a.username, '') AS reporter, COALESCE(b.username, '') AS reported,
@@ -156,7 +157,8 @@ async function onePlayer(env: Env, id: string): Promise<Response> {
     const c = themes.get(t) ?? { n: 0, solved: 0 };
     themes.set(t, { n: c.n + 1, solved: c.solved + (a.correct === true ? 1 : 0) });
   }
-  const log = rows('puzzleLog');
+  // first tries only: not review replays, hints or shown answers
+  const log = rows('puzzleLog').filter((a) => !a.review && a.outcome !== 'assisted' && a.outcome !== 'revealed');
   return reply({
     id, username: p?.username ?? null, name: p?.name ?? '', avatar: p?.avatar ?? '', joined: copy?.created_at ?? p?.joined ?? 0, seen: Math.max(Number(p?.seen ?? 0), copy?.updated_at ?? 0), strikes: p?.strikes ?? 0, ban: p?.ban ?? 0,
     daily: rows('daily').filter((d) => isDay(d.date)).sort((a, b) => (String(a.date) < String(b.date) ? -1 : 1)).slice(-400).map((d) => ({ day: d.date, xp: n0(d.xp), lessons: n0(d.lessons), puzzles: n0(d.puzzles) })),

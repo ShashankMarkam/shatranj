@@ -155,6 +155,8 @@ export async function loadCoach(): Promise<Coach> {
   let plan: Plan | null = null;
   try { const p = JSON.parse(kept?.value ?? 'null') as Plan | null; if (p?.date === date && p.level === level && ((p.focus === focus && p.budgetMinutes===budgetMinutes) || doneSteps(p, now).some(Boolean))) plan = p; // new games can change the focus, until you have started
     } catch { /* made again below */ }
+  // not started yet, and something new needs fixing or reviewing since it was made: make it again
+  if (plan && !doneSteps(plan, now).some(Boolean) && ((due > 0 && !plan.steps.some((s) => s.kind === 'review')) || (toFix(wrong).length > 0 && !plan.steps.some((s) => s.kind === 'fix')))) plan = null;
   if (!plan) {
     const { doneDrills } = await import('../endgames/done');
     const mine = focus === 'opening' ? (await db.openingRep.toArray()).filter((r) => r.famId in tactics) : [];

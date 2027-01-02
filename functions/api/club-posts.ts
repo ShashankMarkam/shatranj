@@ -24,7 +24,7 @@ interface Row { id: number; kind: string; title: string; body: string; at: numbe
 const SELECT = `SELECT x.id AS id, x.kind AS kind, x.title AS title, x.body AS body, x.created_at AS at, x.sub = ? AS mine,
   (SELECT COUNT(*) FROM club_posts r WHERE r.parent = x.id) AS replies, p.username AS username, p.display_name AS display_name, ${AVATAR}
   FROM club_posts x JOIN players p ON p.sub = x.sub
-  WHERE x.club_id = ? AND NOT EXISTS (SELECT 1 FROM blocks b WHERE b.blocker = ? AND b.blocked = x.sub)`;
+  WHERE x.club_id = ? AND NOT EXISTS (SELECT 1 FROM blocks b, (SELECT ? AS me) m WHERE (b.blocker = m.me AND b.blocked = x.sub) OR (b.blocker = x.sub AND b.blocked = m.me))`;
 const out = (r: Row) => ({ id: r.id, kind: r.kind, title: r.title, body: r.body, at: r.at, replies: r.replies, mine: r.mine === 1, username: r.username, displayName: r.display_name, avatar: r.avatar, flair: r.flair });
 
 export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
