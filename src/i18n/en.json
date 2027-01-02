@@ -6046,5 +6046,13 @@
   "overhaul.tip.review": "Review the turning points, work out a better move, then practice the same idea in your next game.",
   "overhaul.tip.bot": "Choose an opponent with the style and skill you want to practice against.",
   "overhaul.dailyDone": "You already attempted this daily puzzle. Practice your mistakes or choose a new puzzle.",
-  "overhaul.provisional": "Starting level (not assessed)"
+  "overhaul.provisional": "Starting level (not assessed)",
+  "h.dayStreak_one": "{{count}} day streak",
+  "h.dayStreak_other": "{{count}} day streak",
+  "h.coach": "Play coach",
+  "h.puzzle": "Puzzles",
+  "h.moves_one": "{{count}} move",
+  "h.moves_other": "{{count}} moves",
+  "h.allGames": "View all games",
+  "h.board": "Leaderboard"
 }
