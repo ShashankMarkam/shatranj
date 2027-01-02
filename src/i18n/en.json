@@ -4675,7 +4675,6 @@
   "mini.king": "The king goes one square at a time, any direction.",
   "h.keep_one": "Day {{count}}. Keep it going!",
   "h.keep_other": "{{count}} days in a row. Keep it going!",
-  "h.met": "Done for today. Well played!",
   "puzzle.one.right": "Solved!",
   "puzzle.one.wrong": "Not this time",
   "drill.close.sharp": "Fast and accurate. That is how good habits feel.",

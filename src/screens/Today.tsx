@@ -21,8 +21,7 @@ import { dueCount } from '../review/queue';
 import { loadMistakes, toFix } from '../coach/mistakes';
 import { useSelfRating } from '../rating/self';
 import { SHERU_LEVELS, sheruRating } from '../engine/bots';
-import { Avatar, useProfile } from '../profile/profile';
-import { Flair } from '../profile/Flair';
+import { Avatar } from '../profile/profile';
 import { MiniBoard } from '../openings/MiniBoard';
 import { SHERU_IMG, START_BOARD } from '../ui/Stage';
 import { Icon, type IconName } from '../app/Icon';
@@ -60,14 +59,12 @@ export default function Today() {
   const review = useOpenReview();
   const prefs = usePrefs();
   const [tc, setTc] = useState(3);
-  const profile = useProfile();
   const self = useSelfRating();
   const stats = useStats();
   const puzzles = usePuzzleStats();
   const coach = useCoach();
   const stepName = useStepName();
   const [stepBoard, setStepBoard] = useState(lastStepBoard);
-  const day = useKeptQuery('home.day', () => db.daily.get(todayDate()));
   const due = useKeptQuery('home.due', dueCount) ?? 0;
   const wrong = useKeptQuery('home.wrong', async () => toFix(await loadMistakes()).length) ?? 0;
   const gamesToday = useKeptQuery('home.played', () => db.games.where('at').aboveOrEqual(new Date(`${todayDate()}T00:00:00`).toISOString()).count()) ?? 0;
@@ -111,10 +108,6 @@ export default function Today() {
   return (
     <section className="home" aria-labelledby="screen-title">
       <h1 id="screen-title" className="sr-only">{t('app.name')}</h1>
-      <div className="h-head">
-        <Link className="h-me" to="/me"><Avatar avatar={profile.avatar} size={32} /><span className="h-who"><strong>{profile.name || t('me.guest')} <Flair id={profile.flair} size={18} /></strong>{day?.goalMet && <span className="muted small">{t('h.met')}</span>}</span></Link>
-        <Link className="h-streak" to="/me/streak" aria-label={t('h.dayStreak', { count: stats.streak })} title={t('h.dayStreak', { count: stats.streak })}><Icon name="flame" days={stats.streak} size={24} /><strong className="num">{stats.streak}</strong></Link>
-      </div>
       {waiting.length > 0 && <div className="h-dues">
         {waiting.map(([kind, n, icon, to]) => <Link key={kind} className="h-due" to={to}><Icon name={icon} size={26} /><strong>{t(`h.${kind}`, { count: n })}</strong><Ico name="fwd" /></Link>)}
       </div>}

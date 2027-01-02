@@ -52,7 +52,10 @@ p { margin: 0 0 calc(var(--space) * 2); }
 .stats { display: flex; align-items: center; gap: calc(var(--space) * 2); font-weight: 600; }
 .stat { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; font-family: var(--font-label); font-weight: 600; font-size: var(--fs-s); line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
 .stat svg { flex: none; display: block; }
-.stat.streak.at-risk { color: var(--text-2); }
+.stats a.streak { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; min-height: 44px; font-size: var(--fs-l); }
+.stat.streak:has(.flame-grey) strong { color: var(--text-2); }
+.stat.streak:has(.flame-red) strong { color: #d81b55; }
+.stat.streak:has(.flame-purple) strong { color: #8b3fe0; }
 
 /* bottom tab bar */
 .tabbar {

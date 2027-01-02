@@ -5,7 +5,7 @@ import { Link, Navigate, Outlet, useLocation, useNavigation, useNavigationType, 
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Icon, type IconName } from './Icon';
-import { Stats } from './Stats';
+import { Stats, StreakStat } from './Stats';
 import { Ico } from '../ui/Ico';
 import { usePrefs } from '../prefs/prefs';
 import { useAccount } from '../sync/account';
@@ -36,7 +36,7 @@ function TopBar() {
     <header className="topbar">
       <div className="column">
         <Link className="brand" to="/" title={t('topbar.brand')}><img src="/icons/logo.svg" alt="" width="28" height="28" /><span>{t('app.name')}</span></Link>
-        <div className="stats"><SearchButton /><Bell /></div>
+        <div className="stats"><StreakStat /><SearchButton /><Bell /></div>
       </div>
     </header>
   );
