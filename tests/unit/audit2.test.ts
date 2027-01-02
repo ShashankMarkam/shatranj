@@ -104,3 +104,12 @@ describe('club posts and blocks', () => {
     expect(seen(1)).toBe(1);
   });
 });
+
+describe('declining a challenge', () => {
+  it('ends the waiting game, and only the invited player can do it', async () => {
+    const { declineInvite, newGame } = await import('../../src/live/game');
+    const g = { ...newGame('abcdefgh', { base: 300, inc: 0 }, { sub: 'a', username: 'a', displayName: '', avatar: '' }, 'w', 0), invitedSub: 'b' };
+    expect(declineInvite(g, 'c', 1).ok).toBe(false);
+    expect(declineInvite(g, 'b', 1).state).toMatchObject({ status: 'ended', result: null, reason: 'aborted' });
+  });
+});

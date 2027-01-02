@@ -4,7 +4,7 @@
 // GET  /api/live/<id>/ws    -> WebSocket for one game
 // Checks who you are, then hands the request to the shatranj-live Worker (service binding LIVE). Browsers never reach that Worker
 // directly, and anything they put in an x-* header is dropped here, so the Worker can trust the identity headers it gets.
-import { readSession, reply, sameOrigin, type AuthEnv } from '../../_lib/auth';
+import { sessionExpiry, readSession, reply, sameOrigin, type AuthEnv } from '../../_lib/auth';
 import { ratingHeaderFor } from '../../_lib/ratings';
 import { isAllowedTc } from '../../../src/live/game';
 
@@ -102,6 +102,11 @@ export async function onRequest({ request, env, params }: Ctx): Promise<Response
     return reply(out);
   }
 
+  if (request.method === 'POST' && path.length === 2 && path[1] === 'decline' && /^[a-z0-9]{8,24}$/.test(path[0])) {
+    const res = await env.LIVE.fetch(`https://live/game/${path[0]}/decline`, { method: 'POST', headers });
+    return reply({ ok: res.ok }, res.ok ? 200 : 409);
+  }
+
   if (request.method === 'GET' && path.length === 2 && path[1] === 'ws' && /^[a-z0-9]{8,24}$/.test(path[0])) {
     // A WebSocket is not covered by the browser's same-origin rule, so check where it came from. (The plain GET pre-flight sends no Origin and changes nothing.)
     if (request.headers.get('upgrade') === 'websocket' && request.headers.get('Origin') !== new URL(request.url).origin) return reply({ error: 'origin' }, 403);
@@ -109,6 +114,7 @@ export async function onRequest({ request, env, params }: Ctx): Promise<Response
       const v = request.headers.get(h);
       if (v) headers.set(h, v);
     }
+    headers.set('x-until', String(sessionExpiry(request)));
     return env.LIVE.fetch(`https://live/game/${path[0]}/ws`, { headers });
   }
   return reply({ error: 'notFound' }, 404);

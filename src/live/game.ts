@@ -89,6 +89,11 @@ export function join(s: GameState, seat: Seat, now: number): Outcome {
   return ok(next);
 }
 
+/** The invited player says no: the waiting game ends, with no winner. */
+export function declineInvite(s: GameState, sub: string, now: number): Outcome {
+  return s.status === 'waiting' && s.invitedSub === sub ? ok(end(s, null, 'aborted', now)) : no(s, 'gone');
+}
+
 /** Time left on a clock right now (the running side's clock keeps draining). */
 export function remaining(s: GameState, color: Color, now: number): number {
   return s.status === 'playing' && s.lastAt !== null && turnOf(s) === color ? s.clock[color] - (now - s.lastAt) : s.clock[color];

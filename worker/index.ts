@@ -3,7 +3,7 @@
 // Reachable only through the Pages site's service binding (workers_dev is off), which checks the player's session first.
 import { validGameAccount, type D1Like } from '../functions/_lib/auth';
 import { loadRating, settleRating } from '../functions/_lib/ratings';
-import { takeback, abort, applyMove, declineDraw, isAllowedTc, isChatPhrase, isDaily, turnOf, join, newGame, nextWake, offerDraw, pgn, resign, roleOf, speedOf, tick, view, type Color, type GameState, type Seat } from '../src/live/game';
+import { takeback, abort, applyMove, declineDraw, isAllowedTc, isChatPhrase, isDaily, turnOf, join, declineInvite, newGame, nextWake, offerDraw, pgn, resign, roleOf, speedOf, tick, view, type Color, type GameState, type Seat } from '../src/live/game';
 import { provisional, ratingFromHeader, stakes } from '../src/live/glicko';
 import { LobbyCore, type Match } from '../src/live/lobby';
 
@@ -160,6 +160,14 @@ export class Game {
       return Response.json({ id: b.id });
     }
 
+    if (action === 'decline' && request.method === 'POST') {
+      const loaded = await this.load();
+      if (!loaded) return new Response('gone', { status: 404 });
+      const r = declineInvite(loaded, seat.sub, now);
+      if (r.ok) await this.commit(r.state, now);
+      return new Response(null, { status: r.ok ? 204 : 409 });
+    }
+
     if (action === 'ws') {
       const loaded = await this.load();
       if (!loaded) return new Response('gone', { status: 404 });
@@ -180,7 +188,7 @@ export class Game {
       if (request.headers.get('upgrade') !== 'websocket') return new Response(null, { status: 204 });
       const pair = new WebSocketPair();
       this.ctx.acceptWebSocket(pair[1]);
-      pair[1].serializeAttachment({ sub: seat.sub });
+      pair[1].serializeAttachment({ sub: seat.sub, until: Number(request.headers.get('x-until')) || 0 });
       pair[1].send(JSON.stringify({ t: 'you', c: roleOf(joined.state, seat.sub) }));
       if (joined.state !== ticked) await this.commit(joined.state, now);
       else pair[1].send(JSON.stringify({ t: 'state', g: view(joined.state, now) }));
@@ -199,7 +207,8 @@ export class Game {
       return;
     }
     if (!m || typeof m !== 'object') return;
-    const sub = (ws.deserializeAttachment() as { sub?: string } | null)?.sub;
+    const { sub, until } = (ws.deserializeAttachment() as { sub?: string; until?: number } | null) ?? {};
+    if (until && until * 1000 < Date.now()) { ws.close(1008, 'signed out'); return; }
     const loaded = await this.load();
     if (!sub || !loaded || !roleOf(loaded, sub)) return;
     if (!(await validGameAccount(this.env.DB,sub,loaded.createdAt))) { ws.close(1008,'account unavailable'); return; }

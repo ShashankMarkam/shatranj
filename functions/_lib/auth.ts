@@ -108,6 +108,9 @@ export async function endSession(request: Request, secret: string | undefined, d
   await db.prepare('INSERT OR IGNORE INTO ended_sessions (token_hash, expires) VALUES (?, ?)').bind(await subjectHash(raw), Number(raw.split('.')[1])).run();
 }
 
+/** When the caller's sign-in runs out, in seconds. Only meaningful after readSession has accepted it. */
+export const sessionExpiry = (request: Request): number => Number(request.headers.get('Cookie')?.split(/;\s*/).find((c) => c.startsWith(`${COOKIE}=`))?.split('.')[1]) || 0;
+
 export const cookieHeader = (value: string, maxAge: number): string =>
   `${COOKIE}=${value}; HttpOnly; Secure; SameSite=Lax; Path=/api; Max-Age=${maxAge}`;
 
