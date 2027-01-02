@@ -107,15 +107,19 @@ async function get(url: string, signal?: AbortSignal, headers?: Record<string, s
     if (signal?.aborted) cancel();
     signal?.addEventListener('abort', cancel);
     const timer = setTimeout(cancel, SILENT_MS);
+    let streaming = false;
     try {
       const r = await fetch(url, { signal: stop.signal, headers });
-      if ((r.status !== 429 && r.status < 500) || tries === 3) return whole && r.ok ? new Response(await r.arrayBuffer(), r) : r;
+      if ((r.status !== 429 && r.status < 500) || tries === 3) {
+        streaming = !whole && r.ok;
+        return whole && r.ok ? new Response(await r.arrayBuffer(), r) : r;
+      }
       if (r.status === 429) wait = url.includes('lichess.org') ? 60_000 : 5000; // asked too fast; Lichess wants a full minute of quiet
     } catch (e) {
       if (tries === 3 || signal?.aborted) throw e;
     } finally {
       clearTimeout(timer);
-      if (whole) signal?.removeEventListener('abort', cancel); // a stream keeps it, so leaving the screen still stops the download
+      if (!streaming) signal?.removeEventListener('abort', cancel); // a stream keeps it, so leaving the screen still stops the download
     }
     await new Promise<void>((resolve,reject)=>{
       const cancel=()=>{clearTimeout(timer);signal?.removeEventListener('abort',cancel);reject(new DOMException('Aborted','AbortError'));};
