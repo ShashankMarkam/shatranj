@@ -82,9 +82,6 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 .h-streak:has(.flame-grey) strong { color: var(--text-2); }
 .h-streak:has(.flame-red) strong { color: #d81b55; }
 .h-streak:has(.flame-purple) strong { color: #8b3fe0; }
-.h-streak.glow .hicon { animation: streak-glow 1.4s ease-in-out 0.2s 2; transform-origin: 50% 90%; }
-@keyframes streak-glow { 50% { transform: scale(1.18) rotate(-4deg); filter: drop-shadow(0 0 6px #d96bf0) drop-shadow(0 0 14px #a23cc4); } }
-@media (prefers-reduced-motion: reduce) { .h-streak.glow .hicon { animation: none; } }
 .h-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; }
 .h-play, .h-card { min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--surface); }
 .h-play { display: flex; flex-direction: column; gap: 8px; }
