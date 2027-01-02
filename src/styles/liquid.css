@@ -77,7 +77,8 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 /* Home: ways to play beside three things to do, then games on the left and today's extras on the right */
 .home { max-width: 1160px; margin-inline: auto; width: 100%; }
 .h-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.h-streak { display: flex; align-items: center; gap: 8px; white-space: nowrap; text-decoration: none; color: var(--text); }
+.h-streak { display: block; flex: none; border-radius: var(--r-s); }
+.streak-badge { display: block; }
 .h-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; }
 .h-play, .h-card { min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--surface); }
 .h-play { display: flex; flex-direction: column; gap: 8px; }
@@ -94,7 +95,6 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 .h-card .h-cta { min-height: 44px; padding: 8px 4px; font-size: var(--fs-s); }
 .h-low, .h-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
 .h-col { align-content: stretch; } .h-col > .h-box { align-content: center; }
-body:has(.home) .topbar .streak { display: none; } /* home already says the streak, in words */
 .h-box { display: grid; gap: 12px; padding: 14px; text-decoration: none; color: var(--text); }
 .h-match, .h-row { display: flex; align-items: center; gap: 12px; }
 .h-match .btn { width: auto; }

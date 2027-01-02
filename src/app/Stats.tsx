@@ -60,8 +60,8 @@ export function GoalStat() {
   );
 }
 
-/** All three counters in the side menu; `brief` is the phone's top bar, which has room for the streak alone. */
-export function Stats({ brief = false }: { brief?: boolean }) {
+/** The three counters in the side menu on wide screens. */
+export function Stats() {
   const { t, i18n } = useTranslation();
   const s = useTodayStats();
   return (
@@ -69,12 +69,10 @@ export function Stats({ brief = false }: { brief?: boolean }) {
       <Link to="/me/streak" className={`stat streak${s.streak === 0 ? ' at-risk' : ''}`} aria-label={t('topbar.streak', { count: s.streak })} title={t('topbar.streak.tip')}>
         <Icon name="flame" size={22} width={4} /> {s.streak}
       </Link>
-      {!brief && <>
         <Link to="/me/stamps" className="stat xp" aria-label={t('topbar.xp', { count: s.xp })} title={t('topbar.xp.tip')}>
           <Icon name="sparkle" size={20} width={4} /> {s.xp < 10000 ? s.xp : new Intl.NumberFormat(i18n.language, { notation: 'compact', maximumFractionDigits: 1 }).format(s.xp)}
         </Link>
         <GoalStat />
-      </>}
     </>
   );
 }

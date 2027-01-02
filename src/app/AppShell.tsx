@@ -30,14 +30,13 @@ function useEnter(): string {
   return type !== 'POP' && (TABBED.includes(pathname) || (type === 'REPLACE' && pathname.startsWith('/play/clubs/'))) ? ' still' : '';
 }
 
-/** `quiet` is for inner pages: the logo and the bell, without the counters. */
-function TopBar({ quiet = false }: { quiet?: boolean }) {
+function TopBar() {
   const { t } = useTranslation();
   return (
     <header className="topbar">
       <div className="column">
         <Link className="brand" to="/" title={t('topbar.brand')}><img src="/icons/logo.svg" alt="" width="28" height="28" /><span>{t('app.name')}</span></Link>
-        <div className="stats">{!quiet && <Stats brief />}<SearchButton /><Bell /></div>
+        <div className="stats"><SearchButton /><Bell /></div>
       </div>
     </header>
   );
@@ -196,7 +195,7 @@ function Frame({ wide = false, bare = false }: { wide?: boolean; bare?: boolean 
   return (
     <div className={`app-frame${bare ? '' : ' has-side has-tabs'}`}>
       {!bare && <SideNav />}
-      {!bare && <TopBar quiet />}
+      {!bare && <TopBar />}
       <main className={`column${wide ? '' : ' narrow'}${enter}`}>
         <Outlet />
       </main>

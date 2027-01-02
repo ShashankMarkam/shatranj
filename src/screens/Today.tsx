@@ -54,6 +54,19 @@ function Card({ to, fen, art, title, stat, cta, done }: { to: string; fen: strin
   );
 }
 
+/** A hand-drawn flame wide enough to hold a four-digit day count. */
+function StreakBadge({ days }: { days: number }) {
+  return (
+    <svg className="streak-badge" width="68" height="68" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <g filter="url(#sketch)">
+        <path d="M34 2c2 11 27 17 27 36 0 15-13 24-29 24S3 53 3 39c0-10 6-15 10-21 1 6 4 9 7 9 5-7 5-17 14-25z" fill="#E4793A" fillOpacity="0.9" stroke="var(--text)" strokeWidth="2.5" strokeLinejoin="round" />
+        <ellipse cx="32" cy="43" rx="23" ry="14" fill="var(--surface)" />
+      </g>
+      <text x="32" y="43" textAnchor="middle" dominantBaseline="central" fill="var(--text)" fontSize={days > 999 ? 15 : 19} fontWeight="700">{days}</text>
+    </svg>
+  );
+}
+
 /** Home: ways to play beside a puzzle, your lesson and a bot; below, your games, a friend, today's puzzle and your week. */
 export default function Today() {
   const { t, i18n } = useTranslation();
@@ -113,7 +126,7 @@ export default function Today() {
       <h1 id="screen-title" className="sr-only">{t('app.name')}</h1>
       <div className="h-head">
         <Link className="h-me" to="/me"><Avatar avatar={profile.avatar} size={44} /><span className="h-who"><strong>{profile.name || t('me.guest')} <Flair id={profile.flair} size={18} /></strong>{day?.goalMet && <span className="muted small">{t('h.met')}</span>}</span></Link>
-        <Link className="h-streak" to="/me/streak"><Icon name="flame" size={28} /><strong>{t('h.dayStreak', { count: stats.streak })}</strong></Link>
+        <Link className="h-streak" to="/me/streak" aria-label={t('h.dayStreak', { count: stats.streak })} title={t('h.dayStreak', { count: stats.streak })}><StreakBadge days={stats.streak} /></Link>
       </div>
       {waiting.length > 0 && <div className="h-dues">
         {waiting.map(([kind, n, icon, to]) => <Link key={kind} className="h-due" to={to}><Icon name={icon} size={26} /><strong>{t(`h.${kind}`, { count: n })}</strong><Ico name="fwd" /></Link>)}
