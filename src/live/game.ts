@@ -183,6 +183,9 @@ export function cannotMate(game: Chess, winner: Color): boolean {
   const pieces = game.board().flat().filter((p) => p && p.type !== 'k') as { type: string; color: Color }[];
   const mine = pieces.filter((p) => p.color === winner);
   const theirs = pieces.filter((p) => p.color !== winner);
+  // bishops that all stand on one square colour can never mate, however many there are
+  const shades = new Set(game.board().flatMap((row, r) => row.flatMap((p, f) => (p?.type === 'b' ? [(r + f) % 2] : []))));
+  if (shades.size === 1 && pieces.every((p) => p.type === 'b')) return true;
   return mine.length === 0 || (theirs.length === 0 && mine.length === 1 && (mine[0].type === 'n' || mine[0].type === 'b'));
 }
 

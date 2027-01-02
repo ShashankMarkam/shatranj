@@ -755,6 +755,7 @@
   "live.rematch": "Rematch",
   "live.rematchTheir": "{{name}} wants a rematch",
   "live.backPlay": "Back to Play",
+  "live.notSent": "Not sent. Reconnecting…",
   "live.errMove": "That move was not accepted.",
   "live.link.unauthorized": "Sign in to join this game.",
   "live.link.noUsername": "Choose a username first, so your friend knows who they are playing.",

@@ -1,5 +1,5 @@
 // The quick-pairing waiting room. Players poll every few seconds; a player who stops polling drops out after STALE_MS.
-// shortcut: state lives in memory, so if the server restarts the waiting players are forgotten and simply re-register on their next poll.
+// Waiting players live in memory (a restart just re-registers them on their next poll); matches made are also saved.
 import { findPair, type Seeker } from './pairing';
 import type { Seat } from './game';
 
@@ -23,13 +23,20 @@ export interface LobbyDeps {
   create(id: string, a: Seat, b: Seat, side: 'w' | 'b', base: number, inc: number, rated: boolean): Promise<boolean>;
   newId(): string;
   coin(): boolean;
+  /** Is this game still being played? Without it, a match is never held against a new search. */
+  playing?(id: string): Promise<boolean>;
+  save?(sub: string, m: Match): Promise<void>;
+  load?(sub: string): Promise<Match | undefined>;
 }
+export interface Match { id: string; at: number; searchId?: string }
 export const STALE_MS = 8_000;
 const MATCH_KEEP_MS = 60_000;
 
 export class LobbyCore {
   private seekers = new Map<string, Entry>();
-  private matches = new Map<string, { id: string; at: number; searchId?: string }>();
+  private matches = new Map<string, Match>();
+  /** The last game made for each player, kept until it ends. */
+  private last = new Map<string, Match>();
   private chain: Promise<unknown> = Promise.resolve();
   constructor(private d: LobbyDeps) {}
 
@@ -52,9 +59,12 @@ export class LobbyCore {
     for (const [k, m] of this.matches) if (now - m.at > MATCH_KEEP_MS) this.matches.delete(k);
     const sub = s.seat.sub;
     const found = this.matches.get(sub);
+    const held = this.last.get(sub) ?? (await this.d.load?.(sub));
     if (found && found.searchId === s.searchId) {
       return { status: 'matched', id: found.id };
     }
+    // a second tab or a restarted search must not put one player into two games at once
+    if (held && (await this.d.playing?.(held.id))) return { status: 'matched', id: held.id };
     const prev = this.seekers.get(sub);
     const same = prev && prev.base === s.base && prev.inc === s.inc && prev.rated === s.rated && prev.searchId === s.searchId;
     this.seekers.set(sub, { sub, base: s.base, inc: s.inc, rated: s.rated, rating: s.rating, since: same ? prev.since : now, seat: s.seat, last: now, searchId:s.searchId });
@@ -68,7 +78,10 @@ export class LobbyCore {
     if (!(await this.d.create(id, a.seat, b.seat, this.d.coin() ? 'w' : 'b', a.base, a.inc, a.rated))) return { status: 'waiting' };
     for (const x of [a, b]) {
       this.seekers.delete(x.sub);
-      this.matches.set(x.sub, { id, at: now, searchId:x.searchId });
+      const match = { id, at: now, searchId: x.searchId };
+      this.matches.set(x.sub, match);
+      this.last.set(x.sub, match);
+      await this.d.save?.(x.sub, match);
     }
     // the player who triggered the match hears at once; the other one on their next poll
     return pair.some((x) => x.sub === sub) ? { status: 'matched', id } : { status: 'waiting' };

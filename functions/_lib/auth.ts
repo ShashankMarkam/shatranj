@@ -19,6 +19,16 @@ export const COOKIE = 'sh_session';
 export const SESSION_SECONDS = 60 * 60 * 24 * 30;
 const GOOGLE_CERTS = 'https://www.googleapis.com/oauth2/v3/certs';
 
+type Jwk = JsonWebKey & { kid?: string };
+let certsCache: { at: number; keys: Jwk[] } | null = null;
+async function googleKey(kid: string): Promise<Jwk | undefined> {
+  const held = certsCache && Date.now() - certsCache.at < 3_600_000 ? certsCache.keys.find((k) => k.kid === kid) : undefined;
+  if (held) return held; // an unknown key id means Google rotated: fetch again
+  const certs = (await (await fetch(GOOGLE_CERTS, { signal: AbortSignal.timeout(10_000) })).json()) as { keys?: Jwk[] };
+  certsCache = { at: Date.now(), keys: certs.keys ?? [] };
+  return certsCache.keys.find((k) => k.kid === kid);
+}
+
 const enc = new TextEncoder();
 const b64u = (bytes: ArrayBuffer | Uint8Array): string => {
   let s = '';
@@ -38,8 +48,7 @@ export async function verifyGoogleIdToken(token: string, clientId: string, nowSe
     if (parts.length !== 3) return null;
     const header = json<{ alg?: string; kid?: string }>(parts[0]);
     if (header.alg !== 'RS256' || !header.kid) return null;
-    const certs = (await (await fetch(GOOGLE_CERTS, { signal: AbortSignal.timeout(10_000) })).json()) as { keys?: (JsonWebKey & { kid?: string })[] };
-    const jwk = certs.keys?.find((k) => k.kid === header.kid);
+    const jwk = await googleKey(header.kid);
     if (!jwk) return null;
     const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
     const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, unb64u(parts[2]), enc.encode(`${parts[0]}.${parts[1]}`));

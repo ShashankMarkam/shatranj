@@ -15,6 +15,7 @@ export function useLiveGame(id: string) {
   const [chat, setChat] = useState<{ c: Color; k: number } | null>(null);
   const socket = useRef<WebSocket | null>(null);
   const over = useRef(false);
+  const ply = useRef(0);
 
   useEffect(() => {
     let stop = false;
@@ -40,7 +41,7 @@ export function useLiveGame(id: string) {
           if (stop || socket.current !== ws) return;
           const m = JSON.parse(String(e.data)) as { t: string; g?: GameView; error?: string; by?: Color; id?: string; c?: Color | null; k?: number };
           if (m.t === 'you') setYou(m.c ?? null);
-          else if (m.t === 'state' && m.g) { over.current = m.g.status === 'ended'; setGame(m.g); setReceivedAt(Date.now()); setError(''); }
+          else if (m.t === 'state' && m.g) { over.current = m.g.status === 'ended'; ply.current = m.g.moves.length; setGame(m.g); setReceivedAt(Date.now()); setError(''); }
           else if (m.t === 'chat' && m.c && typeof m.k === 'number') setChat({ c: m.c, k: m.k });
           else if (m.t === 'error') setError(m.error ?? '');
           else if (m.t === 'rematch') setRematch((r) => ({ ...r, asked: m.by ?? null }));
@@ -62,6 +63,11 @@ export function useLiveGame(id: string) {
     return () => { stop = true; abort.abort(); clearTimeout(timer); socket.current?.close(); socket.current = null; };
   }, [id]);
 
-  const send = useCallback((o: { t: string; uci?: string; k?: number }) => socket.current?.readyState === WebSocket.OPEN && socket.current.send(JSON.stringify(o)), []);
+  const send = useCallback((o: { t: string; uci?: string; k?: number }) => {
+    // say so when it could not go, and say which position it was meant for
+    if (socket.current?.readyState !== WebSocket.OPEN) { setError('notSent'); return false; }
+    socket.current.send(JSON.stringify({ ...o, ply: ply.current }));
+    return true;
+  }, []);
   return { game, link, error, rematch, receivedAt, you, chat, send };
 }

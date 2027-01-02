@@ -58,3 +58,20 @@ describe('account deletion in the database', () => {
     expect(db.prepare('SELECT white_sub, white_username, pgn, black_sub FROM games').get()).toEqual({ white_sub: null, white_username: 'deleted', pgn: '[White "deleted"]', black_sub: 'b' });
   });
 });
+
+describe('one live game at a time', () => {
+  it('sends a second search back to the game still being played, even after a lobby restart', async () => {
+    const { LobbyCore } = await import('../../src/live/lobby');
+    const saved = new Map<string, { id: string; at: number }>();
+    let on = true;
+    const deps = { newId: () => 'g1', coin: () => true, blockedAmong: async () => new Set<string>(), create: async () => true, playing: async () => on, save: async (s: string, m: { id: string; at: number }) => { saved.set(s, m); }, load: async (s: string) => saved.get(s) };
+    const seek = (sub: string, searchId: string) => ({ seat: { sub, username: sub, displayName: sub, avatar: '' }, base: 300, inc: 3, rated: true, rating: 1500, searchId });
+    const first = new LobbyCore(deps);
+    await first.seek(seek('a', '1'), 0);
+    await first.seek(seek('b', '1'), 1);
+    const restarted = new LobbyCore(deps);
+    expect(await restarted.seek(seek('a', '2'), 100_000)).toEqual({ status: 'matched', id: 'g1' });
+    on = false;
+    expect(await restarted.seek(seek('a', '3'), 100_001)).toEqual({ status: 'waiting' });
+  });
+});

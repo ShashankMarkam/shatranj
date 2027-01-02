@@ -5,7 +5,7 @@ import { validGameAccount, type D1Like } from '../functions/_lib/auth';
 import { loadRating, settleRating } from '../functions/_lib/ratings';
 import { takeback, abort, applyMove, declineDraw, isAllowedTc, isChatPhrase, isDaily, turnOf, join, newGame, nextWake, offerDraw, pgn, resign, roleOf, speedOf, tick, view, type Color, type GameState, type Seat } from '../src/live/game';
 import { provisional, ratingFromHeader, stakes } from '../src/live/glicko';
-import { LobbyCore } from '../src/live/lobby';
+import { LobbyCore, type Match } from '../src/live/lobby';
 
 interface Env {
   GAME: DurableObjectNamespace;
@@ -139,6 +139,7 @@ export class Game {
   private async handleFetch(request: Request): Promise<Response> {
     const action = new URL(request.url).pathname.slice(1);
     const seat = seatFrom(request);
+    if (action === 'status') { const g = await this.load(); return Response.json({ playing: !!g && g.status !== 'ended' && !isDaily(g.tc) }); }
     if (!seat) return new Response('no player', { status: 400 });
     const now = Date.now();
     const ratings = request.headers.get('x-ratings');
@@ -191,7 +192,7 @@ export class Game {
   webSocketMessage(ws: WebSocket, data: string | ArrayBuffer): Promise<void> { return this.serialized(()=>this.handleMessage(ws,data)); }
   private async handleMessage(ws: WebSocket, data: string | ArrayBuffer): Promise<void> {
     if (typeof data !== 'string' || data.length > 200) return;
-    let m: { t?: string; uci?: string; k?: unknown };
+    let m: { t?: string; uci?: string; k?: unknown; ply?: unknown };
     try {
       m = JSON.parse(data);
     } catch {
@@ -205,6 +206,8 @@ export class Game {
     const now = Date.now();
     const s = tick(loaded, now);
     if (m.t === 'rematch') return this.rematch(s, sub);
+    // meant for an earlier position (sent twice, or from a tab that fell behind): show the sender where things stand
+    if (typeof m.ply === 'number' && m.ply !== s.moves.length && m.t !== 'chat' && m.t !== 'resign') { ws.send(JSON.stringify({ t: 'state', g: view(s, now) })); return; }
     if (m.t === 'chat') return this.chat(s, sub, m.k);
     const r =
       m.t === 'move' && typeof m.uci === 'string' ? applyMove(s, sub, m.uci, now)
@@ -252,11 +255,18 @@ export class Game {
     const pending = await this.ctx.storage.get<string>('rematchPending');
     const id = pending ?? randomId();
     await this.ctx.storage.put('rematchPending', id);
-    const host = s.black; // the old Black player takes White
+    // names, pictures and ratings as they are now, not as they were when the last game started
+    const fresh = async (old: Seat): Promise<Seat> => {
+      const p = await this.env.DB.prepare('SELECT username, display_name, avatar, flair FROM players WHERE sub = ?').bind(old.sub).first<{ username: string; display_name: string; avatar: string; flair: string }>();
+      if (!p) return old;
+      const r = await loadRating(this.env.DB, old.sub, speedOf(s.tc));
+      return { sub: old.sub, username: p.username, displayName: p.display_name, avatar: p.avatar.startsWith('data:') ? `/api/avatar/${p.username}` : p.avatar, flair: p.flair, rating: Math.round(r.rating), prov: provisional(r.rd) };
+    };
+    const host = await fresh(s.black); // the old Black player takes White
     const res = await this.env.GAME.get(this.env.GAME.idFromName(id)).fetch('https://game/create', {
       method: 'POST',
       headers: idHeaders(host),
-      body: JSON.stringify({ id, base: s.tc.base, inc: s.tc.inc, side: 'w', rated: s.rated, opponent: s.white, creatorRating: { rating: host.rating ?? 1500, prov: host.prov ?? true } }),
+      body: JSON.stringify({ id, base: s.tc.base, inc: s.tc.inc, side: 'w', rated: s.rated, opponent: await fresh(s.white), creatorRating: { rating: host.rating ?? 1500, prov: host.prov ?? true } }),
     });
     if (res.ok || res.status === 409) { await this.ctx.storage.put('rematchId', id); send({ t: 'rematch-go', id }); }
   }
@@ -288,23 +298,35 @@ export class Game {
 /** One room where quick-pairing players wait. All the logic is in LobbyCore; this only wires it to the game objects and the database. */
 export class Lobby {
   private core: LobbyCore;
-  constructor(_ctx: DurableObjectState, env: Env) {
+  constructor(ctx: DurableObjectState, env: Env) {
     this.core = new LobbyCore({
+      playing: async (id) => ((await (await env.GAME.get(env.GAME.idFromName(id)).fetch('https://game/status')).json()) as { playing?: boolean }).playing === true,
+      save: (sub, m) => ctx.storage.put(`m:${sub}`, m),
+      load: (sub) => ctx.storage.get<Match>(`m:${sub}`),
       newId: randomId,
       coin: () => crypto.getRandomValues(new Uint8Array(1))[0] % 2 === 0,
       blockedAmong: async (subs) => {
-        const q = subs.map(() => '?').join(',');
-        const rows = (await env.DB.prepare(`SELECT blocker, blocked FROM blocks WHERE blocker IN (${q}) AND blocked IN (${q})`).bind(...subs, ...subs).all<{ blocker: string; blocked: string }>()).results;
-        return new Set(rows.flatMap((r) => [`${r.blocker}|${r.blocked}`, `${r.blocked}|${r.blocker}`]));
+        const rows: { blocker: string; blocked: string }[] = [];
+        const here = new Set(subs);
+        // in batches: one query may only carry so many values
+        for (let i = 0; i < subs.length; i += 50) {
+          const part = subs.slice(i, i + 50);
+          rows.push(...(await env.DB.prepare(`SELECT blocker, blocked FROM blocks WHERE blocker IN (${part.map(() => '?').join(',')})`).bind(...part).all<{ blocker: string; blocked: string }>()).results);
+        }
+        return new Set(rows.filter((r) => here.has(r.blocked)).flatMap((r) => [`${r.blocker}|${r.blocked}`, `${r.blocked}|${r.blocker}`]));
       },
-      create: async (id, a, b, side, base, inc, rated) =>
-        (
+      create: async (id, a, b, side, base, inc, rated) => {
+        // someone may have been banned or have left since they joined the queue
+        const found = (await env.DB.prepare('SELECT rated_ban_until FROM players WHERE sub IN (?, ?)').bind(a.sub, b.sub).all<{ rated_ban_until: number }>()).results;
+        if (found.length !== 2 || (rated && found.some((p) => p.rated_ban_until > Date.now()))) return false;
+        return (
           await env.GAME.get(env.GAME.idFromName(id)).fetch('https://game/create', {
             method: 'POST',
             headers: idHeaders(a),
             body: JSON.stringify({ id, base, inc, side, rated, opponent: b, creatorRating: { rating: a.rating ?? 1500, prov: a.prov ?? true } }),
           })
-        ).ok,
+        ).ok;
+      },
     });
   }
 
